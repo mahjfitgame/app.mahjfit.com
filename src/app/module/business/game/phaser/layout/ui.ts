@@ -102,10 +102,10 @@ export class PhaserLayoutUi {
   private instructionMessage = "";
   private instructionPhase?: GamePhaseEnum;
   private charlestonStage?: GameCharlestoneStageEnum;
-/* OLDCODE
-  private isClaimWindowVisible: boolean = false;
-OLDCODE */
-/* NEWCODE */
+  /* OLDCODE
+    private isClaimWindowVisible: boolean = false;
+  OLDCODE */
+  /* NEWCODE */
   private isClaimWindowVisible: boolean = false;
   private isManualCallOfferVisible: boolean = false;
 
@@ -117,7 +117,7 @@ OLDCODE */
     this.isManualCallOfferVisible = visible;
     this.publishInstructionPanel();
   }
-/* NEWCODE */
+  /* NEWCODE */
   private passButtonLabel: string = "PASS";
 
   public claimTileRect?: { x: number, y: number, width: number, height: number };
@@ -1293,7 +1293,7 @@ OLDCODE */
     const itemFont = Math.round(
       Phaser.Math.Clamp(hud.height * 0.28, 15, 20),
     );
-    // Settings labels are longer, but reducing them below 15px makes Poppins
+    // Settings labels are longer, but reducing them below 15px makes Outfit
     // look soft on high-density phones. The wider Settings drawer has room
     // for this readable row size.
     const drawerRowFont = isSettingsSubmenu
@@ -2012,44 +2012,44 @@ OLDCODE */
     this.instructionPhase = phase;
     this.charlestonStage = charlestonStage;
 
-/* OLDCODE
-    if (activeSeat !== undefined) {
-      this.lastActiveSeat = activeSeat;
-    }
-
-    const effectiveActiveSeat = activeSeat !== undefined ? activeSeat : this.lastActiveSeat;
-    const effectiveCalledSeat = (calledSeat !== undefined && calledSeat !== null) ? calledSeat : null;
-
-    if (phase !== GamePhaseEnum.PASSING && phase !== GamePhaseEnum.LOBBY) {
-      const isGameplay = phase === GamePhaseEnum.PLAYING || phase === GamePhaseEnum.CLAIM;
-      if (isGameplay) {
-        if (effectiveCalledSeat) {
-          if (effectiveCalledSeat === "bottom") {
-            this.instructionMessage = "Discard a Tile";
-          } else {
-            const callerName = this.getPlayerName(effectiveCalledSeat);
-            this.instructionMessage = `${callerName} Called`;
-          }
-        } else if (isPersonalTurn) {
-          if (!canDiscard) {
-            this.instructionMessage = "Pick a tile";
-          } else {
-            this.instructionMessage = "Discard a Tile";
-          }
-        } else if (effectiveActiveSeat && effectiveActiveSeat !== "bottom") {
-          const playerName = this.getPlayerName(effectiveActiveSeat);
-          this.instructionMessage = `${playerName}’s Turn`;
-        } else {
-          this.instructionMessage = "";
+    /* OLDCODE
+        if (activeSeat !== undefined) {
+          this.lastActiveSeat = activeSeat;
         }
-      } else {
-        this.instructionMessage = "";
-      }
-      this.publishInstructionPanel();
-      return;
-    }
-OLDCODE */
-/* NEWCODE */
+    
+        const effectiveActiveSeat = activeSeat !== undefined ? activeSeat : this.lastActiveSeat;
+        const effectiveCalledSeat = (calledSeat !== undefined && calledSeat !== null) ? calledSeat : null;
+    
+        if (phase !== GamePhaseEnum.PASSING && phase !== GamePhaseEnum.LOBBY) {
+          const isGameplay = phase === GamePhaseEnum.PLAYING || phase === GamePhaseEnum.CLAIM;
+          if (isGameplay) {
+            if (effectiveCalledSeat) {
+              if (effectiveCalledSeat === "bottom") {
+                this.instructionMessage = "Discard a Tile";
+              } else {
+                const callerName = this.getPlayerName(effectiveCalledSeat);
+                this.instructionMessage = `${callerName} Called`;
+              }
+            } else if (isPersonalTurn) {
+              if (!canDiscard) {
+                this.instructionMessage = "Pick a tile";
+              } else {
+                this.instructionMessage = "Discard a Tile";
+              }
+            } else if (effectiveActiveSeat && effectiveActiveSeat !== "bottom") {
+              const playerName = this.getPlayerName(effectiveActiveSeat);
+              this.instructionMessage = `${playerName}’s Turn`;
+            } else {
+              this.instructionMessage = "";
+            }
+          } else {
+            this.instructionMessage = "";
+          }
+          this.publishInstructionPanel();
+          return;
+        }
+    OLDCODE */
+    /* NEWCODE */
     if (activeSeat !== undefined) {
       this.lastActiveSeat = activeSeat;
     }
@@ -2061,115 +2061,115 @@ OLDCODE */
     const effectiveCalledSeat = (calledSeat !== undefined && calledSeat !== null) ? calledSeat : null;
     const effectiveExposureStatus = exposureStatus !== undefined ? exposureStatus : this.lastExposureStatus;
 
-/* OLDCODE
-    if (phase !== GamePhaseEnum.PASSING && phase !== GamePhaseEnum.LOBBY) {
-      const isGameplay = phase === GamePhaseEnum.PLAYING || phase === GamePhaseEnum.CLAIM;
-      if (isGameplay) {
-        if (effectiveCalledSeat && effectiveCalledSeat !== "bottom") {
-          const callerName = this.getPlayerName(effectiveCalledSeat);
-          this.instructionMessage = `${callerName} Called`;
-        } else if (isPersonalTurn) {
-          if (effectiveExposureStatus === "building") {
-            this.instructionMessage = "Complete the exposure, then discard a tile";
-          } else if (effectiveExposureStatus === "complete") {
-            this.instructionMessage = "Discard a tile";
-          } else if (!canDiscard) {
-            this.instructionMessage = "Pick a tile";
+    /* OLDCODE
+        if (phase !== GamePhaseEnum.PASSING && phase !== GamePhaseEnum.LOBBY) {
+          const isGameplay = phase === GamePhaseEnum.PLAYING || phase === GamePhaseEnum.CLAIM;
+          if (isGameplay) {
+            if (effectiveCalledSeat && effectiveCalledSeat !== "bottom") {
+              const callerName = this.getPlayerName(effectiveCalledSeat);
+              this.instructionMessage = `${callerName} Called`;
+            } else if (isPersonalTurn) {
+              if (effectiveExposureStatus === "building") {
+                this.instructionMessage = "Complete the exposure, then discard a tile";
+              } else if (effectiveExposureStatus === "complete") {
+                this.instructionMessage = "Discard a tile";
+              } else if (!canDiscard) {
+                this.instructionMessage = "Pick a tile";
+              } else {
+                this.instructionMessage = "Discard a tile";
+              }
+            } else if (effectiveActiveSeat && effectiveActiveSeat !== "bottom") {
+              const playerName = this.getPlayerName(effectiveActiveSeat);
+              this.instructionMessage = `${playerName}’s Turn`;
+            } else {
+              this.instructionMessage = "";
+            }
           } else {
-            this.instructionMessage = "Discard a tile";
+            this.instructionMessage = "";
           }
-        } else if (effectiveActiveSeat && effectiveActiveSeat !== "bottom") {
-          const playerName = this.getPlayerName(effectiveActiveSeat);
-          this.instructionMessage = `${playerName}’s Turn`;
-        } else {
-          this.instructionMessage = "";
+          this.publishInstructionPanel();
+          return;
         }
-      } else {
-        this.instructionMessage = "";
-      }
-      this.publishInstructionPanel();
-      return;
-    }
-OLDCODE */
-/* NEWCODE */
-/* OLDCODE
-    if (phase !== GamePhaseEnum.PASSING && phase !== GamePhaseEnum.LOBBY) {
-      const isGameplay = phase === GamePhaseEnum.PLAYING || phase === GamePhaseEnum.CLAIM;
-      if (isGameplay) {
-        if (effectiveCalledSeat && effectiveCalledSeat !== "bottom") {
-          const callerName = this.getPlayerName(effectiveCalledSeat);
-          this.instructionMessage = `${callerName} Called`;
-          this.isCurrentTurnSeat = false;
-        } else if (isPersonalTurn) {
-          if (effectiveExposureStatus === "building") {
-            this.instructionMessage = "Complete the exposure, then discard a tile";
-          } else if (effectiveExposureStatus === "complete") {
-            this.instructionMessage = "Discard a tile";
-          } else if (!canDiscard) {
-            this.instructionMessage = "Pick a tile";
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+        if (phase !== GamePhaseEnum.PASSING && phase !== GamePhaseEnum.LOBBY) {
+          const isGameplay = phase === GamePhaseEnum.PLAYING || phase === GamePhaseEnum.CLAIM;
+          if (isGameplay) {
+            if (effectiveCalledSeat && effectiveCalledSeat !== "bottom") {
+              const callerName = this.getPlayerName(effectiveCalledSeat);
+              this.instructionMessage = `${callerName} Called`;
+              this.isCurrentTurnSeat = false;
+            } else if (isPersonalTurn) {
+              if (effectiveExposureStatus === "building") {
+                this.instructionMessage = "Complete the exposure, then discard a tile";
+              } else if (effectiveExposureStatus === "complete") {
+                this.instructionMessage = "Discard a tile";
+              } else if (!canDiscard) {
+                this.instructionMessage = "Pick a tile";
+              } else {
+                this.instructionMessage = "Discard a tile";
+              }
+              this.isCurrentTurnSeat = true;
+            } else if (effectiveActiveSeat && effectiveActiveSeat !== "bottom") {
+              const playerName = this.getPlayerName(effectiveActiveSeat);
+              this.instructionMessage = `${playerName}’s Turn`;
+              this.isCurrentTurnSeat = false;
+            } else {
+              this.instructionMessage = "";
+              this.isCurrentTurnSeat = false;
+            }
           } else {
-            this.instructionMessage = "Discard a tile";
+            this.instructionMessage = "";
+            this.isCurrentTurnSeat = false;
           }
-          this.isCurrentTurnSeat = true;
-        } else if (effectiveActiveSeat && effectiveActiveSeat !== "bottom") {
-          const playerName = this.getPlayerName(effectiveActiveSeat);
-          this.instructionMessage = `${playerName}’s Turn`;
-          this.isCurrentTurnSeat = false;
-        } else {
-          this.instructionMessage = "";
-          this.isCurrentTurnSeat = false;
+          this.publishInstructionPanel();
+          return;
         }
-      } else {
-        this.instructionMessage = "";
         this.isCurrentTurnSeat = false;
-      }
-      this.publishInstructionPanel();
-      return;
-    }
-    this.isCurrentTurnSeat = false;
-OLDCODE */
-/* NEWCODE */
-/* OLDCODE
-    if (phase !== GamePhaseEnum.PASSING && phase !== GamePhaseEnum.LOBBY) {
-      const isGameplay = phase === GamePhaseEnum.PLAYING || phase === GamePhaseEnum.CLAIM;
-      if (isGameplay) {
-        if (effectiveCalledSeat && effectiveCalledSeat !== "bottom") {
-          const callerName = this.getPlayerName(effectiveCalledSeat);
-          this.instructionMessage = `${callerName} Called`;
-          this.isCurrentTurnSeat = false;
-          this.lastExposureStatus = null;
-        } else if (isPersonalTurn) {
-          if (!canDiscard) {
-            this.instructionMessage = "Pick a tile";
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+        if (phase !== GamePhaseEnum.PASSING && phase !== GamePhaseEnum.LOBBY) {
+          const isGameplay = phase === GamePhaseEnum.PLAYING || phase === GamePhaseEnum.CLAIM;
+          if (isGameplay) {
+            if (effectiveCalledSeat && effectiveCalledSeat !== "bottom") {
+              const callerName = this.getPlayerName(effectiveCalledSeat);
+              this.instructionMessage = `${callerName} Called`;
+              this.isCurrentTurnSeat = false;
+              this.lastExposureStatus = null;
+            } else if (isPersonalTurn) {
+              if (!canDiscard) {
+                this.instructionMessage = "Pick a tile";
+                this.lastExposureStatus = null;
+              } else if (effectiveExposureStatus === "building") {
+                this.instructionMessage = "Complete the exposure, then discard a tile";
+              } else if (effectiveExposureStatus === "complete") {
+                this.instructionMessage = "Discard a tile";
+              } else {
+                this.instructionMessage = "Discard a tile";
+              }
+              this.isCurrentTurnSeat = true;
+            } else if (effectiveActiveSeat && effectiveActiveSeat !== "bottom") {
+              const playerName = this.getPlayerName(effectiveActiveSeat);
+              this.instructionMessage = `${playerName}’s Turn`;
+              this.isCurrentTurnSeat = false;
+              this.lastExposureStatus = null;
+            } else {
+              this.instructionMessage = "";
+              this.isCurrentTurnSeat = false;
+              this.lastExposureStatus = null;
+            }
+          } else {
+            this.instructionMessage = "";
+            this.isCurrentTurnSeat = false;
             this.lastExposureStatus = null;
-          } else if (effectiveExposureStatus === "building") {
-            this.instructionMessage = "Complete the exposure, then discard a tile";
-          } else if (effectiveExposureStatus === "complete") {
-            this.instructionMessage = "Discard a tile";
-          } else {
-            this.instructionMessage = "Discard a tile";
           }
-          this.isCurrentTurnSeat = true;
-        } else if (effectiveActiveSeat && effectiveActiveSeat !== "bottom") {
-          const playerName = this.getPlayerName(effectiveActiveSeat);
-          this.instructionMessage = `${playerName}’s Turn`;
-          this.isCurrentTurnSeat = false;
-          this.lastExposureStatus = null;
-        } else {
-          this.instructionMessage = "";
-          this.isCurrentTurnSeat = false;
-          this.lastExposureStatus = null;
+          this.publishInstructionPanel();
+          return;
         }
-      } else {
-        this.instructionMessage = "";
-        this.isCurrentTurnSeat = false;
-        this.lastExposureStatus = null;
-      }
-      this.publishInstructionPanel();
-      return;
-    }
-OLDCODE */
-/* NEWCODE */
+    OLDCODE */
+    /* NEWCODE */
     if (phase !== GamePhaseEnum.PASSING && phase !== GamePhaseEnum.LOBBY) {
       const isGameplay = phase === GamePhaseEnum.PLAYING || phase === GamePhaseEnum.CLAIM;
       if (isGameplay) {
@@ -2209,12 +2209,12 @@ OLDCODE */
       this.publishInstructionPanel();
       return;
     }
-/* NEWCODE */
+    /* NEWCODE */
     this.isCurrentTurnSeat = false;
     this.lastExposureStatus = null;
-/* NEWCODE */
-/* NEWCODE */
-/* NEWCODE */
+    /* NEWCODE */
+    /* NEWCODE */
+    /* NEWCODE */
 
     if (charlestonStage === GameCharlestoneStageEnum.SECOND_DECISION) {
       this.instructionMessage = "Would you like to \nstop the Charleston?";
@@ -2240,35 +2240,35 @@ OLDCODE */
     const layout = this.lastLayout;
     if (!layout) return;
 
-/* OLDCODE
-    if (!this.instructionMessage) {
-      this.callbacks.onInstructionPanelOverlay?.({
-        visible: false,
-        x: 0, y: 0, width: 0, height: 0, radius: 0, borderWidth: 0,
-        shadowY: 0, shadowBlur: 0, title: "", titleFontSize: 0, body: "", bodyFontSize: 0,
-        contentTop: 0, contentBottom: 0, titleGap: 0,
-        button: { label: "", enabled: false, action: "pass", x: 0, y: 0, width: 0, height: 0, radius: 0, fontSize: 0, shadowY: 0, shadowBlur: 0 }
-      });
-      return;
-    }
-OLDCODE */
-/* OLDCODE
-    if (!this.instructionMessage) {
-      this.callbacks.onInstructionPanelOverlay?.({
-        visible: false,
-        x: 0, y: 0, width: 0, height: 0, radius: 0, borderWidth: 0,
-        shadowY: 0, shadowBlur: 0, title: "", titleFontSize: 0, body: "", bodyFontSize: 0,
-        contentTop: 0, contentBottom: 0, titleGap: 0,
-        button: { label: "", enabled: false, action: "pass", x: 0, y: 0, width: 0, height: 0, radius: 0, fontSize: 0, shadowY: 0, shadowBlur: 0 },
-        isPersonalTurn: false,
-        pulse: false,
-        backgroundColor: "transparent",
-        textColor: COLOR_BLUE,
-      });
-      return;
-    }
-OLDCODE */
-/* NEWCODE */
+    /* OLDCODE
+        if (!this.instructionMessage) {
+          this.callbacks.onInstructionPanelOverlay?.({
+            visible: false,
+            x: 0, y: 0, width: 0, height: 0, radius: 0, borderWidth: 0,
+            shadowY: 0, shadowBlur: 0, title: "", titleFontSize: 0, body: "", bodyFontSize: 0,
+            contentTop: 0, contentBottom: 0, titleGap: 0,
+            button: { label: "", enabled: false, action: "pass", x: 0, y: 0, width: 0, height: 0, radius: 0, fontSize: 0, shadowY: 0, shadowBlur: 0 }
+          });
+          return;
+        }
+    OLDCODE */
+    /* OLDCODE
+        if (!this.instructionMessage) {
+          this.callbacks.onInstructionPanelOverlay?.({
+            visible: false,
+            x: 0, y: 0, width: 0, height: 0, radius: 0, borderWidth: 0,
+            shadowY: 0, shadowBlur: 0, title: "", titleFontSize: 0, body: "", bodyFontSize: 0,
+            contentTop: 0, contentBottom: 0, titleGap: 0,
+            button: { label: "", enabled: false, action: "pass", x: 0, y: 0, width: 0, height: 0, radius: 0, fontSize: 0, shadowY: 0, shadowBlur: 0 },
+            isPersonalTurn: false,
+            pulse: false,
+            backgroundColor: "transparent",
+            textColor: COLOR_BLUE,
+          });
+          return;
+        }
+    OLDCODE */
+    /* NEWCODE */
     const isGameplay = this.instructionPhase === GamePhaseEnum.PLAYING || this.instructionPhase === GamePhaseEnum.CLAIM;
     const isCallAvailable = isGameplay && this.isCallOptionAvailable();
 
@@ -2286,7 +2286,7 @@ OLDCODE */
       });
       return;
     }
-/* NEWCODE */
+    /* NEWCODE */
 
     const card = layout.instructionBar;
     const button = layout.passButton;
@@ -2380,22 +2380,22 @@ OLDCODE */
       buttonFontSize = Math.round(buttonFontSize * 0.85); // Shrink button text slightly
     }
 
-/* OLDCODE
-    let instructionMessage = this.instructionMessage;
-
-    if (!isPassing) {
-      // Remove newlines so the text flows horizontally in the tray for non-passing phases
-      instructionMessage = instructionMessage.replace(/\n/g, " ");
-    }
-OLDCODE */
-/* NEWCODE */
+    /* OLDCODE
+        let instructionMessage = this.instructionMessage;
+    
+        if (!isPassing) {
+          // Remove newlines so the text flows horizontally in the tray for non-passing phases
+          instructionMessage = instructionMessage.replace(/\n/g, " ");
+        }
+    OLDCODE */
+    /* NEWCODE */
     let instructionMessage = isCallAvailable ? "You must call or skip" : this.instructionMessage;
 
     if (!isPassing) {
       // Remove newlines so the text flows horizontally in the tray for non-passing phases
       instructionMessage = instructionMessage.replace(/\n/g, " ");
     }
-/* NEWCODE */
+    /* NEWCODE */
 
     const [titleSegment, ...bodySegments] = instructionMessage.split("|");
     const title = titleSegment;
@@ -2464,7 +2464,7 @@ OLDCODE */
 
     if (this.instructionPhase === GamePhaseEnum.PLAYING || this.instructionPhase === GamePhaseEnum.CLAIM) {
       const maxTitleWidthPx = cardWidth - (borderWidth * 2) - 16;
-      // Poppins 700 is approx 0.55em per character on average.
+      // Outfit 700 is approx 0.55em per character on average.
       const maxTitleLineLength = Math.max(...titleLines.map((l) => l.length), 0);
       const approxTitleWidth = maxTitleLineLength * titleFontSize * 0.55;
       if (approxTitleWidth > maxTitleWidthPx && maxTitleWidthPx > 0) {
@@ -2538,32 +2538,56 @@ OLDCODE */
       };
     }
 
-/* OLDCODE
-    this.callbacks.onInstructionPanelOverlay?.({
-      visible: true,
-      x: Math.round(cardX),
-      y: Math.round(cardY),
-      width: Math.round(cardWidth),
-      height: Math.round(cardHeight),
-      radius,
-      borderWidth,
-      shadowY: Math.max(6, Math.round(cardHeight * 0.045)),
-      shadowBlur: Math.max(12, Math.round(cardHeight * 0.10)),
-      title: title ?? "",
-      titleFontSize,
-      body,
-      bodyFontSize: bodyFitted,
-      contentTop,
-      contentBottom,
-      titleGap,
-      button: buttonConfig,
-      secondaryButton: secondaryButtonConfig,
-    });
-OLDCODE */
-/* NEWCODE */
-/* OLDCODE
+    /* OLDCODE
+        this.callbacks.onInstructionPanelOverlay?.({
+          visible: true,
+          x: Math.round(cardX),
+          y: Math.round(cardY),
+          width: Math.round(cardWidth),
+          height: Math.round(cardHeight),
+          radius,
+          borderWidth,
+          shadowY: Math.max(6, Math.round(cardHeight * 0.045)),
+          shadowBlur: Math.max(12, Math.round(cardHeight * 0.10)),
+          title: title ?? "",
+          titleFontSize,
+          body,
+          bodyFontSize: bodyFitted,
+          contentTop,
+          contentBottom,
+          titleGap,
+          button: buttonConfig,
+          secondaryButton: secondaryButtonConfig,
+        });
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+        const isLobby = this.instructionPhase === GamePhaseEnum.LOBBY;
+        const isGameplay = this.instructionPhase === GamePhaseEnum.PLAYING || this.instructionPhase === GamePhaseEnum.CLAIM;
+    
+        let backgroundColor: string;
+        let textColor: string;
+        let pulse: boolean = false;
+    
+        if (isPassing || isLobby) {
+          backgroundColor = "#f4f2ec";
+          textColor = COLOR_BLUE;
+          pulse = false;
+        } else if (isGameplay) {
+          const isCallAvailable = this.isCallOptionAvailable();
+          if (this.isCurrentTurnSeat || isCallAvailable) {
+            backgroundColor = COLOR_AVOCADO;
+            textColor = COLOR_BLUE;
+            pulse = true;
+          } else {
+            backgroundColor = COLOR_BLUE;
+            textColor = COLOR_AVOCADO;
+            pulse = false;
+          }
+        } else {
+    OLDCODE */
+    /* NEWCODE */
     const isLobby = this.instructionPhase === GamePhaseEnum.LOBBY;
-    const isGameplay = this.instructionPhase === GamePhaseEnum.PLAYING || this.instructionPhase === GamePhaseEnum.CLAIM;
 
     let backgroundColor: string;
     let textColor: string;
@@ -2574,7 +2598,6 @@ OLDCODE */
       textColor = COLOR_BLUE;
       pulse = false;
     } else if (isGameplay) {
-      const isCallAvailable = this.isCallOptionAvailable();
       if (this.isCurrentTurnSeat || isCallAvailable) {
         backgroundColor = COLOR_AVOCADO;
         textColor = COLOR_BLUE;
@@ -2585,30 +2608,7 @@ OLDCODE */
         pulse = false;
       }
     } else {
-OLDCODE */
-/* NEWCODE */
-    const isLobby = this.instructionPhase === GamePhaseEnum.LOBBY;
-
-    let backgroundColor: string;
-    let textColor: string;
-    let pulse: boolean = false;
-
-    if (isPassing || isLobby) {
-      backgroundColor = "#f4f2ec";
-      textColor = COLOR_BLUE;
-      pulse = false;
-    } else if (isGameplay) {
-      if (this.isCurrentTurnSeat || isCallAvailable) {
-        backgroundColor = COLOR_AVOCADO;
-        textColor = COLOR_BLUE;
-        pulse = true;
-      } else {
-        backgroundColor = COLOR_BLUE;
-        textColor = COLOR_AVOCADO;
-        pulse = false;
-      }
-    } else {
-/* NEWCODE */
+      /* NEWCODE */
       backgroundColor = "transparent";
       textColor = COLOR_BLUE;
       pulse = false;
@@ -2638,26 +2638,26 @@ OLDCODE */
       backgroundColor,
       textColor,
     });
-/* NEWCODE */
+    /* NEWCODE */
   }
 
   private claimTileDataUrl?: string;
 
-/* OLDCODE
-  updateClaimWindow(show: boolean, dataUrl?: string): void {
-    this.isClaimWindowVisible = show;
-    this.claimTileDataUrl = dataUrl;
-    this.publishClaimPanel();
-  }
-OLDCODE */
-/* NEWCODE */
+  /* OLDCODE
+    updateClaimWindow(show: boolean, dataUrl?: string): void {
+      this.isClaimWindowVisible = show;
+      this.claimTileDataUrl = dataUrl;
+      this.publishClaimPanel();
+    }
+  OLDCODE */
+  /* NEWCODE */
   updateClaimWindow(show: boolean, dataUrl?: string): void {
     this.isClaimWindowVisible = show;
     this.claimTileDataUrl = dataUrl;
     this.publishClaimPanel();
     this.publishInstructionPanel();
   }
-/* NEWCODE */
+  /* NEWCODE */
 
   private publishClaimPanel(): void {
     const layout = this.lastLayout;
@@ -2845,11 +2845,11 @@ OLDCODE */
       .setPosition(Math.round(layout.topLabel.x), Math.round(layout.topLabel.y))
 
       // 3. Render at the target size. DO NOT USE .setScale()
-      .setFontFamily('"Poppins", sans-serif')
+      .setFontFamily('"Outfit", sans-serif')
       .setFontSize(`${playerFont}px`)
       .setScale(1)
 
-      // 4. Boost the weight. Poppins needs a thick weight at 11px-15px to avoid looking faded
+      // 4. Boost the weight. Outfit needs a thick weight at 11px-15px to avoid looking faded
       .setFontStyle("700")
       .setColor(topColor)
 

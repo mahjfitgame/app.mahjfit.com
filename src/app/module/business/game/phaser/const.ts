@@ -44,7 +44,7 @@ export const COLOR_RED_NUM = 0xF04846;
 export const COLOR_GREEN = "#11B364";
 export const COLOR_GREEN_NUM = 0x11B364;
 
-export const FONT_FAMILY = "Poppins, Arial";
+export const FONT_FAMILY = "Outfit, Arial";
 
 export const ANIMATION_SPEED = 900;
 

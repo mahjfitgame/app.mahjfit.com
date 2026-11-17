@@ -1774,8 +1774,8 @@ export class PhaserScene extends Phaser.Scene {
     if (needs1xAtlas) {
       this.load.atlas(
         TILE_ATLAS_1X_KEY,
-        "assets/game/tiles/1x/tiles_1x.png",//"assets/game/tiles/1xnew/tiles_1x.png",
-        "assets/game/tiles/1x/tiles_1x.json",//"assets/game/tiles/1xnew/tiles_1x.json",
+        "assets/game/tiles/84x115/tiles_84x115.png", //"assets/game/tiles/1x/tiles_1x.png", //"assets/game/tiles/1xnew/tiles_1x.png",
+        "assets/game/tiles/84x115/tiles_84x115.json", //"assets/game/tiles/1x/tiles_1x.json",//"assets/game/tiles/1xnew/tiles_1x.json",
       );
     }
 
@@ -2600,8 +2600,10 @@ export class PhaserScene extends Phaser.Scene {
     if (atlas.atlasKey === TILE_ATLAS_1X_KEY) {
       this.load.atlas(
         TILE_ATLAS_1X_KEY,
-        "assets/game/tiles/1xnew/tiles_1x.png",
-        "assets/game/tiles/1xnew/tiles_1x.json",
+        //"assets/game/tiles/1xnew/tiles_1x.png",
+        //"assets/game/tiles/1xnew/tiles_1x.json",
+        "assets/game/tiles/84x115/tiles_84x115.png",
+        "assets/game/tiles/84x115/tiles_84x115.json",
       );
     }
 
@@ -2858,7 +2860,7 @@ export class PhaserScene extends Phaser.Scene {
           this.dragThresholdPx,
         )
       ) return;
-    /* NEWCODE */
+      /* NEWCODE */
 
       /* OLDCODE
       if (!runtime.isDragging) {
@@ -3040,7 +3042,7 @@ export class PhaserScene extends Phaser.Scene {
       // Restore canvas sprite visibility when drag ends
       runtime.image.setAlpha(1);
       this.tileInteractionManager.handleDrop(runtime, pointer, () => {
-    /* NEWCODE */
+        /* NEWCODE */
         const tileId = runtime.vm.tile_id ?? (runtime.vm as any).id;
         try {
           runtime.image.setDepth(30);
@@ -5153,7 +5155,7 @@ export class PhaserScene extends Phaser.Scene {
       }
       return;
     }
-  /* NEWCODE */
+    /* NEWCODE */
 
     for (const seat of ["top", "left", "right"] as const) {
       const tileList = hands[seat] || [];
@@ -6134,7 +6136,7 @@ export class PhaserScene extends Phaser.Scene {
     const tiles = this.calledOpponentExposureTiles[seat];
     let activeIndex = 0;
 
-    const angle = seat === "left" || seat === "right" ? 90 : 0;
+    const angle = seat === "left" ? -90 : seat === "right" ? 90 : 0;
 
     tiles.forEach((image) => {
       if (!image.active) return;
@@ -7416,9 +7418,9 @@ export class PhaserScene extends Phaser.Scene {
           if (seat === "top") {
             image.setAngle(0);
           } else if (seat === "left") {
-            image.setAngle(90);
-          } else if (seat === "right") {
             image.setAngle(-90);
+          } else if (seat === "right") {
+            image.setAngle(90);
           }
           image.setDisplaySize(tileSize.width, tileSize.height);
           this.calledOpponentExposureTiles[seat].push(image);
@@ -7465,7 +7467,7 @@ export class PhaserScene extends Phaser.Scene {
     this.playSfx("wall-game");
     this.expireTileCallWindow();
     this.closeJokerSwapWindow();
-  /* NEWCODE */
+    /* NEWCODE */
 
     const seatPositions: Array<"top" | "left" | "right"> = ["top", "left", "right"];
     for (const seat of seatPositions) {
@@ -7566,7 +7568,7 @@ export class PhaserScene extends Phaser.Scene {
       options: targets.map((seat) => {
         const rect = this.exposureRectForSeat(seat);
         const arrow = seat === "top"
-          ? { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }
+          ? { x: rect.x + rect.width / 2, y: rect.y + rect.height + 24 }
           : seat === "left"
             ? { x: rect.x + rect.width + 24, y: rect.y + rect.height / 2 }
             : { x: rect.x - 24, y: rect.y + rect.height / 2 };

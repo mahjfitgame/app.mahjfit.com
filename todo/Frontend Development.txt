@@ -9,7 +9,7 @@ Current:
 
 
 ========== PENDING POINTS ===========
-1] 
+DONE - 1] 
 For consistency, all the exposed tiles on the racks should be the same size.
 2]
 All racks should be able to show 14 tiles.
