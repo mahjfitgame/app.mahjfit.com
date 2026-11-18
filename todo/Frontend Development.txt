@@ -11,9 +11,9 @@ Current:
 ========== PENDING POINTS ===========
 DONE - 1] 
 For consistency, all the exposed tiles on the racks should be the same size.
-2]
+DONE - 2]
 All racks should be able to show 14 tiles.
-3]
+DONE - 3]
 Player3 tiles are upside-down on their rack.
 4]
 The in-play note - currently white text on black bubble - needs to follow design guide colors/fonts
@@ -38,7 +38,7 @@ If you call a dead hand on another player, there should be follow up messaging:
 Direction Box: Please follow box shape and font from design guide. The box can be smaller
 
 8]
-Charleston	Resize the direction box so tiles do not cover the PASS button
+Charleston Resize the direction box so tiles do not cover the PASS button
 
 9]
 Mahjong Banner Design should be consistent. Where can we find alternative Celebration graphics?
@@ -111,6 +111,19 @@ So whenever the tile is discarad, it must be move to discard area first and then
 ASK TO CLIENT]
 - during Charleston, the tiles I am getting passed should come into my rack at the same time the other tiles are moving to other players. Now they are coming in after the other tiles pass.
 
+
++++++++++++++++++++++++++
+IF MOBILE DEVIE TILE STILL NOT SHARPEN]
+Corner Indexing: 
+Place a large, bold number (1–9) and a single clear suit letter (B, D, C) in the top-left corner (identical to playing cards).
+Thick Stroke Weights: 
+Double the line thickness of the bamboo sticks and characters.
+High-Contrast Solid Fills: 
+Use solid, high-contrast colors instead of gradients or fine outline borders.
+Export Resolution: 
+Export this mobile asset atlas at 84×115px (which provides full 3x Retina density for a 33x45 display size).
+
+
 ========== PRMP ===========
 #]
 I think this is not the proper solution, 
@@ -123,6 +136,94 @@ But if there is exposure then make the api call do the action as per the API res
 
 
 ========== REPLY ==========
+
+FOR Carolyn]
+
+I need modification in 84×115 tile atlas. 
+
+As we have stopped working on the 26×37 tile atlas, we only need to make two changes to the 84×115 tile atlas:
+- Place a large, bold number (1–9) and a single clear suit letter (B, D, C) in the top-left corner (identical to playing cards).
+- Remove the blue border around each tile.
+
+Thank you!
+
+++++++++++++++++
+FOR CLIENT]
+You able to enlarge the tiles or at least the numbers on the tiles using the new atlas files?
+REPLY]
+Yes, I will able to enlarfe the tiles but if I enlarge the numbers it not gives the accuracy.
+Enlarge the number from the actual tile image get more accuracy and it small task and complete with in an hour. 
+Carolyn have actual tiles images and symbol size, so she need to just enlarge the numbers in the tile image.
+As we stoped to create the 26×37 tile atlas, just need to enlarge the number in the 84×115.
+So here we need to do 2 main thing with the 84×115 tile atlas.
+1]
+Enlarge the number in the tile.
+2]
+Remove the blue border around the tile.
+
+I am trying with the 84×115 for portrait mobile device with the multiple device scale.
+
+
+++++++++++++++++++++++
+Today, I played multiple games and test the features of Wall Game, Mahjong, Joker Exchange. 
+I also tried the new tile atlas given by the Carolyn, I am adjusting the mobile layout as per that. Once I done, will start work on Dead hand integration and other points. 
+
+
+I will keep you updated on the progress.
+Thank you!
+
+++++++++++++++++++++++
+
+I'm currently working on the 26×37 version and wanted to clarify something. Is that the actual display size of the tiles on mobile, or just the resolution that will be scaled up (because I know mobile touch targets are like 44x44)?
+I'm asking because 26×37 is quite small for legibility (and touch targets).
+REPLY]
+Do not create 26×37 tile size first we tried with 84×115px tile atlas and try to align with mobile portrait.
+Just remember,
+Simplifying and bolding the tile symbols/characters so they remain instantly recognizable even when displayed at small physical sizes on a phone screen.
+Regarding legibility at small size:
+
+Because it will appear at 
+26 px wide to the player, please use bold, clean lines, high contrast, and simplified character strokes (avoid tiny details or ultra-thin lines).
+Touch targets: You don't need to worry about the 44×44 touch target in the graphic asset—in code, the hit area is extended vertically so touches register comfortably.
+
+++++++++
+I will start below points from Wednesday, before that I will list out the points and cross check the completed features and functionlity. 
+4]
+Dead hand integration
+It's working but we found its not working properly
+There are 2 types of dead hand process
+- System declare the dead hand when single human player
+- User declare the dead hand when multiple human player
+Estimated time: 2-3 days
+
+5]
+Hand suggestion when single human player with boat
+Develop Hint/Help feature
+Hand suggestion
+show/highlight the two best hands for player tiles when only play with bots.
+
+Estimated time: 2-3 days
+
+
+14]
+DB entry for each game play action
+We will do it as require because this is not so important part
+This requires 2-3 hours of work when we decide to log the specific part of game.
+We have already done it for 50% of game play remain require to analyse the whole and decide.
+This is developer side job, and might Take 2-3 days when we will go for it.
+In future, if we update game with certain condition we might have to add logging it means this task is side by side.
+
+
+Once, I received the small mobile device tiles I will start the mobile related upgradtaion.
+
+
+Raj also said that for few days there might be one developer and one designer will work side by side to speed up.
+Raj will provide more details.
+
+Thank you!
+
+
+++++++++
 Calliing this tile should be Mahjong: 113579 1111(diff suit) 1111 (diff suit)
 PFA: Image 2026-11-11 at 11.29.12 AM
 REPLY]

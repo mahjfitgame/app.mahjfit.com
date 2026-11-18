@@ -68,7 +68,13 @@ export const GAME_TABLE_CONFIG: GameTableConfig = {
         white: "#ffffff",
     },
     rack: {
+        /* OLDCODE
         tileAspect: 1.43,
+        OLDCODE */
+        /* NEWCODE */
+        // Exact aspect ratio for 84x115 tiles (115 / 84 = 1.369)
+        tileAspect: 115 / 84,
+        /* NEWCODE */
         maxTileWidthDesktop: 76,
         maxTileWidthTablet: 58,
         maxTileWidthMobile: 34,

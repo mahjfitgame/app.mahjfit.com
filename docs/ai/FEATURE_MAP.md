@@ -56,7 +56,7 @@ This document provides a comprehensive inventory of all major features implement
   - `src/app/module/business/game/phaser/scenes/scene.ts` (`PhaserScene.create`, `preload`)
 - **Key Symbols**:
   - `PhaserScene.tableBgImage`: Table wood surface.
-  - `GameService.selectTileAtlas`: Resolves 1x or 2x atlas based on display width.
+  - `GameService.selectTileAtlas`: Resolves 1x (84x115) atlas for mobile devices (portrait & landscape) and 2x (168x230) atlas for desktop & tablet.
   - `GameService.assetBaseName`: Maps tile category, type, and rank to texture frame name (e.g. `bam_1`, `dragon_green`, `flower_3`).
 - **State Dependencies**: `allTiles` catalogue, `rackTiles`.
 - **Existing Behavior to Preserve**:

@@ -11,6 +11,9 @@ Estimated time: 2-3 days
 5]
 Hand suggestion when single human player with boat
 Develop Hint/Help feature
+Hand suggestion
+show/highlight the two best hands for player tiles when only play with bots.
+
 Estimated time: 2-3 days
 
 
@@ -33,7 +36,73 @@ Thank you!
 
 
 
+====================== TILE ATLAS ======================
+### 1. The Flawed Premise: Moving the Rack to HTML
 
+**Verdict: Do not move the rack to HTML. It is an architectural trap.**
+
+While an HTML `<img>` element would render with native browser scaling, putting the rack in HTML while the table remains in Phaser creates a fragile, bifurcated architecture:
+
+1. **State & Animation Fracture:**
+   Mahjong tiles do not stay in the rack. They are dealt from the wall, dragged to the felt, dropped into exposure trays, exchanged for Jokers on opponent racks, and passed across the table in Charleston.
+   - If the rack is HTML and the table is WebGL canvas, every drag, discard, pass, and exposure requires a handoff between an HTML DOM element and a Phaser sprite.
+   - You have to destroy/hide a DOM node, spawn a canvas sprite at the exact subpixel screen coordinate, match tween easing curves, and handle race conditions when server WebSocket messages arrive mid-animation.
+2. **Performance Degradation:**
+   14 individual DOM nodes receiving high-frequency touch-drag events trigger browser layout reflows and style recalculations. A single WebGL draw call (sprite batch) inside Phaser is orders of magnitude faster, smoother, and lighter on mobile battery.
+3. **Event & Coordinate Drift:**
+   Phaser's InputPlugin, camera transforms, and game layout already manage hit testing, drag thresholds, and safe area insets. Creating a parallel touch/drag system in Angular/HTML duplicates input management and inevitably causes hit-box misalignment across different iOS viewport heights.
+
+---
+
+### 2. The Technical Truth: Canvas is NOT Blurrier Than HTML
+
+The assumption that "Canvas is inherently blurry and HTML is sharp" is technically false.
+
+- Both HTML and WebGL ultimately draw onto the exact same GPU framebuffer before being composited by iOS Safari.
+- WebGL only looks blurry when:
+  1. The canvas buffer resolution (`canvas.width`, `canvas.height`) is lower than the hardware screen pixels (`CSS pixels × devicePixelRatio`).
+  2. The texture downsampling filter lacks trilinear mipmaps (`LINEAR_MIPMAP_LINEAR`).
+  3. Post-processing shaders (like `addShadow`) apply offscreen blur to tiny sprites.
+
+With the changes we applied (canvas DPR buffer scaling, trilinear mipmaps, and disabling the shadow filter on small tiles), **Phaser renders at the exact same physical pixel sharpness as native HTML**.
+
+---
+
+### 3. The Real Root Cause: Physics & Graphic Asset Design
+
+If the canvas is now rendering at high DPR and the tiles still feel hard to read, the problem is **not technical rendering—it is graphic design and human eye physics.**
+
+1. **Physical Scale (The 5mm Limit):**
+   An iPhone screen in portrait is ~70mm wide physically. Squeezing 14 tiles across 70mm means each tile is physically **~5.0 to 5.5 millimeters wide**. 
+   - No amount of resolution (even 8K) changes the physical reality: a 5mm tile viewed at arm's length (30–40 cm) strains normal human visual acuity.
+2. **Desktop Assets Squeezed Into Micro-Sizes:**
+   The Mahjong tile art you are currently using was originally designed for desktop/tablet screens (60–80px wide). 
+   - Desktop tiles have multi-line Chinese characters, thin bamboo stalks, small dot circles, and delicate serif numbers.
+   - When shrunk to 5mm on a phone, those fine lines physically have only 1 to 2 screen pixels of thickness. They look muddy not because of blur, but because **the stroke weight is too thin for micro-display**.
+
+---
+
+### 4. The Robust, Industry-Standard Solution
+
+To achieve optimal clarity, stability, and UX, implement this four-part strategy:
+
+#### A. Keep the Rack in Phaser (Unified Architecture)
+Keep the entire game board—table, wall, discards, exposures, and rack—inside Phaser WebGL. Do not split state between DOM and Canvas.
+
+#### B. Commission a "Mobile-Optimized" Tile Face from Your Designer
+Tell your designer to stop shrinking the desktop asset and instead design a **Mobile Face Variant**:
+- **Corner Indexing:** Place a large, bold number (1–9) and a single clear suit letter (B, D, C) in the top-left corner (identical to playing cards). Players read the corner index in 0.1 seconds rather than deciphering complex Chinese characters.
+- **Thick Stroke Weights:** Double the line thickness of the bamboo sticks and characters.
+- **High-Contrast Solid Fills:** Use solid, high-contrast colors instead of gradients or fine outline borders.
+- **Export Resolution:** Export this mobile asset atlas at **$84 \times 115\text{px}$** (which provides full 3x Retina density for a 33x45 display size).
+
+#### C. Touch-Magnification (Inspection Zoom)
+When a user touches or begins dragging a tile, scale that single active tile up by **$1.4\times$ to $1.6\times$** directly under their finger (like the iOS keyboard letter popover). This gives instant readability during interaction without permanently eating screen real estate.
+
+#### D. Product Recommendation: Landscape Orientation
+Look at major commercial mobile Mahjong apps (Mahjong Soul, Riichi City, Kemono Mahjong, Sega MJ): **all of them enforce Landscape orientation on mobile**. 
+- In landscape ($852\text{px}$ wide), each tile naturally gets 55–60px of width (~12mm physical size).
+- If your product allows it, promoting landscape for active gameplay eliminates the 14-tile squeeze entirely. If portrait is a strict business requirement, **Step B (Mobile Asset Face)** and **Step C (Touch Magnification)** are mandatory.
 
 COMPLETED
 ========================================================

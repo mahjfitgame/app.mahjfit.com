@@ -1240,12 +1240,23 @@ export class PhaserComponent implements AfterViewInit {
           autoCenter: Phaser.Scale.CENTER_BOTH,
         },
 
+        /* OLDCODE
         render: {
           antialias: true,
           antialiasGL: true,
           roundPixels: true,
           pixelArt: false,
         },
+        OLDCODE */
+        /* NEWCODE */
+        render: {
+          antialias: true,
+          antialiasGL: true,
+          roundPixels: true,
+          pixelArt: false,
+          mipmapFilter: "LINEAR_MIPMAP_LINEAR",
+        },
+        /* NEWCODE */
 
         input: {
           activePointers: 4,
@@ -1405,9 +1416,40 @@ export class PhaserComponent implements AfterViewInit {
     const safeArea = this.readSafeAreaInsets();
     // Keep DOM header assets aligned with Phaser's resolved iOS fallback inset.
     host.style.setProperty("--game-safe-top", `${safeArea.top}px`);
+
+    /* OLDCODE
     this.phaser.scale.resize(width, height);
+    const canvas = this.phaser.canvas;
+    if (canvas) {
+      canvas.style.width = "100%";
+      canvas.style.height = "100%";
+    }
     this.phaser.events.emit("table:safe-area", safeArea);
     this.phaser.events.emit("table:resize", width, height);
+    OLDCODE */
+    /* OLDCODE
+    // Use device pixel ratio (capped at 2 for optimal mobile performance) to render native Retina pixels
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const bufferWidth = Math.round(width * dpr);
+    const bufferHeight = Math.round(height * dpr);
+    OLDCODE */
+    /* NEWCODE */
+    // Allow DPR up to 3 to natively match 3x Super Retina displays (iPhone 12/13/14/15/16 Pro)
+    // with zero compositor scaling blur
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const bufferWidth = Math.round(width * dpr);
+    const bufferHeight = Math.round(height * dpr);
+    /* NEWCODE */
+
+    this.phaser.scale.resize(bufferWidth, bufferHeight);
+    const canvas = this.phaser.canvas;
+    if (canvas) {
+      canvas.style.width = "100%";
+      canvas.style.height = "100%";
+    }
+    this.phaser.events.emit("table:safe-area", safeArea);
+    this.phaser.events.emit("table:resize", width, height, dpr);
+    /* NEWCODE */
   }
 
   private clearSafeAreaRefreshTimer(): void {

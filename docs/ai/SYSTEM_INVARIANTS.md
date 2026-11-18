@@ -134,9 +134,8 @@ This document defines the verified and inferred system invariants for the Mahjfi
 
 ### INV-010: Tile Texture Atlas Selection and Aspect Ratio
 - **Rule**: Tiles must preserve the constant aspect ratio of `1.43` (`GAME_TABLE_CONFIG.rack.tileAspect`). Texture atlas loading uses packed spritesheets (`public/assets/game/tiles/`).
-- **Atlas Selection Reality & Inactive Dynamic Branch**:
-  - While both 1x (`TILE_ATLAS_1X_KEY` = `tiles_1x`) and 2x (`TILE_ATLAS_2X_KEY` = `tiles_2x`) assets exist on disk in `public/assets/game/tiles/`, `GameService.selectTileAtlas` unconditionally returns `{ atlasKey: TILE_ATLAS_2X_KEY, suffix: "@2x" }` (line 182).
-  - The dynamic resolution branch (selecting 1x for mobile portrait or low-DPI displays) is commented out in code. The application currently operates exclusively against the 2x atlas.
+- **Atlas Selection Reality**:
+  - `GameService.selectTileAtlas` dynamically resolves the 1x atlas (`TILE_ATLAS_1X_KEY` = `84x115/tiles_84x115.*`) for mobile devices (both mobile portrait and mobile landscape) to achieve 1:1 pixel rendering without downsampling blur, and the 2x atlas (`TILE_ATLAS_2X_KEY` = `2xnew/tiles_2x.*`) for tablet and desktop viewports.
 - **Why It Matters**: Prevents distorted or stretched tile faces; eliminates blurriness or downsampling aliasing on Retina displays.
 - **Relevant Sources**:
   - `src/app/module/business/game/const.ts` (`TILE_ATLAS_1X_KEY`, `TILE_ATLAS_2X_KEY`)

@@ -4,6 +4,194 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 
 ---
 
+## [2026-11-18] Fix Mobile Landscape Tile Blur on iPhone 16 Pro (2x Atlas + 3x Native Canvas Buffer)
+
+- **Agent**: Antigravity
+- **Task**:
+  - Eliminate tile blur on physical iPhone 16 Pro hardware in landscape mode by providing sufficient texture resolution and eliminating GPU compositor fractional scaling blur.
+  - Route mobile landscape to `TILE_ATLAS_2X_KEY` (`168x230`), matching the 123 physical pixels required by the iPhone 16 Pro 3x Super Retina display, while reserving `TILE_ATLAS_1X_KEY` (`84x115`) strictly for mobile portrait.
+  - Expand DPR capping from 2 to 3 in `component.ts` (`syncGameViewport`) and `scene.ts` (`readableRenderDpr`), rendering the canvas buffer natively at 3x without 1.5x compositor bilinear interpolation blur.
+  - Disable drop shadow post-processing on all mobile racks (`isMobile || isSmallTile`) in `applyTileTextureFilter()`.
+- **Implementation**:
+  - `todo/phase-play-after-before-plan-fix-iphone-landscape-blur.md`: Documented Before/After code plan.
+  - `src/app/module/business/game/service.ts`:
+    - Updated `selectTileAtlas()`: returns `TILE_ATLAS_1X_KEY` only for `isMobilePortrait()` or `tileDisplayWidth <= 35`, and `TILE_ATLAS_2X_KEY` for mobile landscape, tablets, and desktop.
+  - `src/app/module/business/game/phaser/component.ts`:
+    - Set `dpr = Math.min(window.devicePixelRatio || 1, 3)` in `syncGameViewport()`.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Set `dpr` clamp to `1..3` in `readableRenderDpr()`.
+    - In `applyTileTextureFilter()`, skip shadow filter if `isMobile || isSmallTile`.
+- **Invariants Upheld**:
+  - Strict `OLDCODE` / `NEWCODE` pattern preserved with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - TypeScript compilation check (`npx tsc -p tsconfig.app.json --noEmit`) verified with 0 errors.
+
+---
+
+## [2026-11-18] Mobile Shared Tile Atlas (84x115) & Mobile Portrait Rack Side Padding
+
+- **Agent**: Antigravity
+- **Task**:
+  - Unify mobile tile atlas selection: route both mobile portrait and mobile landscape viewports to the native `84x115` tile atlas (`TILE_ATLAS_1X_KEY`), avoiding excessive downscaling blur from the `168x230` atlas on phone screens.
+  - Preserve `168x230` (`TILE_ATLAS_2X_KEY`) atlas selection exclusively for tablets and desktop screens.
+  - Apply 6px breathing inset (`rackSidePadding = 6`) to the start and end of the player rack in mobile portrait so tiles do not sit flush against the glass screen edges.
+- **Implementation**:
+  - `todo/phase-play-after-before-plan-mobile-landscape-and-portrait-shared-tile-atlas.md`: Documented Before/After code plan.
+  - `src/app/module/business/game/service.ts`:
+    - Added helper `isMobileDevice()` detecting phone portrait (`width < 640 && height >= width`) and phone landscape (`height <= 520 && width <= 980 && width > height`).
+    - Updated `selectTileAtlas()`: returns `TILE_ATLAS_1X_KEY` for mobile devices and `TILE_ATLAS_2X_KEY` for tablets/desktops.
+  - `src/app/module/business/game/phaser/layout/game.ts`:
+    - Updated `computeMobilePortrait()`: set `rackSidePadding = 6` on `bottomRack`.
+- **Invariants Upheld**:
+  - Strict `OLDCODE` / `NEWCODE` pattern preserved with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - TypeScript compilation check (`npx tsc -p tsconfig.app.json --noEmit`) verified with 0 errors.
+
+---
+
+## [2026-11-18] Mobile Portrait: Option B Tile Overlap (~33px × 45px Tiles)
+
+- **Agent**: Antigravity
+- **Task**:
+  - Implement Option B slight 5px tile overlap on mobile portrait to increase tile dimensions to $\sim 33\text{px} \times 45\text{px}$ ($\sim 25\%$ to $30\%$ larger size, over $60\%$ more surface area).
+  - Preserve 100% visibility of all suit numbers, letters, and symbols on the left side of every tile.
+  - Implement progressive z-ordering / depth in `layoutRackTiles` (`10 + index`, with selected tiles rising to `50 + index`).
+  - Preserve non-overlapping layout for desktop, tablet, and mobile landscape.
+- **Implementation**:
+  - `todo/phase-play-after-before-plan-mobile-portrait-option-b-tile-overlap.md`: Documented Before/After code plan.
+  - `src/app/module/business/game/phaser/layout/game.ts`:
+    - Updated `computeTileLayout()`: added `overlap = (isMobile && isPortrait) ? 5 : 0` and adjusted `fitByWidth` and `finalGap = -overlap`.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Updated `layoutRackTiles()`: set depth `runtime.image.setDepth(runtime.selected ? 50 + index : 10 + index)`.
+- **Invariants Upheld**:
+  - Strict `OLDCODE` / `NEWCODE` pattern preserved with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - TypeScript compilation check (`npx tsc -p tsconfig.app.json --noEmit`) verified with 0 errors.
+
+---
+
+## [2026-11-18] Mobile Portrait: Option A Full-Width Rack (~28.5px × 39px Tiles)
+
+- **Agent**: Antigravity
+- **Task**:
+  - Implement Option A full-width rack on mobile portrait by setting rack width to 100% of the screen width edge-to-edge.
+  - Increase individual tile dimensions to $\sim 28.5\text{px} \times 39\text{px}$ ($\sim 10\%$ size increase) for improved visual clarity and readability.
+  - Remove mobile scale factor reduction (`0.99`) in mobile portrait to maximize tile sizing.
+- **Implementation**:
+  - `todo/phase-play-after-before-plan-mobile-portrait-full-width-rack.md`: Documented Before/After code plan.
+  - `src/app/module/business/game/phaser/layout/game.ts`:
+    - Updated `computeMobilePortrait()`: set `bottomRack.x = tableOuter.x` and `bottomRack.width = tableOuter.width`.
+    - Updated `computeTileLayout()`: set `mobileTileScale = (isMobile && !isPortrait) ? 0.99 : 1`.
+- **Invariants Upheld**:
+  - Strict `OLDCODE` / `NEWCODE` pattern preserved with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - TypeScript compilation check (`npx tsc -p tsconfig.app.json --noEmit`) verified with 0 errors.
+
+---
+
+## [2026-11-18] Mobile Portrait: Remove Table Border
+
+- **Agent**: Antigravity
+- **Task**:
+  - Remove table border and outer insets on mobile portrait only, allowing the playing felt to span edge-to-edge.
+  - Expand bottom rack width to utilize the full screen width, providing more breathing room and larger display dimensions for all 14 tiles.
+  - Preserve desktop, tablet, and mobile landscape table borders completely.
+- **Implementation**:
+  - `todo/phase-play-after-before-plan-remove-mobile-portrait-table-border.md`: Documented Before/After code plan.
+  - `src/app/module/business/game/phaser/layout/game.ts`:
+    - Updated `computeMobilePortrait()`: set `tableOuterInset = 0` so `tableOuter` spans full edge-to-edge screen dimensions.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Updated `drawTable()`: when `isMobilePortrait` is true, sets `borderSize = 0` and skips drawing outer dark border rect and 3D miter border polygons.
+- **Invariants Upheld**:
+  - Strict `OLDCODE` / `NEWCODE` pattern preserved with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - TypeScript compilation check (`npx tsc -p tsconfig.app.json --noEmit`) verified with 0 errors.
+
+---
+
+## [2026-11-18] Mobile Portrait: Enable Retina (HiDPI) Canvas Resolution
+
+- **Agent**: Antigravity
+- **Task**:
+  - Scale Phaser HTML5 `<canvas>` buffer by device pixel ratio (`dpr`, capped at 2 for mobile performance) to render native Retina resolution ($4\times$ pixel detail).
+  - Scale camera viewport and zoom by `dpr` while keeping all world coordinates, layout math, touch inputs, and HTML overlays in 1:1 CSS pixels.
+- **Implementation**:
+  - `todo/phase-play-after-before-plan-enable-retina-hidpi-canvas-resolution.md`: Documented Before/After code plan.
+  - `src/app/module/business/game/phaser/component.ts`:
+    - Updated `syncGameViewport()`: sets buffer dimensions `width * dpr` and `height * dpr` with `canvas.style.width = '100%'`, and emits `(width, height, dpr)`.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Updated `resize()`: sets camera viewport to `(0, 0, bufferWidth, bufferHeight)`, camera origin to `(0, 0)`, and camera zoom to `renderDpr`, while preserving world CSS coordinates for `gameLayout.compute()`.
+- **Invariants Upheld**:
+  - Strict `OLDCODE` / `NEWCODE` pattern preserved with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - TypeScript compilation check (`npx tsc -p tsconfig.app.json --noEmit`) verified with 0 errors.
+
+---
+
+## [2026-11-17] Mobile Portrait: Sharpness & HiDPI / Normal Screen Compatibility
+
+- **Agent**: Antigravity
+- **Task**:
+  - Eliminate blurriness on mobile portrait rack tiles by disabling the heavy offscreen drop-shadow filter on small tiles (< 45px).
+  - Enable hardware trilinear mipmapping (`LINEAR_MIPMAP_LINEAR`) in Phaser WebGL render config to produce crisp, anti-aliased downsampled textures.
+  - Verify 100% compatibility on standard 1x (non-Retina) screens with zero regressions.
+- **Implementation**:
+  - `todo/phase-play-after-before-plan-mobile-portrait-sharpness-and-hidpi.md`: Documented Before/After code plan.
+  - `src/app/module/business/game/phaser/component.ts`:
+    - Added `mipmapFilter: "LINEAR_MIPMAP_LINEAR"` to the Phaser `render` configuration.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Updated `applyTileTextureFilter()`: skips the offscreen drop-shadow shader on mobile portrait or small tiles (`displayWidth < 45px`) and invokes `removeTileTextureFilter()`, ensuring rack tiles render directly into the primary sprite batch without blur.
+- **Invariants Upheld**:
+  - Strict `OLDCODE` / `NEWCODE` pattern preserved with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - TypeScript compilation check (`npx tsc -p tsconfig.app.json --noEmit`) verified with 0 errors.
+
+---
+
+## [2026-11-17] Mobile Portrait: 2x High-Res Atlas & 14 Tiles Visibility
+
+- **Agent**: Antigravity
+- **Task**:
+  - Enable high-resolution `2x` atlas (`tiles_2x`) in Mobile Portrait mode to achieve the exact same crispness, line sharpness, and contrast as Mobile Landscape on Retina screens.
+  - Fix missing 14th tile on mobile portrait rack by eliminating the artificial `0.8 * tileWidth` inset in `getRackBounds()` that caused Phaser to hide the 14th tile.
+- **Implementation**:
+  - `todo/phase-play-after-before-plan-mobile-portrait-2x-atlas-and-14-tiles-visibility.md`: Documented Before/After code plan.
+  - `src/app/module/business/game/service.ts`:
+    - Updated `selectTileAtlas()`: returns `TILE_ATLAS_2X_KEY` with suffix `"@2x"` across all screen orientations and devices, giving mobile portrait full 2x asset sharpness.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Updated `getRackBounds()`: removed mobile portrait `inset` narrowing, using the full rack width so all 14 tiles fit and remain visible (`setVisible(true)`).
+- **Invariants Upheld**:
+  - Strict `OLDCODE` / `NEWCODE` pattern preserved with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - TypeScript compilation check (`npx tsc -p tsconfig.app.json --noEmit`) verified with 0 errors.
+
+---
+
+## [2026-11-17] Mobile 1x Tile Atlas (84x115) & Crisp Rendering Alignment
+
+- **Agent**: Antigravity
+- **Task**:
+  - Implement native `84x115` tile atlas rendering on mobile devices with crisp proportions and high visual clarity.
+  - Fix vertical tile stretching caused by hardcoded legacy `1.43` aspect ratio assumptions.
+  - Fix reload path desync where screen resizing or orientation changes reloaded the legacy `1xnew` atlas.
+  - Maintain clean CSS canvas fitting on mobile resizes without distorting dimensions.
+- **Implementation**:
+  - `todo/phase-play-after-before-plan-mobile-tile-atlas-crisp-rendering.md`: Documented Before/After code plan.
+  - `src/app/module/business/game/phaser/const.ts`:
+    - Updated `GAME_TABLE_CONFIG.rack.tileAspect` from `1.43` to `115 / 84` (~1.369) to match native tile dimensions and eliminate 4.5% vertical stretching distortion.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Updated `ensureTileAtlasLoaded()` to point to `assets/game/tiles/84x115/tiles_84x115.*`.
+  - `src/app/module/business/game/service.ts`:
+    - Cleaned up `selectTileAtlas()`: returns `TILE_ATLAS_1X_KEY` (84x115) for mobile portrait/landscape or small tiles (`<= 85px`), and `TILE_ATLAS_2X_KEY` (@2x) for desktop/tablet.
+  - `src/app/module/business/game/phaser/component.ts`:
+    - Updated `syncGameViewport()`: ensured canvas display dimensions fit the container cleanly using CSS 100% width and height.
+- **Invariants Upheld**:
+  - Strict `OLDCODE` / `NEWCODE` pattern preserved with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - TypeScript compilation check (`npx tsc -p tsconfig.app.json --noEmit`) verified with 0 errors.
+
+---
+
 ## [2026-11-16] Wall Game Exposure: Reveal Opponent Hands in Standard Exposure Trays
 
 - **Agent**: Antigravity

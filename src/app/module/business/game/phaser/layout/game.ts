@@ -1361,6 +1361,7 @@ export class PhaserLayoutGame {
 
     const hudHeight = this.clamp(safeHeight * 0.062, 42, 54);
 
+    /* OLDCODE
     // Keep the outer blue gutter no larger than the visible black table edge.
     const tableOuterInset = this.clamp(Math.min(safeWidth, safeHeight) * 0.010, 4, 10);
     const tableOuter: Rect = {
@@ -1372,6 +1373,17 @@ export class PhaserLayoutGame {
       width: safeWidth - tableOuterInset * 2,
       height: safeHeight - tableOuterInset,
     };
+    OLDCODE */
+    /* NEWCODE */
+    // Remove outer table border insets on mobile portrait so the table spans edge-to-edge
+    const tableOuterInset = 0;
+    const tableOuter: Rect = {
+      x: safeLeft,
+      y: safeTop,
+      width: safeWidth,
+      height: safeHeight,
+    };
+    /* NEWCODE */
 
     /*
     
@@ -1392,6 +1404,7 @@ export class PhaserLayoutGame {
       4,
       this.tableEdgeInset(tableOuter) - 4,
     );
+    /* OLDCODE
     const bottomRack: Rect = {
       // A slightly wider phone-portrait rack lets adjacent tiles separate
       // without making the tile images smaller or leaving the table bounds.
@@ -1400,6 +1413,27 @@ export class PhaserLayoutGame {
       width: tableOuter.width * 0.980,
       height: rackHeight,
     };
+    OLDCODE */
+    /* OLDCODE
+    // Option A: Full-width rack spanning 100% of the screen width edge-to-edge
+    const rackSidePadding = 2;
+    const bottomRack: Rect = {
+      x: tableOuter.x + rackSidePadding,
+      y: tableOuter.y + tableOuter.height - rackHeight - bottomRackBottomInset,
+      width: tableOuter.width - rackSidePadding * 2,
+      height: rackHeight
+    }
+    OLDCODE */
+    /* NEWCODE */
+    // Slight side breathing room (6px) at the start and end of the mobile portrait rack
+    const rackSidePadding = 2;
+    const bottomRack: Rect = {
+      x: tableOuter.x + rackSidePadding,
+      y: tableOuter.y + tableOuter.height - rackHeight - bottomRackBottomInset,
+      width: tableOuter.width - rackSidePadding * 2,
+      height: rackHeight,
+    };
+    /* NEWCODE */
     const bottomTileLayout = this.computeTileLayout(
       bottomRack,
       count,
@@ -1798,15 +1832,14 @@ export class PhaserLayoutGame {
     const rackTopPadding = this.clamp(rack.height * 0.025, 1, 6);
     const rackBottomPadding = this.clamp(rack.height * 0.025, 1, 8);
 
+    /* OLDCODE
     const fitByWidth = (rack.width - gap * (count - 1)) / count;
 
     const fitByHeight =
       (rack.height - rackTopPadding - rackBottomPadding) /
       config.rack.tileAspect;
 
-    // A mobile-only reduction gives the rack tiles breathing room while
-    // keeping their high-resolution atlas and tablet/desktop sizes unchanged.
-    const mobileTileScale = isMobile ? 0.99 : 1;
+    const mobileTileScale = (isMobile && !isPortrait) ? 0.99 : 1;
     const minTileWidth = isMobile ? 18 : config.rack.minTileWidth;
     const tileWidth = Math.round(
       this.clamp(
@@ -1833,6 +1866,44 @@ export class PhaserLayoutGame {
         y: Math.round(y),
       })),
     };
+    OLDCODE */
+    /* NEWCODE */
+    // Option B: In mobile portrait, overlap tiles slightly (5px) to achieve ~33px x 45px tile size
+    const overlap = (isMobile && isPortrait) ? 5 : 0;
+    const fitByWidth = (rack.width - gap * (count - 1) + overlap * (count - 1)) / count;
+
+    const fitByHeight =
+      (rack.height - rackTopPadding - rackBottomPadding) /
+      config.rack.tileAspect;
+
+    const mobileTileScale = (isMobile && !isPortrait) ? 0.99 : 1;
+    const minTileWidth = isMobile ? 18 : config.rack.minTileWidth;
+    const tileWidth = Math.round(
+      this.clamp(
+        Math.min(fitByWidth, fitByHeight, maxTileWidth) * mobileTileScale,
+        minTileWidth,
+        maxTileWidth,
+      ),
+    );
+
+    const tileHeight = Math.round(tileWidth * config.rack.tileAspect);
+
+    const finalGap = (isMobile && isPortrait) ? -overlap : Math.round(gap);
+
+    const totalWidth = count * tileWidth + finalGap * (count - 1);
+    const startX = rack.x + rack.width / 2 - totalWidth / 2 + tileWidth / 2;
+    const y = rack.y + rackTopPadding + tileHeight / 2;
+
+    return {
+      width: tileWidth,
+      height: tileHeight,
+      gap: finalGap,
+      slots: Array.from({ length: count }, (_, index) => ({
+        x: Math.round(startX + index * (tileWidth + finalGap)),
+        y: Math.round(y),
+      })),
+    };
+    /* NEWCODE */
   }
   /** Width needed for twelve exposed tiles with a small visible separation. */
   private exposureWidthForTwelveTiles(

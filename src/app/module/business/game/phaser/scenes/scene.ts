@@ -249,9 +249,16 @@ export class PhaserScene extends Phaser.Scene {
   private demoDiscardSequence = 0;
   private demoDiscardRequestId = 0;
 
+  /* OLDCODE
   private readableRenderDpr(): number {
     return Phaser.Math.Clamp(window.devicePixelRatio || 1, 1, 2);
   }
+  OLDCODE */
+  /* NEWCODE */
+  private readableRenderDpr(): number {
+    return Phaser.Math.Clamp(window.devicePixelRatio || 1, 1, 3);
+  }
+  /* NEWCODE */
 
   private get hudMenuOpen(): boolean { return this.uiLayoutManager.hudMenuOpen; }
   private set hudMenuOpen(value: boolean) { this.uiLayoutManager.hudMenuOpen = value; }
@@ -1402,6 +1409,7 @@ export class PhaserScene extends Phaser.Scene {
     }
     return this.passFlowManager.isPassingPhase();
   }
+  /* OLDCODE
   private resize(width: number, height: number, animateRack: boolean = false): void {
     this.renderDpr = this.readableRenderDpr();
 
@@ -1415,6 +1423,28 @@ export class PhaserScene extends Phaser.Scene {
       this.config,
       this.safeAreaInsets,
     );
+  OLDCODE */
+  /* NEWCODE */
+  private resize(width: number, height: number, animateRack: boolean = false, dpr: number = 1): void {
+    const renderDpr = dpr || this.readableRenderDpr() || 1;
+    this.renderDpr = renderDpr;
+
+    const bufferWidth = Math.round(width * renderDpr);
+    const bufferHeight = Math.round(height * renderDpr);
+
+    // Scale camera viewport to cover the full Retina canvas buffer, while world coordinates remain 1:1 CSS pixels
+    this.cameras.main.setViewport(0, 0, bufferWidth, bufferHeight);
+    this.cameras.main.setOrigin(0, 0);
+    this.cameras.main.setZoom(renderDpr);
+    this.cameras.main.setScroll(0, 0);
+
+    this.layout = this.gameLayout.compute(
+      this.callbacks.getDeviceLayout(width, height),
+      this.activeRackLayoutTileCount(),
+      this.config,
+      this.safeAreaInsets,
+    );
+  /* NEWCODE */
     this.callbacks.onMobileHeaderChanged(
       this.layout.metrics.isMobile && this.mobileHeaderCollapsed,
     );
@@ -2598,13 +2628,20 @@ export class PhaserScene extends Phaser.Scene {
     });
 
     if (atlas.atlasKey === TILE_ATLAS_1X_KEY) {
+      /* OLDCODE
       this.load.atlas(
         TILE_ATLAS_1X_KEY,
-        //"assets/game/tiles/1xnew/tiles_1x.png",
-        //"assets/game/tiles/1xnew/tiles_1x.json",
+        "assets/game/tiles/1xnew/tiles_1x.png",
+        "assets/game/tiles/1xnew/tiles_1x.json",
+      );
+      OLDCODE */
+      /* NEWCODE */
+      this.load.atlas(
+        TILE_ATLAS_1X_KEY,
         "assets/game/tiles/84x115/tiles_84x115.png",
         "assets/game/tiles/84x115/tiles_84x115.json",
       );
+      /* NEWCODE */
     }
 
     if (atlas.atlasKey === TILE_ATLAS_2X_KEY) {
@@ -3268,6 +3305,7 @@ export class PhaserScene extends Phaser.Scene {
   }
   /* NEWCODE */
   // NEWCODE
+  /* OLDCODE
   private getRackBounds(): { x: number, width: number } {
     if (!this.layout || !this.layout.bottomRack) return { x: 0, width: 0 };
     const rack = this.layout.bottomRack;
@@ -3281,6 +3319,18 @@ export class PhaserScene extends Phaser.Scene {
       width: Math.max(1, rack.width - inset * 2)
     };
   }
+  OLDCODE */
+  /* NEWCODE */
+  private getRackBounds(): { x: number, width: number } {
+    if (!this.layout || !this.layout.bottomRack) return { x: 0, width: 0 };
+    const rack = this.layout.bottomRack;
+    // Use full rack width so all 14 tiles fit and remain visible in mobile portrait
+    return {
+      x: rack.x,
+      width: rack.width
+    };
+  }
+  /* NEWCODE */
 
   private maxRackScroll(): number {
     if (!this.layout || !this.layout.bottomTileLayout || !this.rackOrder) return 0;
@@ -3428,6 +3478,7 @@ export class PhaserScene extends Phaser.Scene {
 
 
 
+    /* OLDCODE
     const borderSize = this.layout.metrics.isMobile
       ? Math.max(3, Math.round(Math.min(table.width, table.height) * 0.006))
       : Math.max(6, Math.round(Math.min(table.width, table.height) * 0.009));
@@ -3488,6 +3539,63 @@ export class PhaserScene extends Phaser.Scene {
 
     gBg.closePath();
     gBg.fill();
+    OLDCODE */
+    /* NEWCODE */
+    const isMobilePortrait = this.layout.metrics.isMobile && this.layout.metrics.isPortrait;
+
+    // In mobile portrait, remove table border completely (borderSize = 0)
+    const borderSize = isMobilePortrait
+      ? 0
+      : this.layout.metrics.isMobile
+        ? Math.max(3, Math.round(Math.min(table.width, table.height) * 0.006))
+        : Math.max(6, Math.round(Math.min(table.width, table.height) * 0.009));
+
+    const tableCornerRadius = 0;
+    const feltCornerRadius = tableCornerRadius;
+
+    const feltX = isMobilePortrait ? table.x : table.x + borderSize;
+    const feltY = isMobilePortrait ? table.y : table.y + borderSize;
+    const feltWidth = isMobilePortrait ? table.width : table.width - borderSize * 2;
+    const feltHeight = isMobilePortrait ? table.height : table.height - borderSize * 2;
+
+    // Draw borders only for desktop, tablet, and mobile landscape
+    if (!isMobilePortrait) {
+      gBg.fillStyle(tableBorderDark, 1);
+      gBg.fillRoundedRect(
+        table.x,
+        table.y,
+        table.width,
+        table.height,
+        tableCornerRadius,
+      );
+
+      // Top and Left borders using the requested #051630 color.
+      gBg.fillStyle(0x051630, 1);
+      gBg.beginPath();
+      gBg.moveTo(feltX + feltWidth, feltY);
+      gBg.lineTo(feltX + feltWidth + borderSize, feltY - borderSize);
+      gBg.lineTo(feltX - borderSize, feltY - borderSize);
+      gBg.lineTo(feltX - borderSize, feltY + feltHeight + borderSize);
+      gBg.lineTo(feltX, feltY + feltHeight);
+      gBg.lineTo(feltX, feltY);
+      gBg.lineTo(feltX + feltWidth, feltY);
+      gBg.closePath();
+      gBg.fill();
+
+      // Bottom and right borders using #303845
+      gBg.fillStyle(0x303845, 1);
+      gBg.beginPath();
+      gBg.moveTo(feltX + feltWidth, feltY);
+      gBg.lineTo(feltX + feltWidth + borderSize, feltY - borderSize);
+      gBg.lineTo(feltX + feltWidth + borderSize, feltY + feltHeight + borderSize);
+      gBg.lineTo(feltX - borderSize, feltY + feltHeight + borderSize);
+      gBg.lineTo(feltX, feltY + feltHeight);
+      gBg.lineTo(feltX + feltWidth, feltY + feltHeight);
+      gBg.lineTo(feltX + feltWidth, feltY);
+      gBg.closePath();
+      gBg.fill();
+    }
+    /* NEWCODE */
 
     this.tableBgImage.setVisible(true);
     this.tableBgImage.setPosition(feltX + feltWidth / 2, feltY + feltHeight / 2);
@@ -9961,6 +10069,7 @@ export class PhaserScene extends Phaser.Scene {
   }
   OLDCODE */
   /* NEWCODE */
+  /* OLDCODE
   // Apply drop-shadow filter only when tile is in the player rack
   private applyTileTextureFilter(image: Phaser.GameObjects.Image, isBottomRack: boolean = false): void {
     image.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
@@ -9980,6 +10089,51 @@ export class PhaserScene extends Phaser.Scene {
       }
     }
   }
+  OLDCODE */
+  /* NEWCODE */
+  // Apply drop-shadow filter only when tile is in the player rack, skipping small mobile tiles
+  private applyTileTextureFilter(image: Phaser.GameObjects.Image, isBottomRack: boolean = false): void {
+    image.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
+    if (isBottomRack) {
+      /* OLDCODE
+      // On mobile portrait or small tiles (< 45px), skip the drop shadow filter.
+      // The offscreen blur shader softens and blurs small tile faces on mobile.
+      const isMobilePortrait = this.layout?.metrics?.isMobile && this.layout?.metrics?.isPortrait;
+      const isSmallTile = image.displayWidth > 0 && image.displayWidth < 45;
+
+      if (isMobilePortrait || isSmallTile) {
+        this.removeTileTextureFilter(image);
+        return;
+      }
+      OLDCODE */
+      /* NEWCODE */
+      // On any mobile device (portrait or landscape) or small tiles (< 50px), skip the drop shadow filter.
+      // The offscreen blur shader softens and blurs tile faces on mobile screens.
+      const isMobile = this.layout?.metrics?.isMobile;
+      const isSmallTile = image.displayWidth > 0 && image.displayWidth < 50;
+
+      if (isMobile || isSmallTile) {
+        this.removeTileTextureFilter(image);
+        return;
+      }
+      /* NEWCODE */
+
+      // Re-enable filters rendering in Phaser 4 for regular desktop/landscape racks
+      (image as any).renderFilters = true;
+
+      if ((image as any).enableFilters) {
+        (image as any).enableFilters();
+        if (!image.getData("hasShadow")) {
+          image.setData("hasShadow", true);
+          if ((image as any).filters && (image as any).filters.external) {
+            // Add tile shadow: -0.3 right offset, -0.4 down offset, 0.65 intensity
+            (image as any).filters.external.addShadow(-0.3, -0.4, 0.05, 1, 0x000000, 2, 0.65);
+          }
+        }
+      }
+    }
+  }
+  /* NEWCODE */
   /* NEWCODE */
 
   /* OLDCODE
@@ -10133,6 +10287,7 @@ export class PhaserScene extends Phaser.Scene {
         return;
       }
 
+      /* OLDCODE
       this.animationManager.layoutRackTile(
         runtime.image,
         tileWidth,
@@ -10141,6 +10296,20 @@ export class PhaserScene extends Phaser.Scene {
         targetY,
         animate,
       );
+      OLDCODE */
+      /* NEWCODE */
+      // Layer overlapping tiles cleanly from left to right (selected tiles pop higher)
+      runtime.image.setDepth(runtime.selected ? 50 + index : 10 + index);
+
+      this.animationManager.layoutRackTile(
+        runtime.image,
+        tileWidth,
+        tileHeight,
+        targetX,
+        targetY,
+        animate,
+      );
+      /* NEWCODE */
 
       const bounds = this.getRackBounds();
       const halfW = tileWidth / 2;

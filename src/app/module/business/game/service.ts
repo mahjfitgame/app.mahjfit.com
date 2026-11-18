@@ -169,30 +169,87 @@ export class GameService implements FoundationModuleServiceType {
 
         return { atlasKey: TILE_ATLAS_2X_KEY, suffix: "@2x" };
     }
+    /* OLDCODE
     public selectTileAtlas(tileDisplayWidth = 0): TileAtlasSelection {
-        /**
-         * Mobile portrait only:
-         * use current trimmed 1x atlas because uploaded 2x atlas is not truly 2x.
-         *
-         * This must NOT affect:
-         * - mobile landscape
-         * - tablets / iPad
-         * - desktop
-         */
-        //return { atlasKey: TILE_ATLAS_2X_KEY, suffix: "@2x" };
         if (this.isMobilePortraitOnly()) {
             return { atlasKey: TILE_ATLAS_1X_KEY, suffix: "" };
-            //return { atlasKey: TILE_ATLAS_1X_KEY, suffix: "" };
         }
-
-        /* const dpr = window.devicePixelRatio || 1;
-
-        if (tileDisplayWidth >= 48 || dpr >= 2) {
-            return { atlasKey: TILE_ATLAS_2X_KEY, suffix: "@2x" };
-        } */
 
         return { atlasKey: TILE_ATLAS_1X_KEY, suffix: "" };
     }
+    OLDCODE */
+    /* OLDCODE
+    // OLDCODE
+    public selectTileAtlas(tileDisplayWidth = 0): TileAtlasSelection {
+        // Mobile uses the native 84x115 1x atlas for crisp rendering
+        if (this.isMobilePortraitOnly() || (tileDisplayWidth > 0 && tileDisplayWidth <= 85)) {
+            return { atlasKey: TILE_ATLAS_1X_KEY, suffix: "" };
+        }
+
+        // Desktop and tablet screens use the 2x atlas
+        return { atlasKey: TILE_ATLAS_2X_KEY, suffix: "@2x" };
+    }
+    // OLDCODE
+    OLDCODE */
+    /* OLDCODE
+    private isMobileDevice(): boolean {
+        if (typeof window === "undefined") {
+            return false;
+        }
+
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+
+        // Mobile portrait: narrow width (< 640px) and vertical orientation
+        const isPhonePortrait = width < 640 && height >= width;
+
+        // Mobile landscape: compact height (<= 520px), phone width (<= 980px), and horizontal orientation
+        const isPhoneLandscape = height <= 520 && width <= 980 && width > height;
+
+        return isPhonePortrait || isPhoneLandscape;
+    }
+
+    public selectTileAtlas(tileDisplayWidth = 0): TileAtlasSelection {
+        // Mobile devices (both portrait and landscape) use the 84x115 1x atlas
+        // for 1:1 pixel fidelity with zero downsampling blur on Retina screens.
+        if (this.isMobileDevice()) {
+            return { atlasKey: TILE_ATLAS_1X_KEY, suffix: "" };
+        }
+
+        // Desktop and tablet screens have larger tile display dimensions and use the 2x atlas (168x230)
+        return { atlasKey: TILE_ATLAS_2X_KEY, suffix: "@2x" };
+    }
+    OLDCODE */
+    /* NEWCODE */
+    private isMobilePortrait(): boolean {
+        if (typeof window === "undefined") {
+            return false;
+        }
+
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+
+        return width < 640 && height >= width;
+    }
+
+    public selectTileAtlas(tileDisplayWidth = 0): TileAtlasSelection {
+        // Only mobile portrait uses the 84x115 1x atlas where tiles are ~32px display width.
+        // Mobile landscape (41px+ display width), tablets, and desktops use the 2x atlas (168x230)
+        // so tiles remain razor-sharp on 2x and 3x Retina OLED screens.
+        if (this.isMobilePortrait() || (tileDisplayWidth > 0 && tileDisplayWidth <= 35)) {
+            return { atlasKey: TILE_ATLAS_1X_KEY, suffix: "" };
+        }
+
+        return { atlasKey: TILE_ATLAS_2X_KEY, suffix: "@2x" };
+    }
+    /* NEWCODE */
+    /* public selectTileAtlas(tileDisplayWidth = 0): TileAtlasSelection {
+        // Use high-resolution 2x atlas across all devices (mobile portrait, landscape, tablet, desktop)
+        // for crisp lines, sharp text, and high visual clarity on Retina/OLED screens.
+        return { atlasKey: TILE_ATLAS_2X_KEY, suffix: "@2x" };
+    } */
+    /* NEWCODE */
+    /* NEWCODE */
 
     private selectTileAtlasOLD(tileDisplayWidth = 0): TileAtlasSelection {
         if (tileDisplayWidth >= 48 || window.devicePixelRatio >= 2) {
