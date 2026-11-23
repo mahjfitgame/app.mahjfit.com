@@ -6,6 +6,134 @@ Current:
 
 
 
+================ NEXT MEETING ================ 
+1]
+Integrated the Dead Hand UI and logic flow.
+2]
+Upgrade backend and add new feature for the hand suggestion (Hint) when play with bot or if there is no real player connected and hint is enable.
+Upgrade the clint wrapper according to the new backend features.
+Frontend side, added the new feature UI and logic, and connected with the backend api. 
+Added tooltip menu to the Help (Bulb) icon when click.
+Test the features and do required modificaions on this task.
+3]
+Upgraded the Joker Exchange UI and fixed the issue where the joker swap was getting stuck.
+4]
+Test joker swapped by bot
+5]
+Upgrade the existing CALL logic to allow players to call a single tile or a pair when they need only that discarded tile to complete their Mahjong hand.
+When user click CALL it directly show the mahjong if it last tile to complete the mahjong hand.
+Test the fearures, now testing this features we have to test many games to create this situatioin. This kind of testing get much time.
+
+6]
+Cross check the game action with the database entries to make sure all game play actions are recorded to the database table.
+7]
+Founded some issue are occured sometime, 
+- Initial rack didn’t load sometime, I fixed that.
+- Some time revernt pass tile didn’t able to add again to the pass waiting area during charleson round. fixed that as well.
+
+
+
+
+
+
+
+
+
+================ CURRENT POINTS ================ 
+Started work to listout the completed features and remain poiints. 
+Tested the completed features and write down the testing status and upgradation points.
+Cross checked your given feedback and points.
+
+I will list out the points and cross check the completed features and functionlity. 
+Below is the planing for this week.
+4]
+Dead hand integration
+It's working but we found its not working properly
+There are 2 types of dead hand process
+- System declare the dead hand when single human player
+- User declare the dead hand when multiple human player
+Estimated time: 2-3 days
+
+5]
+Hand suggestion when single human player with boat
+Develop Hint/Help feature
+Hand suggestion
+show/highlight the two best hands for player tiles when only play with bots.
+
+Estimated time: 2-3 days
+
+
+14]
+DB entry for each game play action
+We will do it as require because this is not so important part
+This requires 2-3 hours of work when we decide to log the specific part of game.
+We have already done it for 50% of game play remain require to analyse the whole and decide.
+This is developer side job, and might Take 2-3 days when we will go for it.
+In future, if we update game with certain condition we might have to add logging it means this task is side by side.
+
+
+Once, I received the small mobile device tiles I will start the mobile related upgradtaion.
+
+
+=============== Progress meeting: 18 NOV 2026 4:30 PM PST ===============
+https://meet.google.com/xoo-zvdb-deb
+
+1]
+We have started work from Monday 16 Nov, and 2 days are gone. Meeting updates are also small.
+We have resumed as per the plan, during last 2 days developer has listed out the complete features and remain points.
+Tested the completed features and write down the testing status and upgradation points.
+Checked your given feedback and points. So, small review has been done as per provided plan in last meeting.
+During this week developer will work on below points.
+
+
+2]
+PLAN POINT 4: Dead hand integration
+It's working but we found its not working properly
+There are 2 types of dead hand process
+- System declare the dead hand when single human player
+- User declare the dead hand when multiple human player
+Estimated time: 2-3 days
+
+3]
+PLAN POINT 5: Hand suggestion when single human player with boat
+Develop Hint/Help feature
+Hand suggestion
+show/highlight the two best hands for player tiles when only play with bots.
+Estimated time: 2-3 days
+
+4]
+PLAN POINT 14: DB entry for each game play action
+We will do it as require because this is not so important part
+This requires 2-3 hours of work when we decide to log the specific part of game.
+We have already done it for 50% of game play remain require to analyse the whole and decide.
+This is developer side job, and might Take 2-3 days when we will go for it.
+In future, if we update game with certain condition we might have to add logging it means this task is side by side.
+
+5]
+Once, I received the small mobile device tiles I will start the mobile related upgradtaion.
+After game play area pending feature we will start with design of webpages as it is required for remain features and functionlity.
+Home, Signin, Signup, Forgot password, Forgot password step 2, Dashboard, Start game page.
+After designing webpage and integration, we will restart the pending features like join game, user settings and etc as it require multiple user sign in.
+So, points remian same from the plan but development order will change as per the dependency.
+
+As it sonly 2 days after holidy this is the only thing I have for today's meeting update.
+
+
+BUGS]
+DONE - Change the tooptip text from "Joker cannot pass during Charleston" 
+to "A Joker cannot be passed during the Charleston."
+
+- When we double click on tile to discard it goes under the rack during move process which should be over the rack. 
+When we go with drag and drop it goes over the rack.
+While during charleston it goes over which is correct.
+SO, behavior is not consistent.
+- When I click pick, sound play after there is a delay and after tile come to my hand. 
+Same thing happen with Skip also, when clicked sound play and after some time tile go away there is a delay.
+Same thing happen with tile sorting. It play sound and after small dely it reorder the tile.
+- In charleston close buttons are not proper, its not appearing with all 3 tiles. Some time it just keep the close button with 2nd card some time with last card, so its anonyig.
+So, throuout charleston it shows x icon with 1st and 3rd tile from 3 and with optional across it shows only with 3rd tile.
+- After charleston finished, I discarded the first tile and after I clicked the sort button nothing happen, turn supposed to be move to next player but didn't and after I got dead hand popup.
+- Game has freez couple of times during last 2 days.
 
 
 ========== PENDING POINTS ===========
@@ -15,8 +143,10 @@ DONE - 2]
 All racks should be able to show 14 tiles.
 DONE - 3]
 Player3 tiles are upside-down on their rack.
-4]
+DONE - 4]
 The in-play note - currently white text on black bubble - needs to follow design guide colors/fonts
+DONE - 5]
+Some time bottom tile not loaded
 
 9]
 Dead Hand
@@ -107,6 +237,8 @@ Animation call tile from the bottom rack (real player rack) to the exposure it s
 So whenever the tile is discarad, it must be move to discard area first and then if some one call then the tile will be animating from the discard area to specific called tile seat exposure. This must maintain the flow.
 
 
+#]
+ALSO- for the second across, can you please change the copy to “Second Across”, and then for the last right, revise the copy to “Final Right”
 
 ASK TO CLIENT]
 - during Charleston, the tiles I am getting passed should come into my rack at the same time the other tiles are moving to other players. Now they are coming in after the other tiles pass.
@@ -136,6 +268,116 @@ But if there is exposure then make the api call do the action as per the API res
 
 
 ========== REPLY ==========
+
+FOR CLIENT]
+I completed the hand suggestion feature and tested it as well as tested multiple game.
+
+Next, I will  start work on upgrading the existing call logic to allow players to call a single tile or a pair when they need only that discarded tile to complete their Mahjong hand. This will take 1-2 days.
+
+
+I have completed the hand suggestion feature and tested it, along with multiple games.
+
+Next, I’ll work on upgrading the existing call logic to allow players to call either a single tile or a pair when they need a discarded tile to complete their Mahjong hand.
+This is expected to take 1–2 days.
+
+
+I will keep you updated on the progress.
+Thank you!
+
+
+CAROLYN REPLY 
+
+SUB: MahjFit Tile Atlases
+
+Thanks for the example, Raj. I will work on the modifications for sure. 
+ 
+I'm wondering on mobile, though, there is a lot of unused vertical space. Can we stack 2 rows of tiles for the user's unexposed tiles, to make them larger?
+REPLY]
+I thought about that too, and yes, we can do it. However, we also need to consider Siamese gameplay. In that mode, we need to arrange the tiles in two rows. That’s why I tried to fit everything into a single row for the 4-player game.
+
+Also, what is the blue down carrot at the top left of screen?
+REPLY]
+This is the headed panel, when click on it, it will visible the header section with the Hamburger icon and the action icons.
+ 
+Thanks, Carolyn
+
+++++++++++++++++++++++++++++
+
+
+
+
+CLIENT REPLY
+
+PFA: 2026-11-20 at 11.28.15 PM
+
+I’m trying to play the game on iPad but clicking start game keeps directing back to welcome page
+
+
+
+
+
+
+
+
+
+
+
+
+
+FOR CLIENT]
+Today, I completed the dead hand testing and started working on the hand suggestion feature.
+
+I also updated the Joker Exchange UI and fixed the issue where the joker swap was getting stuck.
+
+I will continue working on the hand suggestion feature and test it properly once it is complete.
+
+After that, I will work on upgrading the existing call logic to allow players to call a single tile or a pair when they need only that discarded tile to complete their Mahjong hand.
+
+I will keep you updated on the progress.
+Thank you!
+
+
++++++++++++++++++++
+FOR CLIENT]
+Today, I completed the dead hand implementation and performed basic testing. I will continue and complete the testing tomorrow, which is expected to take 2–3 hours.
+
+Once the testing is complete, I will start working on the hand suggestion feature.
+
+I will keep you updated on the progress.
+Thank you!
+
+Hi Raj,
+ 
+I just want to confirm a few things before making any changes:
+You're planning to use the 84 × 115 atlas for both desktop and mobile, with the tiles displayed at 26 px wide on mobile. Is that correct?
+REPLY]
+I use 84 × 115 atlas only for mobile device not for desktop. Yes correct in mobile, displayed at 26 px (This is dynamic as per the screen size) wide on mobile.
+
+What letters do you mean for the top-left corner? 
+REPLY]
+Number on tiles 1 to 9 so it readable clearely.
+
+For the blue border, I can remove just the stroke but keep the white tile shape with rounded corners?
+REPLY]
+Yes right, just remove the below border.
+
+Are you also asking me to simplify the existing tile illustrations or no?
+REPLY]
+Generally, just for now want to increase the latter size and after tried we decide further. 
+
+Thank you!
+Thank you, Carolyn
+
+
+
+FOR CLIENT]
+Today, I tested the 84×115 tile size in both mobile portrait and landscape modes with multiple device scales. The tiles are now slightly clearer and more readable, but further improvements are still needed. Once I receive the updated tile atlas from Carolyn, I will continue working on this.
+
+I have also started working on the Dead Hand features and completed the UI with a responsive layout. I am now continuing with the implementation of the logic flow, API calls, and proper message handling.
+
+I will keep you updated on the progress.
+Thank you!
+
 
 FOR Carolyn]
 
@@ -460,9 +702,12 @@ Estimated time: 2-3 days
 
 Before christmast we will be able to relese the working game.
 
+BY DEVELOPER]
+
 
 NOTES]
 1. We need to show why (reason) its dead hand in dead hand popup.
+
 
 =============== Progress meeting: 4 NOV 2026 5 PM PST ===============
 https://meet.google.com/meet/sdq-amos-aen

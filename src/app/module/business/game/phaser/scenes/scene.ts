@@ -372,8 +372,24 @@ export class PhaserScene extends Phaser.Scene {
         this.callbacks.onSortRequested?.(mode);
       },
       OLDCODE */
+      /* OLDCODE
+      onSortRequested: (mode) => {
+        // Reset manual ordering so rack adopts the server sorted hand_order
+        this.hasUserManualRackOrder = false;
+        this.isExplicitSortRequested = true;
+        setTimeout(() => { this.isExplicitSortRequested = false; }, 5000);
+        if (mode === "rank") {
+          this.playSfx("sort-rank");
+        } else if (mode === "suit") {
+          this.playSfx("sort-suit");
+        }
+        this.callbacks.onSortRequested?.(mode);
+      },
+      OLDCODE */
       /* NEWCODE */
       onSortRequested: (mode) => {
+        // Clear active hint highlights when user sorts rack
+        this.clearHintHighlights();
         // Reset manual ordering so rack adopts the server sorted hand_order
         this.hasUserManualRackOrder = false;
         this.isExplicitSortRequested = true;
@@ -958,6 +974,9 @@ export class PhaserScene extends Phaser.Scene {
     this.game.events.on("claim:resolved", this.handleResolvedClaimPresentation, this);
     this.game.events.on("claim:presentation:reset", this.resetClaimPresentation, this);
     this.game.events.on("charleston:state", this.setCharlestonState, this);
+    /* NEWCODE */
+    this.game.events.on("hint:clear", this.clearHintHighlights, this);
+    /* NEWCODE */
     this.game.events.on("joker:exchange", this.handleJokerExchange, this);
     this.game.events.on("pass:failed", this.handlePassFailed, this);
     this.game.events.on("hamburger:html-action", (label: string) => {
@@ -1004,6 +1023,7 @@ export class PhaserScene extends Phaser.Scene {
       this.game.events.off("exposures:update", this.handleExposuresSet, this);
       /* NEWCODE */
       this.game.events.off("debug:opponent-hands", this.handleDebugOpponentHands, this);
+      this.game.events.off("hint:clear", this.clearHintHighlights, this);
       /* NEWCODE */
       this.game.events.off("joker:exchange", this.handleJokerExchange, this);
       this.game.events.off("opponent:pick", this.handleOpponentPick, this);
@@ -1064,14 +1084,49 @@ export class PhaserScene extends Phaser.Scene {
     this.load.image(ICON_HELP_NORMAL, "assets/game/icons/icon_help_default.png");
     this.load.image(ICON_HELP_HOVER, "assets/game/icons/icon_help_hover.png");
     this.load.image(ICON_HELP_PRESSED, "assets/game/icons/icon_help_pressed.png");
+
+    /* NEWCODE */
+    // Preload tile atlases so textures are ready immediately when scene creates
+    if (!this.textures.exists(TILE_ATLAS_1X_KEY)) {
+      this.load.atlas(
+        TILE_ATLAS_1X_KEY,
+        "assets/game/tiles/84x115/tiles_84x115.png",
+        "assets/game/tiles/84x115/tiles_84x115.json",
+      );
+    }
+    if (!this.textures.exists(TILE_ATLAS_2X_KEY)) {
+      this.load.atlas(
+        TILE_ATLAS_2X_KEY,
+        "assets/game/tiles/2xnew/tiles_2x.png",
+        "assets/game/tiles/2xnew/tiles_2x.json",
+      );
+    }
+    /* NEWCODE */
   }
 
   private setSafeAreaInsets(insets: SafeAreaInsets): void {
     this.safeAreaInsets = insets;
   }
+  /* OLDCODE
   private playTileDiscardVoice(vm: GameTileEntity): void {
     this.soundManager.playTileDiscardVoice(this.gameService.resolveTileSoundKey(this.allTiles[vm.tile_id!]));
   }
+  OLDCODE */
+  /* NEWCODE */
+  private playTileDiscardVoice(vm: GameTileEntity): void {
+    try {
+      const tileId = vm?.tile_id ?? (vm as any)?.id;
+      const tile = tileId != null ? (this.allTiles[tileId] ?? this.allTiles[Number(tileId)] ?? (vm as any)) : (vm as any);
+      if (!tile) return;
+      const soundKey = this.gameService.resolveTileSoundKey(tile);
+      if (soundKey) {
+        this.soundManager.playTileDiscardVoice(soundKey);
+      }
+    } catch (err) {
+      console.warn("[playTileDiscardVoice] Could not resolve sound key for tile:", vm, err);
+    }
+  }
+  /* NEWCODE */
   private handleHamburgerMenuAction(action: HamburgerMenuActionKey): void {
     switch (action) {
       case "gameplay-settings":
@@ -1109,12 +1164,16 @@ export class PhaserScene extends Phaser.Scene {
   private handlePrimaryAction(): void {
     if (this.isPassingPhase()) {
       if (this.canSubmitPassWaitingTiles()) {
+        /* NEWCODE */
+        this.clearHintHighlights();
+        /* NEWCODE */
         this.submitPassWaitingTiles();
       }
       return;
     } else if (this.tablePhase === GamePhaseEnum.PLAYING || this.tablePhase === GamePhaseEnum.CLAIM) {
       /* NEWCODE */
       if (this.canDiscard) {
+        this.clearHintHighlights();
         this.callbacks.onMahjongDeclare?.();
         return;
       }
@@ -1129,6 +1188,10 @@ export class PhaserScene extends Phaser.Scene {
       this.expireTileCallWindow();
       this.playHaptic("pick");
       this.playSfx("pick-tile");
+      /* NEWCODE */
+      // Clear active hint highlights when player picks from wall
+      this.clearHintHighlights();
+      /* NEWCODE */
 
       if (this.stateManager.isPersonalTurn) {
         this.isPickAnimating = true;
@@ -1223,10 +1286,23 @@ export class PhaserScene extends Phaser.Scene {
       return;
     }
     OLDCODE */
-    /* NEWCODE */
+    /* OLDCODE
     if (action === "hint") {
       this.playSfx("hint");
       // TODO: connect hint engine.
+      return;
+    }
+    OLDCODE */
+    /* NEWCODE */
+    if (action === "hint") {
+      // 1. Play hint sound
+      this.playSfx("hint");
+
+      // 2. Cycle hint mode: 0 (Off) -> 1 (Hand 1) -> 2 (Hand 2) -> 0 (Off)
+      this.gameService.state.cycleHintMode();
+
+      // 3. Update yellow highlights on tiles
+      this.updateRackTileHighlights();
       return;
     }
     /* NEWCODE */
@@ -1444,7 +1520,7 @@ export class PhaserScene extends Phaser.Scene {
       this.config,
       this.safeAreaInsets,
     );
-  /* NEWCODE */
+    /* NEWCODE */
     this.callbacks.onMobileHeaderChanged(
       this.layout.metrics.isMobile && this.mobileHeaderCollapsed,
     );
@@ -1665,12 +1741,28 @@ export class PhaserScene extends Phaser.Scene {
     });
   }
 
+  /* OLDCODE
   private setAllTiles(allTiles: Record<number, TileEntityGSDto>): void {
     this.allTiles = allTiles;
     if (this.latestExposures) {
       this.handleExposuresSet(this.latestExposures);
     }
   }
+  OLDCODE */
+  /* NEWCODE */
+  private setAllTiles(allTiles: Record<number, TileEntityGSDto>): void {
+    this.allTiles = allTiles;
+
+    // If rack tiles arrived before allTiles catalog, build them now
+    if (this.rackTiles.length > 0) {
+      this.reconcileRackTiles(false);
+    }
+
+    if (this.latestExposures) {
+      this.handleExposuresSet(this.latestExposures);
+    }
+  }
+  /* NEWCODE */
 
   private setRack(tiles: readonly GameTileEntity[], animate: boolean = false): void {
     //this.validateTiles(tiles);
@@ -2773,12 +2865,28 @@ export class PhaserScene extends Phaser.Scene {
     return index >= 0 ? index : fallback;
   }
 
+  /* OLDCODE
   private reindexRackRuntimeSlots(): void {
     this.rackOrder.forEach((id, index) => {
       const runtime = this.tileMap.get(id);
       if (runtime) runtime.slotIndex = index;
     });
   }
+  OLDCODE */
+  /* NEWCODE */
+  private reindexRackRuntimeSlots(): void {
+    this.rackOrder.forEach((id, index) => {
+      const numId = Number(id);
+      /* OLDCODE
+      const runtime = this.tileMap.get(id) ?? this.tileMap.get(numId) ?? this.tileMap.get(String(numId));
+      OLDCODE */
+      /* NEWCODE */
+      const runtime = this.tileMap.get(numId) ?? (this.tileMap as Map<any, TileRuntime>).get(String(numId));
+      /* NEWCODE */
+      if (runtime) runtime.slotIndex = index;
+    });
+  }
+  /* NEWCODE */
 
   /* OLDCODE
   private moveRackTileToIndex(tileId: number, targetIndex: number): void {
@@ -2855,6 +2963,11 @@ export class PhaserScene extends Phaser.Scene {
     this.tileInteractionManager.onPointerDown(runtime.image, (pointer: Phaser.Input.Pointer) => {
       // Discarded tiles cannot be clicked or dragged
       if (runtime.zone === "discard") return;
+
+      // Clear hint highlights when user touches or clicks a tile in their rack
+      if (runtime.zone === "rack" && this.gameService.state.hint_cycle_mode() > 0) {
+        this.clearHintHighlights();
+      }
 
       if (runtime.zone === "pass") {
         pointer.event?.stopPropagation?.();
@@ -2966,6 +3079,7 @@ export class PhaserScene extends Phaser.Scene {
 
 
         if (this.isInsideRackArea(pointer.worldX, pointer.worldY)) {
+          /* OLDCODE
           const newIndex = this.rackIndexFromDragX(runtime.vm.tile_id!, pointer.worldX);
           const currentIndex = this.rackOrder.indexOf(runtime.vm.tile_id!);
 
@@ -2974,6 +3088,29 @@ export class PhaserScene extends Phaser.Scene {
             this.layoutRackTiles(true);
             runtime.image.setDepth(100);
           }
+          OLDCODE */
+          /* OLDCODE
+          const numTileId = Number(runtime.vm.tile_id);
+          const newIndex = this.rackIndexFromDragX(numTileId, pointer.worldX);
+          const currentIndex = this.rackOrder.findIndex((id) => Number(id) === numTileId);
+
+          if (newIndex !== currentIndex && newIndex >= 0 && currentIndex >= 0) {
+            this.moveRackTileToIndex(numTileId, newIndex);
+            this.layoutRackTiles(true);
+            runtime.image.setDepth(100);
+          }
+          OLDCODE */
+          /* NEWCODE */
+          const numTileId = Number(runtime.vm.tile_id ?? (runtime.vm as any).id);
+          const newIndex = this.rackIndexFromDragX(numTileId, pointer.worldX);
+          const currentIndex = this.rackOrder.findIndex((id) => Number(id) === numTileId);
+
+          if (newIndex !== currentIndex && newIndex >= 0 && currentIndex >= 0) {
+            this.moveRackTileToIndex(numTileId, newIndex);
+            this.layoutRackTiles(true);
+            runtime.image.setDepth(100);
+          }
+          /* NEWCODE */
         }
       }
     });
@@ -3252,11 +3389,29 @@ export class PhaserScene extends Phaser.Scene {
       slot.y + selectedOffset,
     );
 
+    /* OLDCODE
     if (runtime.selected) {
       runtime.image.setTint(0xe4f22c);
     } else {
       runtime.image.clearTint();
     }
+    OLDCODE */
+    /* NEWCODE */
+    if (runtime.selected) {
+      if (this.gameService.state.hint_cycle_mode() > 0) {
+        this.clearHintHighlights();
+      }
+      runtime.image.setTint(0xe4f22c);
+    } else {
+      const highlightIds = this.gameService.state.active_highlight_tile_ids();
+      const isHintActive = this.gameService.state.hint_cycle_mode() > 0;
+      if (isHintActive && highlightIds.includes(Number(runtime.vm.tile_id))) {
+        runtime.image.setTint(0xfff08a);
+      } else {
+        runtime.image.clearTint();
+      }
+    }
+    /* NEWCODE */
   }
   // 
   /* OLDCODE
@@ -3286,10 +3441,26 @@ export class PhaserScene extends Phaser.Scene {
     runtime.zone = "rack";
     runtime.image.setAlpha(1.0);
 
+    /* OLDCODE
     if (!this.rackOrder.includes(runtime.vm.tile_id!)) {
       this.rackOrder.push(runtime.vm.tile_id!);
       this.reindexRackRuntimeSlots();
     }
+    OLDCODE */
+    /* OLDCODE
+    const numTileId = Number(runtime.vm.tile_id);
+    if (!this.rackOrder.some((id) => Number(id) === numTileId)) {
+      this.rackOrder.push(numTileId);
+      this.reindexRackRuntimeSlots();
+    }
+    OLDCODE */
+    /* NEWCODE */
+    const numTileId = Number(runtime.vm.tile_id ?? (runtime.vm as any).id);
+    if (!this.rackOrder.some((id) => Number(id) === numTileId)) {
+      this.rackOrder.push(numTileId);
+      this.reindexRackRuntimeSlots();
+    }
+    /* NEWCODE */
 
     const slot = this.slotFor(runtime);
     const selectedOffset = runtime.selected
@@ -3302,6 +3473,11 @@ export class PhaserScene extends Phaser.Scene {
       Math.round(slot.y + selectedOffset),
       200,
     );
+
+    /* NEWCODE */
+    // Enforce clean, non-overlapping spacing for all tiles in rack
+    this.layoutRackTiles(false);
+    /* NEWCODE */
   }
   /* NEWCODE */
   // NEWCODE
@@ -5594,6 +5770,8 @@ export class PhaserScene extends Phaser.Scene {
     OLDCODE */
     /* NEWCODE */
     addButton(0, "CALL", COLOR_FUSHIA_NUM, () => {
+      // Clear active hint highlights on Call
+      this.clearHintHighlights();
       // Confirm that the discarded tile has been called before it animates
       // into the local exposure.
       this.playHaptic("tile-discard");
@@ -5631,6 +5809,8 @@ export class PhaserScene extends Phaser.Scene {
     OLDCODE */
     /* NEWCODE */
     addButton(1, "SKIP", 0x475569, () => {
+      // Clear active hint highlights on Skip
+      this.clearHintHighlights();
       this.playSfx("skip");
       this.callbacks.onTileCallDecision({
         discardId: offer.discard.tile_id!,
@@ -5639,6 +5819,7 @@ export class PhaserScene extends Phaser.Scene {
       });
       this.pendingTileCallOffer = undefined;
       this.closeTileCallWindow();
+      this.updateInstructionText();
     });
     /* NEWCODE */
 
@@ -5778,6 +5959,8 @@ export class PhaserScene extends Phaser.Scene {
   // OLDCODE   }
   /* NEWCODE */
   private animateCalledDiscardToBottomExposure(): void {
+    // Clear active hint highlights when calling a discard into exposure
+    this.clearHintHighlights();
     let callTileId: number | undefined;
 
     // 1. ALWAYS update the logical state even if the visual image doesn't exist
@@ -6413,6 +6596,10 @@ export class PhaserScene extends Phaser.Scene {
   /** Removes one rack tile and animates it into the current local exposure. */
   private moveRackTileToBottomExposure(runtime: TileRuntime): void {
     if (!this.canAddTileToBottomExposure(runtime.vm)) return;
+    /* NEWCODE */
+    // Clear active hint highlights when moving a tile to exposure
+    this.clearHintHighlights();
+    /* NEWCODE */
 
     /* OLDCODE
         // NMJL: once any rack tile has been exposed with a called tile, the call
@@ -6855,6 +7042,7 @@ export class PhaserScene extends Phaser.Scene {
     image.setData("joker-tile-id", jokerTileId);
     image.setData("joker-seat", targetSeat);
 
+    /* OLDCODE
     image.on("pointerup", (pointer: Phaser.Input.Pointer) => {
       pointer.event?.stopPropagation?.();
 
@@ -6867,6 +7055,14 @@ export class PhaserScene extends Phaser.Scene {
 
       this.executeJokerSwapForDoubleTap(image);
     });
+    OLDCODE */
+    /* NEWCODE */
+    // Simple single-click: if player has the matching tile in hand, swap immediately
+    image.on("pointerup", (pointer: Phaser.Input.Pointer) => {
+      pointer.event?.stopPropagation?.();
+      this.executeJokerSwapForDoubleTap(image);
+    });
+    /* NEWCODE */
   }
 
   private async executeJokerSwapForDoubleTap(jokerImage: Phaser.GameObjects.Image): Promise<void> {
@@ -7182,6 +7378,8 @@ export class PhaserScene extends Phaser.Scene {
     replacement: TileRuntime,
     mode: "double-tap" | "drag-and-drop" = "double-tap"
   ): Promise<void> {
+    // Clear active hint highlights on Joker exchange
+    this.clearHintHighlights();
     // Only allow Joker exchange when it is the local player's turn and the player has already picked a tile (NEED_DISCARD).
     if (this.tablePhase !== GamePhaseEnum.PLAYING || this.activeSeat !== "bottom" || this.turnStage !== GameTurnStageEnum.NEED_DISCARD) return;
 
@@ -7292,6 +7490,7 @@ export class PhaserScene extends Phaser.Scene {
       return false;
     };
 
+    /* OLDCODE
     if (checkGroupDrop(this.calledBottomExposureTiles)) return true;
 
     for (const seat of ["top", "left", "right"] as const) {
@@ -7299,6 +7498,32 @@ export class PhaserScene extends Phaser.Scene {
     }
 
     return false;
+    OLDCODE */
+    /* NEWCODE */
+    // 1. Check direct drop on own bottom exposure tiles
+    if (checkGroupDrop(this.calledBottomExposureTiles)) return true;
+
+    // 2. Also allow dropping anywhere inside own bottom exposure area
+    if (this.isInsideBottomExposure(pointerX, pointerY)) {
+      const jokerImg = this.calledBottomExposureTiles.find(
+        (i) => i.active && i.getData("joker-swap-enabled")
+      );
+      if (jokerImg) {
+        const groupAsset = jokerImg.getData("exposure-asset") as string | undefined;
+        if (this.isMatchingJokerReplacement(droppedTile.vm, groupAsset)) {
+          this.executeJokerSwap(jokerImg, droppedTile, "drag-and-drop");
+          return true;
+        }
+      }
+    }
+
+    // 3. Check direct drop on opponent exposure tiles
+    for (const seat of ["top", "left", "right"] as const) {
+      if (checkGroupDrop(this.calledOpponentExposureTiles[seat])) return true;
+    }
+
+    return false;
+    /* NEWCODE */
   }
   /* NEWCODE */
   /* NEWCODE */
@@ -8471,10 +8696,20 @@ export class PhaserScene extends Phaser.Scene {
       }
     }
 
+    /* OLDCODE
     let jokerTile = this.tileMap.get(joker_tile_id);
-    /* NEWCODE */
-
     let naturalTile = this.tileMap.get(from_tile_id);
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+    let jokerTile = this.tileMap.get(numJokerTileId) ?? this.tileMap.get(String(numJokerTileId));
+    let naturalTile = this.tileMap.get(numFromTileId) ?? this.tileMap.get(String(numFromTileId));
+    OLDCODE */
+    /* NEWCODE */
+    let jokerTile = this.tileMap.get(numJokerTileId) ?? (this.tileMap as Map<any, TileRuntime>).get(String(numJokerTileId));
+    let naturalTile = this.tileMap.get(numFromTileId) ?? (this.tileMap as Map<any, TileRuntime>).get(String(numFromTileId));
+    /* NEWCODE */
+    /* NEWCODE */
     let oldNaturalPos = { x: this.layout.tableOuter.x, y: this.layout.tableOuter.y, scale: 1 };
     let naturalKey = "tiles";
     let naturalFrame = "1-bam";
@@ -8664,6 +8899,26 @@ export class PhaserScene extends Phaser.Scene {
       exposureMeldIndex = jokerTile.image.getData("meld-index") ?? 0;
       /* NEWCODE */
     }
+
+    /* NEWCODE */
+    // Immediately update latestExposures.bottom so isTileInAnyExposure does not falsely flag the Joker
+    if (to_seat === "bottom" && this.latestExposures?.bottom) {
+      for (const meld of this.latestExposures.bottom) {
+        if (!meld) continue;
+        if (meld.tile && Number(meld.tile.tile_id) === numJokerTileId) {
+          meld.tile = { ...this.allTiles[numFromTileId], tile_id: numFromTileId };
+        }
+        if (meld.tiles) {
+          const tiles = Array.isArray(meld.tiles) ? meld.tiles : Object.values(meld.tiles);
+          for (let i = 0; i < tiles.length; i++) {
+            if (tiles[i] && Number(tiles[i].tile_id) === numJokerTileId) {
+              tiles[i] = { ...this.allTiles[numFromTileId], tile_id: numFromTileId };
+            }
+          }
+        }
+      }
+    }
+    /* NEWCODE */
 
     /* OLDCODE
     if (from_seat === "bottom") {
@@ -9045,6 +9300,7 @@ export class PhaserScene extends Phaser.Scene {
     /* NEWCODE */
   }
 
+  /* OLDCODE
   private isTileInAnyExposure(tileId: number): boolean {
     if (!this.latestExposures) return false;
     const numericId = Number(tileId);
@@ -9064,6 +9320,72 @@ export class PhaserScene extends Phaser.Scene {
     }
     return false;
   }
+  OLDCODE */
+  /* OLDCODE
+  private isTileInAnyExposure(tileId: number): boolean {
+    const numericId = Number(tileId);
+
+    // If this tile is the Joker currently being swapped into our rack, it is no longer exposed
+    if (this.pendingLocalJokerSwap && Number(this.pendingLocalJokerSwap.jokerTileId) === numericId) {
+      return false;
+    }
+    // If this tile is the natural tile being swapped into our exposure, it is already exposed
+    if (this.pendingLocalJokerSwap && Number(this.pendingLocalJokerSwap.fromTileId) === numericId) {
+      return true;
+    }
+
+    if (!this.latestExposures) return false;
+    for (const seat of ["bottom", "top", "left", "right"] as const) {
+      const melds = this.latestExposures[seat];
+      if (!melds) continue;
+      for (const meld of melds) {
+        if (!meld) continue;
+        if (meld.tile && Number(meld.tile.tile_id) === numericId) return true;
+        if (meld.tiles) {
+          const tiles = Array.isArray(meld.tiles) ? meld.tiles : Object.values(meld.tiles);
+          for (const t of (tiles as any[])) {
+            if (t && Number(t.tile_id) === numericId) return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+  OLDCODE */
+  /* NEWCODE */
+  private isTileInAnyExposure(tileId: number): boolean {
+    const numericId = Number(tileId);
+
+    // If this tile is actively in our rack or being swapped into our rack, it is NOT exposed
+    if (this.pendingLocalJokerSwap && Number(this.pendingLocalJokerSwap.jokerTileId) === numericId) {
+      return false;
+    }
+    if (this.rackOrder.some((id) => Number(id) === numericId)) {
+      return false;
+    }
+    // If this tile is the natural tile being swapped into our exposure, it is already exposed
+    if (this.pendingLocalJokerSwap && Number(this.pendingLocalJokerSwap.fromTileId) === numericId) {
+      return true;
+    }
+
+    if (!this.latestExposures) return false;
+    for (const seat of ["bottom", "top", "left", "right"] as const) {
+      const melds = this.latestExposures[seat];
+      if (!melds) continue;
+      for (const meld of melds) {
+        if (!meld) continue;
+        if (meld.tile && Number(meld.tile.tile_id) === numericId) return true;
+        if (meld.tiles) {
+          const tiles = Array.isArray(meld.tiles) ? meld.tiles : Object.values(meld.tiles);
+          for (const t of (tiles as any[])) {
+            if (t && Number(t.tile_id) === numericId) return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+  /* NEWCODE */
 
   private handleDiscardsSet(tiles: GameTileEntityGSDto[]): void {
     this.latestDiscards = tiles;
@@ -9329,6 +9651,14 @@ export class PhaserScene extends Phaser.Scene {
       this.isBotPassVisualAnimating = false;
       this.isPassAnimating = false;
       this.stateManager.optimisticPassTileIds.length = 0;
+      /* NEWCODE */
+      // Destroy any lingering pass close buttons from previous Charleston round or stage
+      for (const close of this.passCloseButtons.values()) {
+        close.disableInteractive();
+        close.destroy();
+      }
+      this.passCloseButtons.clear();
+      /* NEWCODE */
     }
 
     this.updateInstructionText();
@@ -9746,12 +10076,23 @@ export class PhaserScene extends Phaser.Scene {
     };
     */
   }
+  /* OLDCODE
   private rackIndexFromDragX(tileId: number, pointerX: number): number {
     const currentIndex = this.rackOrder.indexOf(tileId);
 
     if (currentIndex < 0) {
       return -1;
     }
+  OLDCODE */
+  /* NEWCODE */
+  private rackIndexFromDragX(tileId: number, pointerX: number): number {
+    const numericId = Number(tileId);
+    const currentIndex = this.rackOrder.findIndex((id) => Number(id) === numericId);
+
+    if (currentIndex < 0) {
+      return -1;
+    }
+    /* NEWCODE */
 
     const slots = this.layout.bottomTileLayout.slots;
     const tileWidth = this.layout.bottomTileLayout.width;
@@ -9760,6 +10101,7 @@ export class PhaserScene extends Phaser.Scene {
       return currentIndex;
     }
 
+    /* OLDCODE
     const farSideThreshold = tileWidth * 0.35;
     let targetIndex = currentIndex;
     for (let index = currentIndex + 1; index < this.rackOrder.length; index++) {
@@ -9798,6 +10140,33 @@ export class PhaserScene extends Phaser.Scene {
       break;
     }
     return targetIndex;
+    OLDCODE */
+    /* NEWCODE */
+    // Directly check actual screen positions using slotForIndex(index)
+    const threshold = tileWidth * 0.35;
+    let targetIndex = currentIndex;
+
+    // Moving right
+    for (let index = currentIndex + 1; index < this.rackOrder.length; index++) {
+      const slotPos = this.slotForIndex(index);
+      if (pointerX >= slotPos.x + threshold) {
+        targetIndex = index;
+        continue;
+      }
+      break;
+    }
+
+    // Moving left
+    for (let index = currentIndex - 1; index >= 0; index--) {
+      const slotPos = this.slotForIndex(index);
+      if (pointerX <= slotPos.x - threshold) {
+        targetIndex = index;
+        continue;
+      }
+      break;
+    }
+    return targetIndex;
+    /* NEWCODE */
   }
 
   private isInsideRackArea(x: number, y: number): boolean {
@@ -9889,6 +10258,7 @@ export class PhaserScene extends Phaser.Scene {
     this.exposureBuildAsset = undefined;
     /* NEWCODE */
 
+    /* OLDCODE
     this.removeFromRackOrder(runtime.vm.tile_id!);
 
     if (!this.discardedTileIds.includes(runtime.vm.tile_id!)) {
@@ -9902,25 +10272,12 @@ export class PhaserScene extends Phaser.Scene {
     runtime.selected = false;
     runtime.isDragging = false;
     this.selectedIds.delete(runtime.vm.tile_id!);
-    /* OLDCODE
-    runtime.image.clearTint();
-    this.removeTileTextureFilter(runtime.image);
-    runtime.image.disableInteractive();
-    OLDCODE */
-    /* OLDCODE
-    runtime.image.clearTint();
-    this.removeTileTextureFilter(runtime.image);
-    runtime.image.disableInteractive();
-    runtime.image.setData("discard-id", runtime.vm.tile_id!);
-    OLDCODE */
-    /* NEWCODE */
     runtime.image.clearTint();
     this.removeTileTextureFilter(runtime.image);
     // Discarded tiles cannot be clicked or dragged
     runtime.image.disableInteractive();
     this.input.setDraggable(runtime.image, false);
     runtime.image.setData("discard-id", runtime.vm.tile_id!);
-    /* NEWCODE */
     const grid = this.discardGrid();
     const slot = this.discardSlotFor(
       this.discardSlotIndex(
@@ -9930,25 +10287,12 @@ export class PhaserScene extends Phaser.Scene {
       grid,
     );
     runtime.image.setDisplaySize(grid.tileWidth, grid.tileHeight);
-    // NEWCODE
     if (runtime.image.parentContainer !== this.discardContainer) {
       this.discardContainer.add(runtime.image);
     }
-    // OLDCODE
-    // runtime.image.setDepth(this.discardTileDepth());
 
     this.tweens.killTweensOf(runtime.image);
 
-    /* OLDCODE
-    this.animationManager.animateDiscardDrop(
-      runtime.image,
-      Math.round(slot.x),
-      Math.round(slot.y),
-      duration,
-      ease
-    );
-    OLDCODE */
-    /* NEWCODE */
     this.animationManager.animateDiscardDrop(
       runtime.image,
       Math.round(slot.x),
@@ -9956,13 +10300,7 @@ export class PhaserScene extends Phaser.Scene {
       flightDuration,
       ease
     );
-    /* NEWCODE */
 
-    /* OLDCODE
-        this.playHaptic("tile-discard");
-        this.playTileDiscardVoice(runtime.vm);
-    OLDCODE */
-    /* NEWCODE */
     this.playHaptic("tile-discard");
     this.playTileDiscardVoice(runtime.vm);
     if (this.activeCallPresentationSeat) {
@@ -9973,17 +10311,91 @@ export class PhaserScene extends Phaser.Scene {
       this.activeCallPresentationSeat = undefined;
       this.updateInstructionText();
     }
-    /* NEWCODE */
 
-    // NEWCODE
     setTimeout(() => {
       this.layoutRackTiles(true);
       this.scrollToBottomDiscard(true);
     }, duration);
-    // OLDCODE
-    // this.layoutRackTiles(true);
+
+    this.clearHintHighlights();
     this.callbacks.onSelectionChanged([...this.selectedIds]);
     this.callbacks.onLocalPlayerDiscard(runtime.vm.tile_id!);
+    OLDCODE */
+    /* NEWCODE */
+    const numTileId = Number(runtime.vm.tile_id ?? (runtime.vm as any).id);
+
+    this.removeFromRackOrder(numTileId);
+
+    if (!this.discardedTileIds.includes(numTileId)) {
+      this.discardedTileIds.push(numTileId);
+    }
+    this.addDiscardSlot(numTileId);
+
+    this.reindexRackRuntimeSlots();
+
+    runtime.zone = "discard";
+    runtime.selected = false;
+    runtime.isDragging = false;
+    this.selectedIds.delete(numTileId);
+
+    runtime.image.clearTint();
+    this.removeTileTextureFilter(runtime.image);
+    // Discarded tiles cannot be clicked or dragged
+    runtime.image.disableInteractive();
+    this.input.setDraggable(runtime.image, false);
+    runtime.image.setData("discard-id", numTileId);
+
+    const grid = this.discardGrid();
+    let slotIndex = this.discardSlotIndex(
+      numTileId,
+      this.discardedTileIds.indexOf(numTileId),
+    );
+    // Prevent negative slot indices from placing tiles above the discard grid
+    if (slotIndex < 0) {
+      slotIndex = Math.max(0, this.discardedTileIds.length - 1);
+    }
+    const slot = this.discardSlotFor(slotIndex, grid);
+    runtime.image.setDisplaySize(grid.tileWidth, grid.tileHeight);
+    if (runtime.image.parentContainer !== this.discardContainer) {
+      this.discardContainer.add(runtime.image);
+    }
+
+    this.tweens.killTweensOf(runtime.image);
+
+    this.animationManager.animateDiscardDrop(
+      runtime.image,
+      Math.round(slot.x),
+      Math.round(slot.y),
+      flightDuration,
+      ease
+    );
+
+    this.playHaptic("tile-discard");
+    try {
+      this.playTileDiscardVoice(runtime.vm);
+    } catch (e) {
+      console.warn("[PhaserScene] Could not play tile discard voice:", e);
+    }
+
+    if (this.activeCallPresentationSeat) {
+      if (this.callPresentationTimer) {
+        clearTimeout(this.callPresentationTimer);
+        this.callPresentationTimer = undefined;
+      }
+      this.activeCallPresentationSeat = undefined;
+      this.updateInstructionText();
+    }
+
+    setTimeout(() => {
+      this.layoutRackTiles(true);
+      this.scrollToBottomDiscard(true);
+    }, duration);
+
+    // Clear active hint highlights when user discards a tile
+    this.clearHintHighlights();
+    this.callbacks.onSelectionChanged([...this.selectedIds]);
+    this.callbacks.onLocalPlayerDiscard(numTileId);
+    /* NEWCODE */
   }
 
   // now remove the single tap/click event from the tile when it in the rack
@@ -10298,6 +10710,7 @@ export class PhaserScene extends Phaser.Scene {
       );
       OLDCODE */
       /* NEWCODE */
+      /* OLDCODE
       // Layer overlapping tiles cleanly from left to right (selected tiles pop higher)
       runtime.image.setDepth(runtime.selected ? 50 + index : 10 + index);
 
@@ -10309,13 +10722,44 @@ export class PhaserScene extends Phaser.Scene {
         targetY,
         animate,
       );
+      OLDCODE */
+      /* NEWCODE */
+      // Layer overlapping tiles cleanly from left to right (selected tiles pop higher)
+      runtime.image.setDepth(runtime.selected ? 50 + index : 10 + index);
+
+      // Safety check: Ensure every active rack tile is interactive with hand cursor and draggable
+      if (!runtime.image.input || !runtime.image.input.enabled) {
+        runtime.image.setInteractive({
+          useHandCursor: true,
+          draggable: true,
+          pixelPerfect: false,
+        });
+        this.input.setDraggable(runtime.image, true);
+      }
+
+      this.animationManager.layoutRackTile(
+        runtime.image,
+        tileWidth,
+        tileHeight,
+        targetX,
+        targetY,
+        animate,
+      );
+      /* NEWCODE */
       /* NEWCODE */
 
       const bounds = this.getRackBounds();
       const halfW = tileWidth / 2;
+      /* OLDCODE
       runtime.image.setVisible(
         targetX + halfW >= bounds.x && targetX - halfW <= bounds.x + bounds.width
       );
+      OLDCODE */
+      /* NEWCODE */
+      // If rack bounds width is 0 (layout not measured yet), keep visible rather than hiding
+      const isVisible = bounds.width <= 0 || (targetX + halfW >= bounds.x && targetX - halfW <= bounds.x + bounds.width);
+      runtime.image.setVisible(isVisible);
+      /* NEWCODE */
 
       const isPickFlightTile = this.isPickAnimating &&
         (runtime.vm.tile_id === this.animatingPickTileId || runtime === this.pendingLocalPickRuntime);
@@ -10330,7 +10774,52 @@ export class PhaserScene extends Phaser.Scene {
     this.layoutPassWaitingArea();
     this.layoutPassWaitingTiles(animate);
     this.updatePassButtonState();
+    /* NEWCODE */
+    // Re-apply highlight color after laying out tiles
+    this.updateRackTileHighlights();
+    /* NEWCODE */
   }
+
+  /* NEWCODE */
+  // Highlights winning hand tiles in soft yellow, or resets them to normal white
+  public updateRackTileHighlights(): void {
+    const highlightIds = this.gameService.state.active_highlight_tile_ids();
+    const isHintActive = this.gameService.state.hint_cycle_mode() > 0;
+
+    for (const [id, runtime] of this.tileMap.entries()) {
+      if (runtime.zone !== "rack") continue;
+
+      // Do not overwrite selected tile color if the user lifted it to play/pass
+      if (runtime.selected) continue;
+
+      const numId = Number(id);
+      if (isHintActive && highlightIds.includes(numId)) {
+        // Soft yellow tint on matching tiles (matches reference site)
+        runtime.image.setTint(0xfff08a);
+      } else {
+        // Normal clean white tile
+        runtime.image.clearTint();
+      }
+    }
+  }
+
+  // Clears hint highlights on rack tiles and resets hint mode
+  public clearHintHighlights(): void {
+    if (this.gameService.state.hint_cycle_mode() !== 0) {
+      this.gameService.state.clearHintMode();
+    }
+    for (const runtime of this.tileMap.values()) {
+      if (runtime.zone === "rack" && !runtime.selected) {
+        runtime.image.clearTint();
+      }
+    }
+  }
+
+  // Returns position of bulb icon for the popup box
+  public getHintButtonPosition(): { x: number; y: number; width: number; height: number } | null {
+    return this.uiLayoutManager?.getHintButtonPosition() ?? null;
+  }
+  /* NEWCODE */
   /* NEWCODE */
   private layoutDiscardTiles(animate: boolean): void {
     const grid = this.discardGrid();
@@ -10507,7 +10996,12 @@ export class PhaserScene extends Phaser.Scene {
 
     const container = this.add.container(runtime.image.x, runtime.image.y - this.layout.bottomTileLayout.height * 0.8).setDepth(150);
     const bg = this.add.graphics();
+    /* OLDCODE
     const text = this.add.text(0, 0, "Joker cannot pass during Charleston", {
+    OLDCODE */
+    /* NEWCODE */
+    const text = this.add.text(0, 0, "A Joker cannot be passed during the Charleston.", {
+      /* NEWCODE */
       fontSize: "14px",
       color: "#ffffff",
       fontFamily: "Arial",
@@ -10538,6 +11032,10 @@ export class PhaserScene extends Phaser.Scene {
   }
 
   private snapTileToPassWaiting(runtime: TileRuntime): void {
+    /* NEWCODE */
+    // Clear active hint highlights when moving a tile to Charleston pass
+    this.clearHintHighlights();
+    /* NEWCODE */
     if (!this.isPassingPhase() || runtime.zone !== "rack") {
       this.returnTileToSlot(runtime);
       return;
@@ -10576,6 +11074,10 @@ export class PhaserScene extends Phaser.Scene {
   }
 
   private returnPassTileToRack(tileId: number): void {
+    /* NEWCODE */
+    // Clear active hint highlights when returning pass tile to rack
+    this.clearHintHighlights();
+    /* NEWCODE */
     const runtime = this.tileMap.get(tileId);
     if (!runtime) return;
     if (runtime.zone !== "pass") return;
@@ -10631,6 +11133,7 @@ export class PhaserScene extends Phaser.Scene {
         y: this.layout.bottomRack.y + this.layout.bottomRack.height / 2,
       };
 
+    /* OLDCODE
     runtime.image.setDepth(140);
     runtime.image.disableInteractive();
 
@@ -10675,6 +11178,59 @@ export class PhaserScene extends Phaser.Scene {
         this.layoutRackTiles(false);
       },
     });
+    OLDCODE */
+    /* NEWCODE */
+    runtime.image.setDepth(140);
+
+    // Keep tile interactive immediately so it never gets stuck in a disabled state if tween is interrupted
+    runtime.image.setInteractive({
+      useHandCursor: true,
+      draggable: true,
+      pixelPerfect: false,
+    });
+    this.input.setDraggable(runtime.image, true);
+
+    const progress = { value: 0 };
+
+    this.tweens.add({
+      targets: progress,
+      value: 1,
+      duration: 320,
+      ease: "Cubic.easeInOut",
+      onUpdate: () => {
+        const growProgress = Phaser.Math.Clamp((progress.value - 0.55) / 0.45, 0, 1);
+        const easedGrow = Phaser.Math.Easing.Sine.Out(growProgress);
+
+        const width = Phaser.Math.Linear(startWidth, rackWidth, easedGrow);
+        const height = Phaser.Math.Linear(startHeight, rackHeight, easedGrow);
+
+        runtime.image.setDisplaySize(width, height);
+      },
+    });
+
+    this.tweens.add({
+      targets: runtime.image,
+      x: Math.round(targetSlot.x),
+      y: Math.round(targetSlot.y),
+      angle: 0,
+      duration: 320,
+      ease: "Cubic.easeInOut",
+      onComplete: () => {
+        runtime.image.setAlpha(1);
+        runtime.image.setDepth(30);
+        runtime.image.setAngle(0);
+        runtime.image.setDisplaySize(rackWidth, rackHeight);
+        runtime.image.setInteractive({
+          useHandCursor: true,
+          draggable: true,
+          pixelPerfect: false,
+        });
+        this.input.setDraggable(runtime.image, true);
+
+        this.layoutRackTiles(false);
+      },
+    });
+    /* NEWCODE */
   }
 
 
@@ -10686,8 +11242,22 @@ export class PhaserScene extends Phaser.Scene {
     this.passCloseButtons.delete(tileId);
   }
 
+  /* OLDCODE
   private ensurePassCloseButton(tileId: number): void {
     if (this.passCloseButtons.has(tileId)) return;
+  OLDCODE */
+  /* NEWCODE */
+  private ensurePassCloseButton(tileId: number): void {
+    const existing = this.passCloseButtons.get(tileId);
+    if (existing) {
+      existing.setVisible(true);
+      existing.setAlpha(1);
+      existing.setDepth(150);
+      const radius = this.passCloseButtonRadius();
+      existing.setInteractive(new Phaser.Geom.Circle(0, 0, radius * 1.5), Phaser.Geom.Circle.Contains);
+      return;
+    }
+    /* NEWCODE */
 
     const radius = this.passCloseButtonRadius();
 
@@ -10782,6 +11352,7 @@ export class PhaserScene extends Phaser.Scene {
       "top-right",
     );
 
+    /* OLDCODE
     const outwardX = corner.x - runtime.image.x;
     const outwardY = corner.y - runtime.image.y;
     const length = Math.max(1, Math.hypot(outwardX, outwardY));
@@ -10792,6 +11363,26 @@ export class PhaserScene extends Phaser.Scene {
     );
 
     this.resizePassCloseButton(close);
+    OLDCODE */
+    /* NEWCODE */
+    const outwardX = corner.x - runtime.image.x;
+    const outwardY = corner.y - runtime.image.y;
+    const length = Math.max(1, Math.hypot(outwardX, outwardY));
+
+    // Shift close button slightly outward from corner to prevent being covered by overlapping neighbor tiles
+    const offsetX = (outwardX / length) * (closeRadius * 0.6);
+    const offsetY = (outwardY / length) * (closeRadius * 0.6);
+
+    close.setPosition(
+      Math.round(corner.x + offsetX),
+      Math.round(corner.y + offsetY),
+    );
+    close.setVisible(true);
+    close.setAlpha(1);
+    close.setDepth(150);
+
+    this.resizePassCloseButton(close);
+    /* NEWCODE */
   }
 
   private rotatedTileCorner(
@@ -11018,6 +11609,9 @@ export class PhaserScene extends Phaser.Scene {
     }
     if (!this.passFlowManager.beginSubmission()) return;
     /* NEWCODE */
+    // Clear hint highlights when submitting Charleston pass
+    this.clearHintHighlights();
+    /* NEWCODE */
 
     const ids = [...this.passWaitingTileIds];
 
@@ -11025,9 +11619,19 @@ export class PhaserScene extends Phaser.Scene {
       const runtime = this.tileMap.get(id);
       runtime?.image.disableInteractive();
 
+      /* OLDCODE
       const close = this.passCloseButtons.get(id);
       close?.disableInteractive();
       close?.setVisible(false);
+      OLDCODE */
+      /* NEWCODE */
+      const close = this.passCloseButtons.get(id);
+      if (close) {
+        close.disableInteractive();
+        close.destroy();
+        this.passCloseButtons.delete(id);
+      }
+      /* NEWCODE */
     });
 
     this.passFlowManager.requestSubmissionUiUpdate();
@@ -11640,6 +12244,7 @@ export class PhaserScene extends Phaser.Scene {
         runtime.image.disableInteractive();
         runtime.image.setVisible(false);
       },
+      /* OLDCODE
       onCloseButtonRemoved: (tileId) => {
         const close = this.passCloseButtons.get(tileId);
         if (close) {
@@ -11647,6 +12252,17 @@ export class PhaserScene extends Phaser.Scene {
           close.setVisible(false);
         }
       },
+      OLDCODE */
+      /* NEWCODE */
+      onCloseButtonRemoved: (tileId) => {
+        const close = this.passCloseButtons.get(tileId);
+        if (close) {
+          close.disableInteractive();
+          close.destroy();
+          this.passCloseButtons.delete(tileId);
+        }
+      },
+      /* NEWCODE */
       onSelectionChanged: () => this.callbacks.onSelectionChanged([]),
       onPassCompleted: (payload) => this.callbacks.onPassCompleted(payload),
       onLayoutRequested: () => this.resize(this.scale.width, this.scale.height),

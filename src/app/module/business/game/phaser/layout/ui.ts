@@ -3521,6 +3521,25 @@ export class PhaserLayoutUi {
     return Math.round(Phaser.Math.Clamp(fontSize * 4.8 + paddingX * 2, 75, 110));
   }
 
+  /* NEWCODE */
+  // Returns screen coordinates of the bulb icon for popup positioning
+  getHintButtonPosition(): { x: number; y: number; width: number; height: number } | null {
+    const hintButton = this.hudActionButtons.find((btn) => btn.key === "hint");
+    if (!hintButton || !hintButton.image || !this.hudActionsContainer) return null;
+
+    const buttonX = this.hudActionsContainer.x + hintButton.image.x;
+    const buttonY = this.hudActionsContainer.y + hintButton.image.y;
+    const size = hintButton.image.displayWidth || 40;
+
+    return {
+      x: buttonX,
+      y: buttonY,
+      width: size,
+      height: size,
+    };
+  }
+  /* NEWCODE */
+
   /** Maps Settings labels that change the game page to their real menu action. */
   private settingsMenuActionForLabel(label: string): HamburgerMenuActionKey | undefined {
     if (label === "Restart Game") return "restart-game";

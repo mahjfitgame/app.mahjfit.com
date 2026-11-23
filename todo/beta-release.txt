@@ -1,0 +1,138 @@
+[GAME BOARD - Corrections and fix as per testing feedback]
+2]
+This includes the require tune up and issue fix on backend API and frontend UI.
+There is no fix criteria for this task, it's as per test use case result and feedback, and this is continue process until we release the final version.
+This work involve 25 -30 minutes to an hour or a day of work while working on any fix.
+So, this is not a road block, its normal process we will continue as we will move forward, but we need to consider it as important part of our project as it make game play accurate.
+
+3]
+Game board design change
+This is not decided yet, but during last meeting we decided to try with possible easy to go option from developer side and update UI.
+Major is spacing related things, requires small size tile and after this can be done.
+There is no fix time, as it requires try of 3-4 hours of work and if all goes well then done and if not then again try with what is require.
+So, try-and-error case, not a major work.
+Depends on how we decide and how we want to have game board to look like. 
+We will take this part at the end of beta release or after beta release.
+
+
+[GAME BOARD - Pending feature]
+4]
+Dead hand integration
+It's working but we found its not working properly
+There are 2 types of dead hand process
+- System declare the dead hand when single human player
+- User declare the dead hand when multiple human player
+Estimated time: 2-3 days
+
+5]
+Hand suggestion when single human player with boat
+Develop Hint/Help feature
+Estimated time: 2-3 days
+
+6]
+User settings sync on game start
+Estimated time: 1-2 days
+If we require some work on API/backend side then 2-3 days
+
+
+7]
+Audio settings
+Estimated time: 1-2 days might be only few hours
+
+8]
+Tile setting
+Estimated time: 1-2 days
+We will skip this feature as for that we need multiple tile stype atlast (means different tile style design), which we don't have at this moment.
+
+9]
+Rule set photo upload feature (3 images feature)
+Required to add new module in API/backend
+Estimated time: 2-3 days
+
+10]
+Long time away player remove
+Estimated time: a day
+Need to discuss logic for this
+
+11] 
+Player join
+There are 2 types of join
+- Invitation 
+- Random user join request
+Estimated time: 5 days (not sure here)
+This requires website part development first, to list already started game and some invitation feature development.
+
+12]
+Mobile and tablet test
+We need to fix some issues in small and medium device
+Depends on test use case and issues we find.
+Estimated time: few minutes or few hours of work to adjust layout.
+80% of work is done here but need to work for perfection.
+We don't have to work too much here as its cross platform app.
+
+13]
+Point system
+This part can be developed once player join feature get done
+This requires some work in API and backend also.
+We can also go for this once we release the beta version.
+We need to finalise the point system and I can say how long it will take to get done.
+But at least consider 2-3 days
+Because we also have some other types of points also regular activity, event based etc.
+So, this is something first we need to clear the picture.
+
+14]
+DB entry for each game play action
+We will do it as require because this is not so important part
+This requires 2-3 hours of work when we decide to log the specific part of game.
+We have already done it for 50% of game play remain require to analyse the whole and decide.
+This is developer side job, and might Take 2-3 days when we will go for it.
+In future, if we update game with certain condition we might have to add logging it means this task is side by side.
+
+
+[REMAIN WEBPAGE DEVELOPMENT]
+15]
+Home page design and development 
+Estimated time: 3-4 days
+Later on few minutes to couple of hours as per require change
+
+15]
+Login
+Signin
+Forgot password
+Forgot password reset process (reset link in email redirect to website)
+Total 4 web pages
+Now we need to create the HTML design as per mockup and integrate along with functional part.
+Estimated time: 2-3 days for design
+Estimated time: 2-3 days for integration
+
+16]
+User login area
+Need to decide what to show in user login area and according design the page and integrate the functionality.
+
+17]
+Start Game
+Here when user will click on start game button they will be redirected to new page with a form or open form in popup.
+Where user set the parameters for game and start the game.
+This require to design web page of popup form and after integration,
+Estimated time: 2-3 days
+
+18]
+On going game list to join
+Design the web page and integrate the functionality
+Estimated time: 2-3 days
+
+Before christmast we will be able to relese the working game.
+
+BY DEVELOPER]
+19]
+Joker swap by bot logic test. 
+
+20]
+Initial rack didn’t load sometime, I fixed that.
+
+21]
+Some time revernt pass tile didn’t able to add again to the pass waiting area during charleson round. fixed that as well.
+
+
+NOTES]
+1. We need to show why (reason) its dead hand in dead hand popup.

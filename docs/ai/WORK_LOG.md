@@ -4,6 +4,50 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 
 ---
 
+## [2026-11-23] Fix Bottom Rack Tile Visibility on Game Board Load
+
+- **Agent**: Antigravity
+- **Task**:
+  - Resolve issue where the bottom rack tiles were occasionally not visible after the game board finished loading, only appearing when the user clicked the "Sort" button.
+- **Root Cause**:
+  - Asynchronous race condition: on initial game load, `rack:set` often arrived before GraphQL `allTiles:set` had populated `all_tiles`.
+  - When `reconcileRackTiles()` ran without `allTiles`, texture lookups returned empty frame keys (`".png"`), causing Phaser to skip creating the rack tiles.
+  - When `allTiles:set` arrived shortly after, `setAllTiles()` did not re-reconcile rack tiles, leaving the rack empty until manually triggered via Sort.
+  - Additionally, tile atlases (`1x` and `2x`) were not preloaded in `preload()`, causing an unnecessary asynchronous loader delay on the first build.
+- **Implementation**:
+  - `todo/phase-play-after-before-plan-fix-bottom-rack-initial-load-visibility.md`: Created detailed Before/After plan.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Updated `preload`: preloaded `TILE_ATLAS_1X_KEY` and `TILE_ATLAS_2X_KEY` so textures are ready immediately when scene creates.
+    - Updated `setAllTiles`: if `this.rackTiles.length > 0`, immediately calls `this.reconcileRackTiles(false)` when `allTiles` catalog arrives from server.
+    - Updated `layoutRackTiles`: guarded `bounds.width <= 0` so unmeasured layout dimensions never hide rack tiles.
+- **Invariants Upheld**:
+  - Strict `OLDCODE` / `NEWCODE` pattern preserved with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - TypeScript compilation check (`tsc --noEmit`) verified with 0 errors.
+
+---
+
+## [2026-11-21] Fix Lingering Pass Close Button in Charleston and Courtesy Pass
+
+- **Agent**: Antigravity
+- **Task**:
+  - Resolve issue where the red circle "×" close button (`passCloseButtons`) was not removed when the player successfully passed tiles in Charleston (observed especially during Courtesy Across and the final Charleston Right pass).
+- **Root Cause**:
+  - In `submitPassWaitingTiles()`, when the user passed tiles, the close button was only hidden using `close?.setVisible(false)` rather than destroyed.
+  - The close button container remained in memory and mapped in `this.passCloseButtons`.
+  - When progressing across rounds/stages (e.g. Round 2 Right -> Vote -> Courtesy Across), `setCharlestonState` did not clear stale close buttons from previous rounds, leaving orphan buttons floating on the board.
+- **Implementation**:
+  - `todo/phase-charleston-after-before-plan-remove-lingering-pass-close-buttons.md`: Created detailed Before/After plan.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Updated `submitPassWaitingTiles`: explicitly called `close.disableInteractive(); close.destroy(); this.passCloseButtons.delete(id);` when passing tiles, guaranteeing immediate destruction of close buttons.
+    - Updated `setCharlestonState`: added cleanup loop destroying and clearing any lingering close buttons whenever entering a new Charleston round or stage.
+- **Invariants Upheld**:
+  - Strict `OLDCODE` / `NEWCODE` pattern preserved with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - TypeScript compilation check (`tsc --noEmit`) verified with 0 errors.
+
+---
+
 ## [2026-11-18] Fix Mobile Landscape Tile Blur on iPhone 16 Pro (2x Atlas + 3x Native Canvas Buffer)
 
 - **Agent**: Antigravity

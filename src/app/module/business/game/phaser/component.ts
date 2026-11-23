@@ -228,6 +228,290 @@ export class PhaserComponent implements AfterViewInit {
   readonly isResultPopupHidden = signal<boolean>(false);
   /* NEWCODE */
 
+  /* NEWCODE */
+  // Reference to active Phaser scene for layout positions and tile highlights
+  public tableScene: PhaserScene | null = null;
+
+  /* OLDCODE
+  // Controls the small dark popup box that sits above the bulb icon
+  readonly hintTooltipOverlay = computed(() => {
+    const mode = this.gameState.hint_cycle_mode();
+    const suggestion = this.gameState.active_hint_suggestion();
+
+    // If hint is turned off or no suggestion exists, hide the popup
+    if (mode === 0 || !suggestion) {
+      return { visible: false, x: 0, y: 0, label: "", distanceText: "", isReady: false };
+    }
+
+    // Get position of the bulb icon from the scene
+    const btnPos = this.tableScene?.getHintButtonPosition();
+    const posX = btnPos ? btnPos.x : window.innerWidth - 120;
+    const posY = btnPos ? btnPos.y - btnPos.height / 2 - 10 : 60;
+
+    // Build simple distance text like "1 tile away" or "MAHJONG READY"
+    const dist = suggestion.raw_distance ?? 0;
+    const distanceText = dist === 0 ? "MAHJONG READY" : dist === 1 ? "1 tile away" : `${dist} tiles away`;
+
+    return {
+      visible: true,
+      x: Math.round(posX),
+      y: Math.round(posY),
+      label: suggestion.label || `Hand #${mode}`,
+      distanceText,
+      isReady: dist === 0,
+    };
+  });
+
+  // Clicking the popup box cycles to the next hand or closes it
+  onHintTooltipClick(): void {
+    this.gameState.cycleHintMode();
+    this.tableScene?.updateRackTileHighlights();
+  }
+  OLDCODE */
+  /* NEWCODE */
+  /* OLDCODE
+  // Controls the small dark popup box that sits above the bulb icon
+  readonly hintTooltipOverlay = computed(() => {
+    // If hints are not enabled for this game session, show helpful guidance
+    if (this.gameState.hint_unavailable()) {
+      const btnPos = this.tableScene?.getHintButtonPosition();
+      const posX = btnPos ? btnPos.x : window.innerWidth - 120;
+      const posY = btnPos ? btnPos.y - btnPos.height / 2 - 10 : 60;
+
+      return {
+        visible: true,
+        x: Math.round(posX),
+        y: Math.round(posY),
+        label: "Hints Not Enabled",
+        distanceText: "Start a new Bot game to enable hints",
+        isReady: false,
+        isWarning: true,
+      };
+    }
+
+    const mode = this.gameState.hint_cycle_mode();
+    const suggestion = this.gameState.active_hint_suggestion();
+
+    // If hint is turned off or no suggestion exists, hide the popup
+    if (mode === 0 || !suggestion) {
+      return { visible: false, x: 0, y: 0, label: "", distanceText: "", isReady: false, isWarning: false };
+    }
+
+    // Get position of the bulb icon from the scene
+    const btnPos = this.tableScene?.getHintButtonPosition();
+    const posX = btnPos ? btnPos.x : window.innerWidth - 120;
+    const posY = btnPos ? btnPos.y - btnPos.height / 2 - 10 : 60;
+
+    // Build simple distance text like "1 tile away" or "MAHJONG READY"
+    const dist = suggestion.raw_distance ?? 0;
+    const distanceText = dist === 0 ? "MAHJONG READY" : dist === 1 ? "1 tile away" : `${dist} tiles away`;
+
+    return {
+      visible: true,
+      x: Math.round(posX),
+      y: Math.round(posY),
+      label: suggestion.label || `Hand #${mode}`,
+      distanceText,
+      isReady: dist === 0,
+      isWarning: false,
+    };
+  });
+  OLDCODE */
+  /* OLDCODE
+  // Controls the small dark popup box that sits dynamically above or below the bulb icon
+  readonly hintTooltipOverlay = computed(() => {
+    // Helper to calculate dynamic position based on available screen space
+    const getDynamicPosition = () => {
+      const btnPos = this.tableScene?.getHintButtonPosition();
+      const btnX = btnPos ? btnPos.x : window.innerWidth - 120;
+      const btnY = btnPos ? btnPos.y : 30;
+      const btnHeight = btnPos ? btnPos.height : 40;
+
+      // Tooltip needs around 55px vertical space. If not enough space above, show on bottom
+      const spaceOnTop = btnY - btnHeight / 2;
+      const placement: "top" | "bottom" = spaceOnTop < 55 ? "bottom" : "top";
+
+      // If on bottom, place 8px below the bulb; if on top, place 8px above the bulb
+      const posY = placement === "bottom"
+        ? btnY + btnHeight / 2 + 8
+        : btnY - btnHeight / 2 - 8;
+
+      // Clamp X position so popup never overflows left or right screen edge
+      const posX = Math.max(120, Math.min(window.innerWidth - 120, btnX));
+
+      return { x: Math.round(posX), y: Math.round(posY), placement };
+    };
+
+    // If hints are not enabled for this game session, show helpful guidance
+    if (this.gameState.hint_unavailable()) {
+      const pos = getDynamicPosition();
+      return {
+        visible: true,
+        x: pos.x,
+        y: pos.y,
+        placement: pos.placement,
+        label: "Hints Not Enabled",
+        distanceText: "Start a new Bot game to enable hints",
+        isReady: false,
+        isWarning: true,
+      };
+    }
+
+    const mode = this.gameState.hint_cycle_mode();
+    const suggestion = this.gameState.active_hint_suggestion();
+
+    // If hint is turned off or no suggestion exists, hide the popup
+    if (mode === 0 || !suggestion) {
+      return { visible: false, x: 0, y: 0, placement: "bottom" as const, label: "", distanceText: "", isReady: false, isWarning: false };
+    }
+
+    const pos = getDynamicPosition();
+    const dist = suggestion.raw_distance ?? 0;
+    const distanceText = dist === 0 ? "MAHJONG READY" : dist === 1 ? "1 tile away" : `${dist} tiles away`;
+
+    return {
+      visible: true,
+      x: pos.x,
+      y: pos.y,
+      placement: pos.placement,
+      label: suggestion.label || `Hand #${mode}`,
+      distanceText,
+      isReady: dist === 0,
+      isWarning: false,
+    };
+  });
+  OLDCODE */
+  /* NEWCODE */
+  // Controls the popup box near the bulb icon, fitting safely inside screen
+  readonly hintTooltipOverlay = computed(() => {
+    // Helper to calculate position so popup fits inside the screen without clipping
+    const getDynamicPosition = () => {
+      const btnPos = this.tableScene?.getHintButtonPosition();
+      const viewportWidth = window.innerWidth;
+      const btnX = btnPos ? btnPos.x : viewportWidth - 120;
+      const btnY = btnPos ? btnPos.y : 30;
+      const btnHeight = btnPos ? btnPos.height : 40;
+
+      // Show on bottom if not enough space on top (top header has spaceOnTop < 55)
+      const spaceOnTop = btnY - btnHeight / 2;
+      const placement: "top" | "bottom" = spaceOnTop < 55 ? "bottom" : "top";
+
+      // Place 8px below or above the bulb button
+      const posY = placement === "bottom"
+        ? btnY + btnHeight / 2 + 8
+        : btnY - btnHeight / 2 - 8;
+
+      // Horizontal alignment:
+      // If the bulb icon is near the right edge of the screen, anchor the tooltip to the right
+      // with a 16px safety margin so it will never cut off on the right edge.
+      const margin = 16;
+      let align: "right" | "left" | "center" = "center";
+      let posX = btnX;
+      let rightPx: number | null = null;
+      let arrowLeftPx: number | null = null;
+      let arrowRightPx: number | null = null;
+
+      if (viewportWidth - btnX < 260) {
+        // Bulb is near the right edge: align tooltip to right screen edge
+        align = "right";
+        rightPx = margin;
+        // Arrow points directly to the center of the bulb
+        arrowRightPx = Math.max(14, Math.round(viewportWidth - btnX - margin));
+      } else if (btnX < 260) {
+        // Bulb is near the left edge: align tooltip to left screen edge
+        align = "left";
+        posX = margin;
+        arrowLeftPx = Math.max(14, Math.round(btnX - margin));
+      } else {
+        // Bulb is in the middle: center the tooltip on the bulb
+        align = "center";
+        posX = Math.round(btnX);
+      }
+
+      return {
+        x: Math.round(posX),
+        y: Math.round(posY),
+        right: rightPx,
+        arrowLeft: arrowLeftPx,
+        arrowRight: arrowRightPx,
+        align,
+        placement,
+      };
+    };
+
+    // If hints are not enabled for this game session, show helpful guidance
+    if (this.gameState.hint_unavailable()) {
+      const pos = getDynamicPosition();
+      return {
+        visible: true,
+        x: pos.x,
+        y: pos.y,
+        right: pos.right,
+        arrowLeft: pos.arrowLeft,
+        arrowRight: pos.arrowRight,
+        align: pos.align,
+        placement: pos.placement,
+        label: "Hints Not Enabled",
+        distanceText: "Start a new Bot game to enable hints",
+        isReady: false,
+        isWarning: true,
+      };
+    }
+
+    const mode = this.gameState.hint_cycle_mode();
+    const suggestion = this.gameState.active_hint_suggestion();
+
+    // If hint is turned off or no suggestion exists, hide the popup
+    if (mode === 0 || !suggestion) {
+      return {
+        visible: false,
+        x: 0,
+        y: 0,
+        right: null,
+        arrowLeft: null,
+        arrowRight: null,
+        align: "center" as const,
+        placement: "bottom" as const,
+        label: "",
+        distanceText: "",
+        isReady: false,
+        isWarning: false,
+      };
+    }
+
+    const pos = getDynamicPosition();
+    const dist = suggestion.raw_distance ?? 0;
+    const distanceText = dist === 0 ? "MAHJONG READY" : dist === 1 ? "1 tile away" : `${dist} tiles away`;
+
+    return {
+      visible: true,
+      x: pos.x,
+      y: pos.y,
+      right: pos.right,
+      arrowLeft: pos.arrowLeft,
+      arrowRight: pos.arrowRight,
+      align: pos.align,
+      placement: pos.placement,
+      label: suggestion.label || `Hand #${mode}`,
+      distanceText,
+      isReady: dist === 0,
+      isWarning: false,
+    };
+  });
+  /* NEWCODE */
+
+  // Clicking the popup box cycles to the next hand, dismisses warning, or closes it
+  onHintTooltipClick(): void {
+    if (this.gameState.hint_unavailable()) {
+      this.gameState.clearHintMode();
+      return;
+    }
+    this.gameState.cycleHintMode();
+    this.tableScene?.updateRackTileHighlights();
+  }
+  /* NEWCODE */
+  /* NEWCODE */
+
 
   private readonly deviceLayout = inject(PhaserLayoutDevice);
   private readonly injector = inject(Injector);
@@ -1103,6 +1387,16 @@ export class PhaserComponent implements AfterViewInit {
       this.setJoinTablePopup(request);
     });
 
+    /* NEWCODE */
+    // Keep rack tile highlights in sync when hint mode or suggestions change
+    effect(() => {
+      const mode = this.gameState.hint_cycle_mode();
+      const ids = this.gameState.active_highlight_tile_ids();
+      if (!this.phaser || !this.sceneReady() || !this.tableScene) return;
+      this.tableScene.updateRackTileHighlights();
+    });
+    /* NEWCODE */
+
   }
 
   ngAfterViewInit(): void {
@@ -1225,6 +1519,9 @@ export class PhaserComponent implements AfterViewInit {
           onRestartGame: () => this.zone.run(() => this.onStartNewGame()),
           onQuitGame: () => this.zone.run(() => this.onExitGame()),
         });
+        /* NEWCODE */
+        this.tableScene = scene;
+        /* NEWCODE */
       });
 
       this.phaser = new Phaser.Game({
@@ -1354,6 +1651,9 @@ export class PhaserComponent implements AfterViewInit {
 
       this.phaser?.destroy(true);
       this.phaser = undefined;
+      /* NEWCODE */
+      this.tableScene = null;
+      /* NEWCODE */
       this.sceneReady.set(false);
     });
   }
@@ -2097,6 +2397,12 @@ export class PhaserComponent implements AfterViewInit {
 
     const claimTile = this.gameState.play_claim_tile();
     if (!claimTile) return;
+
+    /* NEWCODE */
+    // Clear hint highlights when user makes a claim decision
+    this.gameState.clearHintMode();
+    this.phaser?.events.emit("hint:clear");
+    /* NEWCODE */
 
     if (action === "call") {
       void this.gameState.publishClaimAction(GamePlayActionEnumAddon.CALL, claimTile.tile_id as number);

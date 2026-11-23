@@ -48,6 +48,7 @@ export class GameService implements FoundationModuleServiceType {
 
     }
 
+    /* OLDCODE
     public resolveTileSoundKey(tile: TileEntityGSDto): TileSoundKey {
         // category 1 = Suit, 2 = Wind, 3 = Dragon, 4 = Flower, 5 = Joker
         if (tile.type as any as TileTypeEnumAddon === TileTypeEnumAddon.BAM) return `${tile.rank}-bam` as TileSoundKey;
@@ -72,6 +73,36 @@ export class GameService implements FoundationModuleServiceType {
         // Since old logic threw error for anything not a suit:
         throw new Error(`Unsupported tile sound: ${JSON.stringify(tile)}`);
     }
+    OLDCODE */
+    /* NEWCODE */
+    public resolveTileSoundKey(tile?: TileEntityGSDto): TileSoundKey | undefined {
+        if (!tile) return undefined;
+
+        // category 1 = Suit, 2 = Wind, 3 = Dragon, 4 = Flower, 5 = Joker
+        if (tile.type as any as TileTypeEnumAddon === TileTypeEnumAddon.BAM) return `${tile.rank}-bam` as TileSoundKey;
+        if (tile.type as any as TileTypeEnumAddon === TileTypeEnumAddon.CHAR) return `${tile.rank}-crack` as TileSoundKey;
+        if (tile.type as any as TileTypeEnumAddon === TileTypeEnumAddon.DOT) return `${tile.rank}-dot` as TileSoundKey;
+        if (tile.type as any as TileTypeEnumAddon === TileTypeEnumAddon.JOKER) return `joker` as TileSoundKey;
+        if (tile.type as any as TileTypeEnumAddon === TileTypeEnumAddon.FLOWER_SPRING) return `flower` as TileSoundKey;
+        if (tile.type as any as TileTypeEnumAddon === TileTypeEnumAddon.FLOWER_SUMMER) return `flower` as TileSoundKey;
+        if (tile.type as any as TileTypeEnumAddon === TileTypeEnumAddon.FLOWER_AUTUMN) return `flower` as TileSoundKey;
+        if (tile.type as any as TileTypeEnumAddon === TileTypeEnumAddon.FLOWER_WINTER) return `flower` as TileSoundKey;
+        if (tile.type as any as TileTypeEnumAddon === TileTypeEnumAddon.WIND_EAST) return `east` as TileSoundKey;
+        if (tile.type as any as TileTypeEnumAddon === TileTypeEnumAddon.WIND_SOUTH) return `south` as TileSoundKey;
+        if (tile.type as any as TileTypeEnumAddon === TileTypeEnumAddon.WIND_WEST) return `west` as TileSoundKey;
+        if (tile.type as any as TileTypeEnumAddon === TileTypeEnumAddon.WIND_NORTH) return `north` as TileSoundKey;
+        if (tile.type as any as TileTypeEnumAddon === TileTypeEnumAddon.DRAGON_RED) return `red` as TileSoundKey;
+        if (tile.type as any as TileTypeEnumAddon === TileTypeEnumAddon.DRAGON_GREEN) return `green` as TileSoundKey;
+        if (tile.type as any as TileTypeEnumAddon === TileTypeEnumAddon.DRAGON_WHITE) return `soap` as TileSoundKey;
+
+        // Fallback for Joker identified by category
+        if ((tile.category as any) === 5 || (tile.category as any as TileCategoryEnumAddon) === TileCategoryEnumAddon.JOKER) {
+            return `joker` as TileSoundKey;
+        }
+
+        return undefined;
+    }
+    /* NEWCODE */
 
     public resolve(tile: TileEntityGSDto, tileDisplayWidth: number): TileTextureRef {
         const atlas = this.selectTileAtlas(tileDisplayWidth);

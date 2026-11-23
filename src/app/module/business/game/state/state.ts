@@ -4,10 +4,16 @@ import { computed, effect, inject, Service, signal } from "@angular/core";
 /* OLDCODE
 import { BotLevelModeEnum, Game, GameAllowJoinEnum, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameCreateInputDto, GameCreateOutputDto, GameEngine, GameEngineWs, GameEngineWsToken, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameService, GameStateGameOutputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto } from "@bfw/api-sdk/graphql/endpoints/business";
 OLDCODE */
-/* NEWCODE */
+/* OLDCODE
 import { BotLevelModeEnum, Game, GameAllowJoinEnum, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameCreateInputDto, GameCreateOutputDto, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameService, GameStateGameOutputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto } from "@bfw/api-sdk/graphql/endpoints/business";
+OLDCODE */
+/* NEWCODE */
+import { BotLevelModeEnum, Game, GameAllowJoinEnum, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameCreateInputDto, GameCreateOutputDto, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameHandSuggestionItemOutputDto, GameHandSuggestionsOutputDto, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameService, GameStateGameOutputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto } from "@bfw/api-sdk/graphql/endpoints/business";
 /* NEWCODE */
 import { ConfService } from "@libs/conf/service";
+/* NEWCODE */
+import { jwtDecode } from "jwt-decode";
+/* NEWCODE */
 import { LogService } from "@libs/log/service";
 import { SignalStateService } from "@libs/signal-state/service";
 import { BfwApiService } from "@libs/third-party-apis/bfw-api/service";
@@ -56,6 +62,9 @@ export class GameState extends SignalStateService implements FoundationModuleSta
             }
         }
     );
+    /* NEWCODE */
+    public readonly url_gkeyid = this._urlGkeyid.asReadonly();
+    /* NEWCODE */
 
     /* OLDCODE
     private unsubscribePlay: unknown = null;
@@ -1057,6 +1066,122 @@ export class GameState extends SignalStateService implements FoundationModuleSta
         return this.personal_seat()?.racks?.[GameRackIDEnumAddon.RACK_SECOND]?.exposures_meld ?? [];
     });
 
+    /* OLDCODE
+    // Raw hand suggestions list received from backend
+    public readonly personal_hand_suggestions = computed<GameHandSuggestionsOutputDto | null>(() => {
+        return this.personal()?.hand_suggestions ?? null;
+    });
+
+    // Hint cycle mode: 0 = Off, 1 = Show Hand 1, 2 = Show Hand 2
+    private readonly _hintCycleMode = signal<number>(0);
+    public readonly hint_cycle_mode = this._hintCycleMode.asReadonly();
+
+    // The currently active hand suggestion based on click count
+    public readonly active_hint_suggestion = computed<GameHandSuggestionItemOutputDto | null>(() => {
+        const mode = this.hint_cycle_mode();
+        if (mode === 0) return null;
+
+        const suggestions = this.personal_hand_suggestions()?.suggestions ?? [];
+        if (suggestions.length === 0) return null;
+
+        // Mode 1 picks index 0 (best hand), Mode 2 picks index 1 (alternative hand)
+        const targetIndex = mode - 1;
+        return suggestions[targetIndex] ?? suggestions[0] ?? null;
+    });
+
+    // List of tile IDs in the rack that should be highlighted in yellow
+    public readonly active_highlight_tile_ids = computed<number[]>(() => {
+        return this.active_hint_suggestion()?.highlight_tile_ids ?? [];
+    });
+
+    // Switch to next hint on click: 0 -> 1 -> 2 -> 0
+    public cycleHintMode(): void {
+        const suggestions = this.personal_hand_suggestions()?.suggestions ?? [];
+        if (suggestions.length === 0) {
+            this._hintCycleMode.set(0);
+            return;
+        }
+
+        const totalHands = Math.min(suggestions.length, 2);
+        const currentMode = this.hint_cycle_mode();
+        const nextMode = (currentMode + 1) % (totalHands + 1);
+        this._hintCycleMode.set(nextMode);
+    }
+
+    // Turn off hints (called on 3rd click, or when player picks, discards, or sorts)
+    public clearHintMode(): void {
+        if (this._hintCycleMode() !== 0) {
+            this._hintCycleMode.set(0);
+        }
+    }
+    OLDCODE */
+    /* NEWCODE */
+    // Raw hand suggestions list received from backend (checks nested payload if needed)
+    public readonly personal_hand_suggestions = computed<GameHandSuggestionsOutputDto | null>(() => {
+        const p = this.personal();
+        return p?.hand_suggestions ?? (p as any)?.data?.hand_suggestions ?? (p as any)?.personal?.hand_suggestions ?? null;
+    });
+
+    // Hint cycle mode: 0 = Off, 1 = Show Hand 1, 2 = Show Hand 2
+    private readonly _hintCycleMode = signal<number>(0);
+    public readonly hint_cycle_mode = this._hintCycleMode.asReadonly();
+
+    // Shows warning tooltip if player clicks bulb in a game without hints enabled
+    private readonly _hintUnavailable = signal<boolean>(false);
+    public readonly hint_unavailable = this._hintUnavailable.asReadonly();
+    private hintUnavailableTimer?: any;
+
+    // The currently active hand suggestion based on click count
+    public readonly active_hint_suggestion = computed<GameHandSuggestionItemOutputDto | null>(() => {
+        const mode = this.hint_cycle_mode();
+        if (mode === 0) return null;
+
+        const suggestions = this.personal_hand_suggestions()?.suggestions ?? [];
+        if (suggestions.length === 0) return null;
+
+        // Mode 1 picks index 0 (best hand), Mode 2 picks index 1 (alternative hand)
+        const targetIndex = mode - 1;
+        return suggestions[targetIndex] ?? suggestions[0] ?? null;
+    });
+
+    // List of tile IDs in the rack that should be highlighted in yellow
+    public readonly active_highlight_tile_ids = computed<number[]>(() => {
+        return this.active_hint_suggestion()?.highlight_tile_ids ?? [];
+    });
+
+    // Switch to next hint on click: 0 -> 1 -> 2 -> 0
+    public cycleHintMode(): void {
+        const suggestions = this.personal_hand_suggestions()?.suggestions ?? [];
+        if (suggestions.length === 0) {
+            console.warn('[HINT] No hand suggestions available for current game. Personal state:', this.personal());
+            this._hintCycleMode.set(0);
+            this._hintUnavailable.set(true);
+            if (this.hintUnavailableTimer) clearTimeout(this.hintUnavailableTimer);
+            this.hintUnavailableTimer = setTimeout(() => {
+                this._hintUnavailable.set(false);
+            }, 3500);
+            return;
+        }
+
+        // Hints are available, clear warning and cycle to next hand
+        this._hintUnavailable.set(false);
+        const totalHands = Math.min(suggestions.length, 2);
+        const currentMode = this.hint_cycle_mode();
+        const nextMode = (currentMode + 1) % (totalHands + 1);
+        this._hintCycleMode.set(nextMode);
+    }
+
+    // Turn off hints (called on 3rd click, or when player picks, discards, or sorts)
+    public clearHintMode(): void {
+        if (this._hintCycleMode() !== 0) {
+            this._hintCycleMode.set(0);
+        }
+        if (this._hintUnavailable()) {
+            this._hintUnavailable.set(false);
+        }
+    }
+    /* NEWCODE */
+
 
 
 
@@ -1348,6 +1473,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
                     intents: true
                 }
             },
+            /* OLDCODE
             personal: {
                 pass: {
                     submissions: true,
@@ -1356,6 +1482,28 @@ export class GameState extends SignalStateService implements FoundationModuleSta
                 claim: true,
                 seats: true
             },
+            OLDCODE */
+            /* NEWCODE */
+            personal: {
+                pass: {
+                    submissions: true,
+                    second_votes: true
+                },
+                claim: true,
+                seats: true,
+                // Hand suggestions and tile highlights from server
+                hand_suggestions: {
+                    suggestions: {
+                        rule_id: true,
+                        label: true,
+                        raw_distance: true,
+                        is_concealed: true,
+                        highlight_tile_ids: true,
+                        needed_tiles: true,
+                    }
+                }
+            },
+            /* NEWCODE */
             game: {
                 id: true,
                 keyid: true,
@@ -1468,6 +1616,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     public async createGame(): Promise<GameCreateOutputDto | false> {
         try {
+            /* OLDCODE
             const gameCreateInput: GameCreateInputDto = {
                 allow_join: GameAllowJoinEnum.PUBLIC,
                 botlvl_id: BotLevelModeEnum.FAST,
@@ -1478,6 +1627,60 @@ export class GameState extends SignalStateService implements FoundationModuleSta
                 current_turn_u_id: 65,
                 tilest_id: 1,
             }
+            OLDCODE */
+            /* OLDCODE
+            const gameCreateInput: GameCreateInputDto = {
+                allow_join: GameAllowJoinEnum.ONLY_BOT,
+                botlvl_id: BotLevelModeEnum.FAST,
+                grule_id: 5,
+                mode: GameModeEnum.FOUR_PLAYERS,
+                owner_u_id: 65,
+                dealer_u_id: 65,
+                current_turn_u_id: 65,
+                tilest_id: 1,
+                // Passing a timestamp enables backend hand hints for bot games
+                hint: new Date().toISOString() as any,
+            }
+            OLDCODE */
+            /* NEWCODE */
+            // Extract current logged-in user ID
+            let currentUserId = 65;
+            try {
+                if (this.personal_seat_u_id() > 0) {
+                    currentUserId = this.personal_seat_u_id();
+                } else {
+                    const token = this.ctxp.state.statefulToken();
+                    if (token) {
+                        const decoded: any = jwtDecode(token);
+                        const subNum = Number(decoded?.sub);
+                        if (!isNaN(subNum) && subNum > 0) {
+                            currentUserId = subNum;
+                        }
+                    }
+                }
+            } catch (err) {
+                console.warn('[createGame] could not get user id', err);
+            }
+
+            // Backend Hint System requirements:
+            // - allow_join: 1 (ONLY_BOT)
+            // - grule_id: 2026 (NMJL 2026 card rules)
+            // - mode: 1 (FOUR_PLAYERS)
+            // - hint: non-null ISO string timestamp
+            const gameCreateInput: GameCreateInputDto = {
+                allow_join: GameAllowJoinEnum.ONLY_BOT,
+                botlvl_id: BotLevelModeEnum.FAST,
+                grule_id: 5,
+                mode: GameModeEnum.FOUR_PLAYERS,
+                owner_u_id: 65,
+                dealer_u_id: 65,
+                current_turn_u_id: 65,
+                tilest_id: 1,
+                // Passing a timestamp enables backend hand hints for bot games
+                hint: new Date().toISOString() as any,
+            };
+            console.log('[createGame] Creating game with input:', gameCreateInput);
+            /* NEWCODE */
 
             const http: BfwApiSdkResponse<GameCreateOutputDto[]> = await this.api.sdk.graphql.game.create({
                 selection: {
@@ -1513,6 +1716,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
     }
     public async startGame() {
         try {
+            /* OLDCODE
             const createdGame = this.createdGame();
 
             if (!createdGame) {
@@ -1523,6 +1727,21 @@ export class GameState extends SignalStateService implements FoundationModuleSta
             const gameStartInput: GameStatePublicStartInputDto = ({
                 keyid: createdGame?.keyid,
             } as unknown) as GameStatePublicStartInputDto;
+            OLDCODE */
+            /* NEWCODE */
+            const createdGame = this.createdGame();
+            const keyid = this.url_gkeyid() || createdGame?.keyid;
+
+            if (!keyid) {
+                this.log.warn('[GAME STATE] startGame aborted: keyid is null');
+                return;
+            }
+
+            const gameStartInput: GameStatePublicStartInputDto = ({
+                keyid: keyid,
+            } as unknown) as GameStatePublicStartInputDto;
+            console.log('[startGame] starting with keyid:', keyid);
+            /* NEWCODE */
 
             const startResp: BfwApiSdkResponse<GameStateOutputDto> = await this.api.sdk.graphql.gameEngine.publicStart({
                 selection: this.commonSelectionFields,
@@ -1533,7 +1752,15 @@ export class GameState extends SignalStateService implements FoundationModuleSta
                 const data = startResp.data as GameStateOutputDto & { private?: GameStatePersonalOutputDto; development?: unknown };
                 this.setGame(data.game as GameStateGameOutputDto);
                 this.setPlay(data.play as GameStatePlayOutputDto);
+                /* OLDCODE
                 this.setPersonal((data.personal ?? data.private) as GameStatePersonalOutputDto);
+                OLDCODE */
+                /* NEWCODE */
+                const personalData = (data.personal ?? data.private) as GameStatePersonalOutputDto;
+                console.log('[startGame] response personal:', personalData);
+                console.log('[startGame] response hand_suggestions:', personalData?.hand_suggestions);
+                this.setPersonal(personalData);
+                /* NEWCODE */
                 this.captureDevelopmentPayload(data);
                 await this.afterGameStart();
                 return startResp;
@@ -1649,8 +1876,15 @@ export class GameState extends SignalStateService implements FoundationModuleSta
         try {
             this.unsubscribePlay = await this.api.sdk.graphql.ws.gameEngine?.subscribePlay({
                 response: (payload: any) => {
+                    /* OLDCODE
                     const data = payload.data;
                     const play = data?.play ?? data;
+                    OLDCODE */
+                    /* NEWCODE */
+                    // Extract play state whether payload is wrapped in data or direct
+                    const data = payload?.data ?? payload;
+                    const play = data?.play ?? data;
+                    /* NEWCODE */
 
                     console.log('[subscribePlay] data: ', play);
 
@@ -1704,10 +1938,20 @@ export class GameState extends SignalStateService implements FoundationModuleSta
         try {
             this.unsubscribePersonal = await this.api.sdk.graphql.ws.gameEngine?.subscribePersonal({
                 response: (payload: any) => {
+                    /* OLDCODE
                     const data = payload.data;
                     const personal = data?.personal ?? data?.private ?? data;
+                    OLDCODE */
+                    /* NEWCODE */
+                    // Extract personal state whether payload is wrapped in data or direct
+                    const data = payload?.data ?? payload;
+                    const personal = data?.personal ?? data?.private ?? data;
+                    /* NEWCODE */
 
                     console.log('[subscribePersonal] data: ', personal);
+                    /* NEWCODE */
+                    console.log('[subscribePersonal] hand_suggestions: ', personal?.hand_suggestions);
+                    /* NEWCODE */
 
                     if (personal && personal.seats) {
                         const firstSeatKey = Object.keys(personal.seats)[0];
@@ -1843,6 +2087,10 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     // ████ WEB SOCKET CALL PUBLISH CHARLESTONE ████████████████████████████████████████████
     public async publishCharlestone(tileIds: readonly number[]): Promise<void> {
+        /* NEWCODE */
+        // Clear active hint highlights when Charleston pass is submitted
+        this.clearHintMode();
+        /* NEWCODE */
         const game_keyid = this.game_keyid();
         if (!game_keyid) {
             this.log.error('GAME_KEYID IS NULL');
@@ -1910,6 +2158,10 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     // ████ WEB SOCKET CALL PUBLISH CHARLESTONE SECOND ROUND VOTE ████████████████████████████████████████████
     public async publishCharlestoneSecondRoundVote(vote: boolean): Promise<void> {
+        /* NEWCODE */
+        // Clear active hint highlights when Charleston vote is submitted
+        this.clearHintMode();
+        /* NEWCODE */
         const game_keyid = this.game_keyid();
         if (!game_keyid) {
             this.log.error('GAME_KEYID IS NULL');
@@ -1936,6 +2188,10 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     // ████ WEB SOCKET CALL PUBLISH PICK TILE ████████████████████████████████████████████
     public async publishPickTile(): Promise<void> {
+        /* NEWCODE */
+        // Clear active hint highlights when player picks a tile
+        this.clearHintMode();
+        /* NEWCODE */
         const game_keyid = this.game_keyid();
         if (!game_keyid) {
             this.log.error('GAME_KEYID IS NULL');
@@ -1957,6 +2213,10 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     // ████ WEB SOCKET CALL PUBLISH DISCARD TILE ████████████████████████████████████████████
     public async publishDiscardTile(tile_id: number): Promise<void> {
+        /* NEWCODE */
+        // Clear active hint highlights when player discards a tile
+        this.clearHintMode();
+        /* NEWCODE */
         const game_keyid = this.game_keyid();
         if (!game_keyid) {
             this.log.error('GAME_KEYID IS NULL');
@@ -1997,6 +2257,10 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     // ████ WEB SOCKET CALL PUBLISH CLAIM ████████████████████████████████████████████
     public async publishClaimAction(action: GamePlayActionEnumAddon, tile_id: number): Promise<void> {
+        /* NEWCODE */
+        // Clear active hint highlights on Call, Skip or Mahjong claim
+        this.clearHintMode();
+        /* NEWCODE */
         const game_keyid = this.game_keyid();
         if (!game_keyid) {
             this.log.error('GAME_KEYID IS NULL');
@@ -2019,6 +2283,10 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     /** Reverse only the server-authorized pending CALL; the API remains authoritative. */
     public async publishReverseCallTile(): Promise<void> {
+        /* NEWCODE */
+        // Clear active hint highlights when reversing a call
+        this.clearHintMode();
+        /* NEWCODE */
         const game_keyid = this.game_keyid();
         if (!game_keyid) {
             this.log.error('GAME_KEYID IS NULL');
@@ -2039,6 +2307,10 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     // ████ WEB SOCKET JOKER EXCHANGE ████████████████████████████████████████████
     public async publishJokerExchange(targetJokerTileId: number, rackReplacementTileId: number, fromSeatId: number, toSeatId: number, targetRackId: GameRackIDEnumAddon): Promise<void> {
+        /* NEWCODE */
+        // Clear active hint highlights on Joker exchange
+        this.clearHintMode();
+        /* NEWCODE */
         const game_keyid = this.game_keyid();
         if (!game_keyid) {
             this.log.error('GAME_KEYID IS NULL');
@@ -2066,6 +2338,10 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     // ████ WEB SOCKET MOVE TILES TO EXPOSURE PANEL BY USER ACTION ████████████████████████████████████████████
     public async publishMoveTilesToExposurePanel(tile_ids: number[], targetRackId: number,): Promise<void> {
+        /* NEWCODE */
+        // Clear active hint highlights on moving tiles to exposure panel
+        this.clearHintMode();
+        /* NEWCODE */
         const game_keyid = this.game_keyid();
         if (!game_keyid) {
             this.log.error('GAME_KEYID IS NULL');
@@ -2092,6 +2368,10 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     // ████ WEB SOCKET ORDER PERSONAL RACK TILES BY USER ACTION ████████████████████████████████████████████
     public async publishOderPersonalRackTiles(sortBy: GameTileOrderEnumAddon): Promise<void> {
+        /* NEWCODE */
+        // Clear active hint highlights when player sorts rack tiles
+        this.clearHintMode();
+        /* NEWCODE */
         const game_keyid = this.game_keyid();
         if (!game_keyid) {
             this.log.error('GAME_KEYID IS NULL');
@@ -2114,6 +2394,10 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     // ████ WEB SOCKET CALL PUBLISH MAHJONG ██████████████████████████████████████████
     public async publishMahjongDeclare(): Promise<void> {
+        /* NEWCODE */
+        // Clear active hint highlights on Mahjong call
+        this.clearHintMode();
+        /* NEWCODE */
         const game_keyid = this.game_keyid();
         if (!game_keyid) return;
 
