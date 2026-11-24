@@ -474,14 +474,14 @@ OLDCODE -->
                 OLDCODE -->
       <!-- NEWCODE -->
       <div class="result-card-meld-group" [class.is-exposed]="group.exposed">
-        @if (group.combinationName) {
+        <!-- @if (group.combinationName) {
         <span class="result-card-meld-tag">
           {{ group.combinationName }}
           @if (group.exposed) {
           <span class="result-card-exposed-badge">EXPOSED</span>
           }
         </span>
-        }
+        } -->
         <!-- NEWCODE -->
         <div class="result-card-meld-tiles">
           @for (tile of group.tiles; track tile.id || $index) {
@@ -623,15 +623,15 @@ OLDCODE -->
 <!-- NEWCODE -->
 <!-- Hint Popup Tooltip above Bulb Icon -->
 @if (hintTooltipOverlay(); as hint) {
-  @if (hint.visible) {
-    <!-- OLDCODE
+@if (hint.visible) {
+<!-- OLDCODE
     <div class="hint-callout-tooltip"
          [style.left.px]="hint.x"
          [style.top.px]="hint.y"
          (pointerdown)="$event.stopPropagation(); onHintTooltipClick()">
     OLDCODE -->
-    <!-- NEWCODE -->
-    <!-- OLDCODE
+<!-- NEWCODE -->
+<!-- OLDCODE
     <div class="hint-callout-tooltip"
          [class.hint-callout-tooltip--bottom]="hint.placement === 'bottom'"
          [class.hint-callout-tooltip--top]="hint.placement === 'top'"
@@ -639,46 +639,42 @@ OLDCODE -->
          [style.top.px]="hint.y"
          (pointerdown)="$event.stopPropagation(); onHintTooltipClick()">
     OLDCODE -->
-    <!-- NEWCODE -->
-    <!-- Dynamic positioning: applies top or bottom classes and alignment to fit inside screen -->
-    <div class="hint-callout-tooltip"
-         [class.hint-callout-tooltip--bottom]="hint.placement === 'bottom'"
-         [class.hint-callout-tooltip--top]="hint.placement === 'top'"
-         [class.hint-callout-tooltip--align-right]="hint.align === 'right'"
-         [class.hint-callout-tooltip--align-left]="hint.align === 'left'"
-         [class.hint-callout-tooltip--align-center]="hint.align === 'center'"
-         [style.left]="hint.align === 'right' ? 'auto' : (hint.x + 'px')"
-         [style.right]="hint.align === 'right' ? (hint.right + 'px') : 'auto'"
-         [style.top.px]="hint.y"
-         (pointerdown)="$event.stopPropagation(); onHintTooltipClick()">
-    <!-- NEWCODE -->
-      <div class="hint-callout-content">
-        <span class="hint-callout-title">{{ hint.label }}</span>
-        <!-- OLDCODE
+<!-- NEWCODE -->
+<!-- Dynamic positioning: applies top or bottom classes and alignment to fit inside screen -->
+<div class="hint-callout-tooltip" [class.hint-callout-tooltip--bottom]="hint.placement === 'bottom'"
+  [class.hint-callout-tooltip--top]="hint.placement === 'top'"
+  [class.hint-callout-tooltip--align-right]="hint.align === 'right'"
+  [class.hint-callout-tooltip--align-left]="hint.align === 'left'"
+  [class.hint-callout-tooltip--align-center]="hint.align === 'center'"
+  [style.left]="hint.align === 'right' ? 'auto' : (hint.x + 'px')"
+  [style.right]="hint.align === 'right' ? (hint.right + 'px') : 'auto'" [style.top.px]="hint.y"
+  (pointerdown)="$event.stopPropagation(); onHintTooltipClick()">
+  <!-- NEWCODE -->
+  <div class="hint-callout-content">
+    <span class="hint-callout-title">{{ hint.label }}</span>
+    <!-- OLDCODE
         <span class="hint-callout-badge" [class.hint-callout-badge--ready]="hint.isReady">
           {{ hint.distanceText }}
         </span>
         OLDCODE -->
-        <!-- NEWCODE -->
-        <span class="hint-callout-badge"
-              [class.hint-callout-badge--ready]="hint.isReady"
-              [class.hint-callout-badge--warning]="hint.isWarning">
-          {{ hint.distanceText }}
-        </span>
-        <!-- NEWCODE -->
-      </div>
-      <!-- OLDCODE
+    <!-- NEWCODE -->
+    <span class="hint-callout-badge" [class.hint-callout-badge--ready]="hint.isReady"
+      [class.hint-callout-badge--warning]="hint.isWarning">
+      {{ hint.distanceText }}
+    </span>
+    <!-- NEWCODE -->
+  </div>
+  <!-- OLDCODE
       <div class="hint-callout-arrow"></div>
       OLDCODE -->
-      <!-- NEWCODE -->
-      <!-- Arrow pointing directly to the bulb icon -->
-      <div class="hint-callout-arrow"
-           [style.left]="hint.arrowLeft != null ? (hint.arrowLeft + 'px') : ''"
-           [style.right]="hint.arrowRight != null ? (hint.arrowRight + 'px') : ''">
-      </div>
-      <!-- NEWCODE -->
-    </div>
-  }
+  <!-- NEWCODE -->
+  <!-- Arrow pointing directly to the bulb icon -->
+  <div class="hint-callout-arrow" [style.left]="hint.arrowLeft != null ? (hint.arrowLeft + 'px') : ''"
+    [style.right]="hint.arrowRight != null ? (hint.arrowRight + 'px') : ''">
+  </div>
+  <!-- NEWCODE -->
+</div>
+}
 }
 <!-- NEWCODE -->
 <!-- NEWCODE -->

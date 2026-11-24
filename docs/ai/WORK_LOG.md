@@ -4,6 +4,86 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 
 ---
 
+## [2026-11-24] Mobile Portrait: Match Bottom Space Below Rack to Top Exposure Space (~8px)
+
+- **Agent**: Antigravity
+- **Task**:
+  - In mobile portrait, set the bottom margin below the player rack to match the exact same small space as the top exposure (`bottomRackBottomInset = tablePaddingTop`, ~8px).
+  - Set `rackHeight = 48` to snugly wrap the ~39px portrait tiles without leaving empty vertical space inside the rack.
+  - Centered tiles vertically inside the rack (`rack.y + rack.height / 2`), placing tiles just ~11px above the bottom edge of the screen.
+  - Kept `bottomExposure` directly above the rack with a 3px gap, creating clean top-to-bottom symmetry across mobile portrait.
+- **Implementation**:
+  - `todo/phase-play-after-before-plan-mobile-portrait-bottom-spacing-match-top.md`: Documented Before/After code plan.
+  - `src/app/module/business/game/phaser/layout/game.ts`:
+    - Updated `computeMobilePortrait()`: Set `rackHeight = 48` and `bottomRackBottomInset = tablePaddingTop`.
+    - Updated `computeTileLayout()`: Centered tiles vertically with `y = (isMobile && isPortrait) ? rack.y + rack.height / 2 : ...`.
+- **Invariants Upheld**:
+  - Adhered strictly to `OLDCODE` / `NEWCODE` invariants with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc -p tsconfig.app.json --noEmit`) with **0 errors**.
+
+---
+
+## [2026-11-24] Anchor Player Rack and Exposure to Screen Bottom in Mobile Portrait
+
+- **Agent**: Antigravity
+- **Task**:
+  - In mobile portrait, anchor the bottom player's rack and exposure tray to the bottom of the screen to eliminate floating empty space below the player interface.
+  - Extended `tableOuter.height` to the bottom edge (`Math.max(1, height - safeTop)`), removing the dead blue gutter at the bottom of the screen.
+  - Re-tightened `rackHeight` from the temporary test value (120px) to `this.clamp(safeHeight * 0.076, 52, 60)`, cleanly fitting portrait tiles.
+  - Reduced `bottomRackBottomInset` to `Math.max(4, Math.round(safeBottom * 0.35))` (clearing the mobile home indicator) and reduced the gap between `bottomExposure` and `bottomRack` to a compact 3px.
+  - Expanded vertical space available for the discard area in the center of the table.
+- **Implementation**:
+  - `todo/phase-play-after-before-plan-mobile-portrait-rack-exposure-at-bottom.md`: Documented Before/After code plan.
+  - `src/app/module/business/game/phaser/layout/game.ts`:
+    - Updated `computeMobilePortrait()`: Set `tableOuter.height = Math.max(1, height - safeTop)`, clamped `rackHeight` to `52..60`, positioned `bottomRack` near screen bottom, and set `bottomExposure.y = bottomRack.y - bottomExposureHeight - 3`.
+- **Invariants Upheld**:
+  - Adhered strictly to `OLDCODE` / `NEWCODE` invariants with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc -p tsconfig.app.json --noEmit`) with **0 errors**.
+
+---
+
+## [2026-11-24] Remove Table Black Shadow Border in Mobile Portrait
+
+- **Agent**: Antigravity
+- **Task**:
+  - Remove the black perimeter shadow border from the game table in mobile portrait mode so the felt extends edge-to-edge cleanly with no dark borders.
+  - Wrap the inner shadow loop (`innerShadowTopLeft = 0x01050a`, `innerShadowBottomRight = 0x1e2430`) and edge lift stroke in `if (!isMobilePortrait)` in `drawTable()`.
+  - Preserve 3D depth shadows for desktop, tablet, and mobile landscape viewports.
+- **Implementation**:
+  - `todo/phase-play-after-before-plan-remove-mobile-portrait-table-black-shadow-border.md`: Documented Before/After code plan.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Updated `drawTable()`: Wrapped the 3D perimeter inner shadow loop and white border lift stroke in `if (!isMobilePortrait)`.
+- **Invariants Upheld**:
+  - Adhered strictly to `OLDCODE` / `NEWCODE` invariants with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc -p tsconfig.app.json --noEmit`) with **0 errors**.
+
+---
+
+## [2026-11-24] End-Game Hand Reveal: Display Bottom Seat Hand Tiles in Bottom Exposure Tray
+
+- **Agent**: Antigravity
+- **Task**:
+  - Automatically reveal the bottom player's hand tiles in the bottom exposure tray when a game ends in a Wall Game (`table:wall-game`) or when an opponent wins Mahjong (`mahjong:win` where `winner !== "bottom"`).
+  - Hide the bottom rack tile sprites visually once the game finishes.
+  - Preserve 100% of existing gameplay loop behavior without modifying `setRack()`, `reconcileRackTiles()`, `layoutRackTiles()`, or `rack:order` so picking and discard flight animations remain completely untouched.
+- **Implementation**:
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Implemented self-contained `revealBottomHandToExposure()` helper:
+      - Hides rack sprites (`runtime.zone === "rack"`) via `setVisible(false)`.
+      - Maps `this.rackTiles` to tile IDs, resolves textures, creates exposure images at angle 0 and depth 42, and appends them to `calledBottomExposureTiles`.
+      - Calls `layoutCalledBottomExposureTiles()` to align them along the bottom exposure tray.
+    - Updated `revealOpponentHands()`: Calls `this.revealBottomHandToExposure()` when `result.winner !== "bottom"`.
+    - Updated `revealAllSeatsHandsForWallGame()`: Calls `this.revealBottomHandToExposure()` at the end of the method.
+- **Invariants Upheld**:
+  - Adhered strictly to `OLDCODE` / `NEWCODE` invariants with no code deletions.
+  - Excluded `todo/Frontend Development.txt` from all prompts and code decisions.
+  - Validated with TypeScript compiler (`npx tsc -p tsconfig.app.json --noEmit`) with **0 errors**.
+
+---
+
 ## [2026-11-23] Fix Bottom Rack Tile Visibility on Game Board Load
 
 - **Agent**: Antigravity

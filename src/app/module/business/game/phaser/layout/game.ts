@@ -1374,7 +1374,7 @@ export class PhaserLayoutGame {
       height: safeHeight - tableOuterInset,
     };
     OLDCODE */
-    /* NEWCODE */
+    /* OLDCODE
     // Remove outer table border insets on mobile portrait so the table spans edge-to-edge
     const tableOuterInset = 0;
     const tableOuter: Rect = {
@@ -1382,6 +1382,16 @@ export class PhaserLayoutGame {
       y: safeTop,
       width: safeWidth,
       height: safeHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    // Remove outer table border insets and extend table to bottom edge so felt spans full screen
+    const tableOuterInset = 0;
+    const tableOuter: Rect = {
+      x: safeLeft,
+      y: safeTop,
+      width: safeWidth,
+      height: Math.max(1, height - safeTop),
     };
     /* NEWCODE */
 
@@ -1399,11 +1409,29 @@ export class PhaserLayoutGame {
     const tablePaddingTop = this.tableEdgeInset(tableOuter);
     const tablePaddingBottom = tablePaddingTop;
 
-    const rackHeight = this.clamp(safeHeight * 0.086, 54, 70);
+    /* OLDCODE
+   const rackHeight = this.clamp(safeHeight * 0.086, 54, 70);
+   OLDCODE */
+    /* OLDCODE
+    // Temporary testing: expand rack height to 120px to fit the exact 115px atlas tile height
+    const rackHeight = 120;
     const bottomRackBottomInset = Math.max(
       4,
       this.tableEdgeInset(tableOuter) - 4,
     );
+    OLDCODE */
+    /* OLDCODE
+    // Tight rack height tailored for portrait tiles (~44px tile height)
+    const rackHeight = this.clamp(safeHeight * 0.076, 52, 60);
+    // Small bottom margin clearing the mobile home bar (10-12px on iOS, 4px on Android/web)
+    const bottomRackBottomInset = Math.max(4, Math.round(safeBottom * 0.35));
+    OLDCODE */
+    /* NEWCODE */
+    // Tight rack height tailored for portrait tiles (~44px tile height)
+    const rackHeight = 48;
+    // Match the exact same small space at the bottom as top exposure (tablePaddingTop, ~8px)
+    const bottomRackBottomInset = tablePaddingTop;
+    /* NEWCODE */
     /* OLDCODE
     const bottomRack: Rect = {
       // A slightly wider phone-portrait rack lets adjacent tiles separate
@@ -1515,12 +1543,24 @@ export class PhaserLayoutGame {
 
     const bottomExposureHeight = bottomExposureThickness;
 
+    /* OLDCODE
     const bottomExposure: Rect = {
       x: safeCenterX - bottomExposureWidth / 2,
       y: bottomRack.y - bottomExposureHeight - tablePaddingTop,
       width: bottomExposureWidth,
       height: bottomExposureHeight,
     };
+    OLDCODE */
+    /* NEWCODE */
+    // Position bottom exposure snugly directly above the bottom rack with a compact 3px gap
+    const rackToExposureGap = 3;
+    const bottomExposure: Rect = {
+      x: safeCenterX - bottomExposureWidth / 2,
+      y: bottomRack.y - bottomExposureHeight - rackToExposureGap,
+      width: bottomExposureWidth,
+      height: bottomExposureHeight,
+    };
+    /* NEWCODE */
 
     /**
      * Discard area:
@@ -1816,7 +1856,7 @@ export class PhaserLayoutGame {
 
     // Mobile rack tiles touch edge-to-edge. Their width is calculated from
     // the available rack width, so no tile sits behind its neighbour.
-    const mobileGap = 0;
+    const mobileGap = 1;
     const gap = isMobile
       ? mobileGap
       : isTablet
@@ -1831,8 +1871,62 @@ export class PhaserLayoutGame {
 
     const rackTopPadding = this.clamp(rack.height * 0.025, 1, 6);
     const rackBottomPadding = this.clamp(rack.height * 0.025, 1, 8);
-
+    /* NEWCODE */
+    /* if (isMobile && isPortrait) {
+      // Temporary testing: load actual tile atlas with exact width (84px) and height (115px)
+      const tileWidth = 42;
+      const tileHeight = 57;
+      const stepX = count > 1 ? (rack.width - tileWidth) / (count - 1) : tileWidth;
+      const startX = rack.x + tileWidth / 2;
+      const y = rack.y + rackTopPadding + tileHeight / 2;
+      return {
+        width: tileWidth,
+        height: tileHeight,
+        gap: Math.round(stepX - tileWidth),
+        slots: Array.from({ length: count }, (_, index) => ({
+          x: Math.round(startX + index * stepX),
+          y: Math.round(y),
+        })),
+      };
+    } */
+    const fitByWidth = (rack.width - gap * (count - 1)) / count;
+    const fitByHeight =
+      (rack.height - rackTopPadding - rackBottomPadding) /
+      config.rack.tileAspect;
+    const mobileTileScale = (isMobile && !isPortrait) ? 0.99 : 1;
+    const minTileWidth = isMobile ? 18 : config.rack.minTileWidth;
+    const tileWidth = Math.round(
+      this.clamp(
+        Math.min(fitByWidth, fitByHeight, maxTileWidth) * mobileTileScale,
+        minTileWidth,
+        maxTileWidth,
+      ),
+    );
+    const tileHeight = Math.round(tileWidth * config.rack.tileAspect);
+    const finalGap = Math.round(gap);
+    const totalWidth = count * tileWidth + finalGap * (count - 1);
     /* OLDCODE
+    const startX = rack.x + rack.width / 2 - totalWidth / 2 + tileWidth / 2;
+    const y = rack.y + rackTopPadding + tileHeight / 2;
+    OLDCODE */
+    /* NEWCODE */
+    const startX = rack.x + rack.width / 2 - totalWidth / 2 + tileWidth / 2;
+    // In mobile portrait, center tiles vertically inside the rack so they sit close to the bottom
+    const y = (isMobile && isPortrait)
+      ? rack.y + rack.height / 2
+      : rack.y + rackTopPadding + tileHeight / 2;
+    /* NEWCODE */
+    return {
+      width: tileWidth,
+      height: tileHeight,
+      gap: finalGap,
+      slots: Array.from({ length: count }, (_, index) => ({
+        x: Math.round(startX + index * (tileWidth + finalGap)),
+        y: Math.round(y),
+      })),
+    };
+    /* NEWCODE */
+    /* OLDCODE 
     const fitByWidth = (rack.width - gap * (count - 1)) / count;
 
     const fitByHeight =
@@ -1866,10 +1960,10 @@ export class PhaserLayoutGame {
         y: Math.round(y),
       })),
     };
-    OLDCODE */
+     OLDCODE */
     /* NEWCODE */
     // Option B: In mobile portrait, overlap tiles slightly (5px) to achieve ~33px x 45px tile size
-    const overlap = (isMobile && isPortrait) ? 5 : 0;
+    /* const overlap = (isMobile && isPortrait) ? 0 : 0;
     const fitByWidth = (rack.width - gap * (count - 1) + overlap * (count - 1)) / count;
 
     const fitByHeight =
@@ -1902,7 +1996,7 @@ export class PhaserLayoutGame {
         x: Math.round(startX + index * (tileWidth + finalGap)),
         y: Math.round(y),
       })),
-    };
+    }; */
     /* NEWCODE */
   }
   /** Width needed for twelve exposed tiles with a small visible separation. */

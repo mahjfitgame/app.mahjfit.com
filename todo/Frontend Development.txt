@@ -34,8 +34,16 @@ Founded some issue are occured sometime,
 
 
 
+#]
+Show bottom rack tile to exposure
+#]
+Try tile atlas given by carolyn
+#]
+Added new sounds to the sound spirite
 
 
+
+[tech][Frontend development][D1] Game Play - Upgrade call feature allow for single and pairs when last tile to mahjong
 
 
 
@@ -268,6 +276,12 @@ But if there is exposure then make the api call do the action as per the API res
 
 
 ========== REPLY ==========
+FOR CLIENT]
+Today, I continued working on the existing call logic to allow players to call either a single tile or a pair. The implementation is almost complete, and testing is still pending. I also worked on trying out the new tile atlas.
+
+I will keep you updated on the progress.
+Thank you!
+
 
 FOR CLIENT]
 I completed the hand suggestion feature and tested it as well as tested multiple game.
