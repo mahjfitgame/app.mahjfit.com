@@ -1426,39 +1426,40 @@ export class PhaserLayoutGame {
     // Small bottom margin clearing the mobile home bar (10-12px on iOS, 4px on Android/web)
     const bottomRackBottomInset = Math.max(4, Math.round(safeBottom * 0.35));
     OLDCODE */
-    /* NEWCODE */
+    /* OLDCODE
     // Tight rack height tailored for portrait tiles (~44px tile height)
     const rackHeight = 48;
     // Match the exact same small space at the bottom as top exposure (tablePaddingTop, ~8px)
     const bottomRackBottomInset = tablePaddingTop;
-    /* NEWCODE */
-    /* OLDCODE
+    const rackSidePadding = 2;
     const bottomRack: Rect = {
-      // A slightly wider phone-portrait rack lets adjacent tiles separate
-      // without making the tile images smaller or leaving the table bounds.
-      x: tableOuter.x + tableOuter.width * 0.010,
+      x: tableOuter.x + rackSidePadding,
       y: tableOuter.y + tableOuter.height - rackHeight - bottomRackBottomInset,
-      width: tableOuter.width * 0.980,
+      width: tableOuter.width - rackSidePadding * 2,
       height: rackHeight,
     };
     OLDCODE */
-    /* OLDCODE
-    // Option A: Full-width rack spanning 100% of the screen width edge-to-edge
-    const rackSidePadding = 2;
-    const bottomRack: Rect = {
-      x: tableOuter.x + rackSidePadding,
-      y: tableOuter.y + tableOuter.height - rackHeight - bottomRackBottomInset,
-      width: tableOuter.width - rackSidePadding * 2,
-      height: rackHeight
-    }
-    OLDCODE */
     /* NEWCODE */
-    // Slight side breathing room (6px) at the start and end of the mobile portrait rack
+    // Tight rack height tailored for portrait tiles (~38px tile height)
+    const rackHeight = 48;
     const rackSidePadding = 2;
-    const bottomRack: Rect = {
+
+    const unshiftedBottomRack: Rect = {
       x: tableOuter.x + rackSidePadding,
-      y: tableOuter.y + tableOuter.height - rackHeight - bottomRackBottomInset,
+      y: tableOuter.y + tableOuter.height - rackHeight - tablePaddingTop,
       width: tableOuter.width - rackSidePadding * 2,
+      height: rackHeight,
+    };
+
+    // Calculate tile height to offset the rack so the visual bottom of the tiles 
+    // maintains the exact same gap (tablePaddingTop, ~8px) to the table bottom as top exposure
+    const dummyTileLayout = this.computeTileLayout(unshiftedBottomRack, count, width, config);
+    const tileBottomOffset = Math.max(0, Math.round(rackHeight / 2 - dummyTileLayout.height / 2));
+
+    const bottomRack: Rect = {
+      x: unshiftedBottomRack.x,
+      y: unshiftedBottomRack.y + tileBottomOffset,
+      width: unshiftedBottomRack.width,
       height: rackHeight,
     };
     /* NEWCODE */

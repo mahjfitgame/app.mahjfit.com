@@ -26,7 +26,7 @@ export class PhaserSound {
     "call": { key: "call", urls: [], volume: 0.65, poolSize: 1, throttleMs: 2000 },
   };
   OLDCODE */
-  /* NEWCODE */
+  /* OLDCODE
   private readonly sfxConfig: Record<TableSfxId, TableSfxConfig> = {
     "tile-select": { key: "tile-select", urls: [], volume: 0.45, poolSize: 3, throttleMs: 35 },
     "tile-pass-waiting": { key: "tile-drop", urls: [], volume: 0.5, poolSize: 3, throttleMs: 35 },
@@ -42,6 +42,27 @@ export class PhaserSound {
     "sort-suit": { key: "sort_suit", urls: [], volume: 0.65, poolSize: 1, throttleMs: 150 },
     "wall-game": { key: "wall-game", urls: [], volume: 0.8, poolSize: 1, throttleMs: 500 },
     mahjong: { key: "mahjong", urls: [], volume: 0.85, poolSize: 1, throttleMs: 500 },
+    "joker-exchange": { key: "joker_exchange", urls: [], volume: 0.8, poolSize: 1, throttleMs: 150 },
+    hint: { key: "hint", urls: [], volume: 0.65, poolSize: 1, throttleMs: 200 },
+    error_01: { key: "error_01", urls: [], volume: 0.7, poolSize: 1, throttleMs: 100 },
+  };
+  OLDCODE */
+  /* NEWCODE */
+  private readonly sfxConfig: Record<TableSfxId, TableSfxConfig> = {
+    "tile-select": { key: "tile-select", urls: [], volume: 0.45, poolSize: 3, throttleMs: 35 },
+    "tile-pass-waiting": { key: "tile-drop", urls: [], volume: 0.5, poolSize: 3, throttleMs: 35 },
+    "tile-return": { key: "tile-drop", urls: [], volume: 0.45, poolSize: 2, throttleMs: 45 },
+    "tile-drop": { key: "tile-drop", urls: [], volume: 0.5, poolSize: 2, throttleMs: 45 },
+    pass: { key: "charleston_pass", urls: [], volume: 0.65, poolSize: 1, throttleMs: 150 },
+    "pick-tile": { key: "select_pick_tile", urls: [], volume: 0.5, poolSize: 2, throttleMs: 45 },
+    call: { key: "call", urls: [], volume: 0.65, poolSize: 1, throttleMs: 2000 },
+    "charleston-pass": { key: "charleston_pass", urls: [], volume: 0.65, poolSize: 1, throttleMs: 150 },
+    "dead-hand": { key: "dead_hand", urls: [], volume: 0.7, poolSize: 1, throttleMs: 200 },
+    skip: { key: "skip", urls: [], volume: 0.65, poolSize: 1, throttleMs: 150 },
+    "sort-rank": { key: "sort_rank", urls: [], volume: 0.65, poolSize: 1, throttleMs: 150 },
+    "sort-suit": { key: "sort_suit", urls: [], volume: 0.65, poolSize: 1, throttleMs: 150 },
+    "wall-game": { key: "wall_game_sound", urls: [], volume: 0.8, poolSize: 1, throttleMs: 500 },
+    mahjong: { key: "mahjongg", urls: [], volume: 0.85, poolSize: 1, throttleMs: 500 },
     "joker-exchange": { key: "joker_exchange", urls: [], volume: 0.8, poolSize: 1, throttleMs: 150 },
     hint: { key: "hint", urls: [], volume: 0.65, poolSize: 1, throttleMs: 200 },
     error_01: { key: "error_01", urls: [], volume: 0.7, poolSize: 1, throttleMs: 100 },

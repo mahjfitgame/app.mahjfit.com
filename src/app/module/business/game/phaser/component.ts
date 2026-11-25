@@ -1330,6 +1330,7 @@ export class PhaserComponent implements AfterViewInit {
           this.phaser?.events.emit("ui:wall-game-sound");
           /* NEWCODE */
         } else {
+          /* OLDCODE
           // Dead Hand / No Active Racks Game Over
           const deadNote = this.gameState.personal_seat_dead_note() || 'All active player hands are dead.';
           this.gameOverState.set({
@@ -1340,6 +1341,20 @@ export class PhaserComponent implements AfterViewInit {
             reason: reason || 'NO_ACTIVE_RACKS'
           });
           this.wallGameOver.set(true);
+          OLDCODE */
+          /* NEWCODE */
+          // Dead Hand / No Active Racks Game Over
+          const deadNote = this.gameState.personal_seat_dead_note() || 'All active player hands are dead.';
+          this.gameOverState.set({
+            isVisible: true,
+            title: 'Game Over',
+            message: 'Game ended due to Dead Hand.',
+            note: deadNote,
+            reason: reason || 'NO_ACTIVE_RACKS'
+          });
+          this.wallGameOver.set(true);
+          this.phaser?.events.emit("ui:dead-hand-claimed");
+          /* NEWCODE */
         }
       }
       /* NEWCODE */

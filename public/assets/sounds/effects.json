@@ -134,19 +134,29 @@
       "end": 79.5773469387755,
       "loop": false
     },
-    "mahjong": {
+    "Wall_Game_Sound": {
       "start": 81,
-      "end": 81.9665306122449,
+      "end": 83.00401360544218,
+      "loop": false
+    },
+    "Mahjongg": {
+      "start": 85,
+      "end": 87.64401360544218,
+      "loop": false
+    },
+    "mahjong": {
+      "start": 89,
+      "end": 89.9665306122449,
       "loop": false
     },
     "wall-game": {
-      "start": 83,
-      "end": 84.14938775510204,
+      "start": 91,
+      "end": 92.14938775510204,
       "loop": false
     },
     "error_01": {
-      "start": 86,
-      "end": 86.63868480725624,
+      "start": 94,
+      "end": 94.63868480725624,
       "loop": false
     },
     "pass": {
@@ -170,18 +180,38 @@
       "loop": false
     },
     "error": {
-      "start": 86,
-      "end": 86.63868480725624,
+      "start": 94,
+      "end": 94.63868480725624,
       "loop": false
     },
     "error-01": {
-      "start": 86,
-      "end": 86.63868480725624,
+      "start": 94,
+      "end": 94.63868480725624,
       "loop": false
     },
     "error01": {
-      "start": 86,
-      "end": 86.63868480725624,
+      "start": 94,
+      "end": 94.63868480725624,
+      "loop": false
+    },
+    "wall_game_sound": {
+      "start": 81,
+      "end": 83.00401360544218,
+      "loop": false
+    },
+    "wall-game-sound": {
+      "start": 81,
+      "end": 83.00401360544218,
+      "loop": false
+    },
+    "wallgamesound": {
+      "start": 81,
+      "end": 83.00401360544218,
+      "loop": false
+    },
+    "mahjongg": {
+      "start": 85,
+      "end": 87.64401360544218,
       "loop": false
     },
     "first_right": {
@@ -350,8 +380,8 @@
       "loop": false
     },
     "wall_game": {
-      "start": 83,
-      "end": 84.14938775510204,
+      "start": 91,
+      "end": 92.14938775510204,
       "loop": false
     }
   }

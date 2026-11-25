@@ -4,6 +4,60 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 
 ---
 
+## [2026-11-25] Mobile Portrait Bottom Rack Spacing Alignment
+
+- **Agent**: Antigravity
+- **Task**:
+  - Unified the gap between the table and bottom rack in mobile portrait layout to match the standard spacing at the top (between the table border and the top exposure).
+- **Implementation**:
+  - `src/app/module/business/game/phaser/layout/game.ts`:
+    - In `computeMobilePortrait`, replaced the static offset with dynamic `tileBottomOffset` based on `dummyTileLayout.height` (matching Desktop and Tablet layout standards).
+    - Positioned `unshiftedBottomRack` with `tablePaddingTop` (~8px) from `tableOuter.bottom` and shifted the rack by `tileBottomOffset = Math.max(0, Math.round(rackHeight / 2 - dummyTileLayout.height / 2))`.
+    - This anchors the visual bottom of the player's rack tiles at exactly `tablePaddingTop` (~8px) above the bottom edge of the table, perfectly mirroring the 8px top exposure gap.
+- **Invariants Upheld**:
+  - Adhered strictly to `OLDCODE` / `NEWCODE` invariants with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc --noEmit`) with **0 errors**.
+
+---
+
+## [2026-11-25] Audio Updates: Wall Game, Mahjong, and Dead Hand Sound Hookup
+
+- **Agent**: Antigravity
+- **Task**:
+  - Updated the sound keys in `PhaserSound` (`sound.ts`) for Wall Game and Mahjong to use the newly generated audio sprite tracks (`wall_game_sound` from `Wall_Game_Sound.wav` and `mahjongg` from `Mahjongg.wav`).
+  - Verified and ensured Dead Hand sound is hooked up across all triggers:
+    1. Dead Hand claim submission dialog (`onSubmitDeadHandClaim` in `component.ts`) -> emits `ui:dead-hand-claimed` -> plays `dead-hand`.
+    2. Seat dead states update (`gameState.all_seat_dead_states()` in `component.ts` -> `ui:update-dead-states` in `scene.ts`) -> plays `dead-hand`.
+    3. Game Over due to Dead Hand / No Active Racks (`isFinished` effect in `component.ts`) -> emits `ui:dead-hand-claimed` -> plays `dead-hand`.
+- **Implementation**:
+  - `src/app/module/business/game/phaser/sound.ts`:
+    - Updated `sfxConfig["wall-game"].key` from `"wall-game"` to `"wall_game_sound"`.
+    - Updated `sfxConfig["mahjong"].key` from `"mahjong"` to `"mahjongg"`.
+  - `src/app/module/business/game/phaser/component.ts`:
+    - Added `this.phaser?.events.emit("ui:dead-hand-claimed");` in the Dead Hand / `NO_ACTIVE_RACKS` game over branch of `isFinished`.
+- **Invariants Upheld**:
+  - Adhered strictly to `OLDCODE` / `NEWCODE` invariants with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc --noEmit`) with **0 errors**.
+
+---
+
+## [2026-11-25] Audio Sprite: Include Wall_Game_Sound.wav and Mahjongg.wav
+
+- **Agent**: Antigravity
+- **Task**: Re-generate the effects audio sprite (`effects.json`, `effects.mp3`, `effects.webm`) to include the two newly added sound files: `Wall_Game_Sound.wav` and `Mahjongg.wav`.
+- **Implementation**:
+  - Updated audio sprite generator script to include `Wall_Game_Sound.wav` and `Mahjongg.wav`.
+  - Re-packed 31 audio files into `public/assets/sounds/effects.json`, `effects.mp3`, and `effects.webm`.
+  - Added key aliases in `effects.json` for `Wall_Game_Sound` (`wall_game_sound`, `wall-game-sound`) and `Mahjongg` (`mahjongg`).
+  - Synchronized the updated sprite assets to `android/app/src/main/assets/public/assets/sounds/` and `dist/bfw-angular-pwa/browser/assets/sounds/`.
+- **Invariants Upheld**:
+  - Did not access `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc --noEmit`) with **0 errors**.
+
+---
+
 ## [2026-11-25] Fix Mobile Landscape Orientation Layout Switching
 
 - **Agent**: Antigravity
