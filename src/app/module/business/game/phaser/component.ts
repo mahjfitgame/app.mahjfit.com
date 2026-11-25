@@ -1532,10 +1532,19 @@ export class PhaserComponent implements AfterViewInit {
         height: Math.max(1, host.clientHeight) * dpr,
         backgroundColor: COLOR_BLUE,
 
+        /* OLDCODE
         scale: {
           mode: Phaser.Scale.RESIZE,
           autoCenter: Phaser.Scale.CENTER_BOTH,
         },
+        OLDCODE */
+        /* NEWCODE */
+        // Use Scale.NONE so Phaser does not overwrite the DPR-scaled canvas buffer via its internal interval
+        scale: {
+          mode: Phaser.Scale.NONE,
+          autoCenter: Phaser.Scale.CENTER_BOTH,
+        },
+        /* NEWCODE */
 
         /* OLDCODE
         render: {

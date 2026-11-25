@@ -252,6 +252,7 @@ export class GameService implements FoundationModuleServiceType {
     }
     OLDCODE */
     /* NEWCODE */
+    /* OLDCODE
     private isMobilePortrait(): boolean {
         if (typeof window === "undefined") {
             return false;
@@ -273,6 +274,88 @@ export class GameService implements FoundationModuleServiceType {
 
         return { atlasKey: TILE_ATLAS_2X_KEY, suffix: "@2x" };
     }
+    OLDCODE */
+    /* NEWCODE */
+    private getPhysicalTileWidth(tileDisplayWidth: number): number {
+        const dpr = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1;
+        const width = tileDisplayWidth > 0 ? tileDisplayWidth : 33;
+        return width * dpr;
+    }
+
+    /* OLDCODE
+    public selectTileAtlas(tileDisplayWidth = 0): TileAtlasSelection {
+        const physicalWidth = this.getPhysicalTileWidth(tileDisplayWidth);
+        // When physical display width is near 84px (e.g. 1x screens or 2x phone portrait ~66px),
+        // use the 84x115 1x vector-generated atlas for near 1:1 pixel ratio.
+        if (physicalWidth <= 88) {
+            return { atlasKey: TILE_ATLAS_1X_KEY, suffix: "" };
+        }
+
+        // For higher resolution displays (tablets, desktops, 3x iPhone Super Retina screens),
+        // use the lossless 168x230 2x vector-generated atlas.
+        return { atlasKey: TILE_ATLAS_2X_KEY, suffix: "@2x" };
+    }
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+    public selectTileAtlas(tileDisplayWidth = 0): TileAtlasSelection {
+        const physicalWidth = this.getPhysicalTileWidth(tileDisplayWidth);
+        // Mobile portrait rack tiles are ~26px display width (physical width 26px to 78px across DPR 1-3).
+        // The 50% reduced 1x atlas (42x58px per tile) maps directly to mobile screen sizes near 1:1.
+        if (physicalWidth <= 88) {
+            return { atlasKey: TILE_ATLAS_1X_KEY, suffix: "" };
+        }
+
+        // For larger desktop and tablet viewports, use the crisp 168x230 2x vector atlas.
+        return { atlasKey: TILE_ATLAS_2X_KEY, suffix: "@2x" };
+    }
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+    public selectTileAtlas(tileDisplayWidth = 0): TileAtlasSelection {
+        const physicalWidth = this.getPhysicalTileWidth(tileDisplayWidth);
+        // Mobile portrait rack tiles are ~26-28px display width.
+        // The 1x atlas is rendered at exact 28x38px per tile for 1:1 pixel fidelity on mobile portrait.
+        if (physicalWidth <= 88) {
+            return { atlasKey: TILE_ATLAS_1X_KEY, suffix: "" };
+        }
+
+        // For larger desktop and tablet viewports, use the crisp 168x230 2x vector atlas.
+        return { atlasKey: TILE_ATLAS_2X_KEY, suffix: "@2x" };
+    }
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+    public selectTileAtlas(tileDisplayWidth = 0): TileAtlasSelection {
+        const physicalWidth = this.getPhysicalTileWidth(tileDisplayWidth);
+        // Mobile portrait rack tiles are ~26-28px CSS display width.
+        // On modern phones (DPR 3x), physical screen width is 28 * 3 = 84px.
+        // The 1x atlas (84x115px per tile) provides exact 1:1 hardware OLED subpixel mapping.
+        if (physicalWidth <= 88) {
+            return { atlasKey: TILE_ATLAS_1X_KEY, suffix: "" };
+        }
+
+        // For larger desktop and tablet viewports, use the crisp 168x230 2x vector atlas.
+        return { atlasKey: TILE_ATLAS_2X_KEY, suffix: "@2x" };
+    }
+    OLDCODE */
+    /* NEWCODE */
+    public selectTileAtlas(tileDisplayWidth = 0): TileAtlasSelection {
+        const physicalWidth = this.getPhysicalTileWidth(tileDisplayWidth);
+        // For compact 1x screens or small displays (physical width <= 60px), use 1x vector atlas (84x115).
+        // For Retina mobile devices (e.g. iPhone 16 Pro at 28px * 3 DPR = 84px physical width) and desktops,
+        // use the high-resolution 2x vector atlas (168x230) for maximum line clarity and subpixel contrast.
+        if (physicalWidth <= 60) {
+            return { atlasKey: TILE_ATLAS_1X_KEY, suffix: "" };
+        }
+
+        return { atlasKey: TILE_ATLAS_2X_KEY, suffix: "@2x" };
+    }
+    /* NEWCODE */
+    /* NEWCODE */
+    /* NEWCODE */
+    /* NEWCODE */
+    /* NEWCODE */
     /* NEWCODE */
     /* public selectTileAtlas(tileDisplayWidth = 0): TileAtlasSelection {
         // Use high-resolution 2x atlas across all devices (mobile portrait, landscape, tablet, desktop)

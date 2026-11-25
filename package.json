@@ -40,6 +40,7 @@
     "gpush": "git add . && git commit && git push origin",
     "gpull": "git fetch && git pull origin",
     "genicon": "npx capacitor-assets generate --assetPath public/assets",
+    "generate:tiles": "node scripts/generate-tile-atlases.js",
     "clean.cap.web": "rm -rf android/app/src/main/assets/public ios/App/App/public",
     "brand.name": "npx trapeze run tools/brand.yaml --android-project android --ios-project ios/App",
     "brand.assets": "npx @capacitor/assets generate --assetPath public/assets/brand --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#111111' --splashBackgroundColor '#ffffff' --splashBackgroundColorDark '#111111' --pwaManifestPath public/manifest.webmanifest",

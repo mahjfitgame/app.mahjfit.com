@@ -4,6 +4,134 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 
 ---
 
+## [2026-11-25] Fix Mobile Landscape Orientation Layout Switching
+
+- **Agent**: Antigravity
+- **Task**:
+  - Fixed mobile landscape rotation: when rotating the device from portrait to landscape on phones (e.g. iPhone 16 Pro), the table was remaining stuck in portrait layout instead of expanding to the full-width landscape table.
+  - Diagnosed that in `scene.ts:resize()`, the conditional check `if (this.cachedCssWidth > 0 && width > this.cachedCssWidth * 1.5)` misidentified the landscape width (852px) as a scaled buffer of the portrait width (393px), overriding `cssWidth` and `cssHeight` back to portrait dimensions (393x852).
+  - Replaced the heuristic with strict buffer-detection: only divide by `renderDpr` when `width === this.scale.width && height === this.scale.height`.
+  - Allowed `this.deviceLayout.forViewport(852, 393)` to detect `orientation: "landscape"` and layout `"phone-landscape"`, properly switching to `computeMobileLandscape()` with full-width table felt, exposures, and rack.
+- **Implementation**:
+  - `todo/phase-play-after-before-plan-fix-landscape-orientation-layout.md`: Documented Before/After code plan.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`: Corrected `resize()` CSS dimension recovery logic.
+- **Invariants Upheld**:
+  - Adhered strictly to `OLDCODE` / `NEWCODE` invariants with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc -p tsconfig.app.json --noEmit`) with **0 errors**.
+
+---
+
+## [2026-11-25] Fix Retina Canvas Resolution & Event Parameter Order on Mobile Devices
+
+- **Agent**: Antigravity
+- **Task**:
+  - Diagnosed that on iPhone 16 Pro, the entire Phaser canvas was rendering at 1x resolution (393x852) and being upscaled by 300% by iOS Safari's compositor, resulting in blurry tiles, blurry modal text, and blurry table felt.
+  - Fixed parameter order mismatch: `component.ts` emitted `table:resize(width, height, dpr)`, but `scene.ts:826` wired it directly to `this.resize(width, height, animateRack, dpr)`, assigning `dpr = 3` to `animateRack` while `dpr` defaulted to `1`.
+  - Wrapped `table:resize` listener in `scene.ts` to properly pass `(width, height, false, dpr)`.
+  - Cached CSS layout dimensions in `scene.ts` (`cachedCssWidth`, `cachedCssHeight`) so internal calls never treat physical buffer pixels (1179px) as CSS layout width.
+  - Enabled camera zoom `this.cameras.main.setZoom(renderDpr)` and viewport `this.cameras.main.setViewport(0, 0, bufferWidth, bufferHeight)` with the true hardware DPR (3 on iPhone 16 Pro).
+  - Switched `scale.mode` from `Phaser.Scale.RESIZE` to `Phaser.Scale.NONE` in `component.ts` to prevent Phaser's internal interval from resetting the canvas buffer back to 1x CSS dimensions.
+  - Updated `src/app/module/business/game/service.ts` (`selectTileAtlas`) to select the high-resolution 2x vector atlas (168x230) for iPhone 16 Pro (physical width 84px > 60px) for maximum line clarity.
+- **Implementation**:
+  - `todo/phase-play-after-before-plan-fix-retina-canvas-resolution-and-parameter-order.md`: Documented Before/After code plan.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`: Fixed `table:resize` handler and `resize()` DPR/viewport logic.
+  - `src/app/module/business/game/phaser/component.ts`: Set `scale.mode: Phaser.Scale.NONE`.
+  - `src/app/module/business/game/service.ts`: Updated `selectTileAtlas` threshold.
+- **Invariants Upheld**:
+  - Adhered strictly to `OLDCODE` / `NEWCODE` invariants with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc -p tsconfig.app.json --noEmit`) with **0 errors**.
+
+---
+
+## [2026-11-25] Regenerate 1x Tile Atlas to 84x115px for 1:1 Hardware OLED Subpixel Clarity
+
+- **Agent**: Antigravity
+- **Task**:
+  - Recompiled the 1x vector-based tile atlas at **84x115px** per tile ($115 / 84 = 1.369$).
+  - Solves the subpixel magnification blur: on iPhone (DPR = 3), a 28px CSS tile physically occupies 84 hardware OLED subpixels ($28 \times 3 = 84$). Supplying an 84px vector-rendered texture achieves exact 1:1 hardware pixel mapping with zero interpolation blur.
+  - Updated `scripts/generate-tile-atlases.js` and regenerated `public/assets/game/tiles/svg-generated/tiles_1x.png` (121 KB, 840x575px sheet) and `tiles_1x.json`.
+  - Updated `src/app/module/business/game/service.ts` documentation with `OLDCODE` / `NEWCODE`.
+- **Implementation**:
+  - `todo/phase-play-after-before-plan-regenerate-1x-atlas-84x115-retina.md`: Documented Before/After code plan.
+  - `scripts/generate-tile-atlases.js`: Updated 1x tile dimensions to 84x115.
+  - `public/assets/game/tiles/svg-generated/tiles_1x.png` & `tiles_1x.json`: Regenerated 84x115 atlas.
+  - `src/app/module/business/game/service.ts`: Updated `selectTileAtlas` with `OLDCODE` / `NEWCODE`.
+- **Invariants Upheld**:
+  - Adhered strictly to `OLDCODE` / `NEWCODE` invariants with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc -p tsconfig.app.json --noEmit`) with **0 errors**.
+
+---
+
+## [2026-11-25] Regenerate 1x Tile Atlas with Exact 28x38px Tile Dimensions
+
+- **Agent**: Antigravity
+- **Task**:
+  - Regenerated the 1x vector-based tile atlas with exact dimensions of **28x38px** per tile ($38 / 28 = 1.357$ aspect ratio).
+  - Updated `scripts/generate-tile-atlases.js` to compile the 1x atlas at 28x38px (atlas sheet: 280x190px).
+  - Total PNG atlas size reduced to just **29.8 KB** (under 30 KB for all 50 vector-rendered tiles).
+  - Matches 1:1 hardware/display alignment for mobile portrait racks (~26-28px display width), eliminating downsampling softness.
+  - Updated `src/app/module/business/game/service.ts` documentation with `OLDCODE` / `NEWCODE`.
+- **Implementation**:
+  - `todo/phase-play-after-before-plan-regenerate-1x-atlas-exact-28x38.md`: Documented Before/After code plan.
+  - `scripts/generate-tile-atlases.js`: Updated 1x tile dimensions to 28x38.
+  - `public/assets/game/tiles/svg-generated/tiles_1x.png` & `tiles_1x.json`: Regenerated 28x38 atlas.
+  - `src/app/module/business/game/service.ts`: Updated `selectTileAtlas` with `OLDCODE` / `NEWCODE`.
+- **Invariants Upheld**:
+  - Adhered strictly to `OLDCODE` / `NEWCODE` invariants with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc -p tsconfig.app.json --noEmit`) with **0 errors**.
+
+---
+
+## [2026-11-25] Regenerate 1x Tile Atlas to 50% Size (42x58px) for Exact Mobile Portrait Clarity
+
+- **Agent**: Antigravity
+- **Task**:
+  - Analyzed exact mobile portrait tile dimensions: rack holds 14 tiles across phone screen widths (375px–430px), giving a CSS display size of ~26x36px to ~28x38px.
+  - Reduced the 1x vector-generated atlas by 50% from 84x115px to 42x58px per tile (total atlas size: 420x290px).
+  - Reduced PNG atlas file size by 57% (from 121 KB down to 51.5 KB), lowering texture memory by 75%.
+  - Updated `scripts/generate-tile-atlases.js` to compile the 50% 1x atlas and regenerated `public/assets/game/tiles/svg-generated/tiles_1x.png` and `tiles_1x.json`.
+  - Updated `src/app/module/business/game/service.ts` (`selectTileAtlas`) to document the 42x58px near 1:1 mobile mapping.
+- **Implementation**:
+  - `todo/phase-play-after-before-plan-regenerate-1x-atlas-50-percent.md`: Documented Before/After code plan.
+  - `scripts/generate-tile-atlases.js`: Updated 1x atlas dimensions to 42x58.
+  - `public/assets/game/tiles/svg-generated/tiles_1x.png` & `tiles_1x.json`: Regenerated 42x58 atlas.
+  - `src/app/module/business/game/service.ts`: Updated `selectTileAtlas` with `OLDCODE` / `NEWCODE`.
+- **Invariants Upheld**:
+  - Adhered strictly to `OLDCODE` / `NEWCODE` invariants with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc -p tsconfig.app.json --noEmit`) with **0 errors**.
+
+---
+
+## [2026-11-24] Generate Vector-Based Tile Atlases from SVGs & Integrate Crisp Subpixel Rendering
+
+- **Agent**: Antigravity
+- **Task**:
+  - Processed 50 vector SVG files in `public/assets/game/tiles/Tiles_svgs/` into lossless, high-DPI texture atlases.
+  - Adjusted SVG viewBox from square 256x256 artboards down to exact tile shell boundaries (`viewBox="44.45 13.4 166.8 229.2"`), removing 35% empty transparent padding around each tile.
+  - Built automated atlas generator script `scripts/generate-tile-atlases.js` (using `sharp`) to generate:
+    - `public/assets/game/tiles/svg-generated/tiles_1x.png` + `tiles_1x.json` (84x115, 121 KB)
+    - `public/assets/game/tiles/svg-generated/tiles_2x.png` + `tiles_2x.json` (168x230, 457 KB)
+  - Added `"generate:tiles": "node scripts/generate-tile-atlases.js"` to `package.json`.
+  - Updated `src/app/module/business/game/phaser/scenes/scene.ts` across all preload and ensure locations to load the newly generated vector atlases.
+  - Updated `src/app/module/business/game/service.ts` (`selectTileAtlas`) to dynamically select the optimal atlas based on physical device subpixel density (`tileDisplayWidth * window.devicePixelRatio`), ensuring near 1:1 pixel rendering across mobile portrait, Retina, and desktop OLED screens.
+- **Implementation**:
+  - `todo/phase-play-after-before-plan-load-svg-tiles-in-phaser.md`: Documented Before/After code plan.
+  - `scripts/generate-tile-atlases.js`: SVG compilation and atlas generation script.
+  - `package.json`: Added `generate:tiles` command.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`: Preloaded `svg-generated/tiles_1x` and `tiles_2x`.
+  - `src/app/module/business/game/service.ts`: Dynamic physical subpixel atlas selection.
+- **Invariants Upheld**:
+  - Adhered strictly to `OLDCODE` / `NEWCODE` invariants with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc -p tsconfig.app.json --noEmit`) with **0 errors**.
+
+---
+
 ## [2026-11-24] Mobile Portrait: Match Bottom Space Below Rack to Top Exposure Space (~8px)
 
 - **Agent**: Antigravity

@@ -24,7 +24,7 @@ import { BotPassVisualTile, CharlestonVisualTransfer, DemoDiscardRequest, Discar
 import { PhaserLayoutGame } from "../layout/game";
 import { inject } from "@angular/core";
 import { GameHapticType } from "../../type";
-import { TILE_ATLAS_1X_KEY, TILE_ATLAS_2X_KEY } from "../../const";
+import { TILE_ATLAS_1X_JSON, TILE_ATLAS_1X_KEY, TILE_ATLAS_1X_PNG, TILE_ATLAS_2X_JSON, TILE_ATLAS_2X_KEY, TILE_ATLAS_2X_PNG } from "../../const";
 import { GameService } from "../../service";
 /* OLDCODE
 import { GameTileEntity, TileCategoryEnum, TileEntity, TileEntityGSDto, TileTypeEnum } from "@bfw/api-sdk/graphql/endpoints/business";
@@ -823,7 +823,14 @@ export class PhaserScene extends Phaser.Scene {
     }, this);
     /* NEWCODE */
     this.game.events.on("pass:direction", this.setPassDirection, this);
+    /* OLDCODE
     this.game.events.on("table:resize", this.resize, this);
+    OLDCODE */
+    /* NEWCODE */
+    this.game.events.on("table:resize", (width: number, height: number, dpr?: number) => {
+      this.resize(width, height, false, dpr || this.readableRenderDpr() || 1);
+    }, this);
+    /* NEWCODE */
     this.game.events.on("rack:set-discard-mode", (can: boolean) => {
       this.canDiscard = can;
       this.updateInstructionText();
@@ -1085,25 +1092,21 @@ export class PhaserScene extends Phaser.Scene {
     this.load.image(ICON_HELP_HOVER, "assets/game/icons/icon_help_hover.png");
     this.load.image(ICON_HELP_PRESSED, "assets/game/icons/icon_help_pressed.png");
 
-    /* NEWCODE */
-    // Preload tile atlases so textures are ready immediately when scene creates
+    // Preload vector SVG-generated tile atlases (lossless 1x 84x115 and 2x 168x230)
     if (!this.textures.exists(TILE_ATLAS_1X_KEY)) {
       this.load.atlas(
         TILE_ATLAS_1X_KEY,
-        "assets/game/tiles/84x115/tiles_84x115_mobile_v2.png",
-        "assets/game/tiles/84x115/tiles_84x115_mobile_v2.json",
-        //"assets/game/tiles/84x115/tiles_84x115.png",
-        //"assets/game/tiles/84x115/tiles_84x115.json",
+        TILE_ATLAS_1X_PNG,
+        TILE_ATLAS_1X_JSON,
       );
     }
     if (!this.textures.exists(TILE_ATLAS_2X_KEY)) {
       this.load.atlas(
         TILE_ATLAS_2X_KEY,
-        "assets/game/tiles/2xnew/tiles_2x.png",
-        "assets/game/tiles/2xnew/tiles_2x.json",
+        TILE_ATLAS_2X_PNG,
+        TILE_ATLAS_2X_JSON,
       );
     }
-    /* NEWCODE */
   }
 
   private setSafeAreaInsets(insets: SafeAreaInsets): void {
@@ -1503,6 +1506,7 @@ export class PhaserScene extends Phaser.Scene {
     );
   OLDCODE */
   /* NEWCODE */
+  /* OLDCODE
   private resize(width: number, height: number, animateRack: boolean = false, dpr: number = 1): void {
     const renderDpr = dpr || this.readableRenderDpr() || 1;
     this.renderDpr = renderDpr;
@@ -1522,6 +1526,65 @@ export class PhaserScene extends Phaser.Scene {
       this.config,
       this.safeAreaInsets,
     );
+  OLDCODE */
+  /* NEWCODE */
+  private cachedCssWidth = 0;
+  private cachedCssHeight = 0;
+
+  /* OLDCODE
+  private resize(width: number, height: number, animateRack: boolean = false, dpr?: number): void {
+    const renderDpr = (typeof dpr === "number" && dpr > 0)
+      ? dpr
+      : (this.renderDpr || this.readableRenderDpr() || 1);
+    this.renderDpr = renderDpr;
+
+    // Normalize CSS width/height: if width received is already scaled buffer width, recover CSS dimensions
+    let cssWidth = width;
+    let cssHeight = height;
+    if (this.cachedCssWidth > 0 && width > this.cachedCssWidth * 1.5) {
+      cssWidth = this.cachedCssWidth;
+      cssHeight = this.cachedCssHeight;
+    } else if (width > 0 && height > 0) {
+      this.cachedCssWidth = width;
+      this.cachedCssHeight = height;
+    }
+  OLDCODE */
+  /* NEWCODE */
+  private resize(width: number, height: number, animateRack: boolean = false, dpr?: number): void {
+    const renderDpr = (typeof dpr === "number" && dpr > 0)
+      ? dpr
+      : (this.renderDpr || this.readableRenderDpr() || 1);
+    this.renderDpr = renderDpr;
+
+    // Normalize CSS width/height: if width was passed as the scaled backing buffer (this.scale.width), convert it back to CSS dimensions
+    let cssWidth = width;
+    let cssHeight = height;
+
+    if (renderDpr > 1 && width === this.scale.width && height === this.scale.height) {
+      cssWidth = Math.round(width / renderDpr);
+      cssHeight = Math.round(height / renderDpr);
+    } else if (width > 0 && height > 0) {
+      this.cachedCssWidth = width;
+      this.cachedCssHeight = height;
+    }
+    /* NEWCODE */
+
+    const bufferWidth = Math.round(cssWidth * renderDpr);
+    const bufferHeight = Math.round(cssHeight * renderDpr);
+
+    // Scale camera viewport to cover the full Retina canvas buffer, while world coordinates remain 1:1 CSS pixels
+    this.cameras.main.setViewport(0, 0, bufferWidth, bufferHeight);
+    this.cameras.main.setOrigin(0, 0);
+    this.cameras.main.setZoom(renderDpr);
+    this.cameras.main.setScroll(0, 0);
+
+    this.layout = this.gameLayout.compute(
+      this.callbacks.getDeviceLayout(cssWidth, cssHeight),
+      this.activeRackLayoutTileCount(),
+      this.config,
+      this.safeAreaInsets,
+    );
+    /* NEWCODE */
     /* NEWCODE */
     this.callbacks.onMobileHeaderChanged(
       this.layout.metrics.isMobile && this.mobileHeaderCollapsed,
@@ -1895,6 +1958,7 @@ export class PhaserScene extends Phaser.Scene {
       console.error("[PHASER LOAD ERROR]", file.key, file.src);
     });
 
+    /* OLDCODE
     if (needs1xAtlas) {
       this.load.atlas(
         TILE_ATLAS_1X_KEY,
@@ -1912,6 +1976,24 @@ export class PhaserScene extends Phaser.Scene {
         "assets/game/tiles/2xnew/tiles_2x.json",
       );
     }
+    OLDCODE */
+    /* NEWCODE */
+    if (needs1xAtlas) {
+      this.load.atlas(
+        TILE_ATLAS_1X_KEY,
+        TILE_ATLAS_1X_PNG,
+        TILE_ATLAS_1X_JSON,
+      );
+    }
+
+    if (needs2xAtlas) {
+      this.load.atlas(
+        TILE_ATLAS_2X_KEY,
+        TILE_ATLAS_2X_PNG,
+        TILE_ATLAS_2X_JSON,
+      );
+    }
+    /* NEWCODE */
 
     this.load.once(Phaser.Loader.Events.COMPLETE, () => {
       this.reconcileRackTiles(animate);
@@ -2723,15 +2805,8 @@ export class PhaserScene extends Phaser.Scene {
       onReady();
     });
 
+    /* OLDCODE
     if (atlas.atlasKey === TILE_ATLAS_1X_KEY) {
-      /* OLDCODE
-      this.load.atlas(
-        TILE_ATLAS_1X_KEY,
-        "assets/game/tiles/1xnew/tiles_1x.png",
-        "assets/game/tiles/1xnew/tiles_1x.json",
-      );
-      OLDCODE */
-      /* NEWCODE */
       this.load.atlas(
         TILE_ATLAS_1X_KEY,
         "assets/game/tiles/84x115/tiles_84x115_mobile_v2.png",
@@ -2739,7 +2814,6 @@ export class PhaserScene extends Phaser.Scene {
         //"assets/game/tiles/84x115/tiles_84x115.png",
         //"assets/game/tiles/84x115/tiles_84x115.json",
       );
-      /* NEWCODE */
     }
 
     if (atlas.atlasKey === TILE_ATLAS_2X_KEY) {
@@ -2749,6 +2823,24 @@ export class PhaserScene extends Phaser.Scene {
         "assets/game/tiles/2xnew/tiles_2x.json",
       );
     }
+    OLDCODE */
+    /* NEWCODE */
+    if (atlas.atlasKey === TILE_ATLAS_1X_KEY) {
+      this.load.atlas(
+        TILE_ATLAS_1X_KEY,
+        TILE_ATLAS_1X_PNG,
+        TILE_ATLAS_1X_JSON,
+      );
+    }
+
+    if (atlas.atlasKey === TILE_ATLAS_2X_KEY) {
+      this.load.atlas(
+        TILE_ATLAS_2X_KEY,
+        TILE_ATLAS_2X_PNG,
+        TILE_ATLAS_2X_JSON,
+      );
+    }
+    /* NEWCODE */
 
     if (!this.load.isLoading()) {
       this.load.start();
