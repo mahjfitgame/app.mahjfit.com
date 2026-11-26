@@ -1326,8 +1326,12 @@ export class PhaserComponent implements AfterViewInit {
           //   }
           // }
           // this.phaser?.events.emit("table:wall-game", opponentHands);
+          /* OLDCODE
+          this.phaser?.events.emit("ui:wall-game-sound");
+          OLDCODE */
           /* NEWCODE */
           this.phaser?.events.emit("ui:wall-game-sound");
+          this.phaser?.events.emit("table:wall-game");
           /* NEWCODE */
         } else {
           /* OLDCODE

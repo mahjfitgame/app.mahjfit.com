@@ -4,6 +4,33 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 
 ---
 
+## [2026-11-26] Fix Wall Game Bottom Seat Rack Tiles Moving to Exposure
+
+- **Agent**: Antigravity
+- **Task**:
+  - Resolve issue where bottom seat rack tiles were not moved to the bottom exposure tray when a game finished as a Wall Game (`WALL_EMPTY`).
+  - Diagnose why opponent hands (top, left, right) were shown in exposures, but bottom seat tiles remained visible on the player rack.
+- **Root Cause**:
+  - In `src/app/module/business/game/phaser/component.ts`, `this.phaser?.events.emit("table:wall-game")` was commented out in an earlier turn, emitting only `ui:wall-game-sound`.
+  - Opponents' hands are computed in `state.ts` via `all_seat_exposures` and rendered reactively by `renderExposuresSet()`.
+  - However, the bottom seat's tiles are owned by Phaser's local rack (`runtime.zone = "rack"`).
+  - The function responsible for hiding the bottom rack tiles and displaying them in the exposure tray is `revealBottomHandToExposure()`, which is triggered by the `table:wall-game` event. Because the event was never emitted, `revealBottomHandToExposure()` never executed.
+- **Implementation**:
+  - `src/app/module/business/game/phaser/component.ts`:
+    - Re-enabled emitting `this.phaser?.events.emit("table:wall-game")` when `isWallGame` is true.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Added `isBottomHandRevealed: boolean` and `revealedBottomHandSprites: Phaser.GameObjects.Image[]` state properties.
+    - Updated `revealBottomHandToExposure()` to track `isBottomHandRevealed` and retain created sprites in `revealedBottomHandSprites`.
+    - Updated `renderExposuresSet()` to guard against reactive overwrites: when `isBottomHandRevealed` is true, it preserves `revealedBottomHandSprites` in `orderedBottomTiles` and ensures rack sprites remain hidden.
+  - `todo/phase-play-after-before-plan-wall-game-bottom-seat-exposure.md`:
+    - Recorded full root-cause analysis and Before/After code snippets.
+- **Invariants Upheld**:
+  - Strict preservation of existing code with `OLDCODE` comments and new code in `NEWCODE` blocks with 0 deletions.
+  - Zero access to `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc -p tsconfig.app.json --noEmit`) with **0 errors**.
+
+---
+
 ## [2026-11-26] Unify Canvas & WebGL Rack Tile Highlight Effect
 
 - **Agent**: Antigravity

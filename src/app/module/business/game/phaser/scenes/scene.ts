@@ -211,6 +211,10 @@ export class PhaserScene extends Phaser.Scene {
 
   private readonly discardSlotOrder: number[] = [];
   private readonly calledBottomExposureTiles: Phaser.GameObjects.Image[] = [];
+  /* NEWCODE */
+  private isBottomHandRevealed: boolean = false;
+  private readonly revealedBottomHandSprites: Phaser.GameObjects.Image[] = [];
+  /* NEWCODE */
   /* OLDCODE
   private readonly calledOpponentExposureTiles: Record<"top" | "left" | "right", Phaser.GameObjects.Image[]> = {
     top: [], left: [], right: []
@@ -5548,6 +5552,22 @@ export class PhaserScene extends Phaser.Scene {
       }
     }
 
+    /* NEWCODE */
+    // Preserve revealed bottom hand tiles and ensure rack tiles stay hidden on Wall Game / Game Over
+    if (this.isBottomHandRevealed) {
+      for (const img of this.revealedBottomHandSprites) {
+        if (img && img.active && !orderedBottomTiles.includes(img)) {
+          orderedBottomTiles.push(img);
+        }
+      }
+      for (const runtime of this.tileMap.values()) {
+        if (runtime.zone === "rack" && runtime.image && runtime.image.active) {
+          runtime.image.setVisible(false);
+        }
+      }
+    }
+    /* NEWCODE */
+
     this.calledBottomExposureTiles.length = 0;
     this.calledBottomExposureTiles.push(...orderedBottomTiles);
     /* NEWCODE */
@@ -8026,6 +8046,7 @@ export class PhaserScene extends Phaser.Scene {
   OLDCODE */
   /* NEWCODE */
   // Reveals bottom seat hand tiles in bottom exposure tray when game finishes
+  /* OLDCODE
   private revealBottomHandToExposure(): void {
     if (!this.layout) return;
 
@@ -8066,6 +8087,65 @@ export class PhaserScene extends Phaser.Scene {
     // 4. Align bottom exposure tiles on the tray
     this.layoutCalledBottomExposureTiles();
   }
+  OLDCODE */
+  /* NEWCODE */
+  private revealBottomHandToExposure(): void {
+    if (!this.layout) return;
+    this.isBottomHandRevealed = true;
+
+    // 1. Hide rack sprites visually so rack is cleared
+    for (const runtime of this.tileMap.values()) {
+      if (runtime.zone === "rack" && runtime.image && runtime.image.active) {
+        runtime.image.setVisible(false);
+      }
+    }
+
+    // 2. If revealed sprites were already created, ensure they are visible and attached
+    if (this.revealedBottomHandSprites.length > 0) {
+      for (const img of this.revealedBottomHandSprites) {
+        if (img && img.active) {
+          img.setVisible(true);
+          if (!this.calledBottomExposureTiles.includes(img)) {
+            this.calledBottomExposureTiles.push(img);
+          }
+        }
+      }
+      this.layoutCalledBottomExposureTiles();
+      return;
+    }
+
+    // 3. Get bottom hand tile IDs from rackTiles
+    const tileIds = this.rackTiles.map((t) => Number(t.tile_id)).filter((id) => !isNaN(id));
+    if (tileIds.length === 0) return;
+
+    const tileSize = this.calledBottomExposureTileSize();
+    const revealMeldIndex = this.calledBottomExposureTiles.length > 0
+      ? (this.calledBottomExposureTiles[this.calledBottomExposureTiles.length - 1].getData("meld-index") ?? 0) + 1
+      : 0;
+
+    // 4. Create exposure sprites for bottom hand tiles
+    for (const tileId of tileIds) {
+      const fullTile = this.allTiles[tileId] || {
+        category: 'SUITED',
+        type: (tileId % 3 === 0 ? 'BAM' : tileId % 3 === 1 ? 'CHAR' : 'DOT'),
+        rank: (tileId % 9) + 1
+      };
+
+      const texture = this.gameService.resolve(fullTile as any, Math.round(tileSize.width));
+      if (texture) {
+        const image = this.add.image(-1000, -1000, texture.atlasKey, texture.frameKey).setDepth(42);
+        image.setData("meld-index", revealMeldIndex);
+        image.setAngle(0);
+        image.setDisplaySize(tileSize.width, tileSize.height);
+        this.calledBottomExposureTiles.push(image);
+        this.revealedBottomHandSprites.push(image);
+      }
+    }
+
+    // 5. Align bottom exposure tiles on the tray
+    this.layoutCalledBottomExposureTiles();
+  }
+  /* NEWCODE */
 
   private revealOpponentHands(result: MahjongWinCelebration): void {
     // 1. Clean up exposure area for the winner seat (winner hand is displayed in the popup)
