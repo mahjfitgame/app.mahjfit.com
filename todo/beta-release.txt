@@ -95,7 +95,7 @@ Home page design and development
 Estimated time: 3-4 days
 Later on few minutes to couple of hours as per require change
 
-15]
+16]
 Login
 Signin
 Forgot password
@@ -105,18 +105,18 @@ Now we need to create the HTML design as per mockup and integrate along with fun
 Estimated time: 2-3 days for design
 Estimated time: 2-3 days for integration
 
-16]
+17]
 User login area
 Need to decide what to show in user login area and according design the page and integrate the functionality.
 
-17]
+18]
 Start Game
 Here when user will click on start game button they will be redirected to new page with a form or open form in popup.
 Where user set the parameters for game and start the game.
 This require to design web page of popup form and after integration,
 Estimated time: 2-3 days
 
-18]
+19]
 On going game list to join
 Design the web page and integrate the functionality
 Estimated time: 2-3 days
@@ -124,14 +124,22 @@ Estimated time: 2-3 days
 Before christmast we will be able to relese the working game.
 
 BY DEVELOPER]
-19]
+20]
 Joker swap by bot logic test. 
 
-20]
+21]
 Initial rack didn’t load sometime, I fixed that.
 
-21]
+22]
 Some time revernt pass tile didn’t able to add again to the pass waiting area during charleson round. fixed that as well.
+
+23]
+Highlight issue on some computer device beacuase of WebGl/Canvas not enable for the Chrome browser.
+User may not have idea what is WebGl so we need to handle this from the code base.
+Estimated time: 2-3 hours
+
+24]
+Mobile header action button fridged the app after few time clicked on the submenu.
 
 
 NOTES]

@@ -4,6 +4,68 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 
 ---
 
+## [2026-11-26] Unify Canvas & WebGL Rack Tile Highlight Effect
+
+- **Agent**: Antigravity
+- **Task**:
+  - Remove the yellow outline border (`lineStyle(3, 0xfacc15, 0.95)` / `strokeRoundedRect`) added in the initial Canvas compatibility update so both Canvas and WebGL renderer modes share the exact same visual highlight effect.
+  - Deliver identical soft yellow tile face highlight (`0xfff08a`) across both Canvas 2D and WebGL renderers without any artificial outline border.
+- **Implementation**:
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Updated `updateRackTileHighlights()`:
+      - Detected renderer type via `this.game.renderer.type !== Phaser.WEBGL`.
+      - On WebGL renderer: continues to use native `runtime.image.setTint(0xfff08a)` without drawing graphics overlay.
+      - On Canvas renderer: applies `this.hintHighlightGraphics.setBlendMode(Phaser.BlendModes.MULTIPLY)` with `fillStyle(0xfff08a, 1)` and `fillRoundedRect(bounds.x + 1, bounds.y + 1, bounds.width - 2, bounds.height - 2, cornerRadius)`.
+      - Because `MULTIPLY` compositing mathematically multiplies destination RGB pixels by `(0xff, 0xf0, 0x8a) / 255`, the white tile face turns into the exact same `#fff08a` soft yellow as WebGL tinting, tile artwork remains crisp and unwashed, and original tile boundaries remain clean with 0 yellow borders.
+      - Removed `lineStyle(3, 0xfacc15, 0.95)` and `strokeRoundedRect(...)`.
+- **Invariants Upheld**:
+  - Strict preservation of existing code via `OLDCODE` comments and new code in `NEWCODE` blocks with 0 deletions.
+  - Zero access to `todo/Frontend Development.txt`.
+  - Verified compilation (`./node_modules/.bin/tsc --noEmit`) with **0 errors**.
+
+---
+
+## [2026-11-26] Canvas & WebGL Rack Tile Highlight Support
+
+- **Agent**: Antigravity
+- **Task**:
+  - Resolve issue where rack tiles failed to highlight on devices where Chrome runs with hardware acceleration disabled (`Phaser ( Canvas | Web Audio )`).
+  - In Phaser 3/4, `runtime.image.setTint()` is implemented exclusively in the WebGL shader pipeline; Canvas 2D mode silently ignores tint calls.
+- **Implementation**:
+  - `todo/phase-play-after-before-plan-canvas-and-webgl-tile-highlight-support.md`: Created detailed Before & After plan.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Added dedicated `hintHighlightGraphics: Phaser.GameObjects.Graphics | null` layer at depth 35.
+    - Updated `updateRackTileHighlights()`:
+      1. Preserves WebGL `setTint(0xfff08a)` for WebGL devices.
+      2. Renders a soft yellow translucent fill (`0xfff08a`, alpha `0.28`) and crisp golden yellow border (`lineStyle(3, 0xfacc15, 0.95)`, `strokeRoundedRect`) via `hintHighlightGraphics` for Canvas mode (and WebGL mode).
+      3. Added type-safe ID comparison using `highlightIds.some(hId => Number(hId) === numId)`.
+    - Updated `clearHintHighlights()`: clears `hintHighlightGraphics` overlay and resets image tints.
+    - Added destruction cleanup for `hintHighlightGraphics` in scene `SHUTDOWN`.
+- **Invariants Upheld**:
+  - Strict preservation of all existing code via `OLDCODE` comments and new code in `NEWCODE` blocks with 0 deletions.
+  - Zero access to `todo/Frontend Development.txt`.
+  - Verified TypeScript compilation (`./node_modules/.bin/tsc --noEmit`) with **0 errors**.
+
+---
+
+## [2026-11-25] Remove Table Borders for Mobile Landscape
+
+- **Agent**: Antigravity
+- **Task**:
+  - Removed table borders and 3D perimeter depth shadows for mobile landscape mode, matching the edge-to-edge felt behavior established for mobile portrait.
+- **Implementation**:
+  - `src/app/module/business/game/phaser/layout/game.ts`:
+    - In `computeMobileLandscape()`, set `tableOuterInset = 0` so `tableOuter` spans edge-to-edge (`x: safeLeft, y: safeTop, width: safeWidth, height: safeHeight`).
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - In `drawTable()`, updated the border removal condition from `isMobilePortrait` to `isMobile` (`this.layout.metrics.isMobile`), setting `borderSize = 0` and skipping the outer `#051630` / `#303845` bevel polygons on all mobile orientations.
+    - Updated the 3D perimeter inner shadow gradient loop to be skipped when `isMobile` is true, ensuring a clean, seamless edge-to-edge surface on phones in landscape while preserving desktop and tablet 3D borders.
+- **Invariants Upheld**:
+  - Strict preservation of all existing code via `OLDCODE` comments and new code in `NEWCODE` blocks with 0 deletions.
+  - Zero access to `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc -p tsconfig.app.json --noEmit`) with **0 errors**.
+
+---
+
 ## [2026-11-25] Mobile Portrait Bottom Rack Spacing Alignment
 
 - **Agent**: Antigravity

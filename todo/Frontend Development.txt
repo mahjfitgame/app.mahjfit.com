@@ -8,6 +8,93 @@ Current:
 ================ NEXT MEETING ================ 
 
 
+
+
+================ REPLY ===================
+on desktop it works. but ipad still recycling back to the welcome page
+
+NEW MSG
+
+I just reported the same bug that Jen reported last week. I pass 3 tiles to the right in charleston. then when it is my turn to pass 3 tiles across the game does not give me additional tiles. So I only have 11 tiles tiles. I passed 3 tiles across and are left with 8 tiles. An error then appeared in the right side debug drawers “charleston error”
+
+============================================
+Progress meeting: 25 NOV 2026 4:30 PM PST
+https://meet.google.com/hgw-mpnp-ase
+
+During last week we worked with POINT 2, 3, 4, 5, 14. Point 2 and 3 are not one time, we will keep continue as we need. 
+
+1]
+Integrated the Dead Hand UI and logic flow.
+POINT 4 completed
+
+2]
+Upgrade backend and add new feature for the hand suggestion (Hint) when play with bot or if there is no real player connected then hint is enable.
+Upgraded the clint wrapper code according to the new backend change.
+Frontend side, added the new UI and logic. 
+Added tooltip menu to the Help (Bulb) icon when clicked.
+POINT 5 completed
+
+3]
+Upgraded the Joker Exchange UI and fixed the issue where the joker swap was getting stuck. Issue solved.
+PART OF POINT 2
+
+4]
+Tested joker swapped by bot. Tested with the mock API for this task, need to check with real game play with bot.
+We have performed several game play and it working, but for confirmation need to play few more times.
+PART OF POINT 2
+
+5]
+Important point. This was one of the major problem.
+Upgrade the existing CALL logic to allow players to call a single tile or a pair when they need and discarded the tile to complete their Mahjong hand.
+When user click CALL it directly show the mahjong if it's last tile to complete the mahjong hand.
+Testing this features with multiple games play to create this situatioin. This kind of testing took time. Now its working. We can perform more game play to make sure.
+PART OF POINT 2
+
+6]
+Completed the game action database entries to make sure all game play actions are recorded to the database table.
+Before only 50% of actions were recorded now all actions are logged.
+POINT 14 completed
+
+7]
+Found some issues that occur sometime and annoying. 
+- Initial rack didn’t load sometime, fixed it.
+- Sometimes reverted pass tiles couldn't be added back to the pass waiting area during the Charleston round. Fixed that as well.
+PART OF POINT 2
+
+8]
+Tried tile atlas given by carolyn.
+Tried multiple tile atlas sizes by generating from the actual SVG. I tried the following sizes, all generated using AI:
+28 × 38 px
+42 × 58 px
+84 × 115 px
+
+Tried the different approach to load the tile images on mobile devices using Phaser and DPR.
+Applied several methods to solve the blurry UI issue in mobile device, finally achieved the desired result.
+The tile and entire game play area are now look clear and sharp across all devices.
+This was one of the major problem.
+PART OF POINT 3
+
+9]
+Added new sounds to the sound spirite.
+I regenerate the audio sprite with all the new sound files and updated the code to play the correct sound for specific actions.
+PART OF POINT 2
+
+
+NEXT POINTS
+#]
+We will work on some recent feedback points, related with popup UI changes and show bottom rack tile to exposure and tile count issue.
+PART OF POINT 2
+
+After few important correction will start remain design integration from point 15.
+
+For more detail, I have prepared one points list file 
+beta-release.txt
+
+
+
+BUG]
+Hit button show 2 tooltip when 1st one is enabled.
+
 ================ NEXT MEETING ================ 
 1]
 Integrated the Dead Hand UI and logic flow.
@@ -20,7 +107,7 @@ Test the features and do required modificaions on this task.
 3]
 Upgraded the Joker Exchange UI and fixed the issue where the joker swap was getting stuck.
 4]
-Test joker swapped by bot
+Test joker swapped by bot but still need to check it properly, because I test with the mock API for this task, need to check with real game play with bot.
 5]
 Upgrade the existing CALL logic to allow players to call a single tile or a pair when they need only that discarded tile to complete their Mahjong hand.
 When user click CALL it directly show the mahjong if it last tile to complete the mahjong hand.
@@ -33,20 +120,32 @@ Founded some issue are occured sometime,
 - Initial rack didn’t load sometime, I fixed that.
 - Some time revernt pass tile didn’t able to add again to the pass waiting area during charleson round. fixed that as well.
 
+8]
+Tried tile atlas given by carolyn.
+Tried multiple tile atlas sizes by generating from the actual SVG. I tried the following sizes, all generated using AI:
+28 × 38 px
+42 × 58 px
+84 × 115 px
+
+Tried the different approach to loading tile images on mobile devices using Phaser and DPR.
+Tried several methods, I finally achieved the desired result. 
+The tiles now look clear and sharp across all devices. 
+
+9]
+Added new sounds to the sound spirite.
+I regenerated the audio sprite with all the new sound files and updated the code to play the correct sounds for specific actions.
+
+
+NEXT POINTS
+#]
+Recent feedback points, related with popup UI changes and show bottom rack tile to exposure.
+
+For more detail, I have prepared one points list file 
+beta-release.txt
 
 
 
-#]
-Show bottom rack tile to exposure
-#]
-Try tile atlas given by carolyn
-#]
-Added new sounds to the sound spirite
-#]
-Regenrate the tile atlas from the tile origin SVG file for mobile device and try the different size as below 
-- 84x115px
-- 42×58px
-- 28px×38px
+
 
 
 [tech][Frontend development][D1] Game Play - Upgrade call feature allow for single and pairs when last tile to mahjong
@@ -196,14 +295,18 @@ Join Request: Design should be consistent. Where can we find alternative Celebra
 
 
 12]
-Audio: When playing against bots, the user should hear the name of the tile they picked- now, there is no audio for this move.
+Queue
+Audio: 
+When playing against bots, the user should hear the name of the tile they picked- now, there is no audio for this move.
 
 
 16]
-Discarded Tile	Any time a tile is discarded, whether you can call it or not, include an enlarged visial of it for the user
+Discarded Tile	
+Any time a tile is discarded, whether you can call it or not, include an enlarged visial of it for the user
 Need to add the discarded tile at the center of the buttons only for the visual 
 
 18]
+Queue
 Move icons on top right, scoot other icons over	Make the controls more user friendly
 
 Note:
@@ -223,7 +326,7 @@ Remain design parts
 - As per the level of game hardness we will adjust tile animation as harder animation will be faster.
 - 13" macbook-air has design layout issue.  So, we need to test the app with more resolution, its required.
 
-9] 
+DONE - 9] 
 As tile quantity increse it adjust the size accordingly.
 
 1]
@@ -283,26 +386,29 @@ Now if user choose any seat, then first check if seat has any exposure if there 
 But if there is exposure then make the api call do the action as per the API response. And I think after response how to behave is already working.
 
 
+
+
+
+
 ========== REPLY ==========
 FOR CLIENT]
-I have tried the given tile atlas tiles_84x115_mobile_v2 but still the tiles are not clear and sharpen in the mobile device, I checked the atlas PNG and the actual given atlas PNG is slight blurry compare to original SVG single tile image.
+Today, I continued working on the tile atlas adjustments for mobile devices.
 
-I tried to generated different tile atlas with the different size and I realside one thing after generated the small tile atlas 28x38px and check the tile size it looks same as in the generated atlas, but as I generate atlas trough the AI it not cleary generated the 28x38px tile atlas.
+I generated tile atlases in different sizes and tested them on real devices. I tried the following sizes, all generated using AI:
 
-Now, I need the 28x38px tile atlat with clear tile border and sharpen, as mentione for tiles_84x115_mobile_v2. I think you have create the small size tile atlas with better quality and sharpness.
+28 × 38 px
+42 × 58 px
+84 × 115 px
+However, none of these sizes gave the expected results. So, I explored a different approach to loading tile images on mobile devices using Phaser and DPR. After trying several methods, I finally achieved the desired result. The tiles now look clear and sharp across all devices. You can also check the results on your device.
 
-Just for the reference, I attach the screenshot of the real mahjong website. In that screen shot you can see the clear and sharpen tile.
-Visual & Graphic Differences (RealMahjongg vs Mahjfit)
+After that, I regenerated the audio sprite with all the new sound files and updated the code to play the correct sounds for specific actions.
 
-Looking at the RealMahjongg screenshot:
-1. Number Contrast & Size:
-RealMahjongg corner numbers (1, 8, 5, W, 9, 6) are large (35% of tile height), bold, and colored in pure stark red (#D00000) or pure solid black (#000000).
-Mahjfit corner numbers are small (15% of tile height), with hairline 0.5px stroke weight, colored in a pale pastel magenta (#b82a8f). On a 28px display, human eyes perceive thin low-contrast strokes as faint and blurry.
+I also worked on the existing call logic to allow players to call either a single tile or a pair of tiles. I completed some initial testing, but this still needs to be tested with multiple use cases.
 
-2. Chinese Characters & Symbols:
-RealMahjongg characters (伍萬, 九萬, 北, 西) use heavy, bold brush calligraphy.
-Mahjfit bams and winds use thin geometric line paths.
+I deployed the latest changes to the demo server and made them live. Testing on the demo server is still pending.
 
+I will keep you updated on the progress.
+Thank you!
 
 
 FOR CLIENT]

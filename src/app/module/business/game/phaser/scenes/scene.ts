@@ -1050,6 +1050,12 @@ export class PhaserScene extends Phaser.Scene {
         this.debugOpponentHandTiles[seat] = [];
       }
       /* NEWCODE */
+      /* NEWCODE */
+      if (this.hintHighlightGraphics) {
+        this.hintHighlightGraphics.destroy();
+        this.hintHighlightGraphics = null;
+      }
+      /* NEWCODE */
       this.soundManager.destroy();
     });
     this.events.once(Phaser.Scenes.Events.DESTROY, () => {
@@ -3815,6 +3821,7 @@ export class PhaserScene extends Phaser.Scene {
     gBg.fill();
     OLDCODE */
     /* NEWCODE */
+    /* OLDCODE
     const isMobilePortrait = this.layout.metrics.isMobile && this.layout.metrics.isPortrait;
 
     // In mobile portrait, remove table border completely (borderSize = 0)
@@ -3834,6 +3841,60 @@ export class PhaserScene extends Phaser.Scene {
 
     // Draw borders only for desktop, tablet, and mobile landscape
     if (!isMobilePortrait) {
+      gBg.fillStyle(tableBorderDark, 1);
+      gBg.fillRoundedRect(
+        table.x,
+        table.y,
+        table.width,
+        table.height,
+        tableCornerRadius,
+      );
+
+      // Top and Left borders using the requested #051630 color.
+      gBg.fillStyle(0x051630, 1);
+      gBg.beginPath();
+      gBg.moveTo(feltX + feltWidth, feltY);
+      gBg.lineTo(feltX + feltWidth + borderSize, feltY - borderSize);
+      gBg.lineTo(feltX - borderSize, feltY - borderSize);
+      gBg.lineTo(feltX - borderSize, feltY + feltHeight + borderSize);
+      gBg.lineTo(feltX, feltY + feltHeight);
+      gBg.lineTo(feltX, feltY);
+      gBg.lineTo(feltX + feltWidth, feltY);
+      gBg.closePath();
+      gBg.fill();
+
+      // Bottom and right borders using #303845
+      gBg.fillStyle(0x303845, 1);
+      gBg.beginPath();
+      gBg.moveTo(feltX + feltWidth, feltY);
+      gBg.lineTo(feltX + feltWidth + borderSize, feltY - borderSize);
+      gBg.lineTo(feltX + feltWidth + borderSize, feltY + feltHeight + borderSize);
+      gBg.lineTo(feltX - borderSize, feltY + feltHeight + borderSize);
+      gBg.lineTo(feltX, feltY + feltHeight);
+      gBg.lineTo(feltX + feltWidth, feltY + feltHeight);
+      gBg.lineTo(feltX + feltWidth, feltY);
+      gBg.closePath();
+      gBg.fill();
+    }
+    OLDCODE */
+    /* NEWCODE */
+    // On all mobile screens (portrait and landscape), remove the table border completely (borderSize = 0)
+    const isMobile = this.layout.metrics.isMobile;
+
+    const borderSize = isMobile
+      ? 0
+      : Math.max(6, Math.round(Math.min(table.width, table.height) * 0.009));
+
+    const tableCornerRadius = 0;
+    const feltCornerRadius = tableCornerRadius;
+
+    const feltX = isMobile ? table.x : table.x + borderSize;
+    const feltY = isMobile ? table.y : table.y + borderSize;
+    const feltWidth = isMobile ? table.width : table.width - borderSize * 2;
+    const feltHeight = isMobile ? table.height : table.height - borderSize * 2;
+
+    // Draw borders only for desktop and tablet
+    if (!isMobile) {
       gBg.fillStyle(tableBorderDark, 1);
       gBg.fillRoundedRect(
         table.x,
@@ -3978,10 +4039,58 @@ export class PhaserScene extends Phaser.Scene {
       Math.max(0, feltCornerRadius - liftWidth / 2),
     );
     OLDCODE */
-    /* NEWCODE */
+    /* OLDCODE
     // Draw the 3D perimeter shadow border only for desktop, tablet, and mobile landscape.
     // In mobile portrait, remove the black shadow border completely so the table extends edge-to-edge cleanly.
     if (!isMobilePortrait) {
+      const innerShadowTopLeft = 0x01050a;     // Matches the #030d1c border
+      const innerShadowBottomRight = 0x1e2430; // Matches the #303845 border
+      const isMobileTable = table.width < 640;
+      const maxSpread = isMobileTable ? 10 : 22; // Inward shadow spread in pixels
+
+      for (let i = 0; i < maxSpread; i++) {
+        const progress = i / maxSpread;
+        const currentAlpha = 0.8 * Math.pow(1 - progress, 2.5);
+        const inset = i + 0.5;
+
+        // 1. Top and Left inner shadow
+        g.lineStyle(1, innerShadowTopLeft, currentAlpha);
+        g.beginPath();
+        // Start from bottom-left corner
+        g.moveTo(feltX + inset, feltY + feltHeight - inset);
+        // Up to top-left corner
+        g.lineTo(feltX + inset, feltY + inset);
+        // Right to top-right corner
+        g.lineTo(feltX + feltWidth - inset, feltY + inset);
+        g.strokePath();
+
+        // 2. Bottom and Right inner shadow
+        g.lineStyle(1, innerShadowBottomRight, currentAlpha);
+        g.beginPath();
+        // Start from top-right corner
+        g.moveTo(feltX + feltWidth - inset, feltY + inset);
+        // Down to bottom-right corner
+        g.lineTo(feltX + feltWidth - inset, feltY + feltHeight - inset);
+        // Left to bottom-left corner
+        g.lineTo(feltX + inset, feltY + feltHeight - inset);
+        g.strokePath();
+      }
+
+      const liftWidth = Math.max(1, Math.round(borderSize * 0.10));
+      g.lineStyle(liftWidth, 0xffffff, 0.03);
+      g.strokeRoundedRect(
+        feltX + liftWidth / 2,
+        feltY + liftWidth / 2,
+        feltWidth - liftWidth,
+        feltHeight - liftWidth,
+        Math.max(0, feltCornerRadius - liftWidth / 2),
+      );
+    }
+    OLDCODE */
+    /* NEWCODE */
+    // Draw the 3D perimeter shadow border only for desktop and tablet.
+    // On all mobile screens (portrait and landscape), remove the shadow border completely so the table extends edge-to-edge cleanly.
+    if (!isMobile) {
       const innerShadowTopLeft = 0x01050a;     // Matches the #030d1c border
       const innerShadowBottomRight = 0x1e2430; // Matches the #303845 border
       const isMobileTable = table.width < 640;
@@ -5057,6 +5166,10 @@ export class PhaserScene extends Phaser.Scene {
   private rackDragGhostImage: Phaser.GameObjects.Image | null = null;
   private activeMagneticJokerImage: Phaser.GameObjects.Image | null = null;
   private jokerTargetBorderGraphics: Phaser.GameObjects.Graphics | null = null;
+  /* NEWCODE */
+  // Graphics layer for drawing rack tile highlights in Canvas and WebGL modes
+  private hintHighlightGraphics: Phaser.GameObjects.Graphics | null = null;
+  /* NEWCODE */
 
   private showRackDragGhost(runtime: TileRuntime): void {
     if (!this.layout?.bottomTileLayout) return;
@@ -11079,7 +11192,7 @@ export class PhaserScene extends Phaser.Scene {
     /* NEWCODE */
   }
 
-  /* NEWCODE */
+  /* OLDCODE
   // Highlights winning hand tiles in soft yellow, or resets them to normal white
   public updateRackTileHighlights(): void {
     const highlightIds = this.gameService.state.active_highlight_tile_ids();
@@ -11113,6 +11226,154 @@ export class PhaserScene extends Phaser.Scene {
       }
     }
   }
+  OLDCODE */
+  /* OLDCODE
+  // Highlights winning hand tiles in both WebGL and Canvas renderer modes
+  public updateRackTileHighlights(): void {
+    const highlightIds = this.gameService.state.active_highlight_tile_ids();
+    const isHintActive = this.gameService.state.hint_cycle_mode() > 0;
+
+    // Create or clear the Canvas-compatible graphics layer
+    if (!this.hintHighlightGraphics) {
+      this.hintHighlightGraphics = this.add.graphics().setDepth(35);
+    }
+    this.hintHighlightGraphics.clear();
+
+    for (const [id, runtime] of this.tileMap.entries()) {
+      if (runtime.zone !== "rack") continue;
+
+      // Do not overwrite selected tile color if the user lifted it to play/pass
+      if (runtime.selected) continue;
+
+      const numId = Number(id);
+      // Handles both string and number IDs safely
+      const isMatch = isHintActive && highlightIds.some((hId) => Number(hId) === numId);
+
+      if (isMatch) {
+        // 1. WebGL mode: apply soft yellow tint to the tile image
+        runtime.image.setTint(0xfff08a);
+
+        // 2. Canvas & WebGL mode: draw yellow highlight border and soft wash over the tile
+        const bounds = runtime.image.getBounds();
+        const cornerRadius = Math.max(3, Math.round(bounds.width * 0.08));
+
+        // Soft yellow translucent fill over tile face
+        this.hintHighlightGraphics.fillStyle(0xfff08a, 0.28);
+        this.hintHighlightGraphics.fillRoundedRect(
+          bounds.x,
+          bounds.y,
+          bounds.width,
+          bounds.height,
+          cornerRadius,
+        );
+
+        // Golden yellow border framing the tile
+        this.hintHighlightGraphics.lineStyle(3, 0xfacc15, 0.95);
+        this.hintHighlightGraphics.strokeRoundedRect(
+          bounds.x - 1,
+          bounds.y - 1,
+          bounds.width + 2,
+          bounds.height + 2,
+          cornerRadius + 1,
+        );
+      } else {
+        // Normal clean white tile
+        runtime.image.clearTint();
+      }
+    }
+  }
+
+  // Clears hint highlights on rack tiles and resets hint mode
+  public clearHintHighlights(): void {
+    if (this.gameService.state.hint_cycle_mode() !== 0) {
+      this.gameService.state.clearHintMode();
+    }
+
+    // Clear graphics overlays (Canvas and WebGL)
+    if (this.hintHighlightGraphics) {
+      this.hintHighlightGraphics.clear();
+    }
+
+    // Clear image tints (WebGL)
+    for (const runtime of this.tileMap.values()) {
+      if (runtime.zone === "rack" && !runtime.selected) {
+        runtime.image.clearTint();
+      }
+    }
+  }
+  OLDCODE */
+  /* NEWCODE */
+  // Highlights winning hand tiles with the exact same soft yellow face tint (0xfff08a) in both WebGL and Canvas modes
+  public updateRackTileHighlights(): void {
+    const highlightIds = this.gameService.state.active_highlight_tile_ids();
+    const isHintActive = this.gameService.state.hint_cycle_mode() > 0;
+    const isCanvasRenderer = this.game.renderer.type !== Phaser.WEBGL;
+
+    // In Canvas renderer, use a graphics overlay with MULTIPLY blend mode so it matches WebGL tint exactly
+    if (isCanvasRenderer) {
+      if (!this.hintHighlightGraphics) {
+        this.hintHighlightGraphics = this.add.graphics().setDepth(35);
+        this.hintHighlightGraphics.setBlendMode(Phaser.BlendModes.MULTIPLY);
+      }
+      this.hintHighlightGraphics.clear();
+    } else if (this.hintHighlightGraphics) {
+      this.hintHighlightGraphics.clear();
+    }
+
+    for (const [id, runtime] of this.tileMap.entries()) {
+      if (runtime.zone !== "rack") continue;
+
+      // Do not overwrite selected tile color if the user lifted it to play/pass
+      if (runtime.selected) continue;
+
+      const numId = Number(id);
+      // Handles both string and number IDs safely
+      const isMatch = isHintActive && highlightIds.some((hId) => Number(hId) === numId);
+
+      if (isMatch) {
+        // 1. WebGL renderer: apply soft yellow tint directly to image texture
+        runtime.image.setTint(0xfff08a);
+
+        // 2. Canvas renderer: draw soft yellow fill with MULTIPLY blend mode over tile face (no yellow border)
+        if (isCanvasRenderer && this.hintHighlightGraphics) {
+          const bounds = runtime.image.getBounds();
+          const cornerRadius = Math.max(3, Math.round(bounds.width * 0.12));
+
+          this.hintHighlightGraphics.fillStyle(0xfff08a, 1);
+          this.hintHighlightGraphics.fillRoundedRect(
+            bounds.x + 1,
+            bounds.y + 1,
+            bounds.width - 2,
+            bounds.height - 2,
+            cornerRadius,
+          );
+        }
+      } else {
+        // Normal clean white tile
+        runtime.image.clearTint();
+      }
+    }
+  }
+
+  // Clears hint highlights on rack tiles and resets hint mode
+  public clearHintHighlights(): void {
+    if (this.gameService.state.hint_cycle_mode() !== 0) {
+      this.gameService.state.clearHintMode();
+    }
+
+    // Clear graphics overlays (Canvas mode)
+    if (this.hintHighlightGraphics) {
+      this.hintHighlightGraphics.clear();
+    }
+
+    // Clear image tints (WebGL mode)
+    for (const runtime of this.tileMap.values()) {
+      if (runtime.zone === "rack" && !runtime.selected) {
+        runtime.image.clearTint();
+      }
+    }
+  }
+  /* NEWCODE */
 
   // Returns position of bulb icon for the popup box
   public getHintButtonPosition(): { x: number; y: number; width: number; height: number } | null {

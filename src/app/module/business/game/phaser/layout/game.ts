@@ -1007,6 +1007,7 @@ export class PhaserLayoutGame {
 
 
 
+    /* OLDCODE
     // Match the mobile page-blue gutter to the table's black edge thickness.
     // Use the shorter viewport side so portrait and landscape stay consistent.
     const tableOuterInset = this.clamp(Math.min(safeWidth, safeHeight) * 0.010, 4, 10);
@@ -1017,6 +1018,17 @@ export class PhaserLayoutGame {
       width: safeWidth - tableOuterInset * 2,
       height: safeHeight - tableOuterInset,
     };
+    OLDCODE */
+    /* NEWCODE */
+    // Remove outer table border insets on mobile landscape so the table spans edge-to-edge
+    const tableOuterInset = 0;
+    const tableOuter: Rect = {
+      x: safeLeft,
+      y: safeTop,
+      width: safeWidth,
+      height: safeHeight,
+    };
+    /* NEWCODE */
     /*
     const tableOuter: Rect = {
       x: safeLeft + safeWidth * 0.020,

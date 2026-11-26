@@ -14,4 +14,8 @@ export const TILE_ATLAS_2X_KEY = "mahjong-tiles-2x";
 export const TILE_ATLAS_2X_JSON = "assets/game/tiles/svg-generated/tiles_2x.json";
 export const TILE_ATLAS_2X_PNG = "assets/game/tiles/svg-generated/tiles_2x.png";
 
+//export const TILE_ATLAS_2X_JSON = "assets/game/tiles/84x115/tiles_84x115_mobile_v2.json";
+//export const TILE_ATLAS_2X_PNG = "assets/game/tiles/84x115/tiles_84x115_mobile_v2.png";
+
+
 
