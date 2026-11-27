@@ -2,7 +2,12 @@
 import Phaser from "phaser";
 import { COLOR_AVOCADO, COLOR_BLUE, COLOR_BLUE_NUM, COLOR_FUSHIA, COLOR_FUSHIA_NUM, COLOR_GRAY, FONT_FAMILY, ICON_DEADHAND_HOVER, ICON_DEADHAND_NORMAL, ICON_DEADHAND_PRESSED, ICON_HELP_HOVER, ICON_HELP_NORMAL, ICON_HELP_PRESSED, ICON_HINT_HOVER, ICON_HINT_NORMAL, ICON_HINT_PRESSED, ICON_SETTINGS_HOVER, ICON_SETTINGS_NORMAL, ICON_SETTINGS_PRESSED, ICON_SORT_HOVER, ICON_SORT_NORMAL, ICON_SORT_PRESSED } from "../const";
 import { PassDirection, TableLayout } from "../type";
+/* OLDCODE
 import { GameCharlestoneStageEnum, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum } from "@bfw/api-sdk/graphql/endpoints/business";
+OLDCODE */
+/* NEWCODE */
+import { GameCharlestoneStageEnum, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseSecondRoundDirectionEnum } from "@bfw/api-sdk/graphql/endpoints/business";
+/* NEWCODE */
 import { HamburgerMenuActionKey, HudActionKey, HudImageButton, InstructionPanelButtonState, LayoutStaticUiOptions, PassButtonStateOptions, PlayerLabelOverlayState, PointsOverlayState, TableSeat, UiLayoutCallbacks, WallCountOverlayState } from "../scenes/type";
 
 
@@ -254,7 +259,15 @@ export class PhaserLayoutUi {
     };
   constructor(private readonly callbacks: UiLayoutCallbacks = {}) { }
 
+  /* OLDCODE
   createStaticUi(scene: Phaser.Scene): void {
+  OLDCODE */
+  /* NEWCODE */
+  private scene?: Phaser.Scene;
+
+  createStaticUi(scene: Phaser.Scene): void {
+    this.scene = scene;
+  /* NEWCODE */
     /**
      * New explicit PSD HUD.
      * Keep hudTextObjects empty so old array-based HUD cannot duplicate.
@@ -682,12 +695,28 @@ export class PhaserLayoutUi {
   }
 
   /** Closes either mobile drawer from its native HTML close control. */
+  /* OLDCODE
   closeMobileDrawers(): void {
     this.hamburgerMenuOpen = false;
     this.mobileActionMenuOpen = false;
     this.mobileActionSubmenu = undefined;
     this.renderOpenMenusNow();
   }
+  OLDCODE */
+  /* NEWCODE */
+  closeMobileDrawers(): void {
+    this.hamburgerMenuOpen = false;
+    this.mobileActionMenuOpen = false;
+    this.mobileActionSubmenu = undefined;
+    // Cleanly reset any lingering touch/pointer states so Phaser never thinks a drag is active
+    try {
+      this.scene?.input?.activePointer?.reset();
+    } catch {
+      // Safe fallback
+    }
+    this.renderOpenMenusNow();
+  }
+  /* NEWCODE */
 
   handleHtmlDrawerItem(label: string): void {
     const actions: Record<string, HamburgerMenuActionKey> = {
@@ -1228,12 +1257,25 @@ export class PhaserLayoutUi {
 
     const compact = this.isCompactHud(layout);
 
+    /* OLDCODE
     if (!compact || !this.mobileActionMenuOpen) {
       this.mobileActionMenuContainer.setVisible(false);
       this.mobileActionMenuBg.setVisible(false);
       if (!this.hamburgerMenuOpen) this.callbacks.onMobileDrawerOverlay?.({ visible: false, x: 0, y: 0, width: 0, height: 0, title: "", items: [] });
       return;
     }
+    OLDCODE */
+    /* NEWCODE */
+    if (!compact || !this.mobileActionMenuOpen) {
+      this.mobileActionMenuContainer.setVisible(false);
+      this.mobileActionMenuBg.setVisible(false);
+      // Disable interactivity on all Phaser drawer rows so invisible objects never intercept touches
+      this.mobileActionMenuItems.forEach((label) => label.disableInteractive());
+      this.mobileActionMenuIcons.forEach((icon) => icon.disableInteractive());
+      if (!this.hamburgerMenuOpen) this.callbacks.onMobileDrawerOverlay?.({ visible: false, x: 0, y: 0, width: 0, height: 0, title: "", items: [] });
+      return;
+    }
+    /* NEWCODE */
 
     const hud = layout.hud;
     const isPortrait = layout.canvas.height >= layout.canvas.width;
@@ -1360,11 +1402,22 @@ export class PhaserLayoutUi {
        * Root menu uses 5 rows.
        * Settings submenu uses 7 rows.
        */
+      /* OLDCODE
       if (!item || !icon) {
         label.setVisible(false).setActive(false);
         icon?.setVisible(false).setActive(false);
         return;
       }
+      OLDCODE */
+      /* NEWCODE */
+      if (!item || !icon) {
+        label.setVisible(false).setActive(false).disableInteractive();
+        icon?.setVisible(false).setActive(false)?.disableInteractive();
+        return;
+      }
+      if (!icon.input?.enabled) icon.setInteractive({ useHandCursor: true });
+      if (!label.input?.enabled) label.setInteractive({ useHandCursor: true });
+      /* NEWCODE */
 
       const rowY = rowStartY + index * (drawerRowFont + rowGap);
 
@@ -2216,6 +2269,7 @@ export class PhaserLayoutUi {
     /* NEWCODE */
     /* NEWCODE */
 
+    /* OLDCODE
     if (charlestonStage === GameCharlestoneStageEnum.SECOND_DECISION) {
       this.instructionMessage = "Would you like to \nstop the Charleston?";
     } else {
@@ -2226,6 +2280,54 @@ export class PhaserLayoutUi {
       const tileCountText = (isBlindPassAllowed || isOptionalPassAllowed) ? "0-3" : "3";
       this.instructionMessage = `${directionTitle}|Select ${tileCountText} tiles to pass`;
     }
+    OLDCODE */
+    /* NEWCODE */
+    if (charlestonStage === GameCharlestoneStageEnum.SECOND_DECISION) {
+      this.instructionMessage = "Would you like to \nstop the Charleston?";
+    } else {
+      let directionTitle = "Across";
+      const isSecondRound = charlestonStage === GameCharlestoneStageEnum.SECOND;
+
+      const isRight =
+        passDirection === GamePhaseFirstRoundDirectionEnum.RIGHT ||
+        passDirection === GamePhaseSecondRoundDirectionEnum.RIGHT ||
+        (passDirection as any) === "RIGHT" ||
+        (isSecondRound ? (passDirection as any) === 2 : (passDirection as any) === 0);
+
+      const isLeft =
+        passDirection === GamePhaseFirstRoundDirectionEnum.LEFT ||
+        passDirection === GamePhaseSecondRoundDirectionEnum.LEFT ||
+        (passDirection as any) === "LEFT" ||
+        (isSecondRound ? (passDirection as any) === 0 : (passDirection as any) === 2);
+
+      const isAcross =
+        passDirection === GamePhaseFirstRoundDirectionEnum.ACROSS ||
+        passDirection === GamePhaseSecondRoundDirectionEnum.ACROSS ||
+        (passDirection as any) === "ACROSS" ||
+        (passDirection as any) === 1;
+
+      if (isSecondRound) {
+        if (isAcross) {
+          directionTitle = "Second Across";
+        } else if (isRight || isBlindPassAllowed) {
+          directionTitle = "Final Right";
+        } else if (isLeft) {
+          directionTitle = "Left";
+        }
+      } else {
+        if (isRight) {
+          directionTitle = "Right";
+        } else if (isLeft) {
+          directionTitle = "Left";
+        } else {
+          directionTitle = "Across";
+        }
+      }
+
+      const tileCountText = (isBlindPassAllowed || isOptionalPassAllowed) ? "0-3" : "3";
+      this.instructionMessage = `${directionTitle}|Select ${tileCountText} tiles to pass`;
+    }
+    /* NEWCODE */
 
     this.publishInstructionPanel();
   }
@@ -2292,7 +2394,12 @@ export class PhaserLayoutUi {
     const button = layout.passButton;
     const compact = this.isCompactHud(layout);
     const compactLandscape = layout.metrics.isMobile && !layout.metrics.isPortrait;
+    /* OLDCODE
     const isPassing = this.instructionPhase === GamePhaseEnum.PASSING;
+    OLDCODE */
+    /* NEWCODE */
+    const isPassing = this.instructionPhase === GamePhaseEnum.PASSING || Boolean(this.charlestonStage);
+    /* NEWCODE */
 
     let cardX = card.x;
     let cardY = card.y;
@@ -3078,19 +3185,38 @@ export class PhaserLayoutUi {
         isPressed: false,
       };
 
-      image.on("pointerover", (pointer: Phaser.Input.Pointer) => {
-        pointer.event?.stopPropagation?.();
+    /* OLDCODE
+    image.on("pointerover", (pointer: Phaser.Input.Pointer) => {
+      pointer.event?.stopPropagation?.();
 
-        /**
-         * Show action meaning on hover.
-         * Do not override the active icon while its dropdown is open.
-         */
-        if (this.activeHudDropdown !== action.key) {
-          image.setTexture(button.hoverTexture);
-        }
+      if (this.activeHudDropdown !== action.key) {
+        image.setTexture(button.hoverTexture);
+      }
 
-        this.showHudActionTooltip(action.key);
-      });
+      this.showHudActionTooltip(action.key);
+    });
+    OLDCODE */
+    /* NEWCODE */
+    image.on("pointerover", (pointer: Phaser.Input.Pointer) => {
+      pointer.event?.stopPropagation?.();
+
+      /**
+       * Show action meaning on hover.
+       * Do not override the active icon while its dropdown is open.
+       */
+      if (this.activeHudDropdown !== action.key) {
+        image.setTexture(button.hoverTexture);
+      }
+
+      // If the suggested hand tooltip is currently active/visible, suppress the "Get A Hint" hover tooltip
+      if (action.key === "hint" && (this.callbacks.isHintTooltipVisible?.() ?? false)) {
+        this.hideHudActionTooltip();
+        return;
+      }
+
+      this.showHudActionTooltip(action.key);
+    });
+    /* NEWCODE */
 
       image.on("pointerout", () => {
         /**
@@ -3214,6 +3340,14 @@ export class PhaserLayoutUi {
       this.hideHudActionTooltip();
       return;
     }
+
+    /* NEWCODE */
+    // If the hint suggestion tooltip is currently active/visible, suppress "Get A Hint" hover tooltip
+    if (this.hoveredHudAction === "hint" && (this.callbacks.isHintTooltipVisible?.() ?? false)) {
+      this.hideHudActionTooltip();
+      return;
+    }
+    /* NEWCODE */
 
     const action = this.hudActions.find(
       (item) => item.key === this.hoveredHudAction,
@@ -3523,6 +3657,7 @@ export class PhaserLayoutUi {
 
   /* NEWCODE */
   // Returns screen coordinates of the bulb icon for popup positioning
+  /* OLDCODE
   getHintButtonPosition(): { x: number; y: number; width: number; height: number } | null {
     const hintButton = this.hudActionButtons.find((btn) => btn.key === "hint");
     if (!hintButton || !hintButton.image || !this.hudActionsContainer) return null;
@@ -3538,6 +3673,26 @@ export class PhaserLayoutUi {
       height: size,
     };
   }
+  OLDCODE */
+  /* NEWCODE */
+  // Returns screen coordinates of the bulb icon for popup positioning
+  getHintButtonPosition(): { x: number; y: number; width: number; height: number } | null {
+    const hintButton = this.hudActionButtons.find((btn) => btn.key === "hint");
+    // If the HUD actions container is hidden (compact mobile mode), return null so position fallbacks don't overlap header controls
+    if (!hintButton || !hintButton.image || !this.hudActionsContainer || !this.hudActionsContainer.visible) return null;
+
+    const buttonX = this.hudActionsContainer.x + hintButton.image.x;
+    const buttonY = this.hudActionsContainer.y + hintButton.image.y;
+    const size = hintButton.image.displayWidth || 40;
+
+    return {
+      x: buttonX,
+      y: buttonY,
+      width: size,
+      height: size,
+    };
+  }
+  /* NEWCODE */
   /* NEWCODE */
 
   /** Maps Settings labels that change the game page to their real menu action. */

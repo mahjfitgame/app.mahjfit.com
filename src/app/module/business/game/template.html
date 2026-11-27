@@ -17,9 +17,20 @@ OLDCODE -->
 <!-- NEWCODE -->
 @if (isDebugEnvironment) {
 <div class="game-shell" [class.debug-open]="isDebugVisible()">
+  <!-- OLDCODE
   @if (boardVisible()) {
   <app-phaser class="game-board debug-game-board" [debugSidebarOpen]="isDebugVisible()" />
   }
+  OLDCODE -->
+  <!-- NEWCODE -->
+  @if (boardVisible()) {
+  <app-phaser class="game-board debug-game-board" [debugSidebarOpen]="isDebugVisible()" />
+  } @else if (isLoading()) {
+  <div class="tw:flex tw:h-full tw:w-full tw:items-center tw:justify-center tw:flex-col tw:gap-3 tw:text-white">
+    <div class="tw:text-lg tw:font-semibold">{{ loadingMessage() }}</div>
+  </div>
+  }
+  <!-- NEWCODE -->
 
   <aside class="debug-panel" [class.is-open]="isDebugVisible()" aria-label="Game debug state"
     [attr.aria-hidden]="!isDebugVisible()">
@@ -208,8 +219,19 @@ OLDCODE -->
   <mat-icon class="material-symbols-rounded tw:shrink-0">code_xml</mat-icon>
 </button>
 } @else {
+<!-- OLDCODE
 @if (boardVisible()) {
 <app-phaser />
 }
+OLDCODE -->
+<!-- NEWCODE -->
+@if (boardVisible()) {
+<app-phaser />
+} @else if (isLoading()) {
+<div class="tw:flex tw:h-screen tw:w-full tw:items-center tw:justify-center tw:flex-col tw:gap-3 tw:text-white tw:bg-[#2f4d99]">
+  <div class="tw:text-lg tw:font-semibold">{{ loadingMessage() }}</div>
+</div>
+}
+<!-- NEWCODE -->
 }
 <!-- NEWCODE -->

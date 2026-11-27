@@ -49,7 +49,7 @@ export class BfwApiService {
         this.init();
     }
     private async init(): Promise<void> {
-        try{
+        try {
             this.sdk = new BfwApiSdk({
                 graphql: {
                     baseUrl: this.conf.bfwApiSdkGraphqlUrl,
@@ -80,8 +80,8 @@ export class BfwApiService {
                         return fetch(url, init);
                     },*/
                 },
-                rest: { 
-                    baseUrl: this.conf.bfwApiSdkRestUrl, 
+                rest: {
+                    baseUrl: this.conf.bfwApiSdkRestUrl,
                     browserCookie: true
                 },
                 config: {
@@ -102,7 +102,7 @@ export class BfwApiService {
                 bt_access: this.conf.bfwApiSdkJwtAccessToken,
                 bt_refresh: this.conf.bfwApiSdkJwtRefreshToken,
             };
-            
+
             this.sdk.graphql.btAuthorization.initializeTokens(bt);
             this.sdk.rest.btAuthorization.initializeTokens(bt);
 
@@ -138,8 +138,8 @@ export class BfwApiService {
             selection: {
                 jwt_access_token: true,
                 jwt_refresh_token: true,
-                },
-            });
+            },
+        });
         return http.data;
     }
     public async whoAmI(): Promise<GraphSignupOutputDto> {

@@ -142,6 +142,29 @@ Estimated time: 2-3 hours
 24]
 Mobile header action button fridged the app after few time clicked on the submenu.
 
+25]
+ALSO- for the second across, can you please change the copy to “Second Across”, and then for the last right, revise the copy to “Final Right”
+
+26]
+Warning in console
+Phaser.GameObjects.Components.Mask.setMask: This method is not supported in WebGL. Create a Mask filter instead.
+
+27]
+Discarded Tile	
+Any time a tile is discarded, whether you can call it or not, include an enlarged visial of it for the user
+Need to add the discarded tile at the center of the buttons only for the visual 
+
+28]
+Need one more implementation on claim, if claim window appear and user skip the request then and if the next turn is current seat pick then there also need option to claim the tile or pick the tile. 
+
+29]
+Phaser.GameObjects.Components.Mask.setMask: This method is not supported in WebGL. Create a Mask filter instead.
+481, 487 scene.ts
+
+30]
+scene.ts:2491 [TILE FRAME MISSING] mahjong-tiles-2x @2x.png 
+Object
+reconcileRackTiles	@	scene.ts:2491
 
 NOTES]
 1. We need to show why (reason) its dead hand in dead hand popup.

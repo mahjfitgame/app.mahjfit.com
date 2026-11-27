@@ -202,10 +202,19 @@
   @if (state.title) {
   <div class="mobile-drawer-overlay__title" [style.color]="'#0b56b3'">{{ state.title }}</div>
   }
+  <!-- OLDCODE
   @for (item of state.items; track item) {
   <div class="mobile-drawer-overlay__item" (pointerdown)="$event.stopPropagation(); onMobileDrawerItemClick(item)">{{
     item }}</div>
   }
+  OLDCODE -->
+  <!-- NEWCODE -->
+  <!-- Uses (click) so the browser finishes the full touch release before unmounting the drawer, preventing orphaned touch locks -->
+  @for (item of state.items; track item) {
+  <div class="mobile-drawer-overlay__item" (click)="$event.stopPropagation(); onMobileDrawerItemClick(item)">{{
+    item }}</div>
+  }
+  <!-- NEWCODE -->
 </div>
 }
 }
@@ -437,9 +446,9 @@ OLDCODE -->
     <h2 class="result-card-title">MAH JONGG!</h2>
     @if (winningOverlayData(); as winData) {
     <!-- NEWCODE -->
-    @if (winData.ruleLabel) {
+    <!--  @if (winData.ruleLabel) {
     <div class="result-card-rule-label">{{ winData.ruleLabel }}</div>
-    }
+    } -->
     <!-- NEWCODE -->
     <div class="result-card-score">
       Score: {{ winData.baseScore }} &nbsp;&bull;&nbsp; Bonus: +{{ winData.bonus }}

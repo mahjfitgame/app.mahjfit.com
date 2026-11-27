@@ -4,6 +4,104 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 
 ---
 
+## [2026-11-27] Synchronize Game State on Table Ready & Fix Effect Dependency Short-Circuiting
+
+- **Agent**: Antigravity
+- **Task**:
+  - Fix Charleston popup displaying "Across Select 3 tiles to pass" without olive border or rounded corners upon entering game.
+- **Root Cause**:
+  - In `component.ts`, multiple `effect()` handlers checked `if (!this.phaser || !this.sceneReady()) return;`.
+  - When the component constructor ran, `this.phaser` was `undefined`.
+  - Due to JavaScript logical OR short-circuit evaluation (`!this.phaser` was true), `this.sceneReady()` was never evaluated.
+  - Angular's reactivity system therefore never registered `this.sceneReady` as a dependency for those effects.
+  - When Phaser loaded and fired `table:ready`, `this.sceneReady.set(true)` was executed, but none of the effects re-triggered because they had not tracked `sceneReady`.
+  - Additionally, `table:ready` in `component.ts` never explicitly emitted `table:phase`, `charleston:state`, `pass:direction`, or `table:turn_stage` to Phaser.
+  - As a result, Phaser's `tablePhase` remained `LOBBY`, `passDirection` remained `undefined`, and `charlestonState` remained `undefined`, which caused the central instruction panel to render as `"Across"` on a single horizontal row (`flex-direction: row`) with 0 border width and 0 radius.
+- **Implementation**:
+  - `src/app/module/business/game/phaser/component.ts`:
+    - In `table:ready` listener, explicitly and synchronously emitted `table:phase`, `charleston:state`, `pass:direction`, `table:turn_stage`, `seat:mapping`, `wall:set-count`, and `rack:order` to Phaser immediately upon scene readiness.
+    - Updated `effect()` handlers for `charlestonState`, `play_pass_direction`, `play_phase`, and `play_turn_stage` to unconditionally evaluate `const isReady = this.sceneReady();` at the beginning of the effect, ensuring Angular records `this.sceneReady` as an active dependency.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - In `setCharlestonState()`, added `this.updatePassButtonState()` to ensure button state (`0/3`) updates immediately when Charleston state is applied.
+- **Invariants Upheld**:
+  - Preserved existing code with `/* OLDCODE */` and added changes with `/* NEWCODE */`.
+  - Zero access to `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc --noEmit`) with **0 errors**.
+
+---
+
+## [2026-11-27] Fix Charleston Center Instruction & Action Popup Design
+
+- **Agent**: Antigravity
+- **Task**:
+  - Fix Charleston center popup rendering with the wrong direction ("Across" instead of "Right"), flattened single-line text layout, and missing olive border and rounded corners.
+- **Root Cause**:
+  - In `scene.ts:10221`, `setCharlestonState()` cleared `this.passDirection = undefined as any` whenever a stage or round changed, instead of adopting `state.direction`.
+  - When `passDirection` was undefined, `ui.ts:2323` fell back to `"Across"`.
+  - In `scene.ts`, `tablePhase` was still `LOBBY` when the initial Charleston state was applied.
+  - In `ui.ts:2397`, `isPassing` evaluated to `false` because `instructionPhase` was `LOBBY`.
+  - A non-passing phase forced `borderWidth = 0` and `radius = 0`, which triggered `[style.flexDirection]="state.borderWidth === 0 ? 'row' : 'column'"` in `template.html`, placing the title and body inline horizontally and stripping the `#c7c22e` olive border.
+- **Implementation**:
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - In `setCharlestonState()`, adopted `this.passDirection = state?.direction` and updated `this.tablePhase = GamePhaseEnum.PASSING` if still `LOBBY`.
+  - `src/app/module/business/game/phaser/layout/ui.ts`:
+    - In `publishInstructionPanel()`, defined `isPassing = this.instructionPhase === GamePhaseEnum.PASSING || Boolean(this.charlestonStage)`.
+- **Invariants Upheld**:
+  - Preserved existing code with `/* OLDCODE */` and added changes with `/* NEWCODE */`.
+  - Zero access to `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc --noEmit`) with **0 errors**.
+
+---
+
+## [2026-11-27] Fix Start Game Aborted (keyid is null) & UX Error Handling
+
+- **Agent**: Antigravity
+- **Task**:
+  - Resolve issue where `startGame` aborted with `[GAME STATE] startGame aborted: keyid is null` and bounced user back to `/home`.
+  - Eliminate duplicate Phaser canvas initialization at `/game` prior to redirecting to `/game/:gkeyid`.
+  - Add user-facing error notifications via `NotifyService` and loading feedback while game is being prepared.
+- **Root Cause**:
+  - `GameComponent` used an `effect()` in its constructor to sync `gkeyid()` into `GameState.url_gkeyid`.
+  - Angular's `effect()` is scheduled asynchronously and runs after `ngOnInit()`.
+  - In `ngOnInit()`, `this.gkeyid()` was truthy and immediately invoked `startGame()`, which read `this.url_gkeyid() || createdGame?.keyid`. Because the effect had not executed yet and `GameState` was a newly instantiated scoped provider, `keyid` was `null`.
+  - `startGame()` returned `undefined`, causing `GameComponent` to treat it as failure and redirect back to `/home`.
+- **Implementation**:
+  - `src/app/module/business/game/state/state.ts`:
+    - Updated `startGame(keyidParam?: string)` to accept an explicit `keyidParam`.
+    - Synchronized `url_gkeyid` if `keyidParam` is supplied.
+  - `src/app/module/business/game/component.ts`:
+    - Initialized `boardVisible = signal(false)`, `isLoading = signal(true)`, and `loadingMessage`.
+    - Injected `NotifyService`.
+    - In `ngOnInit()`, synchronously called `this.service.state.setUrlGkeyid(gkeyid)` and passed `gkeyid` to `startGame(gkeyid)`.
+    - Set `boardVisible = true` and `isLoading = false` only after `startGame()` succeeds.
+    - Added user-facing Toast error notifications via `this.notify.error(...)` if game creation or starting fails.
+    - Updated `restartGame()` to pass `keyid` explicitly and toggle `isLoading`.
+  - `src/app/module/business/game/template.html`:
+    - Added loading state indicator with `{{ loadingMessage() }}` displayed while `boardVisible()` is false.
+- **Invariants Upheld**:
+  - Preserved existing code with `/* OLDCODE */` and added changes with `/* NEWCODE */`.
+  - Zero access to `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc --noEmit`) with **0 errors**.
+
+## [2026-11-26] Resize Popups (Mahjong, Dead Hand, Wall Game) to Exposure Width
+
+- **Agent**: Antigravity
+- **Task**:
+  - Resize the popups for Mahjong, Dead Hand, and Wall Game on desktop so their width matches the top/bottom exposure tray width (`layout.topExposure.width`).
+  - If the exposure panel is wider than the discard area, cap the popup width to the discard area width (`Math.min(exposureWidth, discardArea.width)`).
+  - Center the popup horizontally within the discard area.
+- **Implementation**:
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - In `drawDiscardArea()`, updated `onDiscardAreaOverlay` emission to calculate desktop popup width matching `exposureWidth` (`this.layout.topExposure?.width`), bounded by `discardArea.width`, and horizontally centered at `popupX = discardArea.x + (discardArea.width - popupWidth) / 2`.
+  - `todo/phase-play-after-before-plan-resize-popups-to-exposure-width.md`:
+    - Documented Before / After plan and analysis.
+- **Invariants Upheld**:
+  - Preserved existing code with `/* OLDCODE */` and added changes with `/* NEWCODE */`.
+  - Zero access to `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc --noEmit`) with **0 errors**.
+
+---
+
 ## [2026-11-26] Fix Wall Game Bottom Seat Rack Tiles Moving to Exposure
 
 - **Agent**: Antigravity

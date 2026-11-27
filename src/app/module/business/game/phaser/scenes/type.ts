@@ -158,6 +158,7 @@ export interface TableSceneCallbacks {
     readonly width: number;
     readonly height: number;
   }) => void;
+  readonly isHintTooltipVisible?: () => boolean;
   /* NEWCODE */
   readonly onClaimPanelOverlay: (state: ClaimPanelOverlayState) => void;
   /** Lets native overlays yield so a Phaser popup can sit above them. */
@@ -296,6 +297,7 @@ export interface UiLayoutCallbacks {
   /** Positions and fills the native instruction card over the table centre. */
   readonly onInstructionPanelOverlay?: (state: InstructionPanelOverlayState) => void;
   readonly onClaimPanelOverlay?: (state: ClaimPanelOverlayState) => void;
+  readonly isHintTooltipVisible?: () => boolean;
   readonly logoTextureKey?: string;
 }
 

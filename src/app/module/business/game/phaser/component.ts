@@ -382,15 +382,72 @@ export class PhaserComponent implements AfterViewInit {
   });
   OLDCODE */
   /* NEWCODE */
+  // Controls auto-dismissal of the hand suggestion tooltip after some time (4.5s)
+  readonly isHintTooltipVisible = signal<boolean>(false);
+  private hintTooltipDismissTimer?: any;
+
+  private startHintTooltipDismissTimer(): void {
+    if (this.hintTooltipDismissTimer !== undefined) {
+      clearTimeout(this.hintTooltipDismissTimer);
+      this.hintTooltipDismissTimer = undefined;
+    }
+    this.isHintTooltipVisible.set(true);
+    this.hintTooltipDismissTimer = setTimeout(() => {
+      this.isHintTooltipVisible.set(false);
+      this.hintTooltipDismissTimer = undefined;
+    }, 4500);
+  }
+
+  private clearHintTooltipDismissTimer(): void {
+    if (this.hintTooltipDismissTimer !== undefined) {
+      clearTimeout(this.hintTooltipDismissTimer);
+      this.hintTooltipDismissTimer = undefined;
+    }
+    this.isHintTooltipVisible.set(false);
+  }
+  /* NEWCODE */
+  /* OLDCODE
   // Controls the popup box near the bulb icon, fitting safely inside screen
   readonly hintTooltipOverlay = computed(() => {
+  OLDCODE */
+  /* NEWCODE */
+  // Controls the popup box near the bulb icon, fitting safely inside screen
+  readonly hintTooltipOverlay = computed(() => {
+    // If the tooltip has timed out or is not visible, hide it
+    if (!this.isHintTooltipVisible()) {
+      return {
+        visible: false,
+        x: 0,
+        y: 0,
+        right: null,
+        arrowLeft: null,
+        arrowRight: null,
+        align: "center" as const,
+        placement: "bottom" as const,
+        label: "",
+        distanceText: "",
+        isReady: false,
+        isWarning: false,
+      };
+    }
+  /* NEWCODE */
     // Helper to calculate position so popup fits inside the screen without clipping
     const getDynamicPosition = () => {
+      /* OLDCODE
       const btnPos = this.tableScene?.getHintButtonPosition();
       const viewportWidth = window.innerWidth;
       const btnX = btnPos ? btnPos.x : viewportWidth - 120;
       const btnY = btnPos ? btnPos.y : 30;
       const btnHeight = btnPos ? btnPos.height : 40;
+      OLDCODE */
+      /* NEWCODE */
+      const btnPos = this.tableScene?.getHintButtonPosition();
+      const viewportWidth = window.innerWidth;
+      // On mobile (btnPos is null), center the tooltip safely below the header bar so it never covers the 3-dots button or arrow
+      const btnX = btnPos ? btnPos.x : Math.round(viewportWidth / 2);
+      const btnY = btnPos ? btnPos.y : 64;
+      const btnHeight = btnPos ? btnPos.height : 36;
+      /* NEWCODE */
 
       // Show on bottom if not enough space on top (top header has spaceOnTop < 55)
       const spaceOnTop = btnY - btnHeight / 2;
@@ -500,6 +557,7 @@ export class PhaserComponent implements AfterViewInit {
   });
   /* NEWCODE */
 
+  /* OLDCODE
   // Clicking the popup box cycles to the next hand, dismisses warning, or closes it
   onHintTooltipClick(): void {
     if (this.gameState.hint_unavailable()) {
@@ -509,6 +567,24 @@ export class PhaserComponent implements AfterViewInit {
     this.gameState.cycleHintMode();
     this.tableScene?.updateRackTileHighlights();
   }
+  OLDCODE */
+  /* NEWCODE */
+  // Clicking the popup box cycles to the next hand, dismisses warning, or closes it
+  onHintTooltipClick(): void {
+    if (this.gameState.hint_unavailable()) {
+      this.gameState.clearHintMode();
+      this.clearHintTooltipDismissTimer();
+      return;
+    }
+    this.gameState.cycleHintMode();
+    if (this.gameState.hint_cycle_mode() > 0) {
+      this.startHintTooltipDismissTimer();
+    } else {
+      this.clearHintTooltipDismissTimer();
+    }
+    this.tableScene?.updateRackTileHighlights();
+  }
+  /* NEWCODE */
   /* NEWCODE */
   /* NEWCODE */
 
@@ -938,11 +1014,21 @@ export class PhaserComponent implements AfterViewInit {
       this.lastDiscardCount = count;
     });
 
+    /* OLDCODE
     effect(() => {
       const charlestonState = this.gameState.charlestonState();
       if (!this.phaser || !this.sceneReady()) return;
       this.phaser.events.emit("charleston:state", charlestonState);
     });
+    OLDCODE */
+    /* NEWCODE */
+    effect(() => {
+      const isReady = this.sceneReady();
+      const charlestonState = this.gameState.charlestonState();
+      if (!this.phaser || !isReady) return;
+      this.phaser.events.emit("charleston:state", charlestonState);
+    });
+    /* NEWCODE */
 
     /* NEWCODE */
     effect(() => {
@@ -954,6 +1040,7 @@ export class PhaserComponent implements AfterViewInit {
     });
     /* NEWCODE */
 
+    /* OLDCODE
     effect(() => {
       const turnStage = this.gameState.play_turn_stage();
       if (!this.phaser || !this.sceneReady()) return;
@@ -965,6 +1052,21 @@ export class PhaserComponent implements AfterViewInit {
         this.pendingDiscardTileId = null;
       }
     });
+    OLDCODE */
+    /* NEWCODE */
+    effect(() => {
+      const isReady = this.sceneReady();
+      const turnStage = this.gameState.play_turn_stage();
+      if (!this.phaser || !isReady) return;
+      this.phaser.events.emit("table:turn_stage", turnStage);
+
+      if (turnStage === GameTurnStageEnum.NEED_DISCARD && this.pendingDiscardTileId !== null) {
+        // console.log(`[Component] Automatically firing pending discard tile ${this.pendingDiscardTileId}...`);
+        this.gameState.publishDiscardTile(this.pendingDiscardTileId);
+        this.pendingDiscardTileId = null;
+      }
+    });
+    /* NEWCODE */
 
 
     effect(() => {
@@ -1364,6 +1466,7 @@ export class PhaserComponent implements AfterViewInit {
       /* NEWCODE */
     });
 
+    /* OLDCODE
     effect(() => {
       const direction = this.gameState.play_pass_direction();
       // console.log('EFFECT Phaser pass:direction', direction)
@@ -1388,6 +1491,31 @@ export class PhaserComponent implements AfterViewInit {
       if (!this.phaser || !this.sceneReady()) return;
       this.phaser.events.emit("tile-call:offer", offer);
     });
+    OLDCODE */
+    /* NEWCODE */
+    effect(() => {
+      const isReady = this.sceneReady();
+      const direction = this.gameState.play_pass_direction();
+      if (!this.phaser || !isReady || !direction) return;
+
+      this.phaser.events.emit("pass:direction", direction);
+    });
+
+    effect(() => {
+      const isReady = this.sceneReady();
+      const playPhase = this.gameState.play_phase();
+      if (!this.phaser || !isReady || !playPhase) return;
+
+      this.phaser.events.emit("table:phase", playPhase);
+    });
+
+    effect(() => {
+      const isReady = this.sceneReady();
+      const offer = this.tileCallOffer();
+      if (!this.phaser || !isReady) return;
+      this.phaser.events.emit("tile-call:offer", offer);
+    });
+    /* NEWCODE */
 
 
 
@@ -1407,10 +1535,17 @@ export class PhaserComponent implements AfterViewInit {
     });
 
     /* NEWCODE */
-    // Keep rack tile highlights in sync when hint mode or suggestions change
+    // Keep rack tile highlights in sync when hint mode or suggestions change,
+    // and manage the hint tooltip auto-dismiss timer.
     effect(() => {
       const mode = this.gameState.hint_cycle_mode();
+      const unavailable = this.gameState.hint_unavailable();
       const ids = this.gameState.active_highlight_tile_ids();
+      if (mode > 0 || unavailable) {
+        this.startHintTooltipDismissTimer();
+      } else {
+        this.clearHintTooltipDismissTimer();
+      }
       if (!this.phaser || !this.sceneReady() || !this.tableScene) return;
       this.tableScene.updateRackTileHighlights();
     });
@@ -1515,6 +1650,7 @@ export class PhaserComponent implements AfterViewInit {
           onInstructionPanelOverlay: (state) => this.setInstructionPanelOverlay(state),
           /* NEWCODE */
           onDiscardAreaOverlay: (rect) => this.discardAreaRect.set(rect),
+          isHintTooltipVisible: () => this.isHintTooltipVisible(),
           /* NEWCODE */
           onMahjongButtonOverlay: (state) => this.mahjongButtonOverlay.set(state),
           onClaimPanelOverlay: (state) => this.setClaimPanelOverlay(state),
@@ -1620,10 +1756,53 @@ export class PhaserComponent implements AfterViewInit {
         this.phaser?.events.emit("wall:set-pick-mode", this.gameState.canPickTile());
         this.phaser?.events.emit("rack:set-discard-mode", this.gameState.canDiscard());
         /* NEWCODE */
+        /* OLDCODE
         const initialBotLevel = this.gameState.game_botlvl_id();
         if (initialBotLevel) {
           this.phaser?.events.emit("table:bot-level", initialBotLevel);
         }
+        OLDCODE */
+        /* NEWCODE */
+        const initialBotLevel = this.gameState.game_botlvl_id();
+        if (initialBotLevel) {
+          this.phaser?.events.emit("table:bot-level", initialBotLevel);
+        }
+
+        const playPhase = this.gameState.play_phase();
+        if (playPhase) {
+          this.phaser?.events.emit("table:phase", playPhase);
+        }
+
+        const charleston = this.gameState.charlestonState();
+        if (charleston) {
+          this.phaser?.events.emit("charleston:state", charleston);
+        }
+
+        const direction = this.gameState.play_pass_direction();
+        if (direction) {
+          this.phaser?.events.emit("pass:direction", direction);
+        }
+
+        const turnStage = this.gameState.play_turn_stage();
+        if (turnStage) {
+          this.phaser?.events.emit("table:turn_stage", turnStage);
+        }
+
+        const mapping = this.gameState.seat_mapping();
+        if (mapping) {
+          this.phaser?.events.emit("seat:mapping", mapping);
+        }
+
+        const wallCount = this.gameState.play_wall_count();
+        if (wallCount !== undefined && wallCount !== null) {
+          this.phaser?.events.emit("wall:set-count", wallCount);
+        }
+
+        const rackOrder = this.gameState.personal_seat_rack_first_hand_order();
+        if (rackOrder) {
+          this.phaser?.events.emit("rack:order", rackOrder);
+        }
+        /* NEWCODE */
         /* NEWCODE */
         /* NEWCODE */
         const win = this.mahjongWin();
@@ -1675,6 +1854,7 @@ export class PhaserComponent implements AfterViewInit {
       /* NEWCODE */
       this.clearMahjongCheckTimer();
       this.clearMahjongShakeTimer();
+      this.clearHintTooltipDismissTimer();
       /* NEWCODE */
 
       this.phaser?.destroy(true);

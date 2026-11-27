@@ -428,6 +428,7 @@ export class PhaserScene extends Phaser.Scene {
       onInstructionPanelOverlay: (state) => this.callbacks.onInstructionPanelOverlay(state),
       onClaimPanelOverlay: (state) => this.callbacks.onClaimPanelOverlay(state),
       onMahjongButtonOverlay: (state) => this.callbacks.onMahjongButtonOverlay?.(state),
+      isHintTooltipVisible: () => this.callbacks.isHintTooltipVisible ? this.callbacks.isHintTooltipVisible() : false,
     });
 
     this.tileInteractionManager = new PhaserInteraction({
@@ -477,6 +478,7 @@ export class PhaserScene extends Phaser.Scene {
     this.tableBgImage = this.add.image(0, 0, "table_bg").setOrigin(0.5, 0.5);
     // this.tableBgMaskGraphics = this.add.graphics().setVisible(false); // OLDCODE
     this.tableBgMaskGraphics = this.make.graphics({});
+    /* OLDCODE
     this.tableBgMask = this.tableBgMaskGraphics.createGeometryMask();
     this.tableBgImage.setMask(this.tableBgMask);
 
@@ -485,6 +487,22 @@ export class PhaserScene extends Phaser.Scene {
     this.discardContainer = this.add.container(0, 0);
     this.discardContainer.setDepth(this.discardTileDepth());
     this.discardContainer.setMask(this.discardMask);
+    OLDCODE */
+    /* NEWCODE */
+    this.tableBgMask = this.tableBgMaskGraphics.createGeometryMask();
+    this.discardMaskGraphics = this.add.graphics({}).setVisible(false);
+    this.discardMask = this.discardMaskGraphics.createGeometryMask();
+    this.discardContainer = this.add.container(0, 0);
+    this.discardContainer.setDepth(this.discardTileDepth());
+
+    // In Canvas mode, GeometryMask is supported natively via setMask().
+    // In WebGL mode, setMask is unsupported in Phaser 4 and crops are already bounded;
+    // skipping setMask in WebGL eliminates the warning with zero risk to rendering or performance.
+    if (this.renderer.type === Phaser.CANVAS) {
+      this.tableBgImage.setMask(this.tableBgMask);
+      this.discardContainer.setMask(this.discardMask);
+    }
+    /* NEWCODE */
     this.discardDebugGraphics = this.add.graphics().setDepth(200);
 
     this.graphics = this.add.graphics();
@@ -1806,8 +1824,15 @@ export class PhaserScene extends Phaser.Scene {
       destination: this.currentPassDestination,
     }); */
 
+    /* OLDCODE
     this.updateInstructionText();
     this.playCharlestonSoundIfNeeded();
+    OLDCODE */
+    /* NEWCODE */
+    this.updateInstructionText();
+    this.updatePassButtonState();
+    this.playCharlestonSoundIfNeeded();
+    /* NEWCODE */
     this.layoutPassWaitingArea();
     this.layoutPassWaitingTiles(false);
     this.updatePassButtonState();
@@ -2132,8 +2157,18 @@ export class PhaserScene extends Phaser.Scene {
   }
 
 
+  /* OLDCODE
   private reconcileRackTiles(animate: boolean = false): void {
     const incomingIds = new Set(this.rackTiles.map((tile) => tile.tile_id!));
+  OLDCODE */
+  /* NEWCODE */
+  private reconcileRackTiles(animate: boolean = false): void {
+    if (!this.allTiles || Object.keys(this.allTiles).length === 0) {
+      // allTiles catalog has not arrived yet; setAllTiles will call reconcileRackTiles once allTiles arrives
+      return;
+    }
+    const incomingIds = new Set(this.rackTiles.map((tile) => tile.tile_id!));
+    /* NEWCODE */
     // Remove any stale rack slots created before a tile was moved to an
     // exposure. This keeps the next picked tile beside the last rack tile.
     /* OLDCODE
@@ -2478,6 +2513,7 @@ export class PhaserScene extends Phaser.Scene {
       if (existingRuntime) continue;
       /* NEWCODE */
 
+      /* OLDCODE
       const tileWidth = Math.round(this.layout.bottomTileLayout.width);
       const tileHeight = Math.round(this.layout.bottomTileLayout.height);
       const texture = this.gameService.resolve(this.allTiles[tile.tile_id!], tileWidth);
@@ -2491,6 +2527,26 @@ export class PhaserScene extends Phaser.Scene {
         console.error("[TILE FRAME MISSING]", texture.atlasKey, texture.frameKey, tile);
         continue;
       }
+      OLDCODE */
+      /* NEWCODE */
+      const tileWidth = Math.round(this.layout.bottomTileLayout.width);
+      const tileHeight = Math.round(this.layout.bottomTileLayout.height);
+      const fullTile = this.allTiles[tile.tile_id!];
+      if (!fullTile) {
+        continue;
+      }
+      const texture = this.gameService.resolve(fullTile, tileWidth);
+
+      if (!this.textures.exists(texture.atlasKey)) {
+        console.error("[TILE ATLAS MISSING]", texture.atlasKey, tile);
+        continue;
+      }
+
+      if (!this.textures.get(texture.atlasKey).has(texture.frameKey)) {
+        console.error("[TILE FRAME MISSING]", texture.atlasKey, texture.frameKey, tile);
+        continue;
+      }
+      /* NEWCODE */
 
       const isInitialLoad = this.rackOrder.length === 0;
 
@@ -2761,6 +2817,7 @@ export class PhaserScene extends Phaser.Scene {
     this.resize(this.scale.width, this.scale.height, animate);
     /* NEWCODE */
   }
+  /* OLDCODE
   private refreshRackTileTextures(): void {
     const tileWidth = Math.round(this.layout.bottomTileLayout.width);
 
@@ -2770,6 +2827,21 @@ export class PhaserScene extends Phaser.Scene {
       if (runtime.zone !== "rack") continue;
 
       const texture = this.gameService.resolve(this.allTiles[runtime.vm.tile_id!], tileWidth);
+  OLDCODE */
+  /* NEWCODE */
+  private refreshRackTileTextures(): void {
+    if (!this.allTiles || Object.keys(this.allTiles).length === 0) return;
+    const tileWidth = Math.round(this.layout.bottomTileLayout.width);
+
+    for (const tileId of this.rackOrder) {
+      const runtime = this.tileMap.get(tileId);
+      if (!runtime) continue;
+      if (runtime.zone !== "rack") continue;
+
+      const fullTile = this.allTiles[runtime.vm.tile_id!];
+      if (!fullTile) continue;
+      const texture = this.gameService.resolve(fullTile, tileWidth);
+      /* NEWCODE */
 
       if (!this.textures.exists(texture.atlasKey)) {
         continue;
@@ -4193,6 +4265,7 @@ export class PhaserScene extends Phaser.Scene {
     this.discardMaskGraphics.fillRect(discardArea.x, discardArea.y, discardArea.width, Math.max(0, discardArea.height));
     this.drawDiscardDebugArea();
 
+    /* OLDCODE
     // Publish discard area bounds to Angular so result popups match exact discard geometry
     this.callbacks.onDiscardAreaOverlay?.({
       x: Math.round(discardArea.x),
@@ -4200,6 +4273,22 @@ export class PhaserScene extends Phaser.Scene {
       width: Math.round(discardArea.width),
       height: Math.round(discardArea.height),
     });
+    OLDCODE */
+    /* NEWCODE */
+    // For desktop: popup width matches top/bottom exposure width (capped at discardArea width)
+    const isDesktop = !this.layout.metrics.isMobile && !this.layout.metrics.isTablet;
+    const exposureWidth = this.layout.topExposure?.width ?? this.layout.bottomExposure?.width ?? discardArea.width;
+    const popupWidth = isDesktop ? Math.min(exposureWidth, discardArea.width) : discardArea.width;
+    const popupX = isDesktop ? Math.round(discardArea.x + (discardArea.width - popupWidth) / 2) : Math.round(discardArea.x);
+
+    // Publish popup bounds to Angular so Mahjong, Dead Hand, and Wall Game popups size properly
+    this.callbacks.onDiscardAreaOverlay?.({
+      x: popupX,
+      y: Math.round(discardArea.y),
+      width: Math.round(popupWidth),
+      height: Math.round(discardArea.height),
+    });
+    /* NEWCODE */
     /* NEWCODE */
 
     if (this.sliderLeftButton) this.sliderLeftButton.setVisible(false);
@@ -10119,16 +10208,6 @@ export class PhaserScene extends Phaser.Scene {
     );
   }
   /* NEWCODE */
-  /* NEWCODE */
-
-  /* OLDCODE
-  private setCharlestonState(state: any): void {
-    this.charlestonState = state;
-    this.updateInstructionText();
-    this.playCharlestonSoundIfNeeded();
-  }
-  OLDCODE */
-  /* NEWCODE */
   private setCharlestonState(state: any): void {
     const stageChanged = this.charlestonState?.stage !== state?.stage;
     const roundChanged = (this.charlestonState as any)?.round !== state?.round;
@@ -10136,26 +10215,37 @@ export class PhaserScene extends Phaser.Scene {
     this.charlestonState = state;
 
     if (stageChanged || roundChanged) {
-      this.passDirection = undefined as any;
+      this.passDirection = (state?.direction as PassDirection) ?? (undefined as any);
       this.lastSubmittedPassDestination = undefined;
       this.botAutoStagedDestination = undefined;
       this.clearBotPassVisualTiles();
       this.isBotPassVisualAnimating = false;
       this.isPassAnimating = false;
       this.stateManager.optimisticPassTileIds.length = 0;
-      /* NEWCODE */
-      // Destroy any lingering pass close buttons from previous Charleston round or stage
       for (const close of this.passCloseButtons.values()) {
         close.disableInteractive();
         close.destroy();
       }
       this.passCloseButtons.clear();
-      /* NEWCODE */
+    } else if (state?.direction && !this.passDirection) {
+      this.passDirection = state.direction as PassDirection;
     }
 
+    if (this.tablePhase === GamePhaseEnum.LOBBY) {
+      this.tablePhase = GamePhaseEnum.PASSING;
+    }
+
+    /* OLDCODE
     this.updateInstructionText();
     this.playCharlestonSoundIfNeeded();
+    OLDCODE */
+    /* NEWCODE */
+    this.updateInstructionText();
+    this.updatePassButtonState();
+    this.playCharlestonSoundIfNeeded();
+    /* NEWCODE */
   }
+  /* NEWCODE */
   /* NEWCODE */
 
   private isJoker(tileId: number): boolean {

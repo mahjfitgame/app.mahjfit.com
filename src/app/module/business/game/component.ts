@@ -9,7 +9,13 @@ import { GamePhaseFirstRoundDirectionEnum } from "@bfw/api-sdk/graphql/endpoints
 import { GameInstanceRoute } from './route';
 import { PhaserComponent } from "./phaser/component";
 import { MatIconModule } from '@angular/material/icon';
+/* OLDCODE
 import { environment } from "../../../../../env/env";
+OLDCODE */
+/* NEWCODE */
+import { environment } from "../../../../../env/env";
+import { NotifyService } from "@base/notify/service";
+/* NEWCODE */
 
 
 @Component({
@@ -31,7 +37,15 @@ export class GameComponent implements OnInit, AfterViewInit {
   protected readonly service = inject(GameService);
   private readonly router = inject(Router);
   readonly selectedTileIds = signal<readonly number[]>([]);
+  /* OLDCODE
   readonly boardVisible = signal(true);
+  OLDCODE */
+  /* NEWCODE */
+  readonly boardVisible = signal(false);
+  readonly isLoading = signal(true);
+  readonly loadingMessage = signal('Setting up game table...');
+  private readonly notify = inject(NotifyService);
+  /* NEWCODE */
   readonly passDirection = signal<PassDirection>(GamePhaseFirstRoundDirectionEnum.RIGHT);
   readonly isDebugVisible = signal(false);
   /** Debug UI is excluded from the rendered page unless the debug build enables it. */
@@ -89,6 +103,7 @@ export class GameComponent implements OnInit, AfterViewInit {
     } else {
     OLDCODE */
     /* NEWCODE */
+    /* OLDCODE
     if (this.gkeyid()) {
       const gameStartedResp = await this.service.state.startGame();
       // If game could not be started (e.g. already ended or invalid key), redirect to home
@@ -97,7 +112,6 @@ export class GameComponent implements OnInit, AfterViewInit {
         return;
       }
     } else {
-    /* NEWCODE */
       const gameCreatedResp = await this.service.state.createGame();
       // console.log('gameCreatedResp', gameCreatedResp);
 
@@ -112,6 +126,38 @@ export class GameComponent implements OnInit, AfterViewInit {
         return;
       }
     }
+    OLDCODE */
+    /* NEWCODE */
+    const gkeyid = this.gkeyid();
+    if (gkeyid) {
+      this.loadingMessage.set('Joining game session...');
+      this.service.state.setUrlGkeyid(gkeyid);
+      const gameStartedResp = await this.service.state.startGame(gkeyid);
+      // If game could not be started (e.g. already ended or invalid key), notify and redirect to home
+      if (!gameStartedResp) {
+        this.notify.error('Unable to start game. The session may have expired.', 'Game Error');
+        this.router.navigate(['/home']);
+        return;
+      }
+      this.isLoading.set(false);
+      this.boardVisible.set(true);
+    } else {
+      this.loadingMessage.set('Creating new game...');
+      const gameCreatedResp = await this.service.state.createGame();
+
+      if (!gameCreatedResp) {
+        this.notify.error('Failed to create a new game session. Please try again.', 'Game Error');
+        this.router.navigate(['/home']);
+        return;
+      }
+
+      if (gameCreatedResp.keyid) {
+        const redirect = GameInstanceRoute.absolutePath(gameCreatedResp.keyid);
+        this.router.navigateByUrl(redirect);
+        return;
+      }
+    }
+    /* NEWCODE */
   }
 
   public async ngAfterViewInit(): Promise<void> {
@@ -128,14 +174,27 @@ export class GameComponent implements OnInit, AfterViewInit {
     // Destroying and recreating the board is safer than trying to reset each
     // Phaser object individually. It guarantees a clean rack and table UI.
     this.boardVisible.set(false);
+    /* NEWCODE */
+    this.isLoading.set(true);
+    this.loadingMessage.set('Restarting game...');
+    /* NEWCODE */
 
     // Give Angular and the browser a moment to fully destroy the previous Phaser canvas
     // and release the WebGL context before initializing a new one.
     await new Promise(resolve => setTimeout(resolve, 100));
 
     try {
+      /* OLDCODE
       await this.service.state.startGame();
+      OLDCODE */
+      /* NEWCODE */
+      const keyid = this.gkeyid() || this.service.state.url_gkeyid() || undefined;
+      await this.service.state.startGame(keyid);
+      /* NEWCODE */
     } finally {
+      /* NEWCODE */
+      this.isLoading.set(false);
+      /* NEWCODE */
       this.boardVisible.set(true);
     }
   }

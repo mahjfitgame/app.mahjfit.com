@@ -2101,6 +2101,12 @@ OLDCODE */
   cursor: pointer;
   user-select: none;
   pointer-events: auto;
+  /* NEWCODE */
+  // On mobile screens, allow touch events to pass directly through so the tooltip never traps taps
+  @media (max-width: 960px) {
+    pointer-events: none !important;
+  }
+  /* NEWCODE */
   white-space: nowrap;
   max-width: calc(100vw - 32px);
   box-sizing: border-box;

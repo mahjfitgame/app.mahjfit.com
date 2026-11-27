@@ -1714,27 +1714,35 @@ export class GameState extends SignalStateService implements FoundationModuleSta
         }
         return false;
     }
+    /* OLDCODE
     public async startGame() {
         try {
-            /* OLDCODE
-            const createdGame = this.createdGame();
-
-            if (!createdGame) {
-                //this.log.warn('[GAME STATE] create game is null');
-                return;
-            }
-
-            const gameStartInput: GameStatePublicStartInputDto = ({
-                keyid: createdGame?.keyid,
-            } as unknown) as GameStatePublicStartInputDto;
-            OLDCODE */
-            /* NEWCODE */
             const createdGame = this.createdGame();
             const keyid = this.url_gkeyid() || createdGame?.keyid;
 
             if (!keyid) {
                 this.log.warn('[GAME STATE] startGame aborted: keyid is null');
                 return;
+            }
+
+            const gameStartInput: GameStatePublicStartInputDto = ({
+                keyid: keyid,
+            } as unknown) as GameStatePublicStartInputDto;
+            console.log('[startGame] starting with keyid:', keyid);
+            OLDCODE */
+            /* NEWCODE */
+    public async startGame(keyidParam?: string) {
+        try {
+            const createdGame = this.createdGame();
+            const keyid = keyidParam || this.url_gkeyid() || createdGame?.keyid;
+
+            if (!keyid) {
+                this.log.warn('[GAME STATE] startGame aborted: keyid is null');
+                return false;
+            }
+
+            if (keyidParam && this.url_gkeyid() !== keyidParam) {
+                this.setUrlGkeyid(keyidParam);
             }
 
             const gameStartInput: GameStatePublicStartInputDto = ({

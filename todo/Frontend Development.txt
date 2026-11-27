@@ -6,16 +6,80 @@ Current:
 
 
 ================ NEXT MEETING ================ 
+1]
+Started work on feedback point update bottom rack to show the bottom rack tile to exposure and tile count issue.
+Fixing one by one and testing it.
+2]
+Update mahjong, dead hand, wall game popup.
+3]
+Highlight issue on some computer device beacuase of WebGl/Canvas not enable for the Chrome browser.
+User may not have idea what is WebGl so we need to handle this from the code base.
+Required, Code Enhancement (Support Both WebGL and Canvas Mode).
+4]
+Error handling when websocket disconnect, this will also fix the charleston round when pass and socket is not connected that time tile come back to rack and on reload it continue from the same stage.
+
+
+
+
+
+21]
+Initial rack didn’t load sometime, I fixed that.
+
+22]
+Some time revernt pass tile didn’t able to add again to the pass waiting area during charleson round. fixed that as well.
+
+23]
+Highlight issue on some computer device beacuase of WebGl/Canvas not enable for the Chrome browser.
+User may not have idea what is WebGl so we need to handle this from the code base.
+Required, Code Enhancement (Support Both WebGL and Canvas Mode).
+Estimated time: 2-3 hours
+
+24]
+Mobile header action button fridged the app after few time clicked on the submenu.
+
+25]
+ALSO- for the second across, can you please change the copy to “Second Across”, and then for the last right, revise the copy to “Final Right”
+
+
+
+I want to update the UI 
+Need the full height exposure panel of side (Left and right) in all device, and no gap between the table and exposure.
+For the top and bottom exposure, need full width size minus the left and right exposure width so the top and bottom exposure set between the left and right exposure. This might create something rectangular look.
+
 
 
 
 
 ================ REPLY ===================
+FOR CLIENT]
+Today, I started testing Mahjong, Dead Hand, Wall Game popups, and UI changes in the responsive layout.
+After that, I checked your feedback about the iPad issue and the Charleston feature sometimes not working. I found that the issue was caused by a WebSocket disconnection.
+The root cause was a race condition in the initialization timing between two Angular effects (connect and set-socket). I have fixed the issue, and everything is working fine on my side now.
+I tested it on multiple desktop browsers and real mobile devices. Could you please check it on your end and let me know if everything is working fine?
+
+I will keep you updated on the progress.
+Thank you!
+
+
+FOR CLIENT]
+Today, I started work with test demo website.
+Cross checked your feedback point about ipad issue and Charleston didn't work sometime. 
+
+Started work on feedback point about show bottom rack tile to exposure and tile count issue. I am still working on this once I completed I will start work on popup UI changes.
+I will keep you updated on the progress.
+Thank you!
+
+
++++++++
+
+
 on desktop it works. but ipad still recycling back to the welcome page
-
 NEW MSG
-
 I just reported the same bug that Jen reported last week. I pass 3 tiles to the right in charleston. then when it is my turn to pass 3 tiles across the game does not give me additional tiles. So I only have 11 tiles tiles. I passed 3 tiles across and are left with 8 tiles. An error then appeared in the right side debug drawers “charleston error”
+REPLY]
+Okay I will cross check this issue.
+Actually, I tried many time but I didn't faced this kind of issue. But still I will check it. 
+Might be the issue is related to the websocket. 
 
 ============================================
 Progress meeting: 25 NOV 2026 4:30 PM PST
@@ -285,7 +349,7 @@ Direction Box: Please follow box shape and font from design guide. The box can b
 8]
 Charleston Resize the direction box so tiles do not cover the PASS button
 
-9]
+DONE - 9]
 Mahjong Banner Design should be consistent. Where can we find alternative Celebration graphics?
 Note:
 We change the design but still need to do assesment as per the reference site realmahjong. Show opponents seat all tiles to the exposure.
