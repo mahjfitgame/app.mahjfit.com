@@ -7,8 +7,11 @@ OLDCODE */
 /* OLDCODE
 import { BotLevelModeEnum, Game, GameAllowJoinEnum, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameCreateInputDto, GameCreateOutputDto, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameService, GameStateGameOutputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto } from "@bfw/api-sdk/graphql/endpoints/business";
 OLDCODE */
-/* NEWCODE */
+/* OLDCODE
 import { BotLevelModeEnum, Game, GameAllowJoinEnum, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameCreateInputDto, GameCreateOutputDto, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameHandSuggestionItemOutputDto, GameHandSuggestionsOutputDto, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameService, GameStateGameOutputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto } from "@bfw/api-sdk/graphql/endpoints/business";
+OLDCODE */
+/* NEWCODE */
+import { BotLevelModeEnum, Game, GameAllowJoinEnum, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameCreateInputDto, GameCreateOutputDto, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameHandSuggestionItemOutputDto, GameHandSuggestionSegmentOutputDto, GameHandSuggestionsOutputDto, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameService, GameStateGameOutputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto } from "@bfw/api-sdk/graphql/endpoints/business";
 /* NEWCODE */
 import { ConfService } from "@libs/conf/service";
 /* NEWCODE */
@@ -1126,10 +1129,18 @@ export class GameState extends SignalStateService implements FoundationModuleSta
     private readonly _hintCycleMode = signal<number>(0);
     public readonly hint_cycle_mode = this._hintCycleMode.asReadonly();
 
+    /* OLDCODE
     // Shows warning tooltip if player clicks bulb in a game without hints enabled
     private readonly _hintUnavailable = signal<boolean>(false);
     public readonly hint_unavailable = this._hintUnavailable.asReadonly();
     private hintUnavailableTimer?: any;
+    OLDCODE */
+    /* NEWCODE */
+    // Explicit toggle state indicating whether a hint hand is currently open
+    public readonly isHintOpen = computed<boolean>(() => {
+        return this._hintCycleMode() > 0 && this.active_hint_suggestion() !== null;
+    });
+    /* NEWCODE */
 
     // The currently active hand suggestion based on click count
     public readonly active_hint_suggestion = computed<GameHandSuggestionItemOutputDto | null>(() => {
@@ -1152,6 +1163,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
     // Switch to next hint on click: 0 -> 1 -> 2 -> 0
     public cycleHintMode(): void {
         const suggestions = this.personal_hand_suggestions()?.suggestions ?? [];
+        /* OLDCODE
         if (suggestions.length === 0) {
             console.warn('[HINT] No hand suggestions available for current game. Personal state:', this.personal());
             this._hintCycleMode.set(0);
@@ -1169,16 +1181,31 @@ export class GameState extends SignalStateService implements FoundationModuleSta
         const currentMode = this.hint_cycle_mode();
         const nextMode = (currentMode + 1) % (totalHands + 1);
         this._hintCycleMode.set(nextMode);
+        OLDCODE */
+        /* NEWCODE */
+        // When hints are not available, keep hint off and show nothing in tooltip
+        if (suggestions.length === 0) {
+            this._hintCycleMode.set(0);
+            return;
+        }
+
+        const totalHands = Math.min(suggestions.length, 2);
+        const currentMode = this.hint_cycle_mode();
+        const nextMode = (currentMode + 1) % (totalHands + 1);
+        this._hintCycleMode.set(nextMode);
+        /* NEWCODE */
     }
 
-    // Turn off hints (called on 3rd click, or when player picks, discards, or sorts)
+    // Turn off hints (called on close button, cycling off, or rack/game actions)
     public clearHintMode(): void {
         if (this._hintCycleMode() !== 0) {
             this._hintCycleMode.set(0);
         }
+        /* OLDCODE
         if (this._hintUnavailable()) {
             this._hintUnavailable.set(false);
         }
+        OLDCODE */
     }
     /* NEWCODE */
 
@@ -1500,6 +1527,14 @@ export class GameState extends SignalStateService implements FoundationModuleSta
                         is_concealed: true,
                         highlight_tile_ids: true,
                         needed_tiles: true,
+                        /* NEWCODE */
+                        label_segments: {
+                            text: true,
+                            suit_index: true,
+                            matched_suit: true,
+                            kind: true,
+                        },
+                        /* NEWCODE */
                     }
                 }
             },

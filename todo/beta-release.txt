@@ -155,16 +155,27 @@ Any time a tile is discarded, whether you can call it or not, include an enlarge
 Need to add the discarded tile at the center of the buttons only for the visual 
 
 28]
-Need one more implementation on claim, if claim window appear and user skip the request then and if the next turn is current seat pick then there also need option to claim the tile or pick the tile. 
-
-29]
 Phaser.GameObjects.Components.Mask.setMask: This method is not supported in WebGL. Create a Mask filter instead.
 481, 487 scene.ts
 
-30]
+29]
 scene.ts:2491 [TILE FRAME MISSING] mahjong-tiles-2x @2x.png 
 Object
 reconcileRackTiles	@	scene.ts:2491
+
+30]
+I want to update the UI for the exposure panel
+Need the full height exposure panel of side (Left and right) in all device, and no gap between the table and exposure.
+For the top and bottom exposure, 
+Full width size minus the left and right exposure width so the top and bottom exposure set between the left and right exposure. 
+
+
+Make the header common across all device, want same header like mobile, default invisible and when click on arrow down it visible the header and when click arrow up 
+
+31]
+Need one more implementation on claim, if claim window appear and user skip the request then and if the next turn is current seat pick then there also need option to claim the tile or pick the tile. 
+
+
 
 NOTES]
 1. We need to show why (reason) its dead hand in dead hand popup.

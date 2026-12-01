@@ -1,6 +1,6 @@
 
 I like you planing and go with this, but before start implementation 
-I would like first give me the After, Before code snippet of each file and create the new md file under todo folder, and file name like {phase}-after-before-plan-{taskName}.md
+I would like the planing but first give me the After, Before code snippet of each file and create the new md file under todo folder, and file name like {phase}-after-before-plan-{taskName}.md
 
 1]
 Keep the code syntax simple that 6 month experience developer can understand and maintain it.

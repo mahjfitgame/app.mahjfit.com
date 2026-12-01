@@ -859,11 +859,31 @@ export class PhaserScene extends Phaser.Scene {
       this.updatePassButtonState();
     }, this);
     /* NEWCODE */
+    /* OLDCODE
     this.game.events.on("wall:set-pick-mode", (can: boolean) => {
       this.canPick = can;
       this.updateInstructionText();
       this.updatePassButtonState();
     }, this);
+    OLDCODE */
+    /* OLDCODE
+    this.game.events.on("wall:set-pick-mode", (can: boolean) => {
+      this.canPick = can;
+      if (can) {
+        // Clear discarded tile visual when entering pick mode
+        this.uiLayoutManager.setLatestDiscardTile(undefined);
+      }
+      this.updateInstructionText();
+      this.updatePassButtonState();
+    }, this);
+    OLDCODE */
+    /* NEWCODE */
+    this.game.events.on("wall:set-pick-mode", (can: boolean) => {
+      this.canPick = can;
+      this.updateInstructionText();
+      this.updatePassButtonState();
+    }, this);
+    /* NEWCODE */
     this.game.events.on("table:bot-level", (botLevel: BotLevelModeEnum) => {
       this.setBotLevelAnimationSpeed(botLevel);
     }, this);
@@ -986,7 +1006,16 @@ export class PhaserScene extends Phaser.Scene {
     /* NEWCODE */
     this.game.events.on("table:wall-game", this.revealAllSeatsHandsForWallGame, this);
     /* NEWCODE */
+    /* OLDCODE
     this.game.events.on("ui:skip-clicked", () => this.playSfx("skip"), this);
+    OLDCODE */
+    /* NEWCODE */
+    this.game.events.on("ui:skip-clicked", () => {
+      this.playSfx("skip");
+      // Hide discarded tile visual immediately when skip is clicked
+      this.uiLayoutManager.setLatestDiscardTile(undefined);
+    }, this);
+    /* NEWCODE */
     this.game.events.on("ui:dead-hand-claimed", () => this.playSfx("dead-hand"), this);
     this.game.events.on("ui:wall-game-sound", () => this.playSfx("wall-game"), this);
     this.game.events.on("ui:error-sound", () => this.playSfx("error_01"), this);
@@ -1222,8 +1251,15 @@ export class PhaserScene extends Phaser.Scene {
       this.playHaptic("pick");
       this.playSfx("pick-tile");
       /* NEWCODE */
+      /* OLDCODE
       // Clear active hint highlights when player picks from wall
       this.clearHintHighlights();
+      OLDCODE */
+      /* NEWCODE */
+      this.uiLayoutManager.setLatestDiscardTile(undefined);
+      // Clear active hint highlights when player picks from wall
+      this.clearHintHighlights();
+      /* NEWCODE */
       /* NEWCODE */
 
       if (this.stateManager.isPersonalTurn) {
@@ -1475,6 +1511,34 @@ export class PhaserScene extends Phaser.Scene {
           this.activeSeat = seat;
         }
     OLDCODE */
+    /* OLDCODE
+    if (seat) {
+      if (this.activeCallPresentationSeat && seat !== this.activeCallPresentationSeat) {
+        if (this.callPresentationTimer) {
+          clearTimeout(this.callPresentationTimer);
+          this.callPresentationTimer = undefined;
+        }
+        this.activeCallPresentationSeat = undefined;
+      }
+      this.activeSeat = seat;
+    }
+    OLDCODE */
+    /* OLDCODE
+    if (seat) {
+      if (this.activeCallPresentationSeat && seat !== this.activeCallPresentationSeat) {
+        if (this.callPresentationTimer) {
+          clearTimeout(this.callPresentationTimer);
+          this.callPresentationTimer = undefined;
+        }
+        this.activeCallPresentationSeat = undefined;
+      }
+      // Disable previous discard tile visual when turn moves to next seat
+      if (seat !== this.activeSeat || updatedTurn) {
+        this.uiLayoutManager.setLatestDiscardTile(undefined);
+      }
+      this.activeSeat = seat;
+    }
+    OLDCODE */
     /* NEWCODE */
     if (seat) {
       if (this.activeCallPresentationSeat && seat !== this.activeCallPresentationSeat) {
@@ -1614,9 +1678,16 @@ export class PhaserScene extends Phaser.Scene {
     );
     /* NEWCODE */
     /* NEWCODE */
+    /* OLDCODE
     this.callbacks.onMobileHeaderChanged(
       this.layout.metrics.isMobile && this.mobileHeaderCollapsed,
     );
+    OLDCODE */
+    /* NEWCODE */
+    this.callbacks.onMobileHeaderChanged(
+      this.mobileHeaderCollapsed,
+    );
+    /* NEWCODE */
     const logoHeight = this.layout.metrics.isMobile
       ? this.layout.metrics.isPortrait ? 32 : 28
       : 46;
@@ -3078,6 +3149,19 @@ export class PhaserScene extends Phaser.Scene {
     this.reindexRackRuntimeSlots();
   }
   OLDCODE */
+  /* OLDCODE
+  private moveRackTileToIndex(tileId: number, targetIndex: number): void {
+    // Flag that player has manually customized their rack layout
+    this.hasUserManualRackOrder = true;
+
+    this.removeFromRackOrder(tileId);
+
+    const safeIndex = Phaser.Math.Clamp(targetIndex, 0, this.rackOrder.length);
+    this.rackOrder.splice(safeIndex, 0, tileId);
+
+    this.reindexRackRuntimeSlots();
+  }
+  OLDCODE */
   /* NEWCODE */
   private moveRackTileToIndex(tileId: number, targetIndex: number): void {
     // Flag that player has manually customized their rack layout
@@ -3089,6 +3173,9 @@ export class PhaserScene extends Phaser.Scene {
     this.rackOrder.splice(safeIndex, 0, tileId);
 
     this.reindexRackRuntimeSlots();
+
+    // Dismiss active hint when player moves a rack tile
+    this.clearHintHighlights();
   }
   /* NEWCODE */
 
@@ -3815,6 +3902,7 @@ export class PhaserScene extends Phaser.Scene {
     const table = this.layout.tableOuter;
     const hud = this.layout.hud;
 
+    /* OLDCODE
     const pageColor = COLOR_BLUE_NUM; //0x121a36; //0xDAB6D6
     const hudColor = COLOR_BLUE_NUM; //0x121a36;
     const tableBorderDark = 0x0b1228;
@@ -3827,10 +3915,17 @@ export class PhaserScene extends Phaser.Scene {
 
     gBg.fillStyle(pageColor, 1);
     gBg.fillRect(0, 0, canvas.width, canvas.height);
+    OLDCODE */
+    /* NEWCODE */
+    // The canvas is transparent so the 2px space around the table reveals the true page/host background (#2f4d99)
+    // rather than drawing a solid blue border around the table.
+    /* NEWCODE */
 
+    /* OLDCODE
     // Header.
     gBg.fillStyle(hudColor, 1);
     gBg.fillRect(hud.x, hud.y, hud.width, hud.height);
+    OLDCODE */
 
 
 
@@ -3954,6 +4049,7 @@ export class PhaserScene extends Phaser.Scene {
     }
     OLDCODE */
     /* NEWCODE */
+    /* OLDCODE
     // On all mobile screens (portrait and landscape), remove the table border completely (borderSize = 0)
     const isMobile = this.layout.metrics.isMobile;
 
@@ -4006,6 +4102,18 @@ export class PhaserScene extends Phaser.Scene {
       gBg.closePath();
       gBg.fill();
     }
+    OLDCODE */
+    /* NEWCODE */
+    // Remove the table black border completely for all devices
+    const borderSize = 0;
+    const tableCornerRadius = 0;
+    const feltCornerRadius = 0;
+
+    const feltX = table.x;
+    const feltY = table.y;
+    const feltWidth = table.width;
+    const feltHeight = table.height;
+    /* NEWCODE */
     /* NEWCODE */
 
     this.tableBgImage.setVisible(true);
@@ -4163,7 +4271,7 @@ export class PhaserScene extends Phaser.Scene {
       );
     }
     OLDCODE */
-    /* NEWCODE */
+    /* OLDCODE
     // Draw the 3D perimeter shadow border only for desktop and tablet.
     // On all mobile screens (portrait and landscape), remove the shadow border completely so the table extends edge-to-edge cleanly.
     if (!isMobile) {
@@ -4210,7 +4318,7 @@ export class PhaserScene extends Phaser.Scene {
         Math.max(0, feltCornerRadius - liftWidth / 2),
       );
     }
-    /* NEWCODE */
+    OLDCODE */
 
     g.fillStyle(0xffffff, 0.035);
     g.fillRoundedRect(
@@ -4281,6 +4389,7 @@ export class PhaserScene extends Phaser.Scene {
     const popupWidth = isDesktop ? Math.min(exposureWidth, discardArea.width) : discardArea.width;
     const popupX = isDesktop ? Math.round(discardArea.x + (discardArea.width - popupWidth) / 2) : Math.round(discardArea.x);
 
+    /* OLDCODE
     // Publish popup bounds to Angular so Mahjong, Dead Hand, and Wall Game popups size properly
     this.callbacks.onDiscardAreaOverlay?.({
       x: popupX,
@@ -4288,6 +4397,18 @@ export class PhaserScene extends Phaser.Scene {
       width: Math.round(popupWidth),
       height: Math.round(discardArea.height),
     });
+    OLDCODE */
+    /* NEWCODE */
+    // Publish popup bounds and exact rack tile dimensions to Angular
+    this.callbacks.onDiscardAreaOverlay?.({
+      x: popupX,
+      y: Math.round(discardArea.y),
+      width: Math.round(popupWidth),
+      height: Math.round(discardArea.height),
+      tileWidth: Math.round(this.layout.bottomTileLayout.width),
+      tileHeight: Math.round(this.layout.bottomTileLayout.height),
+    });
+    /* NEWCODE */
     /* NEWCODE */
     /* NEWCODE */
 
@@ -4889,13 +5010,21 @@ export class PhaserScene extends Phaser.Scene {
       canDiscard: this.canDiscard,
       canPickFromWall: this.canPickFromWall(true),
     });
+    /* OLDCODE
     this.uiLayoutManager.setMobileHeaderVisible(
       !this.mobileHeaderCollapsed || !this.layout.metrics.isMobile,
     );
+    OLDCODE */
+    /* NEWCODE */
+    this.uiLayoutManager.setMobileHeaderVisible(
+      !this.mobileHeaderCollapsed,
+    );
+    /* NEWCODE */
   }
 
 
 
+  /* OLDCODE
   private toggleMobileHeader(): void {
     if (!this.layout?.metrics.isMobile) return;
 
@@ -4904,7 +5033,19 @@ export class PhaserScene extends Phaser.Scene {
     this.callbacks.onMobileHeaderChanged(this.mobileHeaderCollapsed);
     this.resize(this.scale.width, this.scale.height);
   }
+  OLDCODE */
+  /* NEWCODE */
+  private toggleMobileHeader(): void {
+    if (!this.layout) return;
 
+    this.mobileHeaderCollapsed = !this.mobileHeaderCollapsed;
+    if (this.mobileHeaderCollapsed) this.uiLayoutManager.closeMobileDrawers();
+    this.callbacks.onMobileHeaderChanged(this.mobileHeaderCollapsed);
+    this.resize(this.scale.width, this.scale.height);
+  }
+  /* NEWCODE */
+
+  /* OLDCODE
   private layoutMobileHeaderToggle(): void {
     if (!this.callbacks.onMobileHeaderToggleOverlay) return;
 
@@ -4940,6 +5081,50 @@ export class PhaserScene extends Phaser.Scene {
       icon: this.mobileHeaderCollapsed ? "keyboard_arrow_down" : "keyboard_arrow_up",
     });
   }
+  OLDCODE */
+  /* NEWCODE */
+  private layoutMobileHeaderToggle(): void {
+    if (!this.callbacks.onMobileHeaderToggleOverlay) return;
+
+    if (!this.layout) {
+      this.callbacks.onMobileHeaderToggleOverlay({
+        visible: false,
+        x: 0,
+        y: 0,
+        icon: "",
+      });
+      return;
+    }
+
+    const topExposure = this.layout.topExposure;
+    const portrait = this.layout.metrics.isPortrait;
+    // In landscape, center the toggle arrow in the gap between leftExposure and topExposure
+    // to match the wall counter on the right side of topExposure.
+    const leftExposureRight = this.layout.leftExposure
+      ? this.layout.leftExposure.x + this.layout.leftExposure.width
+      : 0;
+    const toggleX = portrait
+      ? topExposure.x + 18
+      : (leftExposureRight > 0
+          ? (leftExposureRight + topExposure.x) / 2
+          : topExposure.x - 18);
+
+    const toggleY = portrait
+      ? topExposure.y + topExposure.height + 22
+      // When the landscape header is expanded, move the up-arrow below its
+      // visual centre so it does not overlap the revealed header controls.
+      : topExposure.y + topExposure.height / 2 + (this.mobileHeaderCollapsed
+        ? 0
+        : Math.round(Phaser.Math.Clamp(topExposure.height * 0.18, 10, 16)));
+
+    this.callbacks.onMobileHeaderToggleOverlay({
+      visible: true,
+      x: Math.round(toggleX),
+      y: Math.round(toggleY),
+      icon: this.mobileHeaderCollapsed ? "keyboard_arrow_down" : "keyboard_arrow_up",
+    });
+  }
+  /* NEWCODE */
 
   /* OLDCODE
     private showClaimWindow(tile: any): void {
@@ -4976,12 +5161,39 @@ export class PhaserScene extends Phaser.Scene {
     }
   }
 
+  /* OLDCODE
   private hideClaimWindow(): void {
     this.uiLayoutManager.updateClaimWindow(false);
     if (this.layout && this.graphics) {
       this.drawTable();
     }
   }
+  OLDCODE */
+  /* NEWCODE */
+  private hideClaimWindow(): void {
+    this.uiLayoutManager.updateClaimWindow(false);
+    this.uiLayoutManager.setLatestDiscardTile(undefined);
+    if (this.layout && this.graphics) {
+      this.drawTable();
+    }
+  }
+  /* NEWCODE */
+
+  /* NEWCODE */
+  // Generates data URL for any discarded tile and displays it between the buttons
+  private updateLatestDiscardVisual(tile: any): void {
+    if (!tile) return;
+    try {
+      const texture = this.resolveTileTexture(tile);
+      const dataUrl = this.getFrameDataUrl(texture.atlasKey, texture.frameKey);
+      if (dataUrl) {
+        this.uiLayoutManager.setLatestDiscardTile(dataUrl);
+      }
+    } catch {
+      // Safe fallback
+    }
+  }
+  /* NEWCODE */
   /* NEWCODE */
 
   private layoutClaimTileSprite(): void {
@@ -5096,10 +5308,27 @@ export class PhaserScene extends Phaser.Scene {
   /* NEWCODE */
 
   /* NEWCODE */
+  /* OLDCODE
   // Public method to extract high-resolution image Data URL from Phaser texture atlas
   public getTileDataUrl(tileIdOrDef: any): string | undefined {
     try {
       const texture = this.resolveTileTexture(tileIdOrDef);
+  OLDCODE */
+  /* NEWCODE */
+  /* OLDCODE
+  // Public method to extract high-resolution image Data URL from Phaser texture atlas using strongly-typed tile object
+  public getTileDataUrl(tile: TileEntityGSDto | GameTileEntity | GameTileEntityGSDto): string | undefined {
+    try {
+      const texture = this.resolveTileTexture(tile);
+  OLDCODE */
+  /* NEWCODE */
+  // Public method to extract high-resolution 2x image Data URL from Phaser texture atlas
+  public getTileDataUrl(tile: TileEntityGSDto | GameTileEntity | GameTileEntityGSDto): string | undefined {
+    try {
+      const tileObj = (tile && (tile as any).tile_id != null ? this.allTiles[(tile as any).tile_id] : undefined) ?? tile;
+      const texture = this.gameService.resolve(tileObj as TileEntityGSDto, 120);
+  /* NEWCODE */
+  /* NEWCODE */
       if (!texture) return undefined;
       const cacheKey = `${texture.atlasKey}:${texture.frameKey}`;
       let dataUrl = this.tileDataUrlCache.get(cacheKey);
@@ -5114,11 +5343,30 @@ export class PhaserScene extends Phaser.Scene {
   }
   /* NEWCODE */
 
+  /* OLDCODE
   private resolveTileTexture(tile: any): { atlasKey: string; frameKey: string } {
     const tileWidth = Math.round(this.layout.bottomTileLayout.width);
     const tileObj = typeof tile === "object" && tile.tile_id !== undefined ? this.allTiles[tile.tile_id] : (this.allTiles[tile] ?? tile);
     return this.gameService.resolve(tileObj, tileWidth);
   }
+  OLDCODE */
+  /* NEWCODE */
+  /* OLDCODE
+  private resolveTileTexture(tile: any): { atlasKey: string; frameKey: string } {
+    const tileWidth = Math.round(this.layout.bottomTileLayout.width);
+    const tileObj = (tile && tile.tile_id != null ? this.allTiles[tile.tile_id] : undefined) ?? tile;
+    return this.gameService.resolve(tileObj, tileWidth);
+  }
+  OLDCODE */
+  /* NEWCODE */
+  // Resolve tile texture for strongly-typed tile object
+  private resolveTileTexture(tile: TileEntityGSDto | GameTileEntity | GameTileEntityGSDto): { atlasKey: string; frameKey: string } {
+    const tileWidth = Math.round(this.layout.bottomTileLayout.width);
+    const tileObj = (tile && (tile as any).tile_id != null ? this.allTiles[(tile as any).tile_id] : undefined) ?? tile;
+    return this.gameService.resolve(tileObj as TileEntityGSDto, tileWidth);
+  }
+  /* NEWCODE */
+  /* NEWCODE */
 
   private getFrameDataUrl(atlasKey: string, frameKey: string): string | undefined {
     const texture = this.textures.get(atlasKey);
@@ -8852,12 +9100,24 @@ export class PhaserScene extends Phaser.Scene {
     return true;
   }
 
+  /* OLDCODE
   private finishClaimPresentation(key: string): void {
     if (this.activeClaimPresentation?.key !== key) return;
     this.activeClaimPresentation = undefined;
     this.claimPresentationTimer = undefined;
     this.processNextDeferredVisualUpdate();
   }
+  OLDCODE */
+  /* NEWCODE */
+  private finishClaimPresentation(key: string): void {
+    if (this.activeClaimPresentation?.key !== key) return;
+    this.activeClaimPresentation = undefined;
+    this.claimPresentationTimer = undefined;
+    // Clear discarded tile visual when claim presentation completes
+    this.uiLayoutManager.setLatestDiscardTile(undefined);
+    this.processNextDeferredVisualUpdate();
+  }
+  /* NEWCODE */
 
   private coalesceDeferredQueue(): void {
     if (this.deferredClaimVisualUpdates.length <= 1) return;
@@ -8971,6 +9231,7 @@ export class PhaserScene extends Phaser.Scene {
     this.processOpponentPick(payload);
   }
 
+  /* OLDCODE
   private processOpponentPick(payload: { seat: TableSeat }): void {
     if (this.tablePhase !== GamePhaseEnum.PLAYING || !this.layout) return;
     this.lastOpponentPickTime = Date.now();
@@ -8978,6 +9239,17 @@ export class PhaserScene extends Phaser.Scene {
     this.playSfx("pick-tile");
     this.pickTileForSeat(payload.seat);
   }
+  OLDCODE */
+  /* NEWCODE */
+  private processOpponentPick(payload: { seat: TableSeat }): void {
+    if (this.tablePhase !== GamePhaseEnum.PLAYING || !this.layout) return;
+    this.uiLayoutManager.setLatestDiscardTile(undefined);
+    this.lastOpponentPickTime = Date.now();
+    this.playHaptic("pick");
+    this.playSfx("pick-tile");
+    this.pickTileForSeat(payload.seat);
+  }
+  /* NEWCODE */
 
   /* OLDCODE
   private handleOpponentDiscard(payload: { seat: TableSeat, tile: GameTileEntityGSDto }): void {
@@ -8993,6 +9265,7 @@ export class PhaserScene extends Phaser.Scene {
   }
   OLDCODE */
   /* NEWCODE */
+  /* OLDCODE
   // Delay opponent discard until the pick animation completely finishes
   private handleOpponentDiscard(payload: { seat: TableSeat, tile: GameTileEntityGSDto }): void {
     if (this.deferClaimVisualUpdate({ type: "opponent-discard", payload })) return;
@@ -9006,6 +9279,24 @@ export class PhaserScene extends Phaser.Scene {
       this.processOpponentDiscard(payload);
     }
   }
+  OLDCODE */
+  /* NEWCODE */
+  // Delay opponent discard flight animation until pick completes, but show visual immediately
+  private handleOpponentDiscard(payload: { seat: TableSeat, tile: GameTileEntityGSDto }): void {
+    if (this.deferClaimVisualUpdate({ type: "opponent-discard", payload })) return;
+    // Display enlarged visual of opponent's discarded tile immediately at center of buttons
+    this.updateLatestDiscardVisual(payload.tile);
+    const timeSincePick = Date.now() - this.lastOpponentPickTime;
+    const pickDuration = this.animationDuration;
+    if (timeSincePick < pickDuration) {
+      setTimeout(() => {
+        this.processOpponentDiscard(payload);
+      }, pickDuration - timeSincePick);
+    } else {
+      this.processOpponentDiscard(payload);
+    }
+  }
+  /* NEWCODE */
   /* NEWCODE */
 
   // OLDCODE
@@ -9788,6 +10079,11 @@ export class PhaserScene extends Phaser.Scene {
     this.playHaptic("tile-discard");
     this.playTileDiscardVoice(payload.tile as any);
 
+    /* NEWCODE */
+    // Display enlarged visual of opponent's discarded tile at center of buttons
+    this.updateLatestDiscardVisual(payload.tile);
+    /* NEWCODE */
+
     /* OLDCODE
         this.pendingTileCallOffer = undefined;
         this.closeTileCallWindow();
@@ -9875,9 +10171,27 @@ export class PhaserScene extends Phaser.Scene {
       ease: "Cubic.Out",
     });
 
+    /* OLDCODE
     setTimeout(() => {
       this.scrollToBottomDiscard(true);
     }, flightDuration);
+    OLDCODE */
+    /* NEWCODE */
+    setTimeout(() => {
+      this.scrollToBottomDiscard(true);
+      // Once tile is placed into discard area, disappear if no claim window is active
+      /* OLDCODE
+      if (!this.stateManager.isClaimWindowVisible) {
+        this.uiLayoutManager.setLatestDiscardTile(undefined);
+      }
+      OLDCODE */
+      /* NEWCODE */
+      if (!this.uiLayoutManager.isCallOptionAvailable()) {
+        this.uiLayoutManager.setLatestDiscardTile(undefined);
+      }
+      /* NEWCODE */
+    }, flightDuration);
+    /* NEWCODE */
     /* NEWCODE */
   }
 
@@ -9972,6 +10286,13 @@ export class PhaserScene extends Phaser.Scene {
     this.latestDiscards = tiles;
     if (this.deferClaimVisualUpdate({ type: "discards", payload: tiles })) return;
     this.renderDiscardsSet(tiles);
+    /* OLDCODE
+    // If discards exist, show the last discarded tile in the center of the action buttons
+    if (tiles && tiles.length > 0) {
+      const lastTile = tiles[tiles.length - 1];
+      this.updateLatestDiscardVisual(lastTile);
+    }
+    OLDCODE */
   }
 
   private renderDiscardsSet(tiles: GameTileEntityGSDto[]): void {
@@ -10968,14 +11289,28 @@ export class PhaserScene extends Phaser.Scene {
       this.updateInstructionText();
     }
 
+    /* OLDCODE
     setTimeout(() => {
       this.layoutRackTiles(true);
       this.scrollToBottomDiscard(true);
     }, duration);
+    OLDCODE */
+    /* NEWCODE */
+    setTimeout(() => {
+      this.layoutRackTiles(true);
+      this.scrollToBottomDiscard(true);
+      // Once tile is placed into discard area, disappear
+      this.uiLayoutManager.setLatestDiscardTile(undefined);
+    }, duration);
+    /* NEWCODE */
 
     // Clear active hint highlights when user discards a tile
     this.clearHintHighlights();
     this.callbacks.onSelectionChanged([...this.selectedIds]);
+    /* NEWCODE */
+    // Display enlarged visual of local player's discarded tile at center of buttons
+    this.updateLatestDiscardVisual(runtime.vm);
+    /* NEWCODE */
     this.callbacks.onLocalPlayerDiscard(numTileId);
     /* NEWCODE */
   }

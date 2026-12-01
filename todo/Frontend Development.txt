@@ -17,16 +17,34 @@ User may not have idea what is WebGl so we need to handle this from the code bas
 Required, Code Enhancement (Support Both WebGL and Canvas Mode).
 4]
 Error handling when websocket disconnect, this will also fix the charleston round when pass and socket is not connected that time tile come back to rack and on reload it continue from the same stage.
+5]
+1 adjustment- for Hints- keep them up on the screen until they are clicked off- right now they disappear too soon
+Also for hints- can we match the colors for the suits. right now the hint is all white - but accorrding to design notes I sent, the background of should be mahjfit fushia, so the different suits of the hand can be white, green, blue)
 
 
 
+POINT 2]
+- Initial rack didn’t load sometime, I fixed that.
+- Some time revert pass tile didn’t able to add again to the pass waiting area during charleson round. fixed that as well.
+- Highlight issue on some computer device beacuase of WebGl/Canvas not enable for the Chrome browser.
+User may not have idea what is WebGl so we need to handle this from the code base.
+Required, Code Enhancement (Support Both WebGL and Canvas Mode).
+- Mobile header action button fridged the app after few time clicked on the submenu.
 
+POINT 3]
+ - For the second across, can you please change the copy to “Second Across”, and then for the last right, revise the copy to “Final Right”
+ - Warning in console
+Phaser.GameObjects.Components.Mask.setMask: This method is not supported in WebGL. Create a Mask filter instead.
+
+
++++++++
+ALSO COMPLETED FOR THE NEXT MEETING OR INCLUDE IN THIS MEETING POINT AND USE MEME OF THIS AND WORK ON THE NEXT POINTS]
 
 21]
 Initial rack didn’t load sometime, I fixed that.
 
 22]
-Some time revernt pass tile didn’t able to add again to the pass waiting area during charleson round. fixed that as well.
+Some time revert pass tile didn’t able to add again to the pass waiting area during charleson round. fixed that as well.
 
 23]
 Highlight issue on some computer device beacuase of WebGl/Canvas not enable for the Chrome browser.
@@ -40,17 +58,174 @@ Mobile header action button fridged the app after few time clicked on the submen
 25]
 ALSO- for the second across, can you please change the copy to “Second Across”, and then for the last right, revise the copy to “Final Right”
 
+26]
+Warning in console
+Phaser.GameObjects.Components.Mask.setMask: This method is not supported in WebGL. Create a Mask filter instead.
 
+27]
+Discarded Tile	
+Any time a tile is discarded, whether you can call it or not, include an enlarged visial of it for the user
+Need to add the discarded tile at the center of the buttons only for the visual 
 
-I want to update the UI 
+28]
+Phaser.GameObjects.Components.Mask.setMask: This method is not supported in WebGL. Create a Mask filter instead.
+481, 487 scene.ts
+
+29]
+scene.ts:2491 [TILE FRAME MISSING] mahjong-tiles-2x @2x.png 
+Object
+reconcileRackTiles	@	scene.ts:2491
+
+30]
+I want to update the UI for the exposure panel
 Need the full height exposure panel of side (Left and right) in all device, and no gap between the table and exposure.
-For the top and bottom exposure, need full width size minus the left and right exposure width so the top and bottom exposure set between the left and right exposure. This might create something rectangular look.
+For the top and bottom exposure, 
+Full width size minus the left and right exposure width so the top and bottom exposure set between the left and right exposure. 
+
+Make the header common across all device, want same header like mobile, default invisible and when click on arrow down it visible the header and when click arrow up 
+
+31]
+Make some space between the exposure and around the table and exposure.
+
+32]
+Adjust the hint tool tip and set the color as per the suit and matching rule set for it.
+
+33]
+As we changed the game board design now need to adjust the header part as well, adjust header same as the mobile design for all devices.
+
+34]
+Remove the charleston instruction popup and just make the small capcule type instruction which show the direction only and set text to instruction panel and show the PASS button at same place where other buttons are.
+
+35]
+Mobile adjust the buttons Mahjong, Dead Hand, Wall Game.
+
+36]
+Error handling for [WS] Connection error: Bad request, while game play.
+There are still bugs in the charleston too. When I pass three tiles to the right, the animation takes the tiles away, but I don't get any new tiles and the animation still says “pass to the right”
+
+37]
+Upgrade the logic for the joker exchange, and also check the Joker exchaned animation for the batter UI.
+When the bot selects a tile to discard that matches an exposed tile containing a joker, it will first replace the joker with the matching tile from its hand. Then, it will select another tile from its hand and discard it.
+
+38]
+Cross check the server log why sometime it not works.
+There are still bugs in the charleston too. 
+
+39]
+When exposure have scroll that time it load the duplicate tile, the tile must be 13 only with or without exposure.
+
+40]
+Change the game board layout
+Remove the table borers
+Change the arrow up and down icon with the hamburder icon
+Change the close button icon every where need it looks sharp and very clear.
+Display the tile count same as mobile device, as It should be right side of the top exposure.
+
+41]
+Auto pick 
+Add logo as water marked in center of discard area.
 
 
 
 
 
+
+
+
+
+Game Play - Display an enlarged image of every discarded tile, whether it is callable or not
+Game Play - Upgrade the joker exchange logic - before discard check for joker exchange for bot seat
 ================ REPLY ===================
+CLIENT NEW MSG BEFORE SENDING OUR UPDATES
+
+PFA: Image 2026-12-01 at 9.47.05 AM
+
+I have played this a few time tonight and this situation keeps happening where I discard a tile and then nothing happens. 
+I just discarded the 3 crack, and the instructions still say pick a tile… and the game ac
+
+There are still bugs in the charleston too. 
+When I pass three tiles to the right, the animation takes the tiles away, but I don't get any new tiles and the animation still says “pass to the right”
+
+
+++++++++++++++++++
+what you were saying is that the bot did not need my joker to complete the hand
+It was working towards. If this is the case, then it makes sense. However, if the bot needed to switch a hand during the game- it’s always god to have an extra joker. unfortunately, this was reported to me by somebody who was testing for me, so I don’t know the exact scenario and how far along in the game they were . That being said, we discard jokers all the time when we don’t need them. I’m not quite sure what the right answer is, but it did stand out to the other player when the bot did not take the joker
+FOR CLIENT]
+I have planned this and will update the current bot logic today.
+When the bot selects a tile to discard that matches an exposed tile containing a joker, it will first replace the joker with the matching tile from its hand. Then, it will select another tile from its hand and discard it.
+
+Thank you.
+
+
+What Was Upgraded
+The bot now updates its plan before checking for Joker swaps
+Before: The bot checked whether to take an exposed Joker using its old plan from the previous turn, before factoring in the tile it just picked.
+
+Now: The bot updates its target hands with the newly picked tile first, and then checks if it should swap for any exposed Jokers on the table.
+Backup hands no longer block a good Joker swap
+
+Before: The bot keeps a main target hand and several backup hands in mind. Even if its main hand didn't need a tile (or wanted the Joker), a low-priority backup hand could block the Joker swap.
+Now: The bot checks whether the swap helps or hurts its main target hand, so backup hands no longer prevent it from taking a useful Joker.
+
+The bot will never discard a tile it could swap for a Joker
+Before: The discard step didn't check if the tile being thrown away could be traded for an exposed Joker on the table—so the bot could skip the swap and then immediately discard that exact tile (like discarding a 6 Bam instead of taking your Joker).
+Now: Right before discarding, the bot checks if its chosen discard tile can be exchanged for an exposed Joker. If it can, the bot swaps it for the Joker first (checks if that completes Mah Jongg), updates its hand, and then chooses a different tile to discard.
+
+
+Bots now update their plan first, prioritize their main hand, and exchange discardable tiles for exposed Jokers
+
++++++++++++
+
+FOR CLIENT]
+Today, I started by testing the iPad issue and checking why the Charleston feature sometimes does not work.
+
+During testing, I found another issue where the initial rack tiles sometimes failed to load, so I checked and improved the logic.
+
+I also completed the changes based on your feedback, including adjustments to the hint timer and colors according to the suit rules.
+
+Currently, I am working on an issue where a reverted pass tile sometimes cannot be added back to the pass waiting area during the Charleston round.
+
+I will keep you updated on the progress.
+Thank you!
+
+
+FOR CLIENT]
+On my rack, I had 2 6 bams and a joker. On the bots turn, it discarded a 6 instead of exchanging it for a joker
+REPLY]
+Here is how the bot currently thinks:
+What the current logic does
+After the bot picks a tile on its turn, it goes through these steps in order:
+Check for an instant win: 
+First, it checks if swapping a tile for an exposed Joker on the table will immediately give it Mah Jongg. If yes, it makes the swap and wins.
+Look for a Joker swap: 
+Next, it checks if anyone has an exposed Joker on the table that matches a tile in its hand (like your 6 Bam).
+Ask "Will this hurt my planned hands?": Before taking the Joker, the bot checks the list of winning hands it is aiming for. Because Jokers cannot be used in Pairs or Singles in American Mah Jongg, if any of the bot's planned hands needs a real 6 Bam for a Pair or Single, the bot refuses the swap so it doesn't lose a tile it might need.
+Update its plan and discard: 
+Only after the Joker-swap step is finished does the bot update its planned hands with the new tile it just picked, and then choose the least useful tile in its hand to discard.
+
+Why it discarded the 6 Bam instead of taking your Joker
+This happens for two simple reasons:
+It checked its plan before updating it: 
+When the bot decided whether to take your Joker, it was still looking at its old plan from before it picked a tile. Based on that old plan, it thought it might need the 6 Bam, so it skipped the Joker swap. Immediately afterward, it updated its plan with the tile it just picked, realized it didn't need the 6 Bam after all, and discarded it.
+
+A backup hand blocked the swap, and the discard step didn't know: The bot keeps a main hand and a few backup hands in mind at the same time. Even if its main hand didn't want the 6 Bam, a backup hand that needed a 6 Bam for a Pair or Single could block the Joker swap. Then, when choosing a discard, the bot threw away the 6 Bam because its main hand didn't need it—without checking whether it had just passed up a free Joker for that exact tile.
+
+
+
+How exactly should this work? Should the bot always pick the Joker first and discard another dead tile instead? I will update the current logic accordingly.
+Please let me know what you think or if any changes are needed.
+
+
+
+
+
+
+Good MOrning- 1 adjustment- for Hints- keep them up on the screen until they are clicked off- right now they disappear too soon
+Also for hints- can we match the colors for the suits. right now the hint is all white - but accorrding to design notes I sent, the background of should be mahjfit fushia, so the different suits of the hand can be white, green, blue)
+REPLY]
+Okay I will change this and will update you.
+
+
 FOR CLIENT]
 Today, I started testing Mahjong, Dead Hand, Wall Game popups, and UI changes in the responsive layout.
 After that, I checked your feedback about the iPad issue and the Charleston feature sometimes not working. I found that the issue was caused by a WebSocket disconnection.

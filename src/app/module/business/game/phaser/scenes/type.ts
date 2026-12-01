@@ -152,12 +152,24 @@ export interface TableSceneCallbacks {
   readonly onMobileHeaderToggleOverlay?: (state: MobileHeaderToggleOverlayState) => void;
   readonly onInstructionPanelOverlay: (state: InstructionPanelOverlayState) => void;
   /* NEWCODE */
+  /* OLDCODE
   readonly onDiscardAreaOverlay?: (rect: {
     readonly x: number;
     readonly y: number;
     readonly width: number;
     readonly height: number;
   }) => void;
+  OLDCODE */
+  /* NEWCODE */
+  readonly onDiscardAreaOverlay?: (rect: {
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+    readonly tileWidth?: number;
+    readonly tileHeight?: number;
+  }) => void;
+  /* NEWCODE */
   readonly isHintTooltipVisible?: () => boolean;
   /* NEWCODE */
   readonly onClaimPanelOverlay: (state: ClaimPanelOverlayState) => void;

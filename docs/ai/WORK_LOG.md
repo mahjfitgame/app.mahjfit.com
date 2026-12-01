@@ -4,6 +4,181 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 
 ---
 
+## [2026-12-01] Integrate Backend `label_segments`, Mahjfit Fuchsia `#B92A90` Hint Card & Action-Based Dismiss
+
+- **Agent**: Antigravity
+- **Task**:
+  - Subscribe to backend-resolved `label_segments` on `GameHandSuggestionItemOutputDto`, render suit-colored hint cards on consistent Mahjfit Fuchsia (`#B92A90`), hide tooltip completely when hints are unavailable, and dismiss active hints on close button (`×`), toggle-off, or gameplay/rack actions (including moving/reordering a rack tile).
+- **Implementation**:
+  - `src/app/module/business/game/state/state.ts`:
+    - Imported `GameHandSuggestionSegmentOutputDto` and added `label_segments { text, suit_index, matched_suit, kind }` to `commonSelectionFields.personal.hand_suggestions.suggestions`.
+    - Removed `_hintUnavailable`, `hint_unavailable`, and its `3500ms` warning timer; when `suggestions` is empty, `cycleHintMode()` keeps hint mode at `0` so nothing displays in the tooltip.
+    - Added `isHintOpen` computed signal; retained `clearHintMode()` across user actions (sort, pick, discard, claim, exposure move, Charleston).
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Added `this.clearHintHighlights()` inside `moveRackTileToIndex()` so manually moving/reordering a rack tile dismisses the active hint and clears rack highlights.
+  - `src/app/module/business/game/phaser/component.ts`:
+    - Added simple `mapBackendHintSegments()` to map backend `label_segments` (`suit_index` 1 = White, 2 = `#86EFAC` mint green, 3 = `#7DD3FC` sky blue, 0/`null` = white; `SEPARATOR` / `NOTE` muted) with `parseHintLabelSegmentsFallback()` (`OR`-aware) only when `label_segments` is null or empty.
+    - Removed `"Hints Not Enabled"` warning branch in `hintTooltipOverlay()`, simplified `onHintTooltipClick()`, and synced `effect()` to `gameState.isHintOpen()`.
+  - `src/app/module/business/game/phaser/template.html` & `src/app/module/business/game/phaser/style.scss`:
+    - Updated hint tooltip background (`tw:bg-[#B92A90]`) and `.hint-callout-arrow` borders (`#B92A90`) so Mahjfit Fuchsia renders consistently in both light and dark modes.
+- **Invariants Upheld**:
+  - Preserved existing code with `/* OLDCODE ... OLDCODE */` (`<!-- OLDCODE ... OLDCODE -->`) and labeled changes with `/* NEWCODE ... NEWCODE */` (`<!-- NEWCODE ... NEWCODE -->`).
+  - Zero access to `todo/Frontend Development.txt`.
+  - Verified TypeScript & Angular template compilation (`npx ngc -p tsconfig.app.json --noEmit`) with **0 errors**.
+
+---
+
+## [2026-12-01] Match Mahjong Popup Tile Size to Rack Tile Dimensions & Crisp 2x Rendering
+
+- **Agent**: Antigravity
+- **Task**:
+  - Fix slightly blurry and undersized winning hand tiles inside the Mahjong win popup by using the exact table rack tile size (`bottomTileLayout.width` x `bottomTileLayout.height`) and sourcing textures from the 2x high-resolution atlas (`168x230px`).
+- **Root Cause**:
+  - `getTileDataUrl()` previously called `resolveTileTexture(tile)`, which passed `bottomTileLayout.width` to `gameService.resolve()`. On standard 1x displays (`physicalWidth <= 60px`), `selectTileAtlas()` fell back to the 1x atlas (`84x115px`).
+  - `.atlas-tile-img` in `style.scss` hardcoded `width: clamp(20px, 3vw, 36px)` with `aspect-ratio: 0.72`, forcing browsers to shrink and interpolate the tiles below rack size.
+- **Implementation**:
+  - `src/app/module/business/game/phaser/scenes/type.ts`:
+    - Added optional `tileWidth` and `tileHeight` properties to `onDiscardAreaOverlay` callback rect.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Emits `tileWidth` and `tileHeight` from `this.layout.bottomTileLayout` inside `onDiscardAreaOverlay?.(...)`.
+    - Updated `getTileDataUrl()` to call `this.gameService.resolve(..., 120)` so it always extracts crisp 2x atlas tile frames (`168x230px`).
+  - `src/app/module/business/game/phaser/component.ts`:
+    - Extended `discardAreaRect` signal type with optional `tileWidth` and `tileHeight`.
+  - `src/app/module/business/game/phaser/template.html`:
+    - Bound `[style.width.px]="discardArea.tileWidth"` and `[style.height.px]="discardArea.tileHeight"` on `.atlas-tile-img`.
+  - `src/app/module/business/game/phaser/style.scss`:
+    - Removed hardcoded `clamp()` / `aspect-ratio` rules on `.atlas-tile-img` and kept clean border-radius, shadow, and `image-rendering: -webkit-optimize-contrast`.
+- **Invariants Upheld**:
+  - Preserved existing code with `/* OLDCODE ... OLDCODE */` and added new code with `/* NEWCODE ... NEWCODE */`.
+  - Zero access to `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc -p tsconfig.app.json --noEmit`) with **0 errors**.
+
+---
+
+## [2026-11-30] Fix Winning Hand Tile Visual Resolution via Strongly-Typed BFW Tile Object
+
+- **Agent**: Antigravity
+- **Task**:
+  - Fix defect where all 14 winning hand tiles rendered as identical 1-Bam (Green Bird #1) in the Mahjong Win popup card.
+  - Strongly type the tile object argument in `scene.resolveTileTexture()` and `scene.getTileDataUrl()` to `TileEntityGSDto | GameTileEntity | GameTileEntityGSDto`.
+  - Directly pass the tile object (`rawTile`) from `component.ts:mapRawTileToWinningTile()` to `scene.getTileDataUrl()` without passing numeric IDs.
+- **Root Cause**:
+  - `component.ts:mapRawTileToWinningTile` previously prioritized numeric ID (`tileId ?? rawTile?.tile_id ?? rawTile`), passing a number (e.g. `12`) to `scene.getTileDataUrl()`.
+  - In `scene.ts:resolveTileTexture()`, `(tile && tile.tile_id != null ? ... : undefined) ?? tile` failed to resolve the tile entity from `this.allTiles` when given a primitive number, passing `12` directly to `gameService.resolve()`.
+  - `gameService.assetBaseName()` returned `""` because `(12).category` was undefined, producing frameKey `".png"`.
+  - Phaser's texture atlas defaulted missing frames to frame 0 (`"bam_1@2x.png"`), causing all 14 tiles to render as 1-Bam.
+- **Implementation**:
+  - `src/app/module/business/game/phaser/component.ts`:
+    - Updated `mapRawTileToWinningTile()`: Directly passes `rawTile ?? (tileId != null ? this.gameState.game_all_tiles()?.[tileId] : undefined)` to `scene.getTileDataUrl()`.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Updated `getTileDataUrl()` and `resolveTileTexture()`: Typed parameter as `TileEntityGSDto | GameTileEntity | GameTileEntityGSDto`.
+    - Preserved existing call sites (`showClaimWindow`, `updateLatestDiscardVisual`, `showDragProxy`, `showRackDragGhost`) which were already passing tile objects.
+- **Invariants Upheld**:
+  - Preserved existing code with `/* OLDCODE */` and added changes with `/* NEWCODE */`.
+  - Zero access to `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc --noEmit`) with **0 errors**.
+
+---
+
+## [2026-11-30] Double Space Between Side and Top/Bottom Exposures Only on Desktop
+
+- **Agent**: Antigravity
+- **Task**:
+  - Double the gap/space between the vertical side exposure panels and the horizontal top/bottom exposure trays exclusively on Desktop.
+- **Implementation**:
+  - `src/app/module/business/game/phaser/layout/game.ts`:
+    - In `computeDesktopLandscape()`: Updated `exposureGap = this.exposurePanelGap(tableOuter) * 2`.
+    - Maintained original `exposurePanelGap(tableOuter)` for tablet and mobile device modes to preserve their layout proportions.
+- **Invariants Upheld**:
+  - Preserved existing code with `/* OLDCODE */` and added changes with `/* NEWCODE */`.
+  - Zero access to `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc -p tsconfig.app.json --noEmit`) with **0 errors**.
+
+---
+
+## [2026-11-30] Anchor Bottom Rack Directly to Bottom End Across All Devices
+
+- **Agent**: Antigravity
+- **Task**:
+  - Eliminate excessive pink felt space underneath the bottom rack tiles in mobile landscape, and anchor the bottom rack directly to the bottom end across all devices (Mobile Landscape, Desktop Landscape, Tablet Landscape, Tablet Portrait, and Mobile Portrait).
+- **Root Cause**:
+  - In `computeMobileLandscape()`, `bottomRack.y` previously included `mobileRackBottomInset` (~8-12px) and placed the rack bounding box without computing a `tileBottomOffset`. Because the tiles are positioned starting at the top of `bottomRack` (`rack.y + rackTopPadding + tileHeight / 2`), the difference between `rackHeight` (54-70px) and `tileHeight` (~40-44px) left an extra ~15-20px of unused space inside the rack below the tiles. Combined with `mobileRackBottomInset`, this created a ~25-30px empty gap below the tiles.
+  - In Tablet Landscape and Tablet Portrait, `bottomRackBottomInset = tablePadX` (~16-24px) similarly suspended the rack well above the bottom screen boundary.
+  - In Mobile Portrait, `tablePaddingTop` (~8px) and vertical rack centering pushed the tiles up.
+- **Implementation**:
+  - `src/app/module/business/game/phaser/layout/game.ts`:
+    - In `computeMobileLandscape()`: Anchored `unshiftedBottomRack.y = height - safeBottom - rackHeight`, calculated `dummyTileLayout`, and applied `tileBottomOffset = rackHeight - (rackTopPadding + dummyTileLayout.height)` so that the visual bottom of the tiles aligns directly with the bottom end (`height - safeBottom`). `bottomExposure` and `sideExposure` automatically stay connected to `bottomRack.y`, expanding center discard area height.
+    - In `computeTabletLandscape()`: Anchored `unshiftedBottomRack.y = height - safeBottom - rackHeight` and applied `tileBottomOffsetPortrait = rackHeight - (rackTopPaddingPortrait + dummyTileLayoutPortrait.height)`.
+    - In `computeTabletPortrait()`: Anchored `provisionalBottomRack.y = height - safeBottom - rackHeight` and applied `tileBottomOffsetLandscape = rackHeight - (rackTopPaddingLandscape + dummyTileLayoutLandscape.height)`.
+    - In `computeMobilePortrait()`: Anchored `unshiftedBottomRack.y = height - safeBottom - rackHeight` and adjusted `tileBottomOffset` so portrait tiles start right at `height - safeBottom`.
+    - In `computeDesktopLandscape()`: Removed the 4% shadow scalar so tiles reach the exact 5px bottom boundary cleanly.
+- **Invariants Upheld**:
+  - Preserved existing code with `/* OLDCODE */` and added changes with `/* NEWCODE */`.
+  - Zero access to `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc -p tsconfig.app.json --noEmit`) with **0 errors**.
+
+---
+
+## [2026-11-30] Fix Top and Bottom Blue Bars in Mobile Landscape
+
+- **Agent**: Antigravity
+- **Task**:
+  - Eliminate the blue horizontal areas appearing at the top and bottom in mobile landscape (e.g. iPhone SE / mobile device emulations).
+- **Root Cause**:
+  1. In `component.ts`, `readSafeAreaInsets()` contained a legacy iOS landscape fallback that artificially injected `top: 8` and `bottom: 8` whenever `isIosLandscape` was true and CSS insets were 0.
+  2. In `computeMobileLandscape()`, `tableOuter` was constrained to `y: safeTop` and `height: safeHeight` (subtracting `safeTop` and `safeBottom`), which caused `tableBgImage` (table felt) to stop 8px short of the top and bottom of the viewport, exposing the `#2f4d99` canvas background.
+- **Implementation**:
+  - `src/app/module/business/game/phaser/component.ts`:
+    - Updated `readSafeAreaInsets()` to return `insets` directly without fabricating artificial 8px top/bottom reserves.
+  - `src/app/module/business/game/phaser/layout/game.ts`:
+    - Updated `computeMobileLandscape()` so `tableOuter` spans full canvas height (`y: 0, height: height`).
+    - Positioned `topExposure.y` and `sideExposureY` relative to `safeTop + tableEdgeSpace` and `bottomRack.y` relative to `height - safeBottom - rackHeight - mobileRackBottomInset` so UI controls safely respect device insets while table felt extends fully edge-to-edge.
+- **Invariants Upheld**:
+  - Preserved existing code with `/* OLDCODE */` and added changes with `/* NEWCODE */`.
+  - Zero access to `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc -p tsconfig.app.json --noEmit`) with **0 errors**.
+
+---
+
+## [2026-11-30] Increase Table Edge Space from 2px to 5px
+
+- **Agent**: Antigravity
+- **Task**:
+  - Increase the space between the screen edge and the exposure panels/rack from 2px to 5px on Desktop, Tablet, and Mobile Landscape (excluding Mobile Portrait).
+- **Implementation**:
+  - `src/app/module/business/game/phaser/layout/game.ts`:
+    - Updated `tableEdgeSpace = 5` in `computeDesktopLandscape`, `computeTabletPortrait`, `computeTabletLandscape`, and `computeMobileLandscape`.
+    - Preserved full edge-to-edge felt coverage (`tableOuterInset = 0`), so the 5px space continues to reveal the table felt background cleanly without showing any blue border.
+- **Invariants Upheld**:
+  - Preserved existing code with `/* OLDCODE */` and added changes with `/* NEWCODE */`.
+  - Zero access to `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc -p tsconfig.app.json --noEmit`) with **0 errors**.
+
+---
+
+## [2026-11-30] Show Table Felt Background in 2px Space (Eliminate 2px Blue Border)
+
+- **Agent**: Antigravity
+- **Task**:
+  - Eliminate the blue border around the table and ensure the table background (`tableBgImage` pink felt) seamlessly fills edge-to-edge with 0 blue border.
+  - The 2px space from all sides is inset internally on the exposure panels and rack, so the 2px space transparently reveals the table's felt background instead of exposing any canvas/body blue.
+- **Root Cause**:
+  - `tableOuter` was previously inset by 2px (`tableOuterInset = 2`). Because the table felt image (`tableBgImage`) was sized and masked strictly to `tableOuter`, it stopped 2px short of the canvas edges, revealing the blue canvas/host background (`#2f4d99` / `#264089`) as an artificial 2px blue border around the table.
+- **Implementation**:
+  - `src/app/module/business/game/phaser/layout/game.ts`:
+    - Updated `computeDesktopLandscape`, `computeTabletPortrait`, `computeTabletLandscape`, and `computeMobileLandscape` so `tableOuter` spans full edge-to-edge (`safeLeft, safeTop, safeWidth, safeHeight` with `tableOuterInset = 0`). This guarantees `tableBgImage` covers the entire viewport with zero blue gaps.
+    - Added `tableEdgeSpace = 2` applied to the outer boundaries of `leftExposure`, `rightExposure`, `topExposure`, and `bottomRack`. This creates the requested 2px space around the playable table panels while the table's pink felt background renders continuously behind it.
+  - `src/app/module/business/game/phaser/component.ts`:
+    - Enabled `transparent: true` on Phaser game config.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Commented out `gBg.fillStyle(pageColor, 1)` and `gBg.fillRect(...)`.
+- **Invariants Upheld**:
+  - Preserved existing code with `/* OLDCODE */` and added changes with `/* NEWCODE */`.
+  - Zero access to `todo/Frontend Development.txt`.
+  - Verified compilation (`npx tsc -p tsconfig.app.json --noEmit`) with **0 errors**.
+
+---
+
 ## [2026-11-27] Synchronize Game State on Table Ready & Fix Effect Dependency Short-Circuiting
 
 - **Agent**: Antigravity

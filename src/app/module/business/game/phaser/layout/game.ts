@@ -125,6 +125,7 @@ export class PhaserLayoutGame {
 
     const hudHeight = this.clamp(safeHeight * 0.075, 58, 86);
 
+    /* OLDCODE
     const tableOuterInset = 0; //safeHeight * 0.04; // Increased inset for more blue area
     const tableOuter: Rect = {
       x: safeLeft + tableOuterInset,
@@ -132,6 +133,49 @@ export class PhaserLayoutGame {
       width: safeWidth - tableOuterInset * 2,
       height: safeHeight - hudHeight - tableOuterInset, // Only subtract inset for the bottom
     };
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+    // 2px space from all sides on desktop landscape
+    const tableOuterInset = 2;
+    const tableOuter: Rect = {
+      x: safeLeft + tableOuterInset,
+      y: safeTop + tableOuterInset,
+      width: safeWidth - tableOuterInset * 2,
+      height: safeHeight - tableOuterInset * 2,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+    // Table outer spans edge-to-edge so table background covers the entire canvas with no blue border
+    const tableOuterInset = 0;
+    const tableOuter: Rect = {
+      x: safeLeft,
+      y: safeTop,
+      width: safeWidth,
+      height: safeHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    // Table outer spans full canvas height and width so table felt covers the entire screen with no top/bottom gaps
+    const tableOuterInset = 0;
+    const tableOuter: Rect = {
+      x: safeLeft,
+      y: 0,
+      width: safeWidth,
+      height: height,
+    };
+    /* NEWCODE */
+    /* OLDCODE
+    // 2px space between screen edge and exposure panels showing table felt background
+    const tableEdgeSpace = 2;
+    OLDCODE */
+    /* NEWCODE */
+    // 5px space between screen edge and exposure panels showing table felt background
+    const tableEdgeSpace = 5;
+    /* NEWCODE */
+    /* NEWCODE */
+    /* NEWCODE */
 
     /*
     
@@ -152,6 +196,7 @@ export class PhaserLayoutGame {
      * Now, want to set the side exposure depth insteaf of blue border
      */
 
+    /* OLDCODE
     const tableEdgeInset = this.tableEdgeInset(tableOuter);
 
     // Unify padding on all 4 sides based on user feedback.
@@ -198,10 +243,6 @@ export class PhaserLayoutGame {
       height: sideExposureHeight,
     };
 
-    /**
-     * Top player tray from PSD:
-     * wide centered panel, with enough height for the tile tray and label strip.
-     */
     const topExposureWidth = this.clamp(
       tableOuter.width * 0.465,
       720,
@@ -221,9 +262,6 @@ export class PhaserLayoutGame {
       height: topExposureHeight,
     };
 
-    /**
-     * Bottom username/exposure tray from PSD.
-     */
     const bottomExposureWidth = topExposureWidth;
 
     const bottomExposureHeight = this.clamp(
@@ -238,10 +276,6 @@ export class PhaserLayoutGame {
       metrics.isTablet ? 140 : 158,
     );
 
-    /**
-     * Bottom rack tiles sit below the username tray, centered,
-     * with side panels still visible outside.
-     */
     const unshiftedBottomRack: Rect = {
       x: tableOuter.x + tableOuter.width * 0.13,
       y: innerBottom - rackHeight,
@@ -269,6 +303,175 @@ export class PhaserLayoutGame {
       width: bottomExposureWidth,
       height: bottomExposureHeight,
     };
+    OLDCODE */
+    /* NEWCODE */
+    const tableEdgeInset = this.tableEdgeInset(tableOuter);
+
+    const rackHeight = this.clamp(
+      safeHeight * 0.135,
+      metrics.isTablet ? 104 : 118,
+      metrics.isTablet ? 140 : 158,
+    );
+
+    /* OLDCODE
+    const unshiftedBottomRack: Rect = {
+      x: tableOuter.x + tableOuter.width * 0.13,
+      y: tableOuter.y + tableOuter.height - rackHeight,
+      width: tableOuter.width * 0.74,
+      height: rackHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    const unshiftedBottomRack: Rect = {
+      x: tableOuter.x + tableOuter.width * 0.13,
+      y: tableOuter.y + tableOuter.height - rackHeight - tableEdgeSpace,
+      width: tableOuter.width * 0.74,
+      height: rackHeight,
+    };
+    /* NEWCODE */
+
+    const dummyTileLayout = this.computeTileLayout(unshiftedBottomRack, count, width, config);
+    const rackTopPadding = this.clamp(rackHeight * 0.025, 1, 6);
+    /* OLDCODE
+    const tileBottomOffset = rackHeight - (rackTopPadding + dummyTileLayout.height * 0.96);
+    OLDCODE */
+    /* NEWCODE */
+    const tileBottomOffset = rackHeight - (rackTopPadding + dummyTileLayout.height);
+    /* NEWCODE */
+
+    const bottomRack: Rect = {
+      x: unshiftedBottomRack.x,
+      y: unshiftedBottomRack.y + tileBottomOffset,
+      width: unshiftedBottomRack.width,
+      height: rackHeight,
+    };
+
+    const sideExposureWidth = this.clamp(
+      tableOuter.width * 0.074,
+      116,
+      154,
+    );
+
+    /* OLDCODE
+    // Left and right exposures start at tableOuter.y with 0 gap to table sides,
+    // and extend down to the top of the bottom rack
+    const sideExposureY = tableOuter.y;
+    const sideExposureHeight = bottomRack.y - sideExposureY;
+
+    const leftExposure: Rect = {
+      x: tableOuter.x,
+      y: sideExposureY,
+      width: sideExposureWidth,
+      height: sideExposureHeight,
+    };
+
+    const rightExposure: Rect = {
+      x: tableOuter.x + tableOuter.width - sideExposureWidth,
+      y: sideExposureY,
+      width: sideExposureWidth,
+      height: sideExposureHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    // Left and right exposures have 2px space from table sides and top, extending down to bottom rack
+    const sideExposureY = tableOuter.y + tableEdgeSpace;
+    const sideExposureHeight = bottomRack.y - sideExposureY;
+
+    const leftExposure: Rect = {
+      x: tableOuter.x + tableEdgeSpace,
+      y: sideExposureY,
+      width: sideExposureWidth,
+      height: sideExposureHeight,
+    };
+
+    const rightExposure: Rect = {
+      x: tableOuter.x + tableOuter.width - sideExposureWidth - tableEdgeSpace,
+      y: sideExposureY,
+      width: sideExposureWidth,
+      height: sideExposureHeight,
+    };
+    /* NEWCODE */
+
+    /* OLDCODE
+    // Top and bottom exposures span full width between left and right exposures
+    const horizontalExposureWidth = Math.max(1, rightExposure.x - (leftExposure.x + leftExposure.width));
+
+    const topExposureHeight = this.clamp(
+      tableOuter.height * 0.135,
+      108,
+      145,
+    );
+
+    const topExposure: Rect = {
+      x: leftExposure.x + leftExposure.width,
+      y: tableOuter.y,
+      width: horizontalExposureWidth,
+      height: topExposureHeight,
+    };
+
+    const bottomExposureHeight = topExposureHeight;
+
+    const bottomExposure: Rect = {
+      x: leftExposure.x + leftExposure.width,
+      y: bottomRack.y - bottomExposureHeight,
+      width: horizontalExposureWidth,
+      height: bottomExposureHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+    const exposureGap = this.exposurePanelGap(tableOuter);
+    OLDCODE */
+    /* NEWCODE */
+    // Double the space between side exposures and top/bottom exposures only on desktop
+    const exposureGap = this.exposurePanelGap(tableOuter) * 2;
+    /* NEWCODE */
+    // Top and bottom exposures fit between side rails with responsive gap on each side
+    const horizontalExposureWidth = Math.max(1, rightExposure.x - (leftExposure.x + leftExposure.width) - exposureGap * 2);
+
+    const topExposureHeight = this.clamp(
+      tableOuter.height * 0.135,
+      108,
+      145,
+    );
+
+    /* OLDCODE
+    const topExposure: Rect = {
+      x: leftExposure.x + leftExposure.width + exposureGap,
+      y: tableOuter.y,
+      width: horizontalExposureWidth,
+      height: topExposureHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+    const topExposure: Rect = {
+      x: leftExposure.x + leftExposure.width + exposureGap,
+      y: tableOuter.y + tableEdgeSpace,
+      width: horizontalExposureWidth,
+      height: topExposureHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    const topExposure: Rect = {
+      x: leftExposure.x + leftExposure.width + exposureGap,
+      y: tableOuter.y + safeTop + tableEdgeSpace,
+      width: horizontalExposureWidth,
+      height: topExposureHeight,
+    };
+    /* NEWCODE */
+    /* NEWCODE */
+
+    const bottomExposureHeight = topExposureHeight;
+
+    const bottomExposure: Rect = {
+      x: leftExposure.x + leftExposure.width + exposureGap,
+      y: bottomRack.y - bottomExposureHeight,
+      width: horizontalExposureWidth,
+      height: bottomExposureHeight,
+    };
+    /* NEWCODE */
+    /* NEWCODE */
 
     /**
      * Discard area should be mostly invisible felt space.
@@ -411,12 +614,44 @@ export class PhaserLayoutGame {
     const hudHeight = this.clamp(safeHeight * 0.062, 54, 68);
 
     const tableOuterInset = safeHeight * 0.018;
+    /* OLDCODE
     const tableOuter: Rect = {
       x: safeLeft + tableOuterInset,
       y: safeTop + hudHeight,
       width: safeWidth - tableOuterInset * 2,
       height: safeHeight - hudHeight - tableOuterInset,
     };
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+    // 2px space from all sides on tablet portrait
+    const tableOuterInsetTabletPortrait = 2;
+    const tableOuter: Rect = {
+      x: safeLeft + tableOuterInsetTabletPortrait,
+      y: safeTop + tableOuterInsetTabletPortrait,
+      width: safeWidth - tableOuterInsetTabletPortrait * 2,
+      height: safeHeight - tableOuterInsetTabletPortrait * 2,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    // Table outer spans edge-to-edge so table background covers the entire canvas with no blue border
+    const tableOuterInsetTabletPortrait = 0;
+    const tableOuter: Rect = {
+      x: safeLeft,
+      y: safeTop,
+      width: safeWidth,
+      height: safeHeight,
+    };
+    /* OLDCODE
+    // 2px space between screen edge and exposure panels showing table felt background
+    const tableEdgeSpace = 2;
+    OLDCODE */
+    /* NEWCODE */
+    // 5px space between screen edge and exposure panels showing table felt background
+    const tableEdgeSpace = 5;
+    /* NEWCODE */
+    /* NEWCODE */
+    /* NEWCODE */
     /*
     const tableOuter: Rect = {
       x: safeLeft + safeWidth * 0.028, // safeWidth * 0.028
@@ -431,6 +666,7 @@ export class PhaserLayoutGame {
     const tablePadBottom = tablePadX;
 
     const rackHeight = this.clamp(safeHeight * 0.105, 86, 118);
+    /* OLDCODE
     const bottomRackBottomInset = tablePadX;
     const unshiftedBottomRack: Rect = {
       x: tableOuter.x + tableOuter.width * 0.055,
@@ -450,6 +686,27 @@ export class PhaserLayoutGame {
       width: unshiftedBottomRack.width,
       height: rackHeight,
     };
+    OLDCODE */
+    /* NEWCODE */
+    const unshiftedBottomRack: Rect = {
+      x: tableOuter.x + tableOuter.width * 0.055,
+      y: height - safeBottom - rackHeight,
+      width: tableOuter.width * 0.890,
+      height: rackHeight,
+    };
+
+    // Shift bottomRack down dynamically based on tile height to start right from the bottom end
+    const dummyTileLayoutPortrait = this.computeTileLayout(unshiftedBottomRack, count, width, config);
+    const rackTopPaddingPortrait = this.clamp(rackHeight * 0.025, 1, 6);
+    const tileBottomOffsetPortrait = rackHeight - (rackTopPaddingPortrait + dummyTileLayoutPortrait.height);
+
+    const bottomRack: Rect = {
+      x: unshiftedBottomRack.x,
+      y: unshiftedBottomRack.y + tileBottomOffsetPortrait,
+      width: unshiftedBottomRack.width,
+      height: rackHeight,
+    };
+    /* NEWCODE */
 
     const bottomTileLayout = this.computeTileLayout(bottomRack, count, width, config);
     const bottomPanelRatios =
@@ -467,6 +724,7 @@ export class PhaserLayoutGame {
      * Top exposure:
      * Smaller than desktop, centered, with enough inner area.
      */
+    /* OLDCODE
     const topExposureWidth = this.exposureWidthForTwelveTiles(
       bottomTileLayout,
       tableOuter,
@@ -483,10 +741,6 @@ export class PhaserLayoutGame {
       height: topExposureHeight,
     };
 
-    /**
-     * Bottom username exposure:
-     * Above rack, smaller than desktop, active strip still works.
-     */
     const bottomExposureWidth = topExposureWidth;
 
     const bottomExposureHeight = bottomExposureThickness;
@@ -498,11 +752,6 @@ export class PhaserLayoutGame {
       height: bottomExposureHeight,
     };
 
-    /**
-     * Side exposures:
-     * Tablet portrait needs visible exposure area, but not huge desktop rails.
-     * Fit between top and bottom panels.
-     */
     const sideExposureWidth = exposureThickness;
 
     const sideExposureY =
@@ -528,6 +777,121 @@ export class PhaserLayoutGame {
       width: sideExposureWidth,
       height: sideExposureHeight,
     };
+    OLDCODE */
+    /* NEWCODE */
+    const sideExposureWidth = exposureThickness;
+
+    /* OLDCODE
+    // Left and right exposures start at tableOuter.y with 0 gap to table sides,
+    // and extend down to the top of bottomRack
+    const sideExposureY = tableOuter.y;
+    const sideExposureHeight = Math.max(1, bottomRack.y - sideExposureY);
+
+    const leftExposure: Rect = {
+      x: tableOuter.x,
+      y: sideExposureY,
+      width: sideExposureWidth,
+      height: sideExposureHeight,
+    };
+
+    const rightExposure: Rect = {
+      x: tableOuter.x + tableOuter.width - sideExposureWidth,
+      y: sideExposureY,
+      width: sideExposureWidth,
+      height: sideExposureHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+    // Left and right exposures have 2px space from table sides and top, extending down to bottom rack
+    const sideExposureY = tableOuter.y + tableEdgeSpace;
+    const sideExposureHeight = Math.max(1, bottomRack.y - sideExposureY);
+    OLDCODE */
+    /* NEWCODE */
+    // Left and right exposures have space from table sides and top, extending down to bottom rack
+    const sideExposureY = tableOuter.y + safeTop + tableEdgeSpace;
+    const sideExposureHeight = Math.max(1, bottomRack.y - sideExposureY);
+    /* NEWCODE */
+
+    const leftExposure: Rect = {
+      x: tableOuter.x + tableEdgeSpace,
+      y: sideExposureY,
+      width: sideExposureWidth,
+      height: sideExposureHeight,
+    };
+
+    const rightExposure: Rect = {
+      x: tableOuter.x + tableOuter.width - sideExposureWidth - tableEdgeSpace,
+      y: sideExposureY,
+      width: sideExposureWidth,
+      height: sideExposureHeight,
+    };
+    /* NEWCODE */
+
+    /* OLDCODE
+    // Top and bottom exposures span full width between left and right exposures
+    const horizontalExposureWidth = Math.max(1, rightExposure.x - (leftExposure.x + leftExposure.width));
+    const topExposureHeight = exposureThickness;
+
+    const topExposure: Rect = {
+      x: leftExposure.x + leftExposure.width,
+      y: tableOuter.y,
+      width: horizontalExposureWidth,
+      height: topExposureHeight,
+    };
+
+    const bottomExposureHeight = bottomExposureThickness;
+
+    const bottomExposure: Rect = {
+      x: leftExposure.x + leftExposure.width,
+      y: bottomRack.y - bottomExposureHeight,
+      width: horizontalExposureWidth,
+      height: bottomExposureHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    const exposureGap = this.exposurePanelGap(tableOuter);
+    // Top and bottom exposures fit between side rails with responsive gap on each side
+    const horizontalExposureWidth = Math.max(1, rightExposure.x - (leftExposure.x + leftExposure.width) - exposureGap * 2);
+    const topExposureHeight = exposureThickness;
+
+    /* OLDCODE
+    const topExposure: Rect = {
+      x: leftExposure.x + leftExposure.width + exposureGap,
+      y: tableOuter.y,
+      width: horizontalExposureWidth,
+      height: topExposureHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+    const topExposure: Rect = {
+      x: leftExposure.x + leftExposure.width + exposureGap,
+      y: tableOuter.y + tableEdgeSpace,
+      width: horizontalExposureWidth,
+      height: topExposureHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    const topExposure: Rect = {
+      x: leftExposure.x + leftExposure.width + exposureGap,
+      y: tableOuter.y + safeTop + tableEdgeSpace,
+      width: horizontalExposureWidth,
+      height: topExposureHeight,
+    };
+    /* NEWCODE */
+    /* NEWCODE */
+
+    const bottomExposureHeight = bottomExposureThickness;
+
+    const bottomExposure: Rect = {
+      x: leftExposure.x + leftExposure.width + exposureGap,
+      y: bottomRack.y - bottomExposureHeight,
+      width: horizontalExposureWidth,
+      height: bottomExposureHeight,
+    };
+    /* NEWCODE */
+    /* NEWCODE */
 
     /**
      * Discard/play area:
@@ -688,12 +1052,44 @@ export class PhaserLayoutGame {
     const hudHeight = this.clamp(safeHeight * 0.070, 52, 66);
 
     const tableOuterInset = safeHeight * 0.025;
+    /* OLDCODE
     const tableOuter: Rect = {
       x: safeLeft + tableOuterInset,
       y: safeTop + hudHeight,
       width: safeWidth - tableOuterInset * 2,
       height: safeHeight - hudHeight - tableOuterInset,
     };
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+    // 2px space from all sides on tablet landscape
+    const tableOuterInsetTabletLandscape = 2;
+    const tableOuter: Rect = {
+      x: safeLeft + tableOuterInsetTabletLandscape,
+      y: safeTop + tableOuterInsetTabletLandscape,
+      width: safeWidth - tableOuterInsetTabletLandscape * 2,
+      height: safeHeight - tableOuterInsetTabletLandscape * 2,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    // Table outer spans edge-to-edge so table background covers the entire canvas with no blue border
+    const tableOuterInsetTabletLandscape = 0;
+    const tableOuter: Rect = {
+      x: safeLeft,
+      y: safeTop,
+      width: safeWidth,
+      height: safeHeight,
+    };
+    /* OLDCODE
+    // 2px space between screen edge and exposure panels showing table felt background
+    const tableEdgeSpace = 2;
+    OLDCODE */
+    /* NEWCODE */
+    // 5px space between screen edge and exposure panels showing table felt background
+    const tableEdgeSpace = 5;
+    /* NEWCODE */
+    /* NEWCODE */
+    /* NEWCODE */
     /*
     const tableOuter: Rect = {
           x: safeLeft + safeWidth * 0.025,
@@ -709,12 +1105,22 @@ export class PhaserLayoutGame {
     const tablePadBottom = tablePadX;
 
     const rackHeight = this.clamp(safeHeight * 0.120, 86, 112);
+    /* OLDCODE
     const provisionalBottomRack: Rect = {
       x: tableOuter.x + tableOuter.width * 0.105,
       y: tableOuter.y + tableOuter.height - rackHeight - tablePadBottom,
       width: tableOuter.width * 0.790,
       height: rackHeight,
     };
+    OLDCODE */
+    /* NEWCODE */
+    const provisionalBottomRack: Rect = {
+      x: tableOuter.x + tableOuter.width * 0.105,
+      y: height - safeBottom - rackHeight,
+      width: tableOuter.width * 0.790,
+      height: rackHeight,
+    };
+    /* NEWCODE */
     const provisionalTileLayout = this.computeTileLayout(
       provisionalBottomRack,
       count,
@@ -741,7 +1147,12 @@ export class PhaserLayoutGame {
     // Shift bottomRack down dynamically based on tile height to perfectly align with side exposures
     const dummyTileLayoutLandscape = this.computeTileLayout(unshiftedBottomRack, count, width, config);
     const rackTopPaddingLandscape = this.clamp(rackHeight * 0.025, 1, 6);
+    /* OLDCODE
     const tileBottomOffsetLandscape = rackHeight - (rackTopPaddingLandscape + dummyTileLayoutLandscape.height * 0.96);
+    OLDCODE */
+    /* NEWCODE */
+    const tileBottomOffsetLandscape = rackHeight - (rackTopPaddingLandscape + dummyTileLayoutLandscape.height);
+    /* NEWCODE */
 
     const bottomRack: Rect = {
       x: unshiftedBottomRack.x,
@@ -766,6 +1177,7 @@ export class PhaserLayoutGame {
      * Top exposure:
      * Wider than phone landscape, smaller than desktop.
      */
+    /* OLDCODE
     const topExposureWidth = this.exposureWidthForTwelveTiles(
       bottomTileLayout,
       tableOuter,
@@ -782,10 +1194,6 @@ export class PhaserLayoutGame {
       height: topExposureHeight,
     };
 
-    /**
-     * Bottom exposure:
-     * Smaller than desktop and directly above bottom rack.
-     */
     const bottomExposureWidth = topExposureWidth;
 
     const bottomExposureHeight = bottomExposureThickness;
@@ -797,29 +1205,8 @@ export class PhaserLayoutGame {
       height: bottomExposureHeight,
     };
 
-    /**
-     * Side exposures:
-     * Fit between top and bottom exposure panels.
-     * Do not use full desktop-height rails on tablet landscape.
-     */
     const sideExposureWidth = exposureThickness;
 
-    /* const sideExposureY =
-      topExposure.y + topExposure.height + tableOuter.height * 0.045;
-
-    const sideExposureBottom =
-      bottomExposure.y - tableOuter.height * 0.045;
-
-    const sideExposureHeight = Math.max(
-      220,
-      sideExposureBottom - sideExposureY,
-    ); */
-
-    /**
-     * Full-height side rails for tablet landscape.
-     * They now use almost the full table height instead of only the
-     * space between topExposure and bottomExposure.
-     */
     const sideExposureY = tableOuter.y + tablePadX;
 
     const sideExposureBottom =
@@ -843,6 +1230,121 @@ export class PhaserLayoutGame {
       width: sideExposureWidth,
       height: sideExposureHeight,
     };
+    OLDCODE */
+    /* NEWCODE */
+    const sideExposureWidth = exposureThickness;
+
+    /* OLDCODE
+    // Left and right exposures start at tableOuter.y with 0 gap to table sides,
+    // and extend down to the top of bottomRack
+    const sideExposureY = tableOuter.y;
+    const sideExposureHeight = Math.max(1, bottomRack.y - sideExposureY);
+
+    const leftExposure: Rect = {
+      x: tableOuter.x,
+      y: sideExposureY,
+      width: sideExposureWidth,
+      height: sideExposureHeight,
+    };
+
+    const rightExposure: Rect = {
+      x: tableOuter.x + tableOuter.width - sideExposureWidth,
+      y: sideExposureY,
+      width: sideExposureWidth,
+      height: sideExposureHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+    // Left and right exposures have 2px space from table sides and top, extending down to bottom rack
+    const sideExposureY = tableOuter.y + tableEdgeSpace;
+    const sideExposureHeight = Math.max(1, bottomRack.y - sideExposureY);
+    OLDCODE */
+    /* NEWCODE */
+    // Left and right exposures have space from table sides and top, extending down to bottom rack
+    const sideExposureY = tableOuter.y + safeTop + tableEdgeSpace;
+    const sideExposureHeight = Math.max(1, bottomRack.y - sideExposureY);
+    /* NEWCODE */
+
+    const leftExposure: Rect = {
+      x: tableOuter.x + tableEdgeSpace,
+      y: sideExposureY,
+      width: sideExposureWidth,
+      height: sideExposureHeight,
+    };
+
+    const rightExposure: Rect = {
+      x: tableOuter.x + tableOuter.width - sideExposureWidth - tableEdgeSpace,
+      y: sideExposureY,
+      width: sideExposureWidth,
+      height: sideExposureHeight,
+    };
+    /* NEWCODE */
+
+    /* OLDCODE
+    // Top and bottom exposures span full width between left and right exposures
+    const horizontalExposureWidth = Math.max(1, rightExposure.x - (leftExposure.x + leftExposure.width));
+    const topExposureHeight = exposureThickness;
+
+    const topExposure: Rect = {
+      x: leftExposure.x + leftExposure.width,
+      y: tableOuter.y,
+      width: horizontalExposureWidth,
+      height: topExposureHeight,
+    };
+
+    const bottomExposureHeight = bottomExposureThickness;
+
+    const bottomExposure: Rect = {
+      x: leftExposure.x + leftExposure.width,
+      y: bottomRack.y - bottomExposureHeight,
+      width: horizontalExposureWidth,
+      height: bottomExposureHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    const exposureGap = this.exposurePanelGap(tableOuter);
+    // Top and bottom exposures fit between side rails with responsive gap on each side
+    const horizontalExposureWidth = Math.max(1, rightExposure.x - (leftExposure.x + leftExposure.width) - exposureGap * 2);
+    const topExposureHeight = exposureThickness;
+
+    /* OLDCODE
+    const topExposure: Rect = {
+      x: leftExposure.x + leftExposure.width + exposureGap,
+      y: tableOuter.y,
+      width: horizontalExposureWidth,
+      height: topExposureHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+    const topExposure: Rect = {
+      x: leftExposure.x + leftExposure.width + exposureGap,
+      y: tableOuter.y + tableEdgeSpace,
+      width: horizontalExposureWidth,
+      height: topExposureHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    const topExposure: Rect = {
+      x: leftExposure.x + leftExposure.width + exposureGap,
+      y: tableOuter.y + safeTop + tableEdgeSpace,
+      width: horizontalExposureWidth,
+      height: topExposureHeight,
+    };
+    /* NEWCODE */
+    /* NEWCODE */
+
+    const bottomExposureHeight = bottomExposureThickness;
+
+    const bottomExposure: Rect = {
+      x: leftExposure.x + leftExposure.width + exposureGap,
+      y: bottomRack.y - bottomExposureHeight,
+      width: horizontalExposureWidth,
+      height: bottomExposureHeight,
+    };
+    /* NEWCODE */
+    /* NEWCODE */
 
     /**
      * Discard/play area:
@@ -1020,6 +1522,7 @@ export class PhaserLayoutGame {
     };
     OLDCODE */
     /* NEWCODE */
+    /* OLDCODE
     // Remove outer table border insets on mobile landscape so the table spans edge-to-edge
     const tableOuterInset = 0;
     const tableOuter: Rect = {
@@ -1028,6 +1531,49 @@ export class PhaserLayoutGame {
       width: safeWidth,
       height: safeHeight,
     };
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+    // 2px space from all sides on mobile landscape
+    const tableOuterInset = 2;
+    const tableOuter: Rect = {
+      x: safeLeft + tableOuterInset,
+      y: safeTop + tableOuterInset,
+      width: safeWidth - tableOuterInset * 2,
+      height: safeHeight - tableOuterInset * 2,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+    // Table outer spans edge-to-edge so table background covers the entire canvas with no blue border
+    const tableOuterInset = 0;
+    const tableOuter: Rect = {
+      x: safeLeft,
+      y: safeTop,
+      width: safeWidth,
+      height: safeHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    // Table outer spans full canvas height and width so table felt covers the entire screen with no top/bottom gaps
+    const tableOuterInset = 0;
+    const tableOuter: Rect = {
+      x: safeLeft,
+      y: 0,
+      width: safeWidth,
+      height: height,
+    };
+    /* NEWCODE */
+    /* OLDCODE
+    // 2px space between screen edge and exposure panels showing table felt background
+    const tableEdgeSpace = 2;
+    OLDCODE */
+    /* NEWCODE */
+    // 5px space between screen edge and exposure panels showing table felt background
+    const tableEdgeSpace = 5;
+    /* NEWCODE */
+    /* NEWCODE */
+    /* NEWCODE */
     /* NEWCODE */
     /*
     const tableOuter: Rect = {
@@ -1045,6 +1591,7 @@ export class PhaserLayoutGame {
 
     //const rackHeight = this.clamp(safeHeight * 0.135, 44, 58); //OLDCODE
     const rackHeight = this.clamp(safeHeight * 0.16, 54, 70);
+    /* OLDCODE
     const bottomRack: Rect = {
       //x: tableOuter.x + tableOuter.width * 0.180, //OLDCODE
       x: tableOuter.x + tableOuter.width * 0.15,
@@ -1053,6 +1600,34 @@ export class PhaserLayoutGame {
       width: tableOuter.width * 0.70,
       height: rackHeight,
     };
+    OLDCODE */
+    /* OLDCODE
+    const bottomRack: Rect = {
+      x: tableOuter.x + tableOuter.width * 0.15,
+      y: height - safeBottom - rackHeight - mobileRackBottomInset,
+      width: tableOuter.width * 0.70,
+      height: rackHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    const unshiftedBottomRack: Rect = {
+      x: tableOuter.x + tableOuter.width * 0.15,
+      y: height - safeBottom - rackHeight,
+      width: tableOuter.width * 0.70,
+      height: rackHeight,
+    };
+
+    const dummyTileLayout = this.computeTileLayout(unshiftedBottomRack, count, width, config);
+    const rackTopPadding = this.clamp(rackHeight * 0.025, 1, 6);
+    const tileBottomOffset = rackHeight - (rackTopPadding + dummyTileLayout.height);
+
+    const bottomRack: Rect = {
+      x: unshiftedBottomRack.x,
+      y: unshiftedBottomRack.y + tileBottomOffset,
+      width: unshiftedBottomRack.width,
+      height: rackHeight,
+    };
+    /* NEWCODE */
 
     const bottomTileLayout = this.computeTileLayout(bottomRack, count, width, config);
     const bottomPanelRatios =
@@ -1074,6 +1649,7 @@ export class PhaserLayoutGame {
     * Top exposure:
     * Smaller and lower than before, with clear gap from table border.
     */
+    /* OLDCODE
     const topExposureWidth = this.exposureWidthForTwelveTiles(
       bottomTileLayout,
       tableOuter,
@@ -1090,10 +1666,6 @@ export class PhaserLayoutGame {
       height: topExposureHeight,
     };
 
-    /**
-    * Bottom exposure / username panel:
-    * Above rack, smaller than desktop, no overlap with instruction.
-    */
     const bottomExposureWidth = topExposureWidth;
 
     // Keep the bottom tray the same thickness as the top/side exposures.
@@ -1105,60 +1677,6 @@ export class PhaserLayoutGame {
       width: bottomExposureWidth,
       height: bottomExposureHeight,
     };
-
-    /**
-    * Side exposures:
-    * Dynamically fit between top exposure and bottom exposure.
-    * This prevents the huge overlap seen in the screenshot.
-    */
-    /* const sideExposureWidth = this.clamp(
-      tableOuter.width * 0.060,
-      44,
-      62,
-    ); */
-    /* const sideExposureWidth = this.clamp(
-      //tableOuter.width * 0.078,
-      tableOuter.width * 0.078,
-      58,
-      78,
-    ); */
-    /* const sideExposureWidth = this.clamp(
-      tableOuter.width * 0.078,
-      34,
-      42,
-    );
-
-
-    const sideExposureY =
-      topExposure.y + topExposure.height + tableOuter.height * 0.050;
-
-    const sideExposureBottom =
-      bottomExposure.y - tableOuter.height * 0.040;
-
-    const sideExposureHeight = Math.max(
-      this.clamp(tableOuter.height * 0.320, 92, 130),
-      sideExposureBottom - sideExposureY,
-    );
-    
-
-    const finalSideExposureHeight = Math.min(
-      sideExposureHeight,
-      Math.max(80, sideExposureBottom - sideExposureY),
-    );
-
-    const leftExposure: Rect = {
-      x: tableOuter.x + tablePadX,
-      y: sideExposureY,
-      width: sideExposureWidth,
-      height: finalSideExposureHeight,
-    };
-
-    const rightExposure: Rect = {
-      x: tableOuter.x + tableOuter.width - tablePadX - sideExposureWidth,
-      y: sideExposureY,
-      width: sideExposureWidth,
-      height: finalSideExposureHeight,
-    }; */
 
     const sideExposureWidth = exposureThickness;
 
@@ -1185,6 +1703,121 @@ export class PhaserLayoutGame {
       width: sideExposureWidth,
       height: finalSideExposureHeight,
     };
+    OLDCODE */
+    /* NEWCODE */
+    const sideExposureWidth = exposureThickness;
+
+    /* OLDCODE
+    // Left and right exposures start at tableOuter.y with 0 gap to table sides,
+    // and extend down to the top of bottomRack
+    const sideExposureY = tableOuter.y;
+    const sideExposureHeight = Math.max(1, bottomRack.y - sideExposureY);
+
+    const leftExposure: Rect = {
+      x: tableOuter.x,
+      y: sideExposureY,
+      width: sideExposureWidth,
+      height: sideExposureHeight,
+    };
+
+    const rightExposure: Rect = {
+      x: tableOuter.x + tableOuter.width - sideExposureWidth,
+      y: sideExposureY,
+      width: sideExposureWidth,
+      height: sideExposureHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+    // Left and right exposures have 2px space from table sides and top, extending down to bottom rack
+    const sideExposureY = tableOuter.y + tableEdgeSpace;
+    const sideExposureHeight = Math.max(1, bottomRack.y - sideExposureY);
+    OLDCODE */
+    /* NEWCODE */
+    // Left and right exposures have space from table sides and top, extending down to bottom rack
+    const sideExposureY = tableOuter.y + safeTop + tableEdgeSpace;
+    const sideExposureHeight = Math.max(1, bottomRack.y - sideExposureY);
+    /* NEWCODE */
+
+    const leftExposure: Rect = {
+      x: tableOuter.x + tableEdgeSpace,
+      y: sideExposureY,
+      width: sideExposureWidth,
+      height: sideExposureHeight,
+    };
+
+    const rightExposure: Rect = {
+      x: tableOuter.x + tableOuter.width - sideExposureWidth - tableEdgeSpace,
+      y: sideExposureY,
+      width: sideExposureWidth,
+      height: sideExposureHeight,
+    };
+    /* NEWCODE */
+
+    /* OLDCODE
+    // Top and bottom exposures span full width between left and right exposures
+    const horizontalExposureWidth = Math.max(1, rightExposure.x - (leftExposure.x + leftExposure.width));
+    const topExposureHeight = exposureThickness;
+
+    const topExposure: Rect = {
+      x: leftExposure.x + leftExposure.width,
+      y: tableOuter.y,
+      width: horizontalExposureWidth,
+      height: topExposureHeight,
+    };
+
+    const bottomExposureHeight = bottomExposureThickness;
+
+    const bottomExposure: Rect = {
+      x: leftExposure.x + leftExposure.width,
+      y: bottomRack.y - bottomExposureHeight,
+      width: horizontalExposureWidth,
+      height: bottomExposureHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    const exposureGap = this.exposurePanelGap(tableOuter);
+    // Top and bottom exposures fit between side rails with responsive gap on each side
+    const horizontalExposureWidth = Math.max(1, rightExposure.x - (leftExposure.x + leftExposure.width) - exposureGap * 2);
+    const topExposureHeight = exposureThickness;
+
+    /* OLDCODE
+    const topExposure: Rect = {
+      x: leftExposure.x + leftExposure.width + exposureGap,
+      y: tableOuter.y,
+      width: horizontalExposureWidth,
+      height: topExposureHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+    const topExposure: Rect = {
+      x: leftExposure.x + leftExposure.width + exposureGap,
+      y: tableOuter.y + tableEdgeSpace,
+      width: horizontalExposureWidth,
+      height: topExposureHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    const topExposure: Rect = {
+      x: leftExposure.x + leftExposure.width + exposureGap,
+      y: tableOuter.y + safeTop + tableEdgeSpace,
+      width: horizontalExposureWidth,
+      height: topExposureHeight,
+    };
+    /* NEWCODE */
+    /* NEWCODE */
+
+    const bottomExposureHeight = bottomExposureThickness;
+
+    const bottomExposure: Rect = {
+      x: leftExposure.x + leftExposure.width + exposureGap,
+      y: bottomRack.y - bottomExposureHeight,
+      width: horizontalExposureWidth,
+      height: bottomExposureHeight,
+    };
+    /* NEWCODE */
+    /* NEWCODE */
 
     /**
     * Discard area:
@@ -1451,7 +2084,7 @@ export class PhaserLayoutGame {
       height: rackHeight,
     };
     OLDCODE */
-    /* NEWCODE */
+    /* OLDCODE
     // Tight rack height tailored for portrait tiles (~38px tile height)
     const rackHeight = 48;
     const rackSidePadding = 2;
@@ -1467,6 +2100,29 @@ export class PhaserLayoutGame {
     // maintains the exact same gap (tablePaddingTop, ~8px) to the table bottom as top exposure
     const dummyTileLayout = this.computeTileLayout(unshiftedBottomRack, count, width, config);
     const tileBottomOffset = Math.max(0, Math.round(rackHeight / 2 - dummyTileLayout.height / 2));
+
+    const bottomRack: Rect = {
+      x: unshiftedBottomRack.x,
+      y: unshiftedBottomRack.y + tileBottomOffset,
+      width: unshiftedBottomRack.width,
+      height: rackHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    // Tight rack height tailored for portrait tiles (~38px tile height)
+    const rackHeight = 48;
+    const rackSidePadding = 2;
+
+    const unshiftedBottomRack: Rect = {
+      x: tableOuter.x + rackSidePadding,
+      y: height - safeBottom - rackHeight,
+      width: tableOuter.width - rackSidePadding * 2,
+      height: rackHeight,
+    };
+
+    // Offset rack so the visual bottom of the tiles starts right from the bottom end (height - safeBottom)
+    const dummyTileLayout = this.computeTileLayout(unshiftedBottomRack, count, width, config);
+    const tileBottomOffset = Math.max(0, Math.round(rackHeight - (rackHeight / 2 + dummyTileLayout.height / 2)));
 
     const bottomRack: Rect = {
       x: unshiftedBottomRack.x,
@@ -1496,7 +2152,7 @@ export class PhaserLayoutGame {
       (bottomTileLayout.height + 2) / (1 - normalPanelRatios),
     );
 
-    /** Side exposures use the same outer thickness as top and bottom. */
+    /* OLDCODE
     const sideExposureWidth = exposureThickness;
 
     const sideExposureHeight = tableOuter.height * 0.47;
@@ -1504,10 +2160,6 @@ export class PhaserLayoutGame {
     const sideExposureY =
       tableOuter.y + tableOuter.height * 0.235;
 
-    /**
-     * Keep side panels inside the pink table border,
-     * but give them enough width for exposed tiles.
-     */
     const sideInsetX = this.tableEdgeInset(tableOuter);
 
 
@@ -1525,12 +2177,6 @@ export class PhaserLayoutGame {
       height: sideExposureHeight,
     };
 
-
-    /**
-     * Top exposure:
-     * Keep it visible but compact.
-     */
-
     const topExposureWidth = this.exposureWidthForTwelveTiles(
       bottomTileLayout,
       tableOuter,
@@ -1547,25 +2193,10 @@ export class PhaserLayoutGame {
       height: topExposureHeight,
     };
 
-    /**
-     * Bottom username/exposure panel:
-     * Compact and close to the rack.
-     */
-
     const bottomExposureWidth = topExposureWidth;
 
     const bottomExposureHeight = bottomExposureThickness;
 
-    /* OLDCODE
-    const bottomExposure: Rect = {
-      x: safeCenterX - bottomExposureWidth / 2,
-      y: bottomRack.y - bottomExposureHeight - tablePaddingTop,
-      width: bottomExposureWidth,
-      height: bottomExposureHeight,
-    };
-    OLDCODE */
-    /* NEWCODE */
-    // Position bottom exposure snugly directly above the bottom rack with a compact 3px gap
     const rackToExposureGap = 3;
     const bottomExposure: Rect = {
       x: safeCenterX - bottomExposureWidth / 2,
@@ -1573,6 +2204,65 @@ export class PhaserLayoutGame {
       width: bottomExposureWidth,
       height: bottomExposureHeight,
     };
+    OLDCODE */
+    /* NEWCODE */
+    // In mobile portrait, top and bottom exposures take full tableOuter width (0 gap to table sides),
+    // and left & right exposures fit inside between them (minus top and bottom exposure heights).
+    const topExposureHeight = exposureThickness;
+    const topExposure: Rect = {
+      x: tableOuter.x,
+      y: tableOuter.y,
+      width: tableOuter.width,
+      height: topExposureHeight,
+    };
+
+    const bottomExposureHeight = bottomExposureThickness;
+    const bottomExposure: Rect = {
+      x: tableOuter.x,
+      y: bottomRack.y - bottomExposureHeight,
+      width: tableOuter.width,
+      height: bottomExposureHeight,
+    };
+
+    /* OLDCODE
+    const sideExposureWidth = exposureThickness;
+    const sideExposureY = topExposure.y + topExposure.height;
+    const sideExposureHeight = Math.max(1, bottomExposure.y - sideExposureY);
+
+    const leftExposure: Rect = {
+      x: tableOuter.x,
+      y: sideExposureY,
+      width: sideExposureWidth,
+      height: sideExposureHeight,
+    };
+
+    const rightExposure: Rect = {
+      x: tableOuter.x + tableOuter.width - sideExposureWidth,
+      y: sideExposureY,
+      width: sideExposureWidth,
+      height: sideExposureHeight,
+    };
+    OLDCODE */
+    /* NEWCODE */
+    const exposureGap = this.exposurePanelGap(tableOuter, true);
+    const sideExposureWidth = exposureThickness;
+    const sideExposureY = topExposure.y + topExposure.height + exposureGap;
+    const sideExposureHeight = Math.max(1, bottomExposure.y - exposureGap - sideExposureY);
+
+    const leftExposure: Rect = {
+      x: tableOuter.x,
+      y: sideExposureY,
+      width: sideExposureWidth,
+      height: sideExposureHeight,
+    };
+
+    const rightExposure: Rect = {
+      x: tableOuter.x + tableOuter.width - sideExposureWidth,
+      y: sideExposureY,
+      width: sideExposureWidth,
+      height: sideExposureHeight,
+    };
+    /* NEWCODE */
     /* NEWCODE */
 
     /**
@@ -2051,6 +2741,31 @@ export class PhaserLayoutGame {
   private discardPanelGap(table: Rect): number {
     return this.clamp(Math.min(table.width, table.height) * 0.012, 5, 12);
   }
+
+  /* NEWCODE */
+  /* OLDCODE
+  /** Keeps a clean, responsive space (gap) between adjacent exposure panels. * /
+  private exposurePanelGap(table: Rect, isMobilePortrait = false): number {
+    if (isMobilePortrait) {
+      // In mobile portrait: vertical gap between horizontal trays and side rails (6px - 12px)
+      return this.clamp(Math.round(table.height * 0.010), 6, 12);
+    }
+    // In landscape / tablet modes: horizontal gap between side rails and top/bottom trays (6px - 14px)
+    return this.clamp(Math.round(table.width * 0.008), 6, 14);
+  }
+  OLDCODE */
+  /* NEWCODE */
+  /** Keeps a clean, responsive space (gap) between adjacent exposure panels (doubled per user request). */
+  private exposurePanelGap(table: Rect, isMobilePortrait = false): number {
+    if (isMobilePortrait) {
+      // In mobile portrait: vertical gap doubled to 12px - 24px
+      return this.clamp(Math.round(table.height * 0.020), 12, 24);
+    }
+    // In landscape / tablet modes: horizontal gap doubled to 12px - 28px
+    return this.clamp(Math.round(table.width * 0.016), 12, 28);
+  }
+  /* NEWCODE */
+  /* NEWCODE */
 
   public bottomExposureLipRatio(mode: ExposurePanelMode): number {
     return this.exposureNameStripRatio(mode);

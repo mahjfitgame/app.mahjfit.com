@@ -496,7 +496,15 @@ OLDCODE -->
           @for (tile of group.tiles; track tile.id || $index) {
           <div class="atlas-tile-wrapper">
             @if (tile.imageUrl) {
+            <!-- OLDCODE
             <img [src]="tile.imageUrl" class="atlas-tile-img" [alt]="tile.label" draggable="false" />
+            OLDCODE -->
+            <!-- NEWCODE -->
+            <img [src]="tile.imageUrl" class="atlas-tile-img"
+              [style.width.px]="discardArea.tileWidth"
+              [style.height.px]="discardArea.tileHeight"
+              [alt]="tile.label" draggable="false" />
+            <!-- NEWCODE -->
             } @else {
             <div class="atlas-tile-fallback">{{ tile.label }}</div>
             }
@@ -649,6 +657,7 @@ OLDCODE -->
          (pointerdown)="$event.stopPropagation(); onHintTooltipClick()">
     OLDCODE -->
 <!-- NEWCODE -->
+<!-- OLDCODE
 <!-- Dynamic positioning: applies top or bottom classes and alignment to fit inside screen -->
 <div class="hint-callout-tooltip" [class.hint-callout-tooltip--bottom]="hint.placement === 'bottom'"
   [class.hint-callout-tooltip--top]="hint.placement === 'top'"
@@ -658,31 +667,67 @@ OLDCODE -->
   [style.left]="hint.align === 'right' ? 'auto' : (hint.x + 'px')"
   [style.right]="hint.align === 'right' ? (hint.right + 'px') : 'auto'" [style.top.px]="hint.y"
   (pointerdown)="$event.stopPropagation(); onHintTooltipClick()">
-  <!-- NEWCODE -->
   <div class="hint-callout-content">
     <span class="hint-callout-title">{{ hint.label }}</span>
-    <!-- OLDCODE
-        <span class="hint-callout-badge" [class.hint-callout-badge--ready]="hint.isReady">
-          {{ hint.distanceText }}
-        </span>
-        OLDCODE -->
-    <!-- NEWCODE -->
     <span class="hint-callout-badge" [class.hint-callout-badge--ready]="hint.isReady"
       [class.hint-callout-badge--warning]="hint.isWarning">
       {{ hint.distanceText }}
     </span>
-    <!-- NEWCODE -->
   </div>
-  <!-- OLDCODE
-      <div class="hint-callout-arrow"></div>
-      OLDCODE -->
-  <!-- NEWCODE -->
   <!-- Arrow pointing directly to the bulb icon -->
   <div class="hint-callout-arrow" [style.left]="hint.arrowLeft != null ? (hint.arrowLeft + 'px') : ''"
     [style.right]="hint.arrowRight != null ? (hint.arrowRight + 'px') : ''">
   </div>
-  <!-- NEWCODE -->
 </div>
+OLDCODE -->
+<!-- NEWCODE -->
+<!-- OLDCODE
+<div class="hint-callout-tooltip tw:absolute tw:flex tw:items-center tw:gap-2 tw:bg-primary tw:text-white tw:px-3 tw:py-1.5 tw:rounded-lg tw:shadow-lg tw:border tw:border-white/20 tw:text-xs tw:font-medium tw:whitespace-nowrap tw:select-none tw:z-300 tw:cursor-pointer tw:pointer-events-auto tw:max-w-[calc(100vw-32px)]"
+OLDCODE -->
+<!-- NEWCODE -->
+<!-- Reusable Tailwind styling with Mahjfit Fuchsia (#B92A90) and NMJL suit colors -->
+<div class="hint-callout-tooltip tw:absolute tw:flex tw:items-center tw:gap-2 tw:bg-[#B92A90] tw:text-white tw:px-3 tw:py-1.5 tw:rounded-lg tw:shadow-lg tw:border tw:border-white/20 tw:text-xs tw:font-medium tw:whitespace-nowrap tw:select-none tw:z-300 tw:cursor-pointer tw:pointer-events-auto tw:max-w-[calc(100vw-32px)]"
+  [class.hint-callout-tooltip--bottom]="hint.placement === 'bottom'"
+  [class.hint-callout-tooltip--top]="hint.placement === 'top'"
+  [class.hint-callout-tooltip--align-right]="hint.align === 'right'"
+  [class.hint-callout-tooltip--align-left]="hint.align === 'left'"
+  [class.hint-callout-tooltip--align-center]="hint.align === 'center'"
+  [style.left]="hint.align === 'right' ? 'auto' : (hint.x + 'px')"
+  [style.right]="hint.align === 'right' ? (hint.right + 'px') : 'auto'" [style.top.px]="hint.y"
+  (pointerdown)="$event.stopPropagation(); onHintTooltipClick()">
+  
+  <!-- Hand title with color-coded suit spans -->
+  <span class="tw:max-w-[calc(100vw-160px)] tw:overflow-hidden tw:text-ellipsis tw:tracking-wide">
+    @if (hint.segments && hint.segments.length > 0) {
+      @for (seg of hint.segments; track $index) {
+        <span [class]="seg.cssClass">{{ seg.text }} </span>
+      }
+    } @else {
+      <span class="tw:text-white tw:font-bold">{{ hint.label }}</span>
+    }
+  </span>
+
+  <!-- Distance / Ready status badge -->
+  <span class="tw:shrink-0 tw:bg-black/30 tw:border tw:border-white/20 tw:text-white tw:px-1.5 tw:py-0.5 tw:rounded tw:text-[11px] tw:font-bold"
+    [class.tw:bg-green-600!]="hint.isReady"
+    [class.tw:bg-red-600!]="hint.isWarning">
+    {{ hint.distanceText }}
+  </span>
+
+  <!-- Click-to-dismiss close button -->
+  <button type="button"
+    class="tw:bg-transparent tw:border-0 tw:text-white/70 hover:tw:text-white hover:tw:bg-white/20 tw:rounded tw:px-1 tw:py-0.5 tw:text-sm tw:leading-none tw:cursor-pointer tw:transition-colors"
+    (pointerdown)="$event.stopPropagation(); onCloseHintTooltip($event)"
+    title="Dismiss hint">
+    &times;
+  </button>
+
+  <!-- Triangular arrow pointing directly to the bulb button -->
+  <div class="hint-callout-arrow" [style.left]="hint.arrowLeft != null ? (hint.arrowLeft + 'px') : ''"
+    [style.right]="hint.arrowRight != null ? (hint.arrowRight + 'px') : ''">
+  </div>
+</div>
+<!-- NEWCODE -->
 }
 }
 <!-- NEWCODE -->

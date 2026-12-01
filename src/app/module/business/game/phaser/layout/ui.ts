@@ -703,11 +703,26 @@ export class PhaserLayoutUi {
     this.renderOpenMenusNow();
   }
   OLDCODE */
+  /* OLDCODE
+  closeMobileDrawers(): void {
+    this.hamburgerMenuOpen = false;
+    this.mobileActionMenuOpen = false;
+    this.mobileActionSubmenu = undefined;
+    // Cleanly reset any lingering touch/pointer states so Phaser never thinks a drag is active
+    try {
+      this.scene?.input?.activePointer?.reset();
+    } catch {
+      // Safe fallback
+    }
+    this.renderOpenMenusNow();
+  }
+  OLDCODE */
   /* NEWCODE */
   closeMobileDrawers(): void {
     this.hamburgerMenuOpen = false;
     this.mobileActionMenuOpen = false;
     this.mobileActionSubmenu = undefined;
+    this.activeHudDropdown = undefined;
     // Cleanly reset any lingering touch/pointer states so Phaser never thinks a drag is active
     try {
       this.scene?.input?.activePointer?.reset();
@@ -1514,7 +1529,12 @@ export class PhaserLayoutUi {
 
     if (this.mobileHeaderBackground) {
       this.mobileHeaderBackground.clear();
+      /* OLDCODE
       this.mobileHeaderBackground.setVisible(layout.metrics.isMobile);
+      OLDCODE */
+      /* NEWCODE */
+      this.mobileHeaderBackground.setVisible(true);
+      /* NEWCODE */
       // Phaser Graphics requires the numeric companion of COLOR_BLUE.
       this.mobileHeaderBackground.fillStyle(COLOR_BLUE_NUM, 1);
       this.mobileHeaderBackground.fillRect(hud.x, hud.y, hud.width, hud.height);
@@ -2749,18 +2769,44 @@ export class PhaserLayoutUi {
   }
 
   private claimTileDataUrl?: string;
+  /* NEWCODE */
+  // Stores the image data URL of the most recently discarded tile (callable or not)
+  private latestDiscardTileDataUrl?: string;
+
+  public setLatestDiscardTile(dataUrl?: string): void {
+    this.latestDiscardTileDataUrl = dataUrl;
+    this.publishClaimPanel();
+  }
+  /* NEWCODE */
 
   /* OLDCODE
-    updateClaimWindow(show: boolean, dataUrl?: string): void {
-      this.isClaimWindowVisible = show;
-      this.claimTileDataUrl = dataUrl;
-      this.publishClaimPanel();
+  updateClaimWindow(show: boolean, dataUrl?: string): void {
+    this.isClaimWindowVisible = show;
+    this.claimTileDataUrl = dataUrl;
+    this.publishClaimPanel();
+    this.publishInstructionPanel();
+  }
+  OLDCODE */
+  /* OLDCODE
+  updateClaimWindow(show: boolean, dataUrl?: string): void {
+    this.isClaimWindowVisible = show;
+    this.claimTileDataUrl = dataUrl;
+    if (dataUrl) {
+      this.latestDiscardTileDataUrl = dataUrl;
     }
+    this.publishClaimPanel();
+    this.publishInstructionPanel();
+  }
   OLDCODE */
   /* NEWCODE */
   updateClaimWindow(show: boolean, dataUrl?: string): void {
     this.isClaimWindowVisible = show;
     this.claimTileDataUrl = dataUrl;
+    if (dataUrl) {
+      this.latestDiscardTileDataUrl = dataUrl;
+    } else if (!show) {
+      this.latestDiscardTileDataUrl = undefined;
+    }
     this.publishClaimPanel();
     this.publishInstructionPanel();
   }
@@ -2771,7 +2817,13 @@ export class PhaserLayoutUi {
     if (!layout) return;
 
     if (this.instructionPhase === GamePhaseEnum.PLAYING || this.instructionPhase === GamePhaseEnum.CLAIM) {
+      /* OLDCODE
       const cfg = this.getActionButtonsConfig(layout, !!this.claimTileDataUrl);
+      OLDCODE */
+      /* NEWCODE */
+      const activeTileDataUrl = this.latestDiscardTileDataUrl || this.claimTileDataUrl;
+      const cfg = this.getActionButtonsConfig(layout, !!activeTileDataUrl);
+      /* NEWCODE */
       const buttonRadius = cfg.radius;
       const buttonFontSize = cfg.fontSize;
 
@@ -2856,7 +2908,12 @@ export class PhaserLayoutUi {
         tileY,
         tileWidth: cfg.tileWidth,
         tileHeight: cfg.tileHeight,
+        /* OLDCODE
         tileDataUrl: this.isClaimWindowVisible ? this.claimTileDataUrl : undefined,
+        OLDCODE */
+        /* NEWCODE */
+        tileDataUrl: activeTileDataUrl,
+        /* NEWCODE */
         pickButton: pickButtonConfig,
         callButton: callButtonConfig,
         skipButton: skipButtonConfig,

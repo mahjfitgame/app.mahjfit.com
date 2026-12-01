@@ -29,8 +29,11 @@ OLDCODE */
 /* OLDCODE
 import { BotLevelModeEnum, GameDeadHandReasonEnum, GamePhaseFirstRoundDirectionEnum, GameTileEntity, GameTileEntityGSDto, TileCategoryEnum, GamePlayActionEnum, TileCategoryEnumAddon, GamePhaseEnum, GameRackIDEnumAddon, GamePlayActionEnumAddon, GameTurnStageEnum, GameTileOrderEnumAddon, GameCharlestoneStageEnum } from "@bfw/api-sdk/graphql/endpoints/business";
 OLDCODE */
-/* NEWCODE */
+/* OLDCODE
 import { BotLevelModeEnum, GameDeadHandReasonEnum, GamePhaseFirstRoundDirectionEnum, GameTileEntity, GameTileEntityGSDto, TileCategoryEnum, GamePlayActionEnum, TileCategoryEnumAddon, TileTypeEnumAddon, GamePhaseEnum, GameRackIDEnumAddon, GamePlayActionEnumAddon, GameTurnStageEnum, GameTileOrderEnumAddon, GameCharlestoneStageEnum } from "@bfw/api-sdk/graphql/endpoints/business";
+OLDCODE */
+/* NEWCODE */
+import { BotLevelModeEnum, GameDeadHandReasonEnum, GameHandSuggestionSegmentOutputDto, GamePhaseFirstRoundDirectionEnum, GameTileEntity, GameTileEntityGSDto, TileCategoryEnum, GamePlayActionEnum, TileCategoryEnumAddon, TileTypeEnumAddon, GamePhaseEnum, GameRackIDEnumAddon, GamePlayActionEnumAddon, GameTurnStageEnum, GameTileOrderEnumAddon, GameCharlestoneStageEnum } from "@bfw/api-sdk/graphql/endpoints/business";
 /* NEWCODE */
 import {
   ClaimPanelOverlayState,
@@ -223,7 +226,12 @@ export class PhaserComponent implements AfterViewInit {
   /* NEWCODE */
   readonly winningOverlayData = signal<WinningOverlayData | null>(null);
   // Discard area bounds for anchoring the result popup
+  /* OLDCODE
   readonly discardAreaRect = signal<{ x: number; y: number; width: number; height: number } | null>(null);
+  OLDCODE */
+  /* NEWCODE */
+  readonly discardAreaRect = signal<{ x: number; y: number; width: number; height: number; tileWidth?: number; tileHeight?: number } | null>(null);
+  /* NEWCODE */
   // Toggle visibility of the result popup via the Eye icon
   readonly isResultPopupHidden = signal<boolean>(false);
   /* NEWCODE */
@@ -382,6 +390,7 @@ export class PhaserComponent implements AfterViewInit {
   });
   OLDCODE */
   /* NEWCODE */
+  /* OLDCODE
   // Controls auto-dismissal of the hand suggestion tooltip after some time (4.5s)
   readonly isHintTooltipVisible = signal<boolean>(false);
   private hintTooltipDismissTimer?: any;
@@ -405,6 +414,223 @@ export class PhaserComponent implements AfterViewInit {
     }
     this.isHintTooltipVisible.set(false);
   }
+  OLDCODE */
+  /* NEWCODE */
+  // Controls visibility of the hint tooltip (stays open until clicked off)
+  readonly isHintTooltipVisible = signal<boolean>(false);
+
+  private showHintTooltip(): void {
+    this.isHintTooltipVisible.set(true);
+  }
+
+  private hideHintTooltip(): void {
+    this.isHintTooltipVisible.set(false);
+  }
+
+  private clearHintTooltipDismissTimer(): void {
+    this.hideHintTooltip();
+  }
+
+  /* NEWCODE */
+  /**
+   * Maps backend `label_segments` into readable Tailwind classes on Mahjfit Fuchsia (#B92A90):
+   * - Suit 1: White
+   * - Suit 2: Mint Green (#86EFAC)
+   * - Suit 3: Sky Blue (#7DD3FC)
+   * - Neutral / Flowers / Separators / Notes
+   */
+  private mapBackendHintSegments(
+    backendSegments: readonly GameHandSuggestionSegmentOutputDto[],
+  ): { text: string; cssClass: string }[] {
+    const result: { text: string; cssClass: string }[] = [];
+
+    for (const seg of backendSegments) {
+      if (!seg || !seg.text) continue;
+
+      const kind = (seg.kind || "GROUP").toUpperCase();
+
+      if (kind === "NOTE") {
+        result.push({ text: seg.text, cssClass: "tw:text-white/85 tw:text-[11px] tw:font-normal" });
+        continue;
+      }
+
+      if (kind === "SEPARATOR") {
+        result.push({ text: seg.text, cssClass: "tw:text-white/75 tw:font-semibold" });
+        continue;
+      }
+
+      if (kind === "FLOWER") {
+        result.push({ text: seg.text, cssClass: "tw:text-white tw:font-bold" });
+        continue;
+      }
+
+      if (seg.suit_index === 2) {
+        result.push({ text: seg.text, cssClass: "tw:text-[#86EFAC] tw:font-bold" });
+      } else if (seg.suit_index === 3) {
+        result.push({ text: seg.text, cssClass: "tw:text-[#7DD3FC] tw:font-bold" });
+      } else {
+        // suit_index === 1, 0, or null -> White
+        result.push({ text: seg.text, cssClass: "tw:text-white tw:font-bold" });
+      }
+    }
+
+    return result;
+  }
+
+  /**
+   * Fallback helper when backend `label_segments` is null or empty.
+   * Handles optional `OR` branches so both sides color properly.
+   */
+  private parseHintLabelSegmentsFallback(label: string): { text: string; cssClass: string }[] {
+    if (!label) return [];
+
+    const parenMatch = label.match(/^(.*?)\s*(\([^)]+\))\s*$/);
+    const mainText = parenMatch ? parenMatch[1].trim() : label.trim();
+    const parenText = parenMatch ? parenMatch[2].trim() : "";
+
+    // Split on OR separators so each branch gets colored independently
+    const parts = mainText.split(/\s+(-?OR-?|-?or-?)\s+/i);
+    const result: { text: string; cssClass: string }[] = [];
+
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i].trim();
+      if (!part) continue;
+
+      if (i % 2 === 1) {
+        result.push({ text: part, cssClass: "tw:text-white/75 tw:font-semibold" });
+      } else {
+        const branchLabel = parenText ? `${part} ${parenText}` : part;
+        const branchSegments = this.parseHintLabelSegments(branchLabel);
+        for (const seg of branchSegments) {
+          if (parenText && seg.text === parenText) continue;
+          result.push({
+            text: seg.text,
+            cssClass: seg.cssClass
+              .replace("tw:text-green-300", "tw:text-[#86EFAC]")
+              .replace("tw:text-sky-300", "tw:text-[#7DD3FC]"),
+          });
+        }
+      }
+    }
+
+    if (parenText) {
+      result.push({ text: parenText, cssClass: "tw:text-white/85 tw:text-[11px] tw:font-normal" });
+    }
+
+    return result;
+  }
+  /* NEWCODE */
+
+  /**
+   * Tokenizes NMJL hand label into colored suit segments using reusable Tailwind text utility classes:
+   * - Suit 1: tw:text-white (White)
+   * - Suit 2: tw:text-green-300 (Green)
+   * - Suit 3: tw:text-sky-300 (Blue)
+   * - Notes / Parentheses: tw:text-white/80 (Muted)
+   */
+  private parseHintLabelSegments(label: string): { text: string; cssClass: string }[] {
+    if (!label) return [];
+
+    // Separate main hand tile groups from parenthetical notes like (Any 2 suits) or (Concealed)
+    const parenMatch = label.match(/^(.*?)\s*(\([^)]+\))\s*$/);
+    const mainText = parenMatch ? parenMatch[1].trim() : label.trim();
+    const parenText = parenMatch ? parenMatch[2].trim() : "";
+
+    // Determine suit count from parenthetical description
+    let suitCount = 1;
+    const lowerParen = parenText.toLowerCase();
+    if (lowerParen.includes("3 suits") || lowerParen.includes("three suits")) {
+      suitCount = 3;
+    } else if (lowerParen.includes("2 suits") || lowerParen.includes("two suits")) {
+      suitCount = 2;
+    } else if (lowerParen.includes("1 suit") || lowerParen.includes("one suit")) {
+      suitCount = 1;
+    }
+
+    const tokens = mainText.split(/\s+/).filter(Boolean);
+    const segments: { text: string; cssClass: string }[] = [];
+
+    // Separate flower tokens (F, FF, FFF, FFFF) from number/dragon groups
+    const flowerTokens: string[] = [];
+    const nonFlowerTokens: string[] = [];
+    for (const t of tokens) {
+      if (/^F+$/i.test(t)) {
+        flowerTokens.push(t);
+      } else {
+        nonFlowerTokens.push(t);
+      }
+    }
+
+    // Flowers are rendered in Suit 1 (White)
+    if (flowerTokens.length > 0) {
+      segments.push({ text: flowerTokens.join(" "), cssClass: "tw:text-white tw:font-bold" });
+    }
+
+    if (nonFlowerTokens.length > 0) {
+      if (suitCount === 1) {
+        segments.push({ text: nonFlowerTokens.join(" "), cssClass: "tw:text-white tw:font-bold" });
+      /* OLDCODE
+      } else if (suitCount === 2) {
+        // Divide non-flower tokens into 2 suits: Suit 1 (White), Suit 2 (Green)
+        const mid = Math.ceil(nonFlowerTokens.length / 2);
+        const suit1 = nonFlowerTokens.slice(0, mid).join(" ");
+        const suit2 = nonFlowerTokens.slice(mid).join(" ");
+        if (suit1) segments.push({ text: suit1, cssClass: "tw:text-white tw:font-bold" });
+        if (suit2) segments.push({ text: suit2, cssClass: "tw:text-green-300 tw:font-bold" });
+      } else {
+      OLDCODE */
+      /* NEWCODE */
+      } else if (suitCount === 2) {
+        // Special Case: "Ds match middle num / no" in runs with dragons (e.g. FFF 11 22 333 DDDD)
+        // Middle number (22) and Dragons (DDDD) share Suit 2 (Green); outer numbers (11, 333) share Suit 1 (White).
+        if (lowerParen.includes("middle") && nonFlowerTokens.length === 4) {
+          segments.push({ text: nonFlowerTokens[0], cssClass: "tw:text-white tw:font-bold" });
+          segments.push({ text: nonFlowerTokens[1], cssClass: "tw:text-green-300 tw:font-bold" });
+          segments.push({ text: nonFlowerTokens[2], cssClass: "tw:text-white tw:font-bold" });
+          segments.push({ text: nonFlowerTokens[3], cssClass: "tw:text-green-300 tw:font-bold" });
+        } else if ((lowerParen.includes("1st") || lowerParen.includes("first")) && nonFlowerTokens.length === 4) {
+          // First number and Dragons share Suit 2 (Green); remaining numbers share Suit 1 (White)
+          segments.push({ text: nonFlowerTokens[0], cssClass: "tw:text-green-300 tw:font-bold" });
+          segments.push({ text: nonFlowerTokens[1], cssClass: "tw:text-white tw:font-bold" });
+          segments.push({ text: nonFlowerTokens[2], cssClass: "tw:text-white tw:font-bold" });
+          segments.push({ text: nonFlowerTokens[3], cssClass: "tw:text-green-300 tw:font-bold" });
+        } else {
+          // Standard 2-suit split: first half = Suit 1 (White), second half = Suit 2 (Green)
+          const mid = Math.ceil(nonFlowerTokens.length / 2);
+          const suit1 = nonFlowerTokens.slice(0, mid).join(" ");
+          const suit2 = nonFlowerTokens.slice(mid).join(" ");
+          if (suit1) segments.push({ text: suit1, cssClass: "tw:text-white tw:font-bold" });
+          if (suit2) segments.push({ text: suit2, cssClass: "tw:text-green-300 tw:font-bold" });
+        }
+      } else {
+      /* NEWCODE */
+        // Divide non-flower tokens into 3 suits: Suit 1 (White), Suit 2 (Green), Suit 3 (Blue)
+        const n = nonFlowerTokens.length;
+        if (n <= 3) {
+          if (n >= 1) segments.push({ text: nonFlowerTokens[0], cssClass: "tw:text-white tw:font-bold" });
+          if (n >= 2) segments.push({ text: nonFlowerTokens[1], cssClass: "tw:text-green-300 tw:font-bold" });
+          if (n >= 3) segments.push({ text: nonFlowerTokens[2], cssClass: "tw:text-sky-300 tw:font-bold" });
+        } else {
+          // 4+ groups (e.g. 11 22 333 4444 or 2026 222 6666): split into 3 parts
+          const p1 = Math.floor(n / 3);
+          const p2 = Math.floor((2 * n) / 3);
+          const part1 = nonFlowerTokens.slice(0, p1).join(" ") || nonFlowerTokens[0];
+          const part2 = nonFlowerTokens.slice(p1, p2).join(" ");
+          const part3 = nonFlowerTokens.slice(p2).join(" ");
+          if (part1) segments.push({ text: part1, cssClass: "tw:text-white tw:font-bold" });
+          if (part2) segments.push({ text: part2, cssClass: "tw:text-green-300 tw:font-bold" });
+          if (part3) segments.push({ text: part3, cssClass: "tw:text-sky-300 tw:font-bold" });
+        }
+      }
+    }
+
+    if (parenText) {
+      segments.push({ text: parenText, cssClass: "tw:text-white/80 tw:text-[11px] tw:font-normal" });
+    }
+
+    return segments;
+  }
+  /* NEWCODE */
   /* NEWCODE */
   /* OLDCODE
   // Controls the popup box near the bulb icon, fitting safely inside screen
@@ -425,6 +651,7 @@ export class PhaserComponent implements AfterViewInit {
         align: "center" as const,
         placement: "bottom" as const,
         label: "",
+        segments: [] as { text: string; cssClass: string }[],
         distanceText: "",
         isReady: false,
         isWarning: false,
@@ -496,6 +723,7 @@ export class PhaserComponent implements AfterViewInit {
       };
     };
 
+    /* OLDCODE
     // If hints are not enabled for this game session, show helpful guidance
     if (this.gameState.hint_unavailable()) {
       const pos = getDynamicPosition();
@@ -509,11 +737,13 @@ export class PhaserComponent implements AfterViewInit {
         align: pos.align,
         placement: pos.placement,
         label: "Hints Not Enabled",
+        segments: [{ text: "Hints Not Enabled", cssClass: "tw:text-white tw:font-bold" }],
         distanceText: "Start a new Bot game to enable hints",
         isReady: false,
         isWarning: true,
       };
     }
+    OLDCODE */
 
     const mode = this.gameState.hint_cycle_mode();
     const suggestion = this.gameState.active_hint_suggestion();
@@ -530,6 +760,7 @@ export class PhaserComponent implements AfterViewInit {
         align: "center" as const,
         placement: "bottom" as const,
         label: "",
+        segments: [] as { text: string; cssClass: string }[],
         distanceText: "",
         isReady: false,
         isWarning: false,
@@ -539,7 +770,7 @@ export class PhaserComponent implements AfterViewInit {
     const pos = getDynamicPosition();
     const dist = suggestion.raw_distance ?? 0;
     const distanceText = dist === 0 ? "MAHJONG READY" : dist === 1 ? "1 tile away" : `${dist} tiles away`;
-
+    /* OLDCODE
     return {
       visible: true,
       x: pos.x,
@@ -554,6 +785,37 @@ export class PhaserComponent implements AfterViewInit {
       isReady: dist === 0,
       isWarning: false,
     };
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+    const rawLabel = suggestion.label || `Hand #${mode}`;
+    const segments = this.parseHintLabelSegments(rawLabel);
+    OLDCODE */
+    /* NEWCODE */
+    const rawLabel = suggestion.label || `Hand #${mode}`;
+    const hasBackendSegments =
+      Array.isArray(suggestion.label_segments) && suggestion.label_segments.length > 0;
+    const segments = hasBackendSegments
+      ? this.mapBackendHintSegments(suggestion.label_segments!)
+      : this.parseHintLabelSegmentsFallback(rawLabel);
+    /* NEWCODE */
+
+    return {
+      visible: true,
+      x: pos.x,
+      y: pos.y,
+      right: pos.right,
+      arrowLeft: pos.arrowLeft,
+      arrowRight: pos.arrowRight,
+      align: pos.align,
+      placement: pos.placement,
+      label: rawLabel,
+      segments,
+      distanceText,
+      isReady: dist === 0,
+      isWarning: false,
+    };
+    /* NEWCODE */
   });
   /* NEWCODE */
 
@@ -569,6 +831,7 @@ export class PhaserComponent implements AfterViewInit {
   }
   OLDCODE */
   /* NEWCODE */
+  /* OLDCODE
   // Clicking the popup box cycles to the next hand, dismisses warning, or closes it
   onHintTooltipClick(): void {
     if (this.gameState.hint_unavailable()) {
@@ -584,6 +847,42 @@ export class PhaserComponent implements AfterViewInit {
     }
     this.tableScene?.updateRackTileHighlights();
   }
+  OLDCODE */
+  /* NEWCODE */
+  /* OLDCODE
+  // Clicking the popup box cycles to the next hand or closes it
+  onHintTooltipClick(): void {
+    if (this.gameState.hint_unavailable()) {
+      this.gameState.clearHintMode();
+      this.hideHintTooltip();
+      return;
+    }
+    this.gameState.cycleHintMode();
+    if (this.gameState.hint_cycle_mode() === 0) {
+      this.hideHintTooltip();
+    }
+    this.tableScene?.updateRackTileHighlights();
+  }
+  OLDCODE */
+  /* NEWCODE */
+  // Clicking the popup box cycles to the next hand or closes it
+  onHintTooltipClick(): void {
+    this.gameState.cycleHintMode();
+    if (!this.gameState.isHintOpen()) {
+      this.hideHintTooltip();
+    }
+    this.tableScene?.updateRackTileHighlights();
+  }
+  /* NEWCODE */
+
+  // Clicking the close (×) icon immediately dismisses the hint
+  onCloseHintTooltip(event?: Event): void {
+    event?.stopPropagation?.();
+    this.gameState.clearHintMode();
+    this.hideHintTooltip();
+    this.tableScene?.updateRackTileHighlights();
+  }
+  /* NEWCODE */
   /* NEWCODE */
   /* NEWCODE */
   /* NEWCODE */
@@ -1537,6 +1836,7 @@ export class PhaserComponent implements AfterViewInit {
     /* NEWCODE */
     // Keep rack tile highlights in sync when hint mode or suggestions change,
     // and manage the hint tooltip auto-dismiss timer.
+    /* OLDCODE
     effect(() => {
       const mode = this.gameState.hint_cycle_mode();
       const unavailable = this.gameState.hint_unavailable();
@@ -1549,6 +1849,36 @@ export class PhaserComponent implements AfterViewInit {
       if (!this.phaser || !this.sceneReady() || !this.tableScene) return;
       this.tableScene.updateRackTileHighlights();
     });
+    OLDCODE */
+    /* NEWCODE */
+    /* OLDCODE
+    effect(() => {
+      const mode = this.gameState.hint_cycle_mode();
+      const unavailable = this.gameState.hint_unavailable();
+      const ids = this.gameState.active_highlight_tile_ids();
+      if (mode > 0 || unavailable) {
+        this.showHintTooltip();
+      } else {
+        this.hideHintTooltip();
+      }
+      if (!this.phaser || !this.sceneReady() || !this.tableScene) return;
+      this.tableScene.updateRackTileHighlights();
+    });
+    OLDCODE */
+    /* NEWCODE */
+    effect(() => {
+      const isOpen = this.gameState.isHintOpen();
+      const _ids = this.gameState.active_highlight_tile_ids();
+      if (isOpen) {
+        this.showHintTooltip();
+      } else {
+        this.hideHintTooltip();
+      }
+      if (!this.phaser || !this.sceneReady() || !this.tableScene) return;
+      this.tableScene.updateRackTileHighlights();
+    });
+    /* NEWCODE */
+    /* NEWCODE */
     /* NEWCODE */
 
   }
@@ -1685,7 +2015,13 @@ export class PhaserComponent implements AfterViewInit {
         // 2. Scale up base width and height by the DPR to match hardware pixels
         width: Math.max(1, host.clientWidth) * dpr,
         height: Math.max(1, host.clientHeight) * dpr,
+        /* OLDCODE
         backgroundColor: COLOR_BLUE,
+        OLDCODE */
+        /* NEWCODE */
+        transparent: true,
+        backgroundColor: "#2f4d99",
+        /* NEWCODE */
 
         /* OLDCODE
         scale: {
@@ -1854,7 +2190,12 @@ export class PhaserComponent implements AfterViewInit {
       /* NEWCODE */
       this.clearMahjongCheckTimer();
       this.clearMahjongShakeTimer();
+      /* OLDCODE
       this.clearHintTooltipDismissTimer();
+      OLDCODE */
+      /* NEWCODE */
+      this.hideHintTooltip();
+      /* NEWCODE */
       /* NEWCODE */
 
       this.phaser?.destroy(true);
@@ -1881,6 +2222,7 @@ export class PhaserComponent implements AfterViewInit {
       left: this.readCssPx(probeStyles.paddingLeft),
     };
 
+    /* OLDCODE
     // Some iOS WebViews report a zero `safe-area-inset-top` in landscape
     // despite the visible status area overlaying the game. Keep a compact
     // native-iOS-only reserve (about two black table-border widths) in that
@@ -1900,6 +2242,11 @@ export class PhaserComponent implements AfterViewInit {
       top: minimumTopReserve,
       bottom: Math.max(insets.bottom, minimumTopReserve),
     };
+    OLDCODE */
+    /* NEWCODE */
+    // Use device-reported safe area insets directly without artificial 8px top/bottom reserves
+    return insets;
+    /* NEWCODE */
   }
 
   /** Covers native Capacitor, Safari, and installed iPad/iPhone PWAs. */
@@ -1972,6 +2319,7 @@ export class PhaserComponent implements AfterViewInit {
     this.debugViewportRefreshTimer = undefined;
   }
 
+  /* OLDCODE
   private setMobileHeaderCollapsed(collapsed: boolean): void {
     this.hostRef.nativeElement.classList.toggle(
       "mobile-header-collapsed",
@@ -1979,6 +2327,19 @@ export class PhaserComponent implements AfterViewInit {
     );
     this.headerLogoRef.nativeElement.hidden = collapsed;
   }
+  OLDCODE */
+  /* NEWCODE */
+  private setMobileHeaderCollapsed(collapsed: boolean): void {
+    this.hostRef.nativeElement.classList.toggle(
+      "mobile-header-collapsed",
+      collapsed,
+    );
+    this.headerLogoRef.nativeElement.hidden = collapsed;
+    if (collapsed) {
+      this.hideHintTooltip();
+    }
+  }
+  /* NEWCODE */
 
   /**
    * Uses browser-native text for the small wall count while Phaser continues
@@ -3319,6 +3680,7 @@ export class PhaserComponent implements AfterViewInit {
     };
     OLDCODE */
     /* NEWCODE */
+    /* OLDCODE
     let imageUrl: string | undefined;
     // The Phaser scene is registered under the key "table-scene"
     const scene = (this.phaser?.scene?.getScene("table-scene") || this.phaser?.scene?.scenes?.[0]) as any;
@@ -3326,6 +3688,19 @@ export class PhaserComponent implements AfterViewInit {
       const tileIdentifier = tileId ?? rawTile?.tile_id ?? rawTile?.id ?? rawTile;
       imageUrl = scene.getTileDataUrl(tileIdentifier);
     }
+    OLDCODE */
+    /* NEWCODE */
+    let imageUrl: string | undefined;
+    // The Phaser scene is registered under the key "table-scene"
+    const scene = (this.phaser?.scene?.getScene("table-scene") || this.phaser?.scene?.scenes?.[0]) as any;
+    if (scene && typeof scene.getTileDataUrl === 'function') {
+      // Directly pass the strongly-typed TileEntityGSDto object to getTileDataUrl
+      const tileObj = rawTile ?? (tileId != null ? this.gameState.game_all_tiles()?.[tileId] : undefined);
+      if (tileObj) {
+        imageUrl = scene.getTileDataUrl(tileObj);
+      }
+    }
+    /* NEWCODE */
 
     return {
       id: tileId,
