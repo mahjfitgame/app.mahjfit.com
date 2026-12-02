@@ -127,55 +127,85 @@ BY DEVELOPER]
 20]
 Joker swap by bot logic test. 
 
-21]
+
+DONE - 21]
 Initial rack didn’t load sometime, I fixed that.
 
-22]
-Some time revernt pass tile didn’t able to add again to the pass waiting area during charleson round. fixed that as well.
+DONE - 22]
+Some time revert pass tile didn’t able to add again to the pass waiting area during charleson round. fixed that as well.
 
-23]
+DONE - 23]
 Highlight issue on some computer device beacuase of WebGl/Canvas not enable for the Chrome browser.
 User may not have idea what is WebGl so we need to handle this from the code base.
 Required, Code Enhancement (Support Both WebGL and Canvas Mode).
 Estimated time: 2-3 hours
 
-24]
+DONE - 24]
 Mobile header action button fridged the app after few time clicked on the submenu.
 
-25]
+DONE - 25]
 ALSO- for the second across, can you please change the copy to “Second Across”, and then for the last right, revise the copy to “Final Right”
 
-26]
+DONE - 26]
 Warning in console
 Phaser.GameObjects.Components.Mask.setMask: This method is not supported in WebGL. Create a Mask filter instead.
 
-27]
+DONE - 27]
 Discarded Tile	
 Any time a tile is discarded, whether you can call it or not, include an enlarged visial of it for the user
 Need to add the discarded tile at the center of the buttons only for the visual 
 
-28]
-Phaser.GameObjects.Components.Mask.setMask: This method is not supported in WebGL. Create a Mask filter instead.
-481, 487 scene.ts
-
-29]
+DONE - 28]
 scene.ts:2491 [TILE FRAME MISSING] mahjong-tiles-2x @2x.png 
 Object
 reconcileRackTiles	@	scene.ts:2491
 
-30]
+DONE - 29]
 I want to update the UI for the exposure panel
 Need the full height exposure panel of side (Left and right) in all device, and no gap between the table and exposure.
 For the top and bottom exposure, 
 Full width size minus the left and right exposure width so the top and bottom exposure set between the left and right exposure. 
 
 
+DONE - 30]
+Make some space between the exposure and around the table and exposure.
+
+DONE - 31]
+Adjust the hint tool tip and set the color as per the suit and matching rule set for it.
+
+32]
+As we changed the game board design now need to adjust the header part as well, adjust header same as the mobile design for all devices.
 Make the header common across all device, want same header like mobile, default invisible and when click on arrow down it visible the header and when click arrow up 
 
-31]
-Need one more implementation on claim, if claim window appear and user skip the request then and if the next turn is current seat pick then there also need option to claim the tile or pick the tile. 
 
+33]
+Remove the charleston instruction popup and just make the small capcule type instruction which show the direction only and set text to instruction panel and show the PASS button at same place where other buttons are.
 
+34]
+Mobile adjust the buttons Mahjong, Dead Hand, Wall Game.
 
-NOTES]
-1. We need to show why (reason) its dead hand in dead hand popup.
+35]
+Error handling for [WS] Connection error: Bad request, while game play.
+There are still bugs in the charleston too. When I pass three tiles to the right, the animation takes the tiles away, but I don't get any new tiles and the animation still says “pass to the right”
+
+DONE - 36]
+Upgrade the logic for the joker exchange, and also check the Joker exchaned animation for the batter UI.
+When the bot selects a tile to discard that matches an exposed tile containing a joker, it will first replace the joker with the matching tile from its hand. Then, it will select another tile from its hand and discard it.
+
+37]
+When exposure have scroll that time it load the duplicate tile, the tile must be 13 only with or without exposure.
+
+38]
+Change the game board layout
+Remove the table borers
+Change the arrow up and down icon with the hamburder icon
+Change the close button icon every where need it looks sharp and very clear.
+Display the tile count same as mobile device, as It should be right side of the top exposure.
+
+39]
+Auto pick 
+Add logo as water marked in center of discard area.
+
+DONE - 40]
+When wall game its play the CALL sound and then play the wall game sound, why its like that?
+

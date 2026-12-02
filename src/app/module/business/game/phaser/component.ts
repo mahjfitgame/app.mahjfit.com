@@ -1090,7 +1090,7 @@ export class PhaserComponent implements AfterViewInit {
       }
     });
     OLDCODE */
-    /* NEWCODE */
+    /* OLDCODE
     // Process authoritative joker exchanges via play.joker_exchanges and seq pointer
     effect(() => {
       if (!this.phaser || !this.sceneReady()) return;
@@ -1149,6 +1149,14 @@ export class PhaserComponent implements AfterViewInit {
           this.notify.info(`${seatName} swapped a Joker`);
         }
       }
+    });
+    OLDCODE */
+    /* NEWCODE */
+    // Process authoritative joker exchanges via play.joker_exchanges and seq pointer
+    effect(() => {
+      if (!this.phaser || !this.sceneReady()) return;
+      this.gameState.play();
+      this.emitNewJokerExchanges();
     });
     /* NEWCODE */
 
@@ -1413,6 +1421,7 @@ export class PhaserComponent implements AfterViewInit {
       }
     });
 
+    /* OLDCODE
     effect(() => {
       const gameKey = this.gameState.game_keyid();
       if (gameKey === this.claimPresentationGameKey) return;
@@ -1435,6 +1444,40 @@ export class PhaserComponent implements AfterViewInit {
         this.phaser.events.emit("exposures:update", exposures);
       }
     });
+    OLDCODE */
+    /* NEWCODE */
+    effect(() => {
+      const gameKey = this.gameState.game_keyid();
+      if (gameKey === this.claimPresentationGameKey) return;
+      this.claimPresentationGameKey = gameKey;
+      this.claimPresentationInitialized = false;
+      this.lastResolvedClaimPresentationKey = null;
+      this.exposurePresentationInitialized = false;
+      this.knownExposurePresentationKeys.clear();
+      this.lastSeenJokerSeq = -1;
+      this.lastProcessedExchange = null;
+      this.phaser?.events.emit("claim:presentation:reset");
+      this.phaser?.events.emit("joker:exchange:reset");
+    });
+
+    effect(() => {
+      const exposures = this.gameState.all_seat_exposures();
+      if (this.phaser && this.sceneReady()) {
+        // Emit new joker exchanges before exposures:update so Phaser always
+        // suppresses the "new exposure" slide-in and locates the target slot cleanly.
+        this.emitNewJokerExchanges();
+        const claimPresentationStarted = this.emitResolvedClaimPresentation(exposures);
+        this.emitExposureClaimPresentationFallback(exposures, claimPresentationStarted);
+        /* OLDCODE
+        this.phaser.events.emit("exposures:update", exposures);
+        OLDCODE */
+        /* NEWCODE */
+        const isWallGame = this.gameState.play_finished_reason() === "WALL_EMPTY";
+        this.phaser.events.emit("exposures:update", isWallGame ? { ...exposures, suppressCallSound: true } : exposures);
+        /* NEWCODE */
+      }
+    });
+    /* NEWCODE */
 
     /* NEWCODE */
     // Send bot hand tiles to Phaser when in debug mode
@@ -2801,6 +2844,76 @@ export class PhaserComponent implements AfterViewInit {
         this.mahjongButtonProcessing.set(false);
       }
     }, 1200);
+  }
+  /* NEWCODE */
+
+  /* NEWCODE */
+  /**
+   * Emits unseen Joker exchange events to Phaser in ascending `seq` order.
+   * No toast notifier is shown; Phaser handles sound and exposure flip visuals.
+   */
+  private emitNewJokerExchanges(): void {
+    if (!this.phaser || !this.sceneReady()) return;
+
+    const playData = this.gameState.play() as any;
+    if (!playData) return;
+
+    const exchanges: any[] = Array.isArray(playData.joker_exchanges) ? playData.joker_exchanges : [];
+    let maxArraySeq = 0;
+    for (const item of exchanges) {
+      if (item && typeof item.seq === 'number' && item.seq > maxArraySeq) {
+        maxArraySeq = item.seq;
+      }
+    }
+
+    const currentSeq = Math.max(playData.joker_exchange_seq ?? 0, maxArraySeq);
+
+    // First hydration or reconnect: record high-watermark without replaying old swaps
+    if (this.lastSeenJokerSeq === -1) {
+      this.lastSeenJokerSeq = currentSeq;
+      this.lastProcessedExchange = playData.last_joker_exchange ?? null;
+      return;
+    }
+
+    const hasAuthoritativeSchema =
+      playData.joker_exchanges !== undefined || playData.joker_exchange_seq !== undefined;
+
+    if (hasAuthoritativeSchema) {
+      if (exchanges.length === 0) return;
+
+      const newEntries = exchanges
+        .filter((e) => e && typeof e.seq === 'number' && e.seq > this.lastSeenJokerSeq)
+        .sort((a, b) => a.seq - b.seq);
+
+      for (const entry of newEntries) {
+        this.lastSeenJokerSeq = entry.seq;
+        this.lastProcessedExchange = playData.last_joker_exchange ?? null;
+
+        const fromSeat = this.gameState.seat_position_by_gseat_id()(entry.from_gseat_id);
+        const toSeat = this.gameState.seat_position_by_gseat_id()(entry.to_gseat_id);
+
+        this.phaser.events.emit("joker:exchange", {
+          ...entry,
+          from_seat: fromSeat,
+          to_seat: toSeat,
+        });
+      }
+      return;
+    }
+
+    // Legacy fallback only when joker_exchanges/joker_exchange_seq are absent from payload
+    const exchange = this.gameState.play_last_joker_exchange();
+    if (exchange && JSON.stringify(this.lastProcessedExchange) !== JSON.stringify(exchange)) {
+      this.lastProcessedExchange = exchange;
+      const fromSeat = this.gameState.seat_position_by_gseat_id()(exchange.from_gseat_id);
+      const toSeat = this.gameState.seat_position_by_gseat_id()(exchange.to_gseat_id);
+
+      this.phaser.events.emit("joker:exchange", {
+        ...exchange,
+        from_seat: fromSeat,
+        to_seat: toSeat,
+      });
+    }
   }
   /* NEWCODE */
 

@@ -235,6 +235,16 @@ export class PhaserScene extends Phaser.Scene {
   private latestDebugOpponentHands?: { bottom: any[], right: any[], top: any[], left: any[] };
   /* NEWCODE */
   private readonly calledOpponentExposureTileIds = new Set<number>();
+  /* NEWCODE */
+  private readonly recentExchangeNaturalTileIds = new Set<number>();
+  private opponentJokerExchangeQueue: any[] = [];
+  private isOpponentJokerExchangeAnimating = false;
+  private activeOpponentJokerCleanup?: () => void;
+  private opponentJokerPickWaitTimer?: Phaser.Time.TimerEvent;
+  private opponentDiscardWaitTimer?: Phaser.Time.TimerEvent;
+  private claimWindowWaitTimer?: Phaser.Time.TimerEvent;
+  private pendingPostJokerExposures?: { bottom: any[], right: any[], top: any[], left: any[] };
+  /* NEWCODE */
   private activeExposureBuildTileIds: number[] = [];
   private reverseCallInFlight = false;
   private pendingReverseCallVisual?: { readonly tileId: number; readonly x: number; readonly y: number };
@@ -1036,6 +1046,9 @@ export class PhaserScene extends Phaser.Scene {
     this.game.events.on("hint:clear", this.clearHintHighlights, this);
     /* NEWCODE */
     this.game.events.on("joker:exchange", this.handleJokerExchange, this);
+    /* NEWCODE */
+    this.game.events.on("joker:exchange:reset", this.resetOpponentJokerExchangeState, this);
+    /* NEWCODE */
     this.game.events.on("pass:failed", this.handlePassFailed, this);
     this.game.events.on("hamburger:html-action", (label: string) => {
       this.uiLayoutManager.handleHtmlDrawerItem(label);
@@ -1056,6 +1069,9 @@ export class PhaserScene extends Phaser.Scene {
 
     this.resize(this.scale.width, this.scale.height);
     this.createStaticUi();
+    /* NEWCODE */
+    this.soundManager.create();
+    /* NEWCODE */
     this.game.events.emit("table:ready");
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       // console.log("Table scene shutdown");
@@ -1084,12 +1100,18 @@ export class PhaserScene extends Phaser.Scene {
       this.game.events.off("hint:clear", this.clearHintHighlights, this);
       /* NEWCODE */
       this.game.events.off("joker:exchange", this.handleJokerExchange, this);
+      /* NEWCODE */
+      this.game.events.off("joker:exchange:reset", this.resetOpponentJokerExchangeState, this);
+      /* NEWCODE */
       this.game.events.off("opponent:pick", this.handleOpponentPick, this);
       this.game.events.off("mahjong:win", this.showMahjongWinCelebration, this);
       this.game.events.off("claim:resolved", this.handleResolvedClaimPresentation, this);
       this.game.events.off("claim:presentation:reset", this.resetClaimPresentation, this);
 
       this.resetClaimPresentation();
+      /* NEWCODE */
+      this.resetOpponentJokerExchangeState();
+      /* NEWCODE */
       this.closeTileCallWindow();
       this.closeMahjongWinCelebration();
 
@@ -1113,7 +1135,9 @@ export class PhaserScene extends Phaser.Scene {
       this.soundManager.destroy();
     });
 
+    /* OLDCODE
     this.soundManager.create();
+    OLDCODE */
   }
   public preload(): void {
     this.soundManager.preload();
@@ -1482,6 +1506,11 @@ export class PhaserScene extends Phaser.Scene {
     /* NEWCODE */
 
     this.updatePhaseUi();
+    /* NEWCODE */
+    if (phase === GamePhaseEnum.PASSING) {
+      this.playCharlestonSoundIfNeeded();
+    }
+    /* NEWCODE */
   }
   public setActiveSeat(payload: TableSeat | { seat: TableSeat | null, isPersonalTurn?: boolean } | null): void {
     let seat: TableSeat | null = null;
@@ -1843,10 +1872,18 @@ export class PhaserScene extends Phaser.Scene {
       if (direction === GamePhaseFirstRoundDirectionEnum.RIGHT as any) soundKey = "first-right";
       else if (direction === GamePhaseFirstRoundDirectionEnum.ACROSS as any) soundKey = "across";
       else if (direction === GamePhaseFirstRoundDirectionEnum.LEFT as any) soundKey = "first-left";
+    /* OLDCODE
     } else if (stage === GameCharlestoneStageEnum.SECOND) {
       if (direction === GamePhaseSecondRoundDirectionEnum.LEFT as any) soundKey = "second-left";
       else if (direction === GamePhaseSecondRoundDirectionEnum.ACROSS as any) soundKey = "across";
       else if (direction === GamePhaseSecondRoundDirectionEnum.RIGHT as any) soundKey = "final-right";
+    OLDCODE */
+    /* NEWCODE */
+    } else if (stage === GameCharlestoneStageEnum.SECOND) {
+      if (direction === GamePhaseSecondRoundDirectionEnum.LEFT as any) soundKey = "second-left";
+      else if (direction === GamePhaseSecondRoundDirectionEnum.ACROSS as any) soundKey = "second-across";
+      else if (direction === GamePhaseSecondRoundDirectionEnum.RIGHT as any) soundKey = "final-right";
+    /* NEWCODE */
     } else if (stage === GameCharlestoneStageEnum.COURTESY) {
       soundKey = "optional-across";
     }
@@ -5145,6 +5182,7 @@ export class PhaserScene extends Phaser.Scene {
     }
   OLDCODE */
   /* NEWCODE */
+  /* OLDCODE
   private showClaimWindow(tile: any): void {
     if (!tile) return;
     const texture = this.resolveTileTexture(tile);
@@ -5160,6 +5198,38 @@ export class PhaserScene extends Phaser.Scene {
       this.drawTable();
     }
   }
+  OLDCODE */
+  /* NEWCODE */
+  private showClaimWindow(tile: any): void {
+    if (!tile) return;
+
+    if (this.isOpponentJokerExchangeBusy()) {
+      this.claimWindowWaitTimer?.remove(false);
+      this.claimWindowWaitTimer = this.time.delayedCall(120, () => {
+        this.claimWindowWaitTimer = undefined;
+        this.showClaimWindow(tile);
+      });
+      return;
+    }
+
+    const texture = this.resolveTileTexture(tile);
+    const dataUrl = this.getFrameDataUrl(texture.atlasKey, texture.frameKey);
+
+    if (!dataUrl) {
+      this.claimWindowWaitTimer?.remove(false);
+      this.claimWindowWaitTimer = this.time.delayedCall(200, () => {
+        this.claimWindowWaitTimer = undefined;
+        this.showClaimWindow(tile);
+      });
+      return;
+    }
+
+    this.uiLayoutManager.updateClaimWindow(true, dataUrl);
+    if (this.layout && this.graphics) {
+      this.drawTable();
+    }
+  }
+  /* NEWCODE */
 
   /* OLDCODE
   private hideClaimWindow(): void {
@@ -5171,6 +5241,8 @@ export class PhaserScene extends Phaser.Scene {
   OLDCODE */
   /* NEWCODE */
   private hideClaimWindow(): void {
+    this.claimWindowWaitTimer?.remove(false);
+    this.claimWindowWaitTimer = undefined;
     this.uiLayoutManager.updateClaimWindow(false);
     this.uiLayoutManager.setLatestDiscardTile(undefined);
     if (this.layout && this.graphics) {
@@ -5619,20 +5691,51 @@ export class PhaserScene extends Phaser.Scene {
   private initialExposuresLoaded = false;
   private latestDiscards: GameTileEntityGSDto[] | null = null;
 
+  /* OLDCODE
   private handleExposuresSet(exposures: { bottom: any[], right: any[], top: any[], left: any[] }): void {
     this.latestExposures = exposures;
     if (this.deferClaimVisualUpdate({ type: "exposures", payload: exposures })) return;
     this.renderExposuresSet(exposures);
   }
+  OLDCODE */
+  /* NEWCODE */
+  private handleExposuresSet(exposures: { bottom: any[], right: any[], top: any[], left: any[] }): void {
+    this.latestExposures = exposures;
+    if (this.deferClaimVisualUpdate({ type: "exposures", payload: exposures })) return;
+    if (this.isOpponentJokerExchangeAnimating) {
+      this.pendingPostJokerExposures = exposures;
+      return;
+    }
+    this.renderExposuresSet(exposures);
+  }
+  /* NEWCODE */
 
-  private renderExposuresSet(exposures: { bottom: any[], right: any[], top: any[], left: any[] }): void {
+  private renderExposuresSet(exposures: { bottom: any[], right: any[], top: any[], left: any[], suppressCallSound?: boolean }): void {
 
+    /* OLDCODE
     const totalExposures = (exposures.bottom?.length || 0) + (exposures.right?.length || 0) + (exposures.top?.length || 0) + (exposures.left?.length || 0);
     if (this.initialExposuresLoaded && totalExposures > this.previousTotalExposures) {
       this.playSfx("call");
     }
     this.previousTotalExposures = totalExposures;
     this.initialExposuresLoaded = true;
+    OLDCODE */
+    /* NEWCODE */
+    const countRealExposures = (melds?: any[]) => (melds ?? []).filter((meld) => !meld?.isWallGameReveal).length;
+    const totalExposures = countRealExposures(exposures.bottom)
+      + countRealExposures(exposures.right)
+      + countRealExposures(exposures.top)
+      + countRealExposures(exposures.left);
+    if (
+      this.initialExposuresLoaded
+      && !exposures.suppressCallSound
+      && totalExposures > this.previousTotalExposures
+    ) {
+      this.playSfx("call");
+    }
+    this.previousTotalExposures = totalExposures;
+    this.initialExposuresLoaded = true;
+    /* NEWCODE */
     if (!this.layout || Object.keys(this.allTiles).length === 0) return;
 
     // A successful reverse CALL removes the pending local meld from the
@@ -5865,8 +5968,15 @@ export class PhaserScene extends Phaser.Scene {
 
         // Remove shadow when tile moves to exposure (shadow only shown in rack)
         this.removeTileTextureFilter(runtime.image);
+        /* OLDCODE
         runtime.image.setData("exposure-asset", meldAsset);
         runtime.image.setData("meld-index", bottomMeldIndex);
+        OLDCODE */
+        /* NEWCODE */
+        runtime.image.setData("exposure-asset", meldAsset);
+        runtime.image.setData("meld-index", bottomMeldIndex);
+        runtime.image.setData("tile-id", Number(tile.tile_id));
+        /* NEWCODE */
         runtime.image.disableInteractive();
 
         if (this.isJoker(tile.tile_id)) {
@@ -5992,10 +6102,16 @@ export class PhaserScene extends Phaser.Scene {
           image.setDepth(15).disableInteractive();
           /* OLDCODE
           image.setData("exposure-asset", meldAsset || this.gameService.assetBaseName(fullTile as any));
+          image.setData("meld-index", opponentMeldIndex);
           OLDCODE */
           /* NEWCODE */
           image.setData("exposure-asset", meldAsset || this.gameService.assetBaseName(fullTile as any));
           image.setData("meld-index", opponentMeldIndex);
+          image.setData("tile-id", Number(tile.tile_id));
+
+          if (this.recentExchangeNaturalTileIds.has(Number(tile.tile_id))) {
+            this.calledOpponentExposureTileIds.add(tile.tile_id);
+          }
           /* NEWCODE */
 
           if (!this.calledOpponentExposureTileIds.has(tile.tile_id)) {
@@ -9281,6 +9397,7 @@ export class PhaserScene extends Phaser.Scene {
   }
   OLDCODE */
   /* NEWCODE */
+  /* OLDCODE
   // Delay opponent discard flight animation until pick completes, but show visual immediately
   private handleOpponentDiscard(payload: { seat: TableSeat, tile: GameTileEntityGSDto }): void {
     if (this.deferClaimVisualUpdate({ type: "opponent-discard", payload })) return;
@@ -9296,6 +9413,34 @@ export class PhaserScene extends Phaser.Scene {
       this.processOpponentDiscard(payload);
     }
   }
+  OLDCODE */
+  /* NEWCODE */
+  // Delay opponent discard until both pick animation and any active opponent Joker flip complete
+  private handleOpponentDiscard(payload: { seat: TableSeat, tile: GameTileEntityGSDto }): void {
+    if (this.deferClaimVisualUpdate({ type: "opponent-discard", payload })) return;
+
+    if (this.isOpponentJokerExchangeBusy()) {
+      this.opponentDiscardWaitTimer?.remove(false);
+      this.opponentDiscardWaitTimer = this.time.delayedCall(120, () => {
+        this.opponentDiscardWaitTimer = undefined;
+        this.handleOpponentDiscard(payload);
+      });
+      return;
+    }
+
+    const timeSincePick = Date.now() - this.lastOpponentPickTime;
+    const pickDuration = this.animationDuration;
+    if (timeSincePick < pickDuration) {
+      this.opponentDiscardWaitTimer?.remove(false);
+      this.opponentDiscardWaitTimer = this.time.delayedCall(pickDuration - timeSincePick, () => {
+        this.opponentDiscardWaitTimer = undefined;
+        this.handleOpponentDiscard(payload);
+      });
+    } else {
+      this.processOpponentDiscard(payload);
+    }
+  }
+  /* NEWCODE */
   /* NEWCODE */
   /* NEWCODE */
 
@@ -9439,8 +9584,199 @@ export class PhaserScene extends Phaser.Scene {
     }, 50);
   }
   */
-  // NEWCODE
+  /* OLDCODE
   private handleJokerExchange(payload: any): void {
+  OLDCODE */
+  /* NEWCODE */
+  private handleJokerExchange(payload: any): void {
+    if (!payload || !this.layout) return;
+
+    // Keep real user's bottom-seat Joker swap 100% isolated and untouched
+    if (payload.from_seat === "bottom") {
+      this.handleLocalBottomJokerExchange(payload);
+      return;
+    }
+
+    this.enqueueOpponentJokerExchange(payload);
+  }
+
+  private isOpponentJokerExchangeBusy(): boolean {
+    return this.isOpponentJokerExchangeAnimating || this.opponentJokerExchangeQueue.length > 0;
+  }
+
+  private resetOpponentJokerExchangeState(): void {
+    this.opponentJokerPickWaitTimer?.remove(false);
+    this.opponentJokerPickWaitTimer = undefined;
+    this.opponentDiscardWaitTimer?.remove(false);
+    this.opponentDiscardWaitTimer = undefined;
+    this.claimWindowWaitTimer?.remove(false);
+    this.claimWindowWaitTimer = undefined;
+    this.activeOpponentJokerCleanup?.();
+    this.activeOpponentJokerCleanup = undefined;
+    this.opponentJokerExchangeQueue = [];
+    this.isOpponentJokerExchangeAnimating = false;
+    this.pendingPostJokerExposures = undefined;
+    this.recentExchangeNaturalTileIds.clear();
+  }
+
+  private enqueueOpponentJokerExchange(payload: any): void {
+    const numFromTileId = Number(payload.from_tile_id);
+    if (Number.isFinite(numFromTileId)) {
+      this.recentExchangeNaturalTileIds.add(numFromTileId);
+      this.calledOpponentExposureTileIds.add(numFromTileId);
+    }
+
+    this.opponentJokerExchangeQueue.push(payload);
+    if (!this.isOpponentJokerExchangeAnimating) {
+      this.processNextOpponentJokerExchange();
+    }
+  }
+
+  private processNextOpponentJokerExchange(): void {
+    if (this.isOpponentJokerExchangeAnimating) return;
+    if (this.opponentJokerExchangeQueue.length === 0) {
+      if (this.pendingPostJokerExposures) {
+        const pending = this.pendingPostJokerExposures;
+        this.pendingPostJokerExposures = undefined;
+        this.renderExposuresSet(pending);
+      }
+      return;
+    }
+
+    // Wait briefly if the bot's wall pick animation is still finishing
+    const timeSincePick = Date.now() - this.lastOpponentPickTime;
+    const pickDuration = this.animationDuration;
+    if (timeSincePick < pickDuration) {
+      this.opponentJokerPickWaitTimer?.remove(false);
+      this.opponentJokerPickWaitTimer = this.time.delayedCall(pickDuration - timeSincePick, () => {
+        this.opponentJokerPickWaitTimer = undefined;
+        this.processNextOpponentJokerExchange();
+      });
+      return;
+    }
+
+    const payload = this.opponentJokerExchangeQueue.shift();
+    if (!payload) return;
+
+    this.playOpponentJokerExchange(payload, this.opponentJokerExchangeQueue.length > 0);
+  }
+
+  private findTargetExposureImageForExchange(
+    toSeat: TableSeat,
+    jokerTileId: number,
+    fromTileId: number,
+    exposureIndex?: number,
+  ): Phaser.GameObjects.Image | undefined {
+    const list = toSeat === "bottom"
+      ? this.calledBottomExposureTiles
+      : this.calledOpponentExposureTiles[toSeat as Exclude<TableSeat, "bottom">];
+
+    if (!list || list.length === 0) return undefined;
+
+    const active = list.filter((img) => img && img.active);
+
+    // 1. Prefer exact Joker tile match (if pre-update exposure sprite is still present)
+    const byJoker = active.find((img) => Number(img.getData("joker-tile-id")) === jokerTileId);
+    if (byJoker) return byJoker;
+
+    // 2. Otherwise match the newly placed natural tile in the target exposure meld
+    const byNaturalInMeld = active.find(
+      (img) =>
+        Number(img.getData("tile-id")) === fromTileId &&
+        (exposureIndex == null || Number(img.getData("meld-index")) === Number(exposureIndex)),
+    );
+    if (byNaturalInMeld) return byNaturalInMeld;
+
+    return active.find((img) => Number(img.getData("tile-id")) === fromTileId);
+  }
+
+  private resolveSafeTileTexture(tileId: number, targetWidth: number, isJokerFallback: boolean): { atlasKey: string; frameKey: string } {
+    let tileDto: any = this.allTiles[tileId];
+    if (!tileDto && isJokerFallback) {
+      tileDto = Object.values(this.allTiles).find((t: any) => t?.id != null && this.isJoker(t.id));
+    }
+
+    if (tileDto) {
+      let texture = this.gameService.resolve(tileDto, Math.round(targetWidth));
+      if (!this.textures.exists(texture.atlasKey) || !this.textures.get(texture.atlasKey).has(texture.frameKey)) {
+        texture = this.gameService.resolve(tileDto, 10);
+      }
+      if (this.textures.exists(texture.atlasKey) && this.textures.get(texture.atlasKey).has(texture.frameKey)) {
+        return texture;
+      }
+    }
+
+    return { atlasKey: "tiles", frameKey: isJokerFallback ? "joker_1.png" : "bam_1.png" };
+  }
+
+  private playOpponentJokerExchange(payload: any, fastMode: boolean): void {
+    if (!this.layout) return;
+
+    const fromSeat = payload.from_seat as TableSeat | undefined;
+    const toSeat = payload.to_seat as TableSeat | undefined;
+    const fromTileId = Number(payload.from_tile_id);
+    const jokerTileId = Number(payload.joker_tile_id);
+    const exposureIndex = payload.exposure_index != null ? Number(payload.exposure_index) : undefined;
+
+    if (!fromSeat || !toSeat) {
+      this.processNextOpponentJokerExchange();
+      return;
+    }
+
+    this.isOpponentJokerExchangeAnimating = true;
+    this.soundManager.playJokerExchange();
+
+    const targetImg = this.findTargetExposureImageForExchange(toSeat, jokerTileId, fromTileId, exposureIndex);
+    const defaultSize = toSeat === "bottom"
+      ? this.calledBottomExposureTileSize()
+      : this.calledOpponentExposureTileSize(toSeat as Exclude<TableSeat, "bottom">);
+    const defaultAngle = toSeat === "left" ? -90 : toSeat === "right" ? 90 : 0;
+    const rect = this.exposureRectForSeat(toSeat);
+
+    const slotX = targetImg ? targetImg.x : rect.x + rect.width / 2;
+    const slotY = targetImg ? targetImg.y : rect.y + rect.height / 2;
+    const slotWidth = targetImg ? targetImg.displayWidth : defaultSize.width;
+    const slotHeight = targetImg ? targetImg.displayHeight : defaultSize.height;
+    const slotAngle = targetImg ? targetImg.angle : defaultAngle;
+
+    if (targetImg) {
+      targetImg.setAlpha(0);
+    }
+
+    const seatPoint = this.pickTargetPointForSeat(fromSeat);
+    const seatTileSize = this.passTileDisplaySize(fromSeat);
+    const jokerTexture = this.resolveSafeTileTexture(jokerTileId, slotWidth, true);
+    const naturalTexture = this.resolveSafeTileTexture(fromTileId, slotWidth, false);
+
+    this.activeOpponentJokerCleanup = this.animationManager.animateOpponentJokerExchangeFlip({
+      slotX,
+      slotY,
+      slotWidth,
+      slotHeight,
+      slotAngle,
+      seatX: seatPoint.x,
+      seatY: seatPoint.y,
+      seatTileWidth: seatTileSize.width,
+      seatTileHeight: seatTileSize.height,
+      jokerAtlasKey: jokerTexture.atlasKey,
+      jokerFrameKey: jokerTexture.frameKey,
+      naturalAtlasKey: naturalTexture.atlasKey,
+      naturalFrameKey: naturalTexture.frameKey,
+      fastMode,
+      onSettled: () => {
+        this.activeOpponentJokerCleanup = undefined;
+        const hadPendingExposures = Boolean(this.pendingPostJokerExposures);
+        this.isOpponentJokerExchangeAnimating = false;
+        this.processNextOpponentJokerExchange();
+        if (!hadPendingExposures && targetImg && targetImg.active) {
+          targetImg.setAlpha(1);
+        }
+      },
+    });
+  }
+
+  private handleLocalBottomJokerExchange(payload: any): void {
+  /* NEWCODE */
     if (!payload || !this.layout) return;
 
     this.soundManager.playJokerExchange();

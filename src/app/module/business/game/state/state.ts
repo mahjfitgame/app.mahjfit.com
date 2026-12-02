@@ -685,7 +685,12 @@ export class GameState extends SignalStateService implements FoundationModuleSta
                         ? rack.hand_order
                         : Object.keys(rack.hand).map(Number);
                     if (tileIds.length > 0) {
+                        /* OLDCODE
                         melds.push({ tiles: tileIds.map((id: number) => ({ tile_id: id })) });
+                        OLDCODE */
+                        /* NEWCODE */
+                        melds.push({ tiles: tileIds.map((id: number) => ({ tile_id: id })), isWallGameReveal: true });
+                        /* NEWCODE */
                     }
                 }
             }

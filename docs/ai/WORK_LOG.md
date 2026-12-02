@@ -4,6 +4,77 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 
 ---
 
+## [2026-12-02] Fix Spurious CALL Sound Before Wall Game Sound
+
+- **Agent**: Antigravity
+- **Task**:
+  - Prevent `"call"` SFX from playing right before `"wall-game"` SFX when a game ends in a Wall Game (`WALL_EMPTY`).
+- **Implementation**:
+  - `src/app/module/business/game/state/state.ts`:
+    - Marked synthetic opponent hand reveal entries appended to `all_seat_exposures` on `WALL_EMPTY` with `isWallGameReveal: true`.
+  - `src/app/module/business/game/phaser/component.ts`:
+    - Passed `suppressCallSound: true` on `exposures:update` when `play_finished_reason() === "WALL_EMPTY"`.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Updated `renderExposuresSet()` to exclude `isWallGameReveal` entries from the meld count (`totalExposures`) and suppress `"call"` SFX when `exposures.suppressCallSound` is true.
+- **Invariants Upheld**:
+  - Adhered strictly to `OLDCODE` / `NEWCODE` invariants with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - Verified TypeScript compilation (`npx tsc --noEmit`) exited with code 0.
+
+---
+
+## [2026-12-02] Charleston Audio Sprite Regeneration, First Right Audio Fix, & Second Left Copy
+
+- **Agent**: Antigravity
+- **Task**:
+  - Regenerated the `effects` audio sprite (`effects.json`, `effects.mp3`, `effects.webm`) to include the updated `across.wav`, `first-right.wav`, and new `second-across.wav` (copied from `second -across.wav`).
+  - Fixed **First Right** missing audio at table startup.
+  - Updated **Second Left** UI direction title copy from `"Left"` to `"Second Left"`.
+  - Updated **Second Across** audio key from `"across"` to `"second-across"`.
+- **Implementation**:
+  - `public/assets/sounds/`:
+    - Added `second-across.wav` (from `second -across.wav`), regenerated `effects.json`, `effects.mp3`, and `effects.webm` (32 sound files), and synced assets to `android/app/src/main/assets/public/assets/sounds/` and `dist/bfw-angular-pwa/browser/assets/sounds/`.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Moved `this.soundManager.create()` before `this.game.events.emit("table:ready")` so `effectsSprite` is initialized before initial Charleston events (`charleston:state`, `pass:direction`) trigger `"first-right"` playback.
+    - Called `this.playCharlestonSoundIfNeeded()` when `setTablePhase()` enters `GamePhaseEnum.PASSING`.
+    - Updated `playCharlestonSoundIfNeeded()` so `GameCharlestoneStageEnum.SECOND` + `ACROSS` plays `"second-across"`.
+  - `src/app/module/business/game/phaser/sound.ts`:
+    - Added `"second-across"` to `charlestonVoiceKeys`.
+    - Updated `playCharlestonVoice()` to queue playback on `Phaser.Sound.Events.UNLOCKED` if `this.scene.sound.locked` is true.
+  - `src/app/module/business/game/phaser/layout/ui.ts`:
+    - Updated `isSecondRound && isLeft` `directionTitle` from `"Left"` to `"Second Left"`.
+- **Invariants Upheld**:
+  - Adhered strictly to `OLDCODE` / `NEWCODE` invariants with 0 code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - Verified TypeScript compilation (`npx tsc --noEmit`) exited with code 0.
+
+---
+
+## [2026-12-01] Bot Joker Exchange Targeted Exposure Flip Animation & Sequential Queue
+
+- **Agent**: Antigravity
+- **Task**:
+  - Implement smooth, clear opponent/bot Joker exchange flip animation directly on the targeted exposure slot (`to_gseat_id`, `to_rack_id`, `exposure_index`) with Joker exchange sound, zero toast notifiers, and zero changes to the real user's bottom-seat swap flow.
+  - Prevent "new exposure slide-in" collisions when `play.seats` updates alongside `play.joker_exchanges`, fix `lastSeenJokerSeq` reset & `joker_exchanges: []` replay bugs, and defer opponent discard / Claim panel visuals cleanly until any active opponent Joker flip completes.
+- **Implementation**:
+  - `src/app/module/business/game/phaser/component.ts`:
+    - Extracted idempotent `emitNewJokerExchanges()` invoked both in the `play()` effect and synchronously right before `"exposures:update"` in `all_seat_exposures()`.
+    - Removed `this.notify.info(...)` calls, reset `lastSeenJokerSeq = -1` and `lastProcessedExchange = null` on `game_keyid()` change (emitting `"joker:exchange:reset"`), and guarded legacy `play_last_joker_exchange()` fallback so `joker_exchanges: []` never replays prior swaps.
+  - `src/app/module/business/game/phaser/animation.ts`:
+    - Left `animateJokerExchange(...)` untouched for local user swaps; added `animateOpponentJokerExchangeFlip(...)` to fly the natural tile from the swapper seat, flip the exposed Joker edge-on -> swap texture to the natural tile -> flip open with a brief highlight pulse while returning the freed Joker to the swapper seat, and return a cleanup callback.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Isolated `from_seat === "bottom"` cleanly into `handleLocalBottomJokerExchange(...)` untouched; routed `from_seat !== "bottom"` into `enqueueOpponentJokerExchange(...)`.
+    - Tagged exposure sprites with `tile-id`, pre-registered exchanged `from_tile_id`s in `recentExchangeNaturalTileIds` / `calledOpponentExposureTileIds` to suppress fake `is-new-exposure` slides, and deferred `renderExposuresSet()` (`pendingPostJokerExposures`) while an opponent Joker flip is animating.
+    - Deferred `handleOpponentDiscard()` (moving discard preview display into `processOpponentDiscard()`) and `showClaimWindow()` while opponent Joker flips are active/queued, and wired full timer/tween cleanup on `"joker:exchange:reset"` and `SHUTDOWN`.
+- **Plan Reference**:
+  - `todo/phase-play-after-before-plan-bot-joker-exposure-flip.md`
+- **Invariants Upheld**:
+  - Preserved all existing code with `/* OLDCODE ... OLDCODE */` and labeled additions with `/* NEWCODE ... NEWCODE */`.
+  - Zero access to `todo/Frontend Development.txt`.
+  - Verified TypeScript & Angular template compilation (`./node_modules/.bin/tsc --noEmit -p tsconfig.app.json` and `./node_modules/.bin/ngc -p tsconfig.app.json --noEmit`) with **0 errors**.
+
+---
+
 ## [2026-12-01] Integrate Backend `label_segments`, Mahjfit Fuchsia `#B92A90` Hint Card & Action-Based Dismiss
 
 - **Agent**: Antigravity

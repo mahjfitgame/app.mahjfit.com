@@ -11,7 +11,7 @@
     },
     "across": {
       "start": 3,
-      "end": 3.914285714285714,
+      "end": 3.8620408163265307,
       "loop": false
     },
     "first-left": {
@@ -24,194 +24,199 @@
       "end": 9.071020408163266,
       "loop": false
     },
-    "final-right": {
+    "second-across": {
       "start": 11,
-      "end": 12.14938775510204,
+      "end": 12.56734693877551,
+      "loop": false
+    },
+    "final-right": {
+      "start": 14,
+      "end": 15.14938775510204,
       "loop": false
     },
     "optional-across": {
-      "start": 14,
-      "end": 15.488979591836735,
+      "start": 17,
+      "end": 18.488979591836735,
       "loop": false
     },
     "stop-the-chaleston": {
-      "start": 17,
-      "end": 18.56734693877551,
+      "start": 20,
+      "end": 21.56734693877551,
       "loop": false
     },
     "tile-select": {
-      "start": 20,
-      "end": 20.48,
+      "start": 23,
+      "end": 23.48,
       "loop": false
     },
     "tile-drop": {
-      "start": 22,
-      "end": 23.535986394557824,
+      "start": 25,
+      "end": 26.535986394557824,
       "loop": false
     },
     "pick-tile": {
-      "start": 25,
-      "end": 25.8,
+      "start": 28,
+      "end": 28.8,
       "loop": false
     },
     "call": {
-      "start": 27,
-      "end": 27.835918367346938,
+      "start": 30,
+      "end": 30.835918367346938,
       "loop": false
     },
     "Charleston_Pass": {
-      "start": 29,
-      "end": 31.55734693877551,
+      "start": 32,
+      "end": 34.55734693877551,
       "loop": false
     },
     "Dead_Hand": {
-      "start": 33,
-      "end": 33.66,
+      "start": 36,
+      "end": 36.66,
       "loop": false
     },
     "Game_Loading": {
-      "start": 35,
-      "end": 43.97845804988662,
+      "start": 38,
+      "end": 46.97845804988662,
       "loop": false
     },
     "Getting_Points": {
-      "start": 45,
-      "end": 47.343764172335604,
+      "start": 48,
+      "end": 50.343764172335604,
       "loop": false
     },
     "Hint": {
-      "start": 49,
-      "end": 50.57734693877551,
+      "start": 52,
+      "end": 53.57734693877551,
       "loop": false
     },
     "Join_Game_Request": {
-      "start": 52,
-      "end": 54.13201814058957,
+      "start": 55,
+      "end": 57.13201814058957,
       "loop": false
     },
     "JokerExchange": {
-      "start": 56,
-      "end": 59.08680272108843,
+      "start": 59,
+      "end": 62.08680272108843,
       "loop": false
     },
     "Pass": {
-      "start": 61,
-      "end": 61.06820861678005,
+      "start": 64,
+      "end": 64.06820861678004,
       "loop": false
     },
     "Player_Left_Game": {
-      "start": 63,
-      "end": 66.32666666666667,
+      "start": 66,
+      "end": 69.32666666666667,
       "loop": false
     },
     "Select_Pick_Tile": {
-      "start": 68,
-      "end": 68.06820861678004,
+      "start": 71,
+      "end": 71.06820861678004,
       "loop": false
     },
     "Skip": {
-      "start": 70,
-      "end": 70.06820861678004,
+      "start": 73,
+      "end": 73.06820861678004,
       "loop": false
     },
     "Sort_Rank": {
-      "start": 72,
-      "end": 72.91598639455782,
+      "start": 75,
+      "end": 75.91598639455782,
       "loop": false
     },
     "Sort_Suit": {
-      "start": 74,
-      "end": 74.87333333333333,
+      "start": 77,
+      "end": 77.87333333333333,
       "loop": false
     },
     "Waiting_Reminder": {
-      "start": 76,
-      "end": 76.85768707482993,
+      "start": 79,
+      "end": 79.85768707482993,
       "loop": false
     },
     "Workout_Challenge": {
-      "start": 78,
-      "end": 79.5773469387755,
+      "start": 81,
+      "end": 82.5773469387755,
       "loop": false
     },
     "Wall_Game_Sound": {
-      "start": 81,
-      "end": 83.00401360544218,
+      "start": 84,
+      "end": 86.00401360544218,
       "loop": false
     },
     "Mahjongg": {
-      "start": 85,
-      "end": 87.64401360544218,
+      "start": 88,
+      "end": 90.64401360544218,
       "loop": false
     },
     "mahjong": {
-      "start": 89,
-      "end": 89.9665306122449,
+      "start": 92,
+      "end": 92.9665306122449,
       "loop": false
     },
     "wall-game": {
-      "start": 91,
-      "end": 92.14938775510204,
+      "start": 94,
+      "end": 95.14938775510204,
       "loop": false
     },
     "error_01": {
-      "start": 94,
-      "end": 94.63868480725624,
+      "start": 97,
+      "end": 97.63868480725624,
       "loop": false
     },
     "pass": {
-      "start": 61,
-      "end": 61.06820861678005,
+      "start": 64,
+      "end": 64.06820861678004,
       "loop": false
     },
     "joker_exchange": {
-      "start": 56,
-      "end": 59.08680272108843,
+      "start": 59,
+      "end": 62.08680272108843,
       "loop": false
     },
     "joker-exchange": {
-      "start": 56,
-      "end": 59.08680272108843,
+      "start": 59,
+      "end": 62.08680272108843,
       "loop": false
     },
     "jokerexchange": {
-      "start": 56,
-      "end": 59.08680272108843,
+      "start": 59,
+      "end": 62.08680272108843,
       "loop": false
     },
     "error": {
-      "start": 94,
-      "end": 94.63868480725624,
+      "start": 97,
+      "end": 97.63868480725624,
       "loop": false
     },
     "error-01": {
-      "start": 94,
-      "end": 94.63868480725624,
+      "start": 97,
+      "end": 97.63868480725624,
       "loop": false
     },
     "error01": {
-      "start": 94,
-      "end": 94.63868480725624,
+      "start": 97,
+      "end": 97.63868480725624,
       "loop": false
     },
     "wall_game_sound": {
-      "start": 81,
-      "end": 83.00401360544218,
+      "start": 84,
+      "end": 86.00401360544218,
       "loop": false
     },
     "wall-game-sound": {
-      "start": 81,
-      "end": 83.00401360544218,
+      "start": 84,
+      "end": 86.00401360544218,
       "loop": false
     },
     "wallgamesound": {
-      "start": 81,
-      "end": 83.00401360544218,
+      "start": 84,
+      "end": 86.00401360544218,
       "loop": false
     },
     "mahjongg": {
-      "start": 85,
-      "end": 87.64401360544218,
+      "start": 88,
+      "end": 90.64401360544218,
       "loop": false
     },
     "first_right": {
@@ -229,159 +234,164 @@
       "end": 9.071020408163266,
       "loop": false
     },
-    "final_right": {
+    "second_across": {
       "start": 11,
-      "end": 12.14938775510204,
+      "end": 12.56734693877551,
+      "loop": false
+    },
+    "final_right": {
+      "start": 14,
+      "end": 15.14938775510204,
       "loop": false
     },
     "optional_across": {
-      "start": 14,
-      "end": 15.488979591836735,
+      "start": 17,
+      "end": 18.488979591836735,
       "loop": false
     },
     "stop_the_chaleston": {
-      "start": 17,
-      "end": 18.56734693877551,
+      "start": 20,
+      "end": 21.56734693877551,
       "loop": false
     },
     "tile_select": {
-      "start": 20,
-      "end": 20.48,
+      "start": 23,
+      "end": 23.48,
       "loop": false
     },
     "tile_drop": {
-      "start": 22,
-      "end": 23.535986394557824,
+      "start": 25,
+      "end": 26.535986394557824,
       "loop": false
     },
     "pick_tile": {
-      "start": 25,
-      "end": 25.8,
+      "start": 28,
+      "end": 28.8,
       "loop": false
     },
     "charleston_pass": {
-      "start": 29,
-      "end": 31.55734693877551,
+      "start": 32,
+      "end": 34.55734693877551,
       "loop": false
     },
     "charleston-pass": {
-      "start": 29,
-      "end": 31.55734693877551,
+      "start": 32,
+      "end": 34.55734693877551,
       "loop": false
     },
     "dead_hand": {
-      "start": 33,
-      "end": 33.66,
+      "start": 36,
+      "end": 36.66,
       "loop": false
     },
     "dead-hand": {
-      "start": 33,
-      "end": 33.66,
+      "start": 36,
+      "end": 36.66,
       "loop": false
     },
     "game_loading": {
-      "start": 35,
-      "end": 43.97845804988662,
+      "start": 38,
+      "end": 46.97845804988662,
       "loop": false
     },
     "game-loading": {
-      "start": 35,
-      "end": 43.97845804988662,
+      "start": 38,
+      "end": 46.97845804988662,
       "loop": false
     },
     "getting_points": {
-      "start": 45,
-      "end": 47.343764172335604,
+      "start": 48,
+      "end": 50.343764172335604,
       "loop": false
     },
     "getting-points": {
-      "start": 45,
-      "end": 47.343764172335604,
+      "start": 48,
+      "end": 50.343764172335604,
       "loop": false
     },
     "hint": {
-      "start": 49,
-      "end": 50.57734693877551,
+      "start": 52,
+      "end": 53.57734693877551,
       "loop": false
     },
     "join_game_request": {
-      "start": 52,
-      "end": 54.13201814058957,
+      "start": 55,
+      "end": 57.13201814058957,
       "loop": false
     },
     "join-game-request": {
-      "start": 52,
-      "end": 54.13201814058957,
+      "start": 55,
+      "end": 57.13201814058957,
       "loop": false
     },
     "player_left_game": {
-      "start": 63,
-      "end": 66.32666666666667,
+      "start": 66,
+      "end": 69.32666666666667,
       "loop": false
     },
     "player-left-game": {
-      "start": 63,
-      "end": 66.32666666666667,
+      "start": 66,
+      "end": 69.32666666666667,
       "loop": false
     },
     "select_pick_tile": {
-      "start": 68,
-      "end": 68.06820861678004,
+      "start": 71,
+      "end": 71.06820861678004,
       "loop": false
     },
     "select-pick-tile": {
-      "start": 68,
-      "end": 68.06820861678004,
+      "start": 71,
+      "end": 71.06820861678004,
       "loop": false
     },
     "skip": {
-      "start": 70,
-      "end": 70.06820861678004,
+      "start": 73,
+      "end": 73.06820861678004,
       "loop": false
     },
     "sort_rank": {
-      "start": 72,
-      "end": 72.91598639455782,
+      "start": 75,
+      "end": 75.91598639455782,
       "loop": false
     },
     "sort-rank": {
-      "start": 72,
-      "end": 72.91598639455782,
+      "start": 75,
+      "end": 75.91598639455782,
       "loop": false
     },
     "sort_suit": {
-      "start": 74,
-      "end": 74.87333333333333,
+      "start": 77,
+      "end": 77.87333333333333,
       "loop": false
     },
     "sort-suit": {
-      "start": 74,
-      "end": 74.87333333333333,
+      "start": 77,
+      "end": 77.87333333333333,
       "loop": false
     },
     "waiting_reminder": {
-      "start": 76,
-      "end": 76.85768707482993,
+      "start": 79,
+      "end": 79.85768707482993,
       "loop": false
     },
     "waiting-reminder": {
-      "start": 76,
-      "end": 76.85768707482993,
+      "start": 79,
+      "end": 79.85768707482993,
       "loop": false
     },
     "workout_challenge": {
-      "start": 78,
-      "end": 79.5773469387755,
+      "start": 81,
+      "end": 82.5773469387755,
       "loop": false
     },
     "workout-challenge": {
-      "start": 78,
-      "end": 79.5773469387755,
+      "start": 81,
+      "end": 82.5773469387755,
       "loop": false
     },
     "wall_game": {
-      "start": 91,
-      "end": 92.14938775510204,
+      "start": 94,
+      "end": 95.14938775510204,
       "loop": false
     }
   }

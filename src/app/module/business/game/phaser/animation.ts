@@ -598,6 +598,187 @@ export class PhaserAnimation {
   }
   /* NEWCODE */
 
+  /* NEWCODE */
+  /**
+   * Animates a bot/opponent Joker exchange directly on the targeted exposure slot:
+   * 1. Natural tile flies from the swapper seat to the target exposure slot.
+   * 2. Exposed Joker flips edge-on -> swaps texture to natural tile -> flips open with highlight pulse.
+   * 3. Freed Joker flies out from that exposure slot back to the swapper seat.
+   * Returns a cleanup callback so scene reset/shutdown can cancel tweens safely.
+   */
+  animateOpponentJokerExchangeFlip(params: {
+    slotX: number;
+    slotY: number;
+    slotWidth: number;
+    slotHeight: number;
+    slotAngle: number;
+    seatX: number;
+    seatY: number;
+    seatTileWidth: number;
+    seatTileHeight: number;
+    jokerAtlasKey: string;
+    jokerFrameKey: string;
+    naturalAtlasKey: string;
+    naturalFrameKey: string;
+    fastMode?: boolean;
+    onSettled: () => void;
+  }): () => void {
+    const approachMs = params.fastMode ? 150 : 220;
+    const flipHalfMs = params.fastMode ? 110 : 170;
+    const returnMs = params.fastMode ? 180 : 280;
+    const highlightHoldMs = params.fastMode ? 120 : 220;
+
+    let finished = false;
+    let holdTimer: Phaser.Time.TimerEvent | undefined;
+
+    const incomingNatural = this.scene.add
+      .image(Math.round(params.seatX), Math.round(params.seatY), params.naturalAtlasKey, params.naturalFrameKey)
+      .setDisplaySize(params.seatTileWidth, params.seatTileHeight)
+      .setAngle(0)
+      .setDepth(152);
+
+    const slotTile = this.scene.add
+      .image(Math.round(params.slotX), Math.round(params.slotY), params.jokerAtlasKey, params.jokerFrameKey)
+      .setDisplaySize(params.slotWidth, params.slotHeight)
+      .setAngle(params.slotAngle)
+      .setDepth(150);
+
+    const highlight = this.scene.add.graphics().setDepth(151);
+    const drawHighlight = (color: number, alpha: number) => {
+      if (!highlight.scene) return;
+      highlight.clear();
+      highlight.lineStyle(3, color, alpha);
+      const isRotated = Math.abs(Math.round(params.slotAngle)) === 90;
+      const boxW = isRotated ? params.slotHeight : params.slotWidth;
+      const boxH = isRotated ? params.slotWidth : params.slotHeight;
+      highlight.strokeRoundedRect(
+        Math.round(params.slotX - boxW / 2 - 4),
+        Math.round(params.slotY - boxH / 2 - 4),
+        Math.round(boxW + 8),
+        Math.round(boxH + 8),
+        5,
+      );
+    };
+    drawHighlight(0xffd700, 0.95);
+
+    let outgoingJoker: Phaser.GameObjects.Image | undefined;
+
+    const cleanup = () => {
+      if (holdTimer) {
+        holdTimer.remove(false);
+        holdTimer = undefined;
+      }
+      if (incomingNatural.scene) {
+        this.scene.tweens.killTweensOf(incomingNatural);
+        incomingNatural.destroy();
+      }
+      if (slotTile.scene) {
+        this.scene.tweens.killTweensOf(slotTile);
+        slotTile.destroy();
+      }
+      if (outgoingJoker && outgoingJoker.scene) {
+        this.scene.tweens.killTweensOf(outgoingJoker);
+        outgoingJoker.destroy();
+      }
+      if (highlight.scene) {
+        this.scene.tweens.killTweensOf(highlight);
+        highlight.destroy();
+      }
+    };
+
+    const completeOnce = () => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      params.onSettled();
+    };
+
+    // Step 1: Natural tile flies from swapper seat into target exposure slot
+    this.scene.tweens.add({
+      targets: incomingNatural,
+      x: Math.round(params.slotX),
+      y: Math.round(params.slotY),
+      displayWidth: params.slotWidth,
+      displayHeight: params.slotHeight,
+      angle: params.slotAngle,
+      duration: approachMs,
+      ease: "Cubic.easeOut",
+      onComplete: () => {
+        if (finished) return;
+        if (incomingNatural.scene) incomingNatural.destroy();
+        if (!slotTile.scene) {
+          completeOnce();
+          return;
+        }
+
+        // Step 2A: Flip exposed Joker edge-on
+        this.scene.tweens.add({
+          targets: slotTile,
+          scaleX: 0,
+          duration: flipHalfMs,
+          ease: "Sine.easeIn",
+          onComplete: () => {
+            if (finished || !slotTile.scene) return;
+
+            // Launch freed Joker from target slot back to swapper seat
+            outgoingJoker = this.scene.add
+              .image(Math.round(params.slotX), Math.round(params.slotY), params.jokerAtlasKey, params.jokerFrameKey)
+              .setDisplaySize(params.slotWidth, params.slotHeight)
+              .setAngle(params.slotAngle)
+              .setDepth(153);
+
+            this.scene.tweens.add({
+              targets: outgoingJoker,
+              x: Math.round(params.seatX),
+              y: Math.round(params.seatY),
+              displayWidth: params.seatTileWidth,
+              displayHeight: params.seatTileHeight,
+              angle: 0,
+              duration: returnMs,
+              ease: "Cubic.easeOut",
+            });
+
+            // Swap slot tile texture to the natural tile & recompute exact scale for its atlas frame
+            slotTile.setTexture(params.naturalAtlasKey, params.naturalFrameKey);
+            slotTile.setDisplaySize(params.slotWidth, params.slotHeight);
+            const targetScaleX = slotTile.scaleX;
+            const targetScaleY = slotTile.scaleY;
+            slotTile.scaleX = 0;
+
+            drawHighlight(0x11B364, 1);
+
+            // Step 2B: Flip natural tile open with a brief pop
+            this.scene.tweens.add({
+              targets: slotTile,
+              scaleX: targetScaleX * 1.12,
+              scaleY: targetScaleY * 1.12,
+              duration: flipHalfMs,
+              ease: "Sine.easeOut",
+              onComplete: () => {
+                if (finished || !slotTile.scene) return;
+                this.scene.tweens.add({
+                  targets: slotTile,
+                  scaleX: targetScaleX,
+                  scaleY: targetScaleY,
+                  duration: 90,
+                  ease: "Sine.easeInOut",
+                });
+
+                holdTimer = this.scene.time.delayedCall(highlightHoldMs, completeOnce);
+              },
+            });
+          },
+        });
+      },
+    });
+
+    return () => {
+      finished = true;
+      cleanup();
+    };
+  }
+  /* NEWCODE */
+
   private centerX(rect: Rect): number {
     return rect.x + rect.width / 2;
   }

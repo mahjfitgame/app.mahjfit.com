@@ -2332,7 +2332,12 @@ export class PhaserLayoutUi {
         } else if (isRight || isBlindPassAllowed) {
           directionTitle = "Final Right";
         } else if (isLeft) {
+          /* OLDCODE
           directionTitle = "Left";
+          OLDCODE */
+          /* NEWCODE */
+          directionTitle = "Second Left";
+          /* NEWCODE */
         }
       } else {
         if (isRight) {

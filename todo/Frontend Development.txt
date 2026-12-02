@@ -20,6 +20,18 @@ Error handling when websocket disconnect, this will also fix the charleston roun
 5]
 1 adjustment- for Hints- keep them up on the screen until they are clicked off- right now they disappear too soon
 Also for hints- can we match the colors for the suits. right now the hint is all white - but accorrding to design notes I sent, the background of should be mahjfit fushia, so the different suits of the hand can be white, green, blue)
+6]
+Discarded Tile	
+Any time a tile is discarded, whether you can call it or not, include an enlarged visial of it for the user
+Need to add the discarded tile at the center of the buttons only for the visual 
+7]
+Need the full height exposure panel of side (Left and right) in all device, and no gap between the table and exposure.
+For the top and bottom exposure, 
+Full width size minus the left and right exposure width so the top and bottom exposure set between the left and right exposure. 
+Make some space between the exposure and around the table and exposure.
+8]
+Upgrade the logic for the joker exchange, and also check the Joker exchaned animation for the batter UI.
+When the bot selects a tile to discard that matches an exposed tile containing a joker, it will first replace the joker with the matching tile from its hand. Then, it will select another tile from its hand and discard it.
 
 
 
@@ -35,96 +47,94 @@ POINT 3]
  - For the second across, can you please change the copy to “Second Across”, and then for the last right, revise the copy to “Final Right”
  - Warning in console
 Phaser.GameObjects.Components.Mask.setMask: This method is not supported in WebGL. Create a Mask filter instead.
-
+ - Phaser.GameObjects.Components.Mask.setMask: This method is not supported in WebGL. Create a Mask filter instead.
+481, 487 scene.ts
+- scene.ts:2491 [TILE FRAME MISSING] mahjong-tiles-2x @2x.png 
+Object reconcileRackTiles	@	scene.ts:2491
 
 +++++++
 ALSO COMPLETED FOR THE NEXT MEETING OR INCLUDE IN THIS MEETING POINT AND USE MEME OF THIS AND WORK ON THE NEXT POINTS]
 
-21]
+DONE - 21]
 Initial rack didn’t load sometime, I fixed that.
 
-22]
+DONE - 22]
 Some time revert pass tile didn’t able to add again to the pass waiting area during charleson round. fixed that as well.
 
-23]
+DONE - 23]
 Highlight issue on some computer device beacuase of WebGl/Canvas not enable for the Chrome browser.
 User may not have idea what is WebGl so we need to handle this from the code base.
 Required, Code Enhancement (Support Both WebGL and Canvas Mode).
 Estimated time: 2-3 hours
 
-24]
+DONE - 24]
 Mobile header action button fridged the app after few time clicked on the submenu.
 
-25]
+DONE - 25]
 ALSO- for the second across, can you please change the copy to “Second Across”, and then for the last right, revise the copy to “Final Right”
 
-26]
+DONE - 26]
 Warning in console
 Phaser.GameObjects.Components.Mask.setMask: This method is not supported in WebGL. Create a Mask filter instead.
 
-27]
+DONE - 27]
 Discarded Tile	
 Any time a tile is discarded, whether you can call it or not, include an enlarged visial of it for the user
 Need to add the discarded tile at the center of the buttons only for the visual 
 
-28]
-Phaser.GameObjects.Components.Mask.setMask: This method is not supported in WebGL. Create a Mask filter instead.
-481, 487 scene.ts
-
-29]
+DONE - 28]
 scene.ts:2491 [TILE FRAME MISSING] mahjong-tiles-2x @2x.png 
 Object
 reconcileRackTiles	@	scene.ts:2491
 
-30]
+DONE - 29]
 I want to update the UI for the exposure panel
 Need the full height exposure panel of side (Left and right) in all device, and no gap between the table and exposure.
 For the top and bottom exposure, 
 Full width size minus the left and right exposure width so the top and bottom exposure set between the left and right exposure. 
 
-Make the header common across all device, want same header like mobile, default invisible and when click on arrow down it visible the header and when click arrow up 
 
-31]
+DONE - 30]
 Make some space between the exposure and around the table and exposure.
 
-32]
+DONE - 31]
 Adjust the hint tool tip and set the color as per the suit and matching rule set for it.
 
-33]
+32]
 As we changed the game board design now need to adjust the header part as well, adjust header same as the mobile design for all devices.
+Make the header common across all device, want same header like mobile, default invisible and when click on arrow down it visible the header and when click arrow up 
 
-34]
+
+33]
 Remove the charleston instruction popup and just make the small capcule type instruction which show the direction only and set text to instruction panel and show the PASS button at same place where other buttons are.
 
-35]
+34]
 Mobile adjust the buttons Mahjong, Dead Hand, Wall Game.
 
-36]
+35]
 Error handling for [WS] Connection error: Bad request, while game play.
 There are still bugs in the charleston too. When I pass three tiles to the right, the animation takes the tiles away, but I don't get any new tiles and the animation still says “pass to the right”
 
-37]
+DONE - 36]
 Upgrade the logic for the joker exchange, and also check the Joker exchaned animation for the batter UI.
 When the bot selects a tile to discard that matches an exposed tile containing a joker, it will first replace the joker with the matching tile from its hand. Then, it will select another tile from its hand and discard it.
 
-38]
-Cross check the server log why sometime it not works.
-There are still bugs in the charleston too. 
-
-39]
+37]
 When exposure have scroll that time it load the duplicate tile, the tile must be 13 only with or without exposure.
 
-40]
+38]
 Change the game board layout
 Remove the table borers
 Change the arrow up and down icon with the hamburder icon
 Change the close button icon every where need it looks sharp and very clear.
 Display the tile count same as mobile device, as It should be right side of the top exposure.
 
-41]
+39]
 Auto pick 
 Add logo as water marked in center of discard area.
 
+DONE - 40]
+When wall game its play the CALL sound and then play the wall game sound, why its like that?
 
 
 
@@ -136,6 +146,26 @@ Add logo as water marked in center of discard area.
 Game Play - Display an enlarged image of every discarded tile, whether it is callable or not
 Game Play - Upgrade the joker exchange logic - before discard check for joker exchange for bot seat
 ================ REPLY ===================
+FOR CLIENT]
+Today, I started the work with joker exchange logic and completed this, also done testing.
+After that I regenerated the AudioSprite with the new provided sound files and attached that with the specific action.
+
+
+I will keep you updated on the progress.
+Thank you!
+
+
+FOR CLIENT]
+Today's work update
+Completed the pending task: Fixed the issue where a reverted pass tile could not be added back to the pass waiting area during the Charleston round.
+Completed the feature to display an enlarged image of every discarded tile, whether it is callable or not.
+Started working on the next task: Upgrading the joker exchange logic for bot seats. The bot will now check for a possible joker exchange before discarding a tile.
+I am continuing work on the joker exchange logic. Once completed, I will test it and move on to the next task
+
+I will keep you updated on the progress.
+Thank you!
+
+
 CLIENT NEW MSG BEFORE SENDING OUR UPDATES
 
 PFA: Image 2026-12-01 at 9.47.05 AM
