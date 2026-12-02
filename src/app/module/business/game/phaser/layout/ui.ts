@@ -1686,6 +1686,7 @@ export class PhaserLayoutUi {
       : layout.tableOuter.x + layout.tableOuter.width;
     const wallGroupWidth =
       wallIconSize.width + metricGap + (this.wallCountText?.width ?? 0);
+    /* OLDCODE
     const isMobilePortrait = layout.metrics.isMobile && layout.metrics.isPortrait;
     const placeBelowTopExposure = isMobilePortrait || layout.metrics.isTablet;
     const wallGroupCenter = (wallGroupLeft + wallGroupRight) / 2;
@@ -1697,6 +1698,21 @@ export class PhaserLayoutUi {
     const wallY = placeBelowTopExposure
       ? layout.topExposure.y + layout.topExposure.height + wallIconSize.height / 2 + 8
       : layout.topExposure.y + layout.topExposure.height / 2;
+    OLDCODE */
+    /* NEWCODE */
+    const isMobilePortrait = layout.metrics.isMobile && layout.metrics.isPortrait;
+    const availableRightLane = wallGroupRight - wallGroupLeft;
+    const placeBelowTopExposure =
+      isMobilePortrait || availableRightLane < wallGroupWidth + 8;
+    const wallGroupCenter = (wallGroupLeft + wallGroupRight) / 2;
+    const wallIconX = placeBelowTopExposure
+      // Full-width portrait top tray has no right-side lane; place below its right edge.
+      ? layout.topExposure.x + layout.topExposure.width - wallGroupWidth + wallIconSize.width / 2
+      : wallGroupCenter - wallGroupWidth / 2 + wallIconSize.width / 2;
+    const wallY = placeBelowTopExposure
+      ? layout.topExposure.y + layout.topExposure.height + wallIconSize.height / 2 + 8
+      : layout.topExposure.y + layout.topExposure.height / 2;
+    /* NEWCODE */
 
     // Native overlays keep the counter and its icon sharp at every viewport.
     const useHtmlWallCount = true;

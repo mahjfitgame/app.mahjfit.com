@@ -135,6 +135,9 @@ export class PhaserComponent implements AfterViewInit {
   private lastResolvedClaimPresentationKey: string | null = null;
   private exposurePresentationInitialized = false;
   private readonly knownExposurePresentationKeys = new Set<string>();
+  /* NEWCODE */
+  private lastFinishedRevealKey: string | null = null;
+  /* NEWCODE */
 
   @ViewChild("host", { static: true })
   private readonly hostRef!: ElementRef<HTMLDivElement>;
@@ -1450,6 +1453,9 @@ export class PhaserComponent implements AfterViewInit {
       const gameKey = this.gameState.game_keyid();
       if (gameKey === this.claimPresentationGameKey) return;
       this.claimPresentationGameKey = gameKey;
+      /* NEWCODE */
+      this.lastFinishedRevealKey = null;
+      /* NEWCODE */
       this.claimPresentationInitialized = false;
       this.lastResolvedClaimPresentationKey = null;
       this.exposurePresentationInitialized = false;
@@ -1597,7 +1603,12 @@ export class PhaserComponent implements AfterViewInit {
       }
       OLDCODE */
       /* NEWCODE */
+      /* NEWCODE */
       if (this.phaser && this.sceneReady() && (isFinished || isWallGame)) {
+        const gameKey = this.gameState.game_keyid() ?? "";
+        const finishKey = `${gameKey}:${reason ?? ""}:${winnerId ?? ""}`;
+        if (this.lastFinishedRevealKey === finishKey) return;
+        this.lastFinishedRevealKey = finishKey;
         if (winnerId) {
           const tableSeat = this.gameState.seat_position_by_gseat_id()(winnerId);
 
@@ -1714,6 +1725,7 @@ export class PhaserComponent implements AfterViewInit {
 
                     for (const rackKey of Object.keys(seatData.racks)) {
                       const rack = seatData.racks[rackKey];
+                      /* OLDCODE
                       if (rack && rack.hand && typeof rack.hand === 'object') {
                         for (const handKey of Object.keys(rack.hand)) {
                           const tileObj = rack.hand[handKey];
@@ -1723,6 +1735,25 @@ export class PhaserComponent implements AfterViewInit {
                           }
                         }
                       }
+                      OLDCODE */
+                      /* NEWCODE */
+                      if (Array.isArray(rack?.hand_order) && rack.hand_order.length > 0) {
+                        for (const rawId of rack.hand_order) {
+                          const id = Number(rawId);
+                          if (!isNaN(id) && !fallbackTileIds.includes(id)) {
+                            fallbackTileIds.push(id);
+                          }
+                        }
+                      } else if (rack && rack.hand && typeof rack.hand === 'object') {
+                        for (const handKey of Object.keys(rack.hand)) {
+                          const tileObj = rack.hand[handKey];
+                          const id = Number(tileObj?.tile_id ?? tileObj?.id ?? handKey);
+                          if (!isNaN(id) && !fallbackTileIds.includes(id)) {
+                            fallbackTileIds.push(id);
+                          }
+                        }
+                      }
+                      /* NEWCODE */
                     }
 
                     if (fallbackTileIds.length > 0) {
@@ -1801,7 +1832,29 @@ export class PhaserComponent implements AfterViewInit {
             reason: reason || 'NO_ACTIVE_RACKS'
           });
           this.wallGameOver.set(true);
+          /* OLDCODE
           this.phaser?.events.emit("ui:dead-hand-claimed");
+          OLDCODE */
+          /* NEWCODE */
+          const deadOpponentHands: Record<string, number[]> = {};
+          const deadSeats = this.gameState.play_seats();
+          const getDeadSeatPos = this.gameState.seat_position_by_gseat_id();
+          if (deadSeats && typeof deadSeats === 'object') {
+            for (const seat of Object.values(deadSeats) as any[]) {
+              const seatPos = getDeadSeatPos(seat?.id);
+              if (seatPos && seatPos !== 'bottom') {
+                const rack = seat?.racks?.[GameRackIDEnumAddon.RACK_FIRST] || seat?.racks?.["1"];
+                const ids: number[] = Array.isArray(rack?.hand_order) && rack.hand_order.length > 0
+                  ? rack.hand_order.map(Number)
+                  : (rack?.hand && typeof rack.hand === 'object' ? Object.keys(rack.hand).map(Number) : []);
+                if (ids.length > 0) {
+                  deadOpponentHands[seatPos] = ids;
+                }
+              }
+            }
+          }
+          this.phaser?.events.emit("ui:dead-hand-claimed", deadOpponentHands);
+          /* NEWCODE */
           /* NEWCODE */
         }
       }

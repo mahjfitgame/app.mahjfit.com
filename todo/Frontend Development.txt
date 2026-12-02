@@ -122,12 +122,16 @@ When the bot selects a tile to discard that matches an exposed tile containing a
 37]
 When exposure have scroll that time it load the duplicate tile, the tile must be 13 only with or without exposure.
 
-38]
+DONE - 38]
 Change the game board layout
 Remove the table borers
 Change the arrow up and down icon with the hamburder icon
 Change the close button icon every where need it looks sharp and very clear.
 Display the tile count same as mobile device, as It should be right side of the top exposure.
+Added main blue logo as water mark in center of game board.
+Move header menu action icons at bottom exposure, left side.
+
+
 
 39]
 Auto pick 
