@@ -5,6 +5,7 @@ OLDCODE */
 /* NEWCODE */
 import { computed, inject, Service } from "@angular/core";
 import { SignupRoute } from "@module/shared/preboarding/signup/route";
+import { GameRoute } from "@module/business/game/route";
 import { ConfService } from "@libs/conf/service";
 import { LogService } from "@libs/log/service";
 import { SignalStateService } from "@libs/signal-state/service";
@@ -35,8 +36,7 @@ export class HomeState extends SignalStateService implements FoundationModuleSta
      * ⚠ placeholder: `[]` keeps the user on the current page (acts like "#").
      * when the start game page exists, swap to `<StartGameRoute>.absolutePathArr()`, no template change needed.
      */
-    public readonly startGameUrl: string[] = [];
-
+    
     // ████ SIGNAL FORM PROPERTIES ██████████████████████████████████████
     // n/a
 
@@ -48,7 +48,7 @@ export class HomeState extends SignalStateService implements FoundationModuleSta
      */
     public readonly cta = computed<{ label: string; icon: string | null; url: string[] }>(() =>
         this.ctxp.state.authenticated()
-            ? { label: 'HOME.CTA.START_NEW_GAME', icon: 'play_arrow', url: this.startGameUrl }
+            ? { label: 'HOME.CTA.START_NEW_GAME', icon: 'play_arrow', url: GameRoute.absolutePathArr() }
             : { label: 'HOME.CTA.CREATE_ACCOUNT', icon: null, url: SignupRoute.absolutePathArr() }
     );
 
