@@ -4,6 +4,57 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 
 ---
 
+## [2026-12-03] Home CTAs: "Create Your Free Account" (signed out) / "Start New Game" (signed in)
+
+- **Agent**: Claude Code
+- **Task**: Both home CTAs switch label + link on sign-in state. Start game page does not exist yet, so its link is a placeholder.
+- **Implementation**:
+  - `home/service.ts`: NEWCODE `startGameUrl: string[] = []` (placeholder, stays on the current page) and `cta` computed from `state.ctxp.state.authenticated()` → `{ label, url }`.
+  - `home/template.html`: both anchors OLDCODE-commented; NEWCODE anchors bind `[routerLink]="service.cta().url"` and `{{ service.cta().label }}`. Classes unchanged.
+  - Follow-up: when the start game page exists, set `startGameUrl` to its `Route.absolutePathArr()`; no template change.
+  - Revision 2: labels translated via `HOME.CTA.CREATE_ACCOUNT` / `HOME.CTA.START_NEW_GAME` in `home/i18n/{en,es,fr,ar,gu,hi}.json` (`| transloco`); `cta` gained `icon` (`play_arrow` when signed in, `null` otherwise) rendered as `<mat-icon class="material-symbols-rounded">` before the label. `component.ts` imports `MatIconModule`, `TranslocoModule`. Previous `cta` and anchors kept as OLDCODE.
+  - Revision 3: `cta` computed and `startGameUrl` moved from `home/service.ts` to `home/state.ts` (signals belong in the state file; `cta` under SIGNAL PROPERTIES, `startGameUrl` under CLASS PROPERTIES). Template now reads `service.state.cta()`. Service copies kept as `//` OLDCODE (line comments, because the block already holds `/* */` comments).
+- **Verification**: `npm run build.debug` succeeds. Signed-in rendering not checked in a browser.
+- **Invariants Upheld**: INV-002 OLDCODE/NEWCODE; INV-014 `tw:` prefix (no new classes).
+
+---
+
+## [2026-12-03] Open Area Layout (Header / Footer / Nav) + Home Page at `/` from the Approved design-html Trial
+
+- **Agent**: Claude Code
+- **Task**:
+  - Turn the approved trial `src/app/area/open/design-html/` into the real implementation, structured like the private area: shared header/footer in the open layout, footer columns in `open/nav/`, page body in `module/business/home/`.
+  - Keep it simple: static HTML content (no types / const arrays / i18n / env keys), public-only menus, newsletter form HTML only.
+  - Home renders at `/` (no `/home`); `/game` and 403/404/503 render without the header/footer.
+  - Keep `design-html/` as physical reference code but unwire it everywhere.
+  - Plan: `docs/OPEN_AREA_LAYOUT_PLAN.md` (revisions 1–9, reviewed with the user).
+- **Implementation**:
+  - `src/app/area/open/` (trial files rewritten, approved exception to INV-002 for these trial files only):
+    - `const.ts`: `OPEN_AREA_STATE_STORE_KEY`, `OAL_HIDE_HEADER_FOOTER_REGISTRY_KEYS` (GAME, 403, 404, 503).
+    - `state.ts` (new): `OpenAreaLayoutState`: `hideHeaderFooter` (from `UrlState.routeUrl()`), `userFirstName`, `userInitial`.
+    - `service.ts` (new): `OpenAreaLayoutService`: `homeUrl`, `signinUrl`, `signupUrl`.
+    - `component.ts`: providers `OpenAreaLayoutState`, `OpenAreaLayoutService`, `OPEN_NAV_PROVIDER`; injects `service` + `nav`.
+    - `template.html`: design header/footer verbatim (classes unchanged; SVGs copied by script), safe-area wrappers (INV-012), one `<main><router-outlet /></main>`.
+    - `nav/{state,service,provider,component,template,style}` (new): same shape as `private/nav/`; BOTTOM branch = footer Game / Support columns.
+  - `src/app/module/business/home/` (trial files rewritten): body-only `template.html` (4 sections, CTAs → `/auth/signup`), skeleton `state.ts` / `service.ts`, `:host` flex column; i18n trimmed to `HOME.MODULE.{TITLE,HINT}` (6 languages).
+  - OLDCODE/NEWCODE edits:
+    - `home/slug.ts`: `SLUG_HOME` `'home'` → `''`; `home/route.ts` and `open/route.ts`: doc comments (`default_child_key` stays out).
+    - `game/component.ts`, `game/state/state.ts` (×2), `game/phaser/component.ts`: `navigate(['/home'])` → `navigate(HomeRoute.absolutePathArr())`.
+    - `open/registry.ts` + `open/const.ts`: `DesignHtmlRoute` import, registry row and `OAL_HIDE_HEADER_FOOTER_REGISTRY_KEYS` entry commented out.
+    - `design-html/route.ts`: slug `''` → `'design-html'`; header note "REFERENCE ONLY" with how to re-enable it.
+  - Docs: FEATURE_MAP (FEAT-019), ARCHITECTURE §2, DECISIONS (DEC-011..013), SYSTEM_INVARIANTS (INV-016..018), KNOWN_ISSUES (DEF-006, RISK-004).
+  - Revision: `OAL_HIDE_HEADER_FOOTER_REGISTRY_KEYS` (const.ts) removed; edge-to-edge pages now set `no_header_footer: true` on their `nav()` row (new `FoundationModuleRouteNavType` field, ready for API rows). `hideHeaderFooter` → `noHeaderFooter`. `ng build --configuration debug` passes.
+- **Verification**:
+  - `ng build --configuration debug`: success, no warnings. `design-html-component` is absent from the bundle (0 / 91 chunks).
+  - Headless Chrome (CDP) full-page screenshots of `/design-html` vs `/` at 390, 599, 960, 1280, 1440, 1680px (signed out, light): identical page heights; header and body pixel-identical; footer differs only where planned (Leaderboards/Challenges removed, Privacy/Terms renamed, `bfw-blink` animation phase). Footer top identical at a 900px viewport (e.g. 1804.703 / 2168.000).
+  - Live link check: hamburger items/order, logo & brand → `/`, Sign In/Up → `/auth/*`, CTAs → `/auth/signup`, footer nav, tagline logo loads, newsletter submit doesn't reload. `/home` → `/404` (header/footer hidden), `/game` signed out → `/auth/signin`.
+  - `npm test`: does not compile because of the pre-existing `Phaser` namespace issue (DEF-006), unrelated to this change.
+  - Not verified: signed-in header visuals (local API handshake failed).
+- **Invariants Upheld**:
+  - INV-002 OLDCODE/NEWCODE on every non-trial file; INV-003 `todo/Frontend Development.txt` not accessed; INV-004/INV-013 single outlet (new INV-016); INV-012 safe-area wrappers; INV-014 `tw:` prefix; `env/**` and `libs/src/conf/**` untouched.
+
+---
+
 ## [2026-11-26] Unify Canvas & WebGL Rack Tile Highlight Effect
 
 - **Agent**: Antigravity

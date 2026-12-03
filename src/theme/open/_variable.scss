@@ -183,6 +183,34 @@ body[data-bfw-theme='default'] {
   );
 
   --mat-template-background: light-dark(#F4EDF3, #14172B);
+
+  // ███ COMPONENT COLOR TOKENS █████████████████████████████████████
+  /*
+  ⚠ must live HERE, beside the --mat-sys-* they reference, never on `html`.
+  custom properties only inherit downward, so `html` (body's PARENT) cannot read a
+  --mat-sys-* declared on body: the var() resolves invalid there, everything below
+  inherits that, and each component silently falls back to material's own default
+  (tw:bg-card rendered transparent). shape / size / elevation tokens stay on `html`.
+  see .agents/coding-rules.md "A component-color token on `html` can't reference…"
+  */
+  // mat-card / tiles
+  --mat-card-elevated-container-color: var(--mat-sys-surface);
+  --mat-card-outlined-container-color: var(--mat-sys-surface);
+  --mat-card-subtitle-text-color: var(--mat-sys-on-surface-variant);
+
+  // toolbar / menu
+  --mat-toolbar-container-background-color: var(--mat-sys-surface);
+  --mat-menu-container-color: var(--mat-sys-surface-container-lowest);
+
+  // datepicker / select
+  --mat-datepicker-calendar-container-background-color: var(--mat-sys-surface-container-lowest);
+  --mat-select-panel-background-color: var(--mat-sys-surface-container-lowest);
+
+  // table / divider / field / header
+  --mat-table-row-item-outline-color: var(--mat-sys-outline-variant);
+  --mat-divider-color: var(--mat-sys-outline-variant);
+  --mat-form-field-filled-container-color: var(--mat-sys-surface-container);
+  --mat-header-background-color: var(--mat-sys-surface);
 }
 
 // ███ GENERAL ████████████████████████████████████████████████████
@@ -197,20 +225,18 @@ html {
     density: 0,
   ));
 
+  // ⚠ colour tokens that reference a --mat-sys-* colour live on body[data-bfw-theme='default']
+  // above, not here - see the COMPONENT COLOR TOKENS note there.
+
   // mat-card / tiles
   --mat-sys-level2: 0 1px 2px rgba(38, 64, 137, 0.06), 0 3px 5px rgba(38, 64, 137, 0.06);
-  --mat-card-elevated-container-color: var(--mat-sys-surface);
-  --mat-card-outlined-container-color: var(--mat-sys-surface);
   --mat-card-elevated-container-shape: var(--bfw-radius-tile);
   --mat-card-outlined-container-shape: var(--bfw-radius-tile);
   --mat-card-elevated-container-elevation: var(--mat-sys-level2);
-  --mat-card-subtitle-text-color: var(--mat-sys-on-surface-variant);
   --mat-card-subtitle-text-weight: normal;
 
   // toolbar / menu
   --mat-toolbar-title-text-size: 1rem;
-  --mat-toolbar-container-background-color: var(--mat-sys-surface);
-  --mat-menu-container-color: var(--mat-sys-surface-container-lowest);
   --mat-menu-container-shape: var(--bfw-radius-tile);
   --mat-menu-container-elevation-shadow: 0 3px 8px rgba(38, 64, 137, 0.15), 0 10px 15px rgba(38, 64, 137, 0.04);
   /*
@@ -225,12 +251,7 @@ html {
   --mat-menu-item-label-text-line-height: 1.25rem;
   --mat-menu-item-label-text-tracking: normal;
 
-  // datepicker / select
-  --mat-datepicker-calendar-container-background-color: var(--mat-sys-surface-container-lowest);
-  --mat-select-panel-background-color: var(--mat-sys-surface-container-lowest);
-
   // table
-  --mat-table-row-item-outline-color: var(--mat-sys-outline-variant);
   --mat-table-row-item-label-text-line-height: 22px;
   --mat-table-row-item-label-text-size: 15px;
 
@@ -240,16 +261,4 @@ html {
 
   // label
   --mat-checkbox-label-text-size: var(--mat-sys-body-large-size);
-
-  // divider
-  --mat-divider-color: var(--mat-sys-outline-variant);
-
-  // field
-  --mat-form-field-filled-container-color: var(--mat-sys-surface-container);
-
-  // header background
-  --mat-header-background-color: var(--mat-sys-surface);
-
-  // template background
-  --mat-template-background: light-dark(#F4EDF3, #14172B);
 }

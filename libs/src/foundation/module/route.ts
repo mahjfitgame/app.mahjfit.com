@@ -12,12 +12,14 @@ import { FoundationActionEnum } from '../action/enum';
 import { FoundationAreaBuilder } from '../area/builder';
 import { FoundationAreaEnum } from '../enum';
 import { FoundationNavPositionEnum } from '../nav/enum';
+import { FoundationRouteDefaultParamEnum } from '../route/enum';
 import { FoundationModulePath } from './path';
 import {
     FoundationModuleRouteDefinitionType,
     FoundationModuleRouteLoaderType,
     FoundationModuleRouteNavType,
     FoundationModuleRouteResolveType,
+    FoundationModuleSubModuleType,
 } from './type';
 
 /**
@@ -106,6 +108,15 @@ export abstract class FoundationModuleRoute {
      */
     public static actionPrivilege(): FoundationActionEnum[] {
         return [];
+    }
+
+    // ████ SUB MODULE ██████████████████████████████████████████████████
+    /**
+     * :frk -> FK field this module can be scoped by, e.g. { apiauth: 'apiau_id' }.
+     * {} = not a sub-module: the builder emits no …/sub/:frk/:frv route.
+     */
+    public static subModule(): FoundationModuleSubModuleType {
+        return {};
     }
 
     // ████ DEFINITION ██████████████████████████████████████████████████
@@ -241,6 +252,24 @@ export abstract class FoundationModuleRoute {
         params: Record<string, string | number> = {},
     ): string[] {
         return FoundationModulePath.arrOfAction(this.registryKey, action, params);
+    }
+
+    /** …/<action>/:index - shared by a child route's named record paths (absolutePathUpdate() & co) */
+    public static absolutePathActionIndex(action: FoundationActionEnum, index: string | number): string {
+        return this.absolutePathAction(action, { [`:${FoundationRouteDefaultParamEnum.INDEX}`]: index });
+    }
+
+    public static absolutePathActionIndexArr(action: FoundationActionEnum, index: string | number): string[] {
+        return this.absolutePathActionArr(action, { [`:${FoundationRouteDefaultParamEnum.INDEX}`]: index });
+    }
+
+    /** …/sub/:frk/:frv - shared by a child route's named absolutePathSubModule<Frk>() helpers */
+    public static absolutePathSubModule(frk: string, frv: string | number): string {
+        return FoundationModulePath.ofSubModule(this.registryKey, frk, frv);
+    }
+
+    public static absolutePathSubModuleArr(frk: string, frv: string | number): string[] {
+        return FoundationModulePath.arrOfSubModule(this.registryKey, frk, frv);
     }
 
     // ████ RESOLVE: CONTRACT ███████████████████████████████████████████

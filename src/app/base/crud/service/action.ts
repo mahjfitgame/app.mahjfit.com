@@ -9,14 +9,18 @@ import {
     CrudCreateHandlerType,
     CrudDeleteFrRelationHandlerType,
     CrudDeleteHandlerType,
+    CrudFileRelocationHandlerType,
     CrudFindHandlerType,
     CrudFindInputType,
     CrudInactiveHandlerType,
     CrudMarkAsMainHandlerType,
+    CrudMultiUploadHandlerType,
+    CrudMultiUploadResultType,
     CrudMutationInputType,
     CrudMutationResultType,
     CrudRecordKeyInputType,
     CrudRecordKeyType,
+    CrudRecordPositionHandlerType,
     CrudRecordTargetInputType,
     CrudRecordTargetType,
     CrudRecordType,
@@ -45,14 +49,17 @@ export class CrudActionService {
     private createHandler: CrudCreateHandlerType | null = null;
     private updateHandler: CrudUpdateHandlerType | null = null;
     private uploadHandler: CrudUploadHandlerType | null = null;
+    private multiUploadHandler: CrudMultiUploadHandlerType | null = null;
     private uploadDeleteHandler: CrudUploadDeleteHandlerType | null = null;
     private activeHandler: CrudActiveHandlerType | null = null;
     private inactiveHandler: CrudInactiveHandlerType | null = null;
     private markAsMainHandler: CrudMarkAsMainHandlerType | null = null;
+    private recordPositionHandler: CrudRecordPositionHandlerType | null = null;
     private softDeleteHandler: CrudSoftDeleteHandlerType | null = null;
     private restoreHandler: CrudRestoreHandlerType | null = null;
     private deleteHandler: CrudDeleteHandlerType | null = null;
     private deleteFrRelationHandler: CrudDeleteFrRelationHandlerType | null = null;
+    private fileRelocationHandler: CrudFileRelocationHandlerType | null = null;
 
     /**
      * Set once by CrudListingService's own constructor (registerAfterRecordActionSuccess).
@@ -213,7 +220,7 @@ export class CrudActionService {
             return false;
         }
 
-        if (action === FoundationActionEnum.UPLOAD) {
+        if (action === FoundationActionEnum.UPLOAD || action === FoundationActionEnum.MULTI_UPLOAD) {
             return true; // DIALOG-only, listing always stays mounted behind it
         }
 
@@ -253,7 +260,7 @@ export class CrudActionService {
             return false;
         }
 
-        if (action === FoundationActionEnum.UPLOAD) {
+        if (action === FoundationActionEnum.UPLOAD || action === FoundationActionEnum.MULTI_UPLOAD) {
             return true; // DIALOG-only, listing always stays mounted behind it
         }
 
@@ -349,6 +356,20 @@ export class CrudActionService {
             { module: moduleName },
         );
     }
+    public getMultiUploadFormMessage(
+        outcome: 'success' | 'failed',
+        params: Record<string, number> = {},
+    ): string {
+        return this.root.i18n.translate(`GL.CRUD.MULTI_UPLOAD.${outcome.toUpperCase()}`, params);
+    }
+    public getFileRelocationMessage(
+        outcome: 'failed' | 'key_missing',
+    ): string {
+        return this.root.i18n.translate(
+            `GL.CRUD.FILE_RELOCATION.${outcome === 'key_missing' ? 'KEY_MISSING' : 'FAILED'}`,
+            { module: this.getActionModuleName() },
+        );
+    }
 
     // ████████████████████████████████████████████████████████████████████
     // ███ CRUD MODULE EXECUTOR REGISTRATION  █████████████████████████████
@@ -365,6 +386,9 @@ export class CrudActionService {
     public registerUpload(handler: CrudUploadHandlerType): void {
         this.uploadHandler = handler;
     }
+    public registerMultiUpload(handler: CrudMultiUploadHandlerType): void {
+        this.multiUploadHandler = handler;
+    }
     public registerUploadDelete(handler: CrudUploadDeleteHandlerType): void {
         this.uploadDeleteHandler = handler;
     }
@@ -377,6 +401,9 @@ export class CrudActionService {
     public registerMarkAsMain(handler: CrudMarkAsMainHandlerType): void {
         this.markAsMainHandler = handler;
     }
+    public registerRecordPosition(handler: CrudRecordPositionHandlerType): void {
+        this.recordPositionHandler = handler;
+    }
     public registerSoftDelete(handler: CrudSoftDeleteHandlerType): void {
         this.softDeleteHandler = handler;
     }
@@ -388,6 +415,9 @@ export class CrudActionService {
     }
     public registerDeleteFrRelation(handler: CrudDeleteFrRelationHandlerType): void {
         this.deleteFrRelationHandler = handler;
+    }
+    public registerFileRelocation(handler: CrudFileRelocationHandlerType): void {
+        this.fileRelocationHandler = handler;
     }
     /** Wired by CrudListingService's constructor — see afterRecordActionSuccess above. */
     public registerAfterRecordActionSuccess(
@@ -529,6 +559,13 @@ export class CrudActionService {
 
         return this.uploadHandler(this.resolveActionProcessingRecord(value), input);
     }
+    public async runMultiUpload(input: CrudMutationInputType): Promise<CrudMultiUploadResultType> {
+        if (!this.multiUploadHandler) {
+            return { success: false, message: 'CRUD multi-upload handler is not registered.' };
+        }
+
+        return this.multiUploadHandler(input);
+    }
     public async runUploadDelete(
         value: CrudRecordKeyType,
         fkey: string,
@@ -547,6 +584,23 @@ export class CrudActionService {
          * one call.
          */
         return this.uploadDeleteHandler(this.resolveActionProcessingRecord(value), fkey);
+    }
+    /**
+     * No url and no menu drive this one, so unlike runUpload() it takes the
+     * already-resolved target instead of looking one up by index.
+     */
+    public async runFileRelocation(
+        target: CrudRecordTargetType,
+        input: CrudMutationInputType,
+    ): Promise<CrudMutationResultType> {
+        if (!this.fileRelocationHandler) {
+            return {
+                success: false,
+                message: 'CRUD file relocation handler is not registered.',
+            };
+        }
+
+        return this.fileRelocationHandler(target, input);
     }
     private resolveActionProcessingRecord(index: CrudRecordKeyType): CrudRecordTargetType {
         // match the cached row on the same column everything else addresses by
@@ -636,6 +690,83 @@ export class CrudActionService {
                 )
                 : null,
         );
+    }
+    /**
+     * Not via runRecordAction(): a drop needs no confirm and carries TWO rows.
+     * Optimistic - the row stays where it was dropped, a failure rolls back.
+     * Called only by the listing's row drag (dragAndDropRecord) - there is no ⋮ menu item.
+     */
+    public async runRecordPosition(fromRow: CrudRecordType, toRow: CrudRecordType): Promise<void> {
+        if (!this.ensureActionPermitted(this.root.state.action.hasRecordPosition())) return;
+
+        const listing = this.root.state.listing;
+        const field = this.root.state.recordPositionField();
+        const handler = this.recordPositionHandler;
+
+        if (listing.recordPositionProcessing()) return;
+
+        if (!field || !handler) {
+            this.root.notify.error(
+                this.getRecordActionMessage(FoundationActionEnum.RECORD_POSITION, 'FAILED', null),
+            );
+            return;
+        }
+
+        // the drop hands us both rows - no lookup, so no stale upload cache
+        // (taken BEFORE the move: the handler needs both rows' old positions)
+        const from = this.root.state.getRecordTarget(fromRow);
+        const to = this.root.state.getRecordTarget(toRow);
+        const before = listing.listingDataSource().data;
+
+        if (!listing.moveListingRecordPosition(fromRow, toRow, field)) return;
+
+        // what the move produced - a rollback only applies while these are still showing
+        const moved = listing.listingDataSource().data;
+
+        listing.setRecordPositionProcessing(true);
+
+        try {
+            const result = await handler(from, to, field);
+
+            if (!result.success) {
+                // newer rows replaced the patched ones: resync instead of guessing
+                if (!listing.restoreListingData(before, moved)) {
+                    await this.runFind({}, CrudDataLoadTypeEnum.ACTION);
+                }
+                this.root.notify.error(
+                    result.message
+                        ?? this.getRecordActionMessage(FoundationActionEnum.RECORD_POSITION, 'FAILED', null),
+                );
+                return;
+            }
+
+            // the move replaced row OBJECTS and the selection keeps object references: a ticked row would
+            // silently lose its tick, so start from an empty selection (same as the other record actions)
+            listing.setListingSelectedRowsValue([]);
+            this.root.notify.success(
+                result.message
+                    ?? this.getRecordActionMessage(FoundationActionEnum.RECORD_POSITION, 'SUCCESS', null),
+            );
+
+            if (listing.shouldReloadListingAfterAction(FoundationActionEnum.RECORD_POSITION)) {
+                await this.runFind({}, CrudDataLoadTypeEnum.ACTION);
+            }
+        } catch (error: unknown) {
+            this.root.log.error('[CRUD RECORD POSITION FAILED]', error);
+
+            // newer rows replaced the patched ones: resync instead of guessing
+            if (!listing.restoreListingData(before, moved)) {
+                await this.runFind({}, CrudDataLoadTypeEnum.ACTION);
+            }
+
+            const fallbackMessage = this.getRecordActionMessage(FoundationActionEnum.RECORD_POSITION, 'FAILED', null);
+            const message = error instanceof BfwApiSdkError
+                ? error.errors()[0] ?? fallbackMessage
+                : error instanceof Error ? error.message : fallbackMessage;
+            this.root.notify.error(message);
+        } finally {
+            listing.setRecordPositionProcessing(false);
+        }
     }
     public async runSoftDelete(sk: CrudRecordKeyInputType | null): Promise<void> {
         if (!this.ensureActionPermitted(this.root.state.action.hasSoftDelete())) return;
@@ -1060,7 +1191,7 @@ export class CrudActionService {
     }
     private getRecordActionMessageKey(
         action: FoundationActionEnum,
-    ): 'ACTIVE' | 'INACTIVE' | 'MARK_AS_MAIN' | 'SOFT_DELETE' | 'RESTORE' | 'DELETE' {
+    ): 'ACTIVE' | 'INACTIVE' | 'MARK_AS_MAIN' | 'RECORD_POSITION' | 'SOFT_DELETE' | 'RESTORE' | 'DELETE' {
         switch (action) {
             case FoundationActionEnum.ACTIVE:
                 return 'ACTIVE';
@@ -1068,6 +1199,8 @@ export class CrudActionService {
                 return 'INACTIVE';
             case FoundationActionEnum.MARK_AS_MAIN:
                 return 'MARK_AS_MAIN';
+            case FoundationActionEnum.RECORD_POSITION:
+                return 'RECORD_POSITION';
             case FoundationActionEnum.SOFT_DELETE:
                 return 'SOFT_DELETE';
             case FoundationActionEnum.RESTORE:

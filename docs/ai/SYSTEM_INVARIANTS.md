@@ -210,3 +210,32 @@ This document defines the verified and inferred system invariants for the Mahjfi
 - **Evidence**: `isDebugEnvironment = environment.DEBUG === true` gating both template rendering and `GameState` payload processing.
 - **Verification Method**: Build with `npm run build.prod` and verify that the debug toggle button is absent from the DOM.
 - **Confidence Status**: **VERIFIED**
+
+---
+
+## 5. Open Area Layout Invariants (added 2026-12-03)
+
+### INV-016: Exactly One `<router-outlet>` in the Open Layout, Never Inside an `@if`
+- **Rule**: `src/app/area/open/template.html` has exactly one `<router-outlet />`, inside `<main>`, outside every `@if`/`@switch`. Only the header and footer may be conditional (`@if (!noHeaderFooter)`). Pages with `no_header_footer: true` switch `<main>` to `display: contents`, they do not move the outlet.
+- **Why It Matters**: Moving the outlet between branches destroys and re-creates the routed component. For `/game` that means a second `GameState`, a second socket join and a second `Phaser.Game` (INV-004, INV-013).
+- **Relevant Sources**: `src/app/area/open/template.html`, `src/app/area/open/state.ts` (`noHeaderFooter`).
+- **Verification Method**: `grep -c "router-outlet" src/app/area/open/template.html` returns 1; navigate `/` → `/game` → `/` and confirm one `GameComponent` per visit.
+- **Confidence Status**: **VERIFIED** (2026-12-03, template review + headless check of `/`, `/404`, `/auth/signin` redirect from `/game`)
+
+---
+
+### INV-017: Home Is `/`. Never Hard-Code `/home`
+- **Rule**: Navigate to Home with `HomeRoute.absolutePathArr()` (gives `['/']`), never `['/home']` or `'/home'`. `/home` is not a route and falls through `**` to `/404`.
+- **Why It Matters**: The game's Exit Game and "game not found" redirects used `['/home']`; after Home moved to `/` they would have landed on `/404`. Fixed 2026-12-03 in `game/component.ts`, `game/state/state.ts` (×2), `game/phaser/component.ts`.
+- **Relevant Sources**: `src/app/module/business/home/slug.ts` (`SLUG_HOME = ''`), the four game call sites (OLDCODE/NEWCODE).
+- **Verification Method**: `grep -rn "'/home'\|\"/home\"" src --include='*.ts'` returns only OLDCODE lines.
+- **Confidence Status**: **VERIFIED** (TypeScript AST check: no live `/home` navigate calls)
+
+---
+
+### INV-018: Edge-to-Edge Pages Are Flagged on Their Nav Row
+- **Rule**: A page hides the open header/footer only via `no_header_footer: true` on its `nav()` row (later: the API row). No separate key list.
+- **Why It Matters**: The flag lives on a registered row, so it cannot name an unknown key (`FoundationModulePath.of()` answers `'/'` for one, which would hide Home's header and footer).
+- **Relevant Sources**: `libs/src/foundation/module/type.ts` (`no_header_footer`), `src/app/area/open/state.ts` (`noHeaderFooterKeys`).
+- **Verification Method**: Load `/` and confirm the header and footer render.
+- **Confidence Status**: **VERIFIED**

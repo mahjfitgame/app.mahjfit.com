@@ -26,6 +26,9 @@ import { BfwApiSdkError, BfwApiSdkResponse } from "@bfw/api-sdk/core";
 import { FoundationModuleStateType } from "@libs/foundation/module/type";
 import { Router } from "@angular/router";
 import { environment } from "../../../../../../env/env";
+/* NEWCODE */
+import { HomeRoute } from "@module/business/home/route";
+/* NEWCODE */
 
 @Service({ autoProvided: false })
 export class GameState extends SignalStateService implements FoundationModuleStateType {
@@ -1776,7 +1779,13 @@ export class GameState extends SignalStateService implements FoundationModuleSta
                 );
                 if (isNoGameFound) {
                     this.clearCreatedGame();
+                    /* OLDCODE
                     this.router.navigate(['/home']);
+                    OLDCODE */
+                    /* NEWCODE */
+                    // ⚠ home renders at '/' now, there is no /home url (it would fall through to /404)
+                    this.router.navigate(HomeRoute.absolutePathArr());
+                    /* NEWCODE */
                     return false;
                 }
             }
@@ -1819,7 +1828,13 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
             if (isNoGameFound || error?.status === 400) {
                 this.clearCreatedGame();
+                /* OLDCODE
                 this.router.navigate(['/home']);
+                OLDCODE */
+                /* NEWCODE */
+                // ⚠ home renders at '/' now, there is no /home url (it would fall through to /404)
+                this.router.navigate(HomeRoute.absolutePathArr());
+                /* NEWCODE */
             }
 
             return false;

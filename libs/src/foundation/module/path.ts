@@ -1,7 +1,9 @@
 // file: libs/src/foundation/module/path.ts
 import { isDevMode } from '@angular/core';
+import { SignatureService } from '@libs/signature/service';
 import { FoundationActionEnum } from '../action/enum';
 import { FoundationActionRoute } from '../action/route';
+import { SLUG_FOUNDATION_SUB_MODULE } from '../const';
 
 /**
  * @FoundationModulePath
@@ -93,6 +95,61 @@ export class FoundationModulePath {
         const slug = FoundationActionRoute.slugOf(action);
 
         return ['/', ...this.segments(registryKey, params, slug)];
+    }
+
+    // SUB-MODULE PATHS ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    /** /private/api/auth-file/sub/apiauth/<token> - frv is ALWAYS encoded here, callers pass the raw value */
+    public static ofSubModule(registryKey: string, frk: string, frv: string | number): string {
+        return `${this.of(registryKey)}/${SLUG_FOUNDATION_SUB_MODULE}/${frk}/${this.encSubModuleFrv(frk, frv)}`;
+    }
+
+    public static arrOfSubModule(registryKey: string, frk: string, frv: string | number): string[] {
+        return [...this.arrOf(registryKey), SLUG_FOUNDATION_SUB_MODULE, frk, this.encSubModuleFrv(frk, frv)];
+    }
+
+    // SUB-MODULE FRV TOKEN ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    /**
+     * raw frv -> url-safe token, bound to frk so a token can't be reused under another key.
+     * ⚠ hides the id, does not secure it: the key ships in the bundle, the api still checks access
+     */
+    public static encSubModuleFrv(frk: string, frv: string | number): string {
+        const plain = `${frk}~${frv}`;
+        return SignatureService.sme(`${plain}~${this.subModuleChecksum(plain)}`);
+    }
+
+    /** url token -> raw frv, or null when it isn't a valid token for this frk */
+    public static decSubModuleFrv(frk: string, token: string | null | undefined): string | null {
+        if (!token) {
+            return null;
+        }
+
+        let plain: string;
+        try {
+            plain = SignatureService.smd(token);
+        } catch {
+            return null; // not base64url at all
+        }
+
+        const prefix = `${frk}~`;
+        if (!plain.startsWith(prefix)) {
+            return null; // tampered, or made for another frk
+        }
+
+        // "<frv>~<checksum>" - a hand-edited token fails the checksum instead of naming another id
+        const body = plain.slice(prefix.length);
+        const cut = body.lastIndexOf('~');
+        const frv = body.slice(0, cut);
+
+        return cut > 0 && body.slice(cut + 1) === this.subModuleChecksum(`${frk}~${frv}`) ? frv : null;
+    }
+
+    /** short base36 hash, catches edits only - not security */
+    private static subModuleChecksum(text: string): string {
+        let sum = 0;
+        for (const char of text) {
+            sum = (sum * 31 + char.charCodeAt(0)) % 1679616; // 36^4: at most 4 chars
+        }
+        return sum.toString(36);
     }
 
     // INTERNAL ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬

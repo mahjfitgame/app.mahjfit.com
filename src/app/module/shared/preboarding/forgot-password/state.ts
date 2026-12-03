@@ -10,7 +10,7 @@ import { GlobalProgressBarService } from "@base/global-progress-bar/service";
 import { ContextProfileService } from "@libs/context-profile/service";
 import { BfwApiService } from "@libs/third-party-apis/bfw-api/service";
 import { FoundationModuleStateType } from "@libs/foundation/module/type";
-import { ForgotPasswordMutationFieldObjType, ForgotPasswordMutationFormErrorType, ForgotPasswordMutationFormModelType } from "src/app/module/shared/preboarding/forgot-password/type";
+import { ForgotPasswordMutationUiInputObjType, ForgotPasswordMutationFormErrorType, ForgotPasswordMutationFormModelType } from "@module/shared/preboarding/forgot-password/type";
 import { PREBOARDING_FORGOTPASSWORD_STATE_STORE_KEY } from "./const";
 import { CrudMutationStateType } from "src/app/base/crud/type";
 import { CrudChildStateType } from "src/app/base/crud/child/type/state";
@@ -33,7 +33,7 @@ export class ForgotPasswordState extends SignalStateService implements Foundatio
 
     // ████ CRUD OBJECTS ████████████████████████████████████████████
     // set mutation field obj
-    public readonly MUTATION_FIELD_OBJ: ForgotPasswordMutationFieldObjType = {
+    public readonly MUTATION_FIELD_OBJ: ForgotPasswordMutationUiInputObjType = {
         un_pe_pm: {
             type: CrudFieldUiTypeEnum.TEXT,
             label: 'PREBOARDING_FORGOTPASSWORD.FIELD_LABEL.USERNAME',
@@ -84,7 +84,7 @@ export class ForgotPasswordState extends SignalStateService implements Foundatio
 
     // ████ SIGNAL FORM PROPERTIES ██████████████████████████████████████
     
-    public readonly _mutationFieldObj = signal<ForgotPasswordMutationFieldObjType>(this.MUTATION_FIELD_OBJ);
+    public readonly _mutationFieldObj = signal<ForgotPasswordMutationUiInputObjType>(this.MUTATION_FIELD_OBJ);
     public readonly mutationFieldObj = this._mutationFieldObj.asReadonly();
 
     public readonly _mutationFormError = signal<ForgotPasswordMutationFormErrorType>({
@@ -174,7 +174,7 @@ export class ForgotPasswordState extends SignalStateService implements Foundatio
 
     // ████ SIGNAL FORM METHODS ██████████████████████████████████████████████
 
-    public setMutationFieldObj(mutationFieldObj: ForgotPasswordMutationFieldObjType): void {
+    public setMutationFieldObj(mutationFieldObj: ForgotPasswordMutationUiInputObjType): void {
         this._mutationFieldObj.set(mutationFieldObj);
     }
     public setMutationFormError(error: ForgotPasswordMutationFormErrorType): void {

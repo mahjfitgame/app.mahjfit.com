@@ -20,8 +20,10 @@ export enum FoundationFieldDefaultNameEnum {
     DELETED = 'deleted',
     EMAIL = 'email',
     MOBILE_CC = 'mobile_cc',
+    MOBILE_CNTRYPHCD_ID = 'mobile_cntryphcd_id',     // the phone-code id; *_cc is dial text
     MOBILE = 'mobile',
     WHATSAPP_CC = 'whatsapp_cc',
+    WHATSAPP_CNTRYPHCD_ID = 'whatsapp_cntryphcd_id',
     WHATSAPP = 'whatsapp',
     USERNAME = 'username',
     TITLE = 'title',

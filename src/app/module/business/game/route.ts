@@ -80,6 +80,7 @@ export class GameRoute extends FoundationModuleRoute {
             icon: 'globe',
             sort_order: 10,
             actions: this.actionPrivilege(),
+            no_header_footer: true,
             nav_position: [FoundationNavPositionEnum.START],
         };
     }
@@ -122,6 +123,7 @@ export class GameInstanceRoute extends FoundationModuleRoute {
             parent_key: OpenAreaRoute.registryKey,
             url_slug: SLUG_GAME_KEYID,
             hidden: true,
+            no_header_footer: true,
             label: 'GL.MODULE.GAME',
             icon: 'globe',
             sort_order: 10,

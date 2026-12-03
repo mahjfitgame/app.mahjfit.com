@@ -1,5 +1,10 @@
 // file: src/app/module/business/home/state.ts
-import { computed, effect, inject, Service, signal } from "@angular/core";
+/* OLDCODE
+import { inject, Service } from "@angular/core";
+OLDCODE */
+/* NEWCODE */
+import { computed, inject, Service } from "@angular/core";
+import { SignupRoute } from "@module/shared/preboarding/signup/route";
 import { ConfService } from "@libs/conf/service";
 import { LogService } from "@libs/log/service";
 import { SignalStateService } from "@libs/signal-state/service";
@@ -14,6 +19,7 @@ export class HomeState extends SignalStateService implements FoundationModuleSta
 
     // ████ DEPENDENCIES ████████████████████████████████████████████████
 
+    /** ⚠ all five are REQUIRED by FoundationModuleStateType */
     public readonly conf = inject(ConfService);
     public readonly log = inject(LogService);
     public readonly gpbs = inject(GlobalProgressBarService);
@@ -22,28 +28,32 @@ export class HomeState extends SignalStateService implements FoundationModuleSta
 
     // ████ CLASS PROPERTIES ████████████████████████████████████████████
 
-    // required for persisted state
     public override readonly storeKey = HOME_STATE_STORE_KEY;
+
+    /**
+     * "Start New Game" CTA link for signed in users.
+     * ⚠ placeholder: `[]` keeps the user on the current page (acts like "#").
+     * when the start game page exists, swap to `<StartGameRoute>.absolutePathArr()`, no template change needed.
+     */
+    public readonly startGameUrl: string[] = [];
 
     // ████ SIGNAL FORM PROPERTIES ██████████████████████████████████████
     // n/a
 
     // ████ SIGNAL PROPERTIES ███████████████████████████████████████████
-
-    private readonly _error = signal<string | null>(null);
-    public readonly error = this._error.asReadonly();
-
-    // the sqlite db version shown on the page, resolved by the service on init
-    private readonly _dbVersion = signal<string>('N/A');
-    public readonly dbVersion = this._dbVersion.asReadonly();
+    /**
+     * both home CTAs: signed out -> "Create Your Free Account", signed in -> play icon + "Start New Game".
+     * `label` is a transloco key (home/i18n/*.json), `icon` is a material symbol name or null for no icon.
+     * ⚠ must stay below `startGameUrl` and `ctxp`
+     */
+    public readonly cta = computed<{ label: string; icon: string | null; url: string[] }>(() =>
+        this.ctxp.state.authenticated()
+            ? { label: 'HOME.CTA.START_NEW_GAME', icon: 'play_arrow', url: this.startGameUrl }
+            : { label: 'HOME.CTA.CREATE_ACCOUNT', icon: null, url: SignupRoute.absolutePathArr() }
+    );
 
     // ████ STATE DEBUGGER ██████████████████████████████████████████████
-
-    // debug helper (template-friendly): shows the state info as set.
-    public readonly debugState = computed(() => ({
-        error: this.error(),
-        dbVersion: this.dbVersion(),
-    }));
+    // n/a
 
     constructor() {
         super();
@@ -52,43 +62,21 @@ export class HomeState extends SignalStateService implements FoundationModuleSta
 
     // ████ LISTENERS ███████████████████████████████████████████████████
 
-    public override onActivate(): void {
-        /*
-        const registerEffect = effect(() => {
-            if (!this.ready()) {
-                return;
-            }
-        });
-
-        this.registerDeactivationCleanup(() => registerEffect.destroy());
-        */
-    }
-    public override onDeactivate(): void {
-
-    }
+    public override onActivate(): void {}
+    public override onDeactivate(): void {}
 
     // ████ SIGNAL METHODS ██████████████████████████████████████████████
-
-    public setError(error: string | null): void {
-        this._error.set(error);
-    }
-    public setDbVersion(version: string): void {
-        this._dbVersion.set(version);
-    }
+    // n/a
 
     // ████ SIGNAL DATA VALIDATORS ██████████████████████████████████████
     // n/a
 
-
     // ████ REGISTRATION AND CALLBACKS ██████████████████████████████████
     // n/a
-
 
     // ████ API CALLS ███████████████████████████████████████████████████
     // n/a
 
-
     // ████ WEB SOCKET CALLS ████████████████████████████████████████████
     // n/a
-
 }

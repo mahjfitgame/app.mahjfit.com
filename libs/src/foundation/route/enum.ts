@@ -16,4 +16,7 @@
  */
 export enum FoundationRouteDefaultParamEnum {
     INDEX = 'index',
+    // sub-module …/sub/:frk/:frv - foreign relation key (url key) and its value
+    FRK = 'frk',
+    FRV = 'frv',
 }

@@ -14,7 +14,7 @@ import { CrudMutationPageComponent } from "src/app/base/crud/component/mutation/
 import { BfwApiSdkError } from "@bfw/api-sdk/core";
 import {
     CrudCreateHandlerType,
-    CrudFormFieldInfoType,
+    CrudUiInputInfoType,
     CrudMutationFieldErrorType,
     CrudMutationInputType,
     CrudMutationFormInputOptionsType,
@@ -68,7 +68,7 @@ export class CrudMutationService {
             return;
         }
 
-        if (!await this.loadMutationFormFieldValues(value)) {
+        if (!await this.loadMutationUiInputValues(value)) {
             return;
         }
 
@@ -207,6 +207,9 @@ export class CrudMutationService {
             this.activeMutationBottomSheetRef = this.mutationBottomSheet.open(
                 CrudMutationBottomSheetComponent,
                 {
+                    // panelClass lands on the overlay pane, so it targets the sheet inside it. Material sets only a
+                    // min / max-width per breakpoint; w-screen lets that max-width win instead of the content's width
+                    panelClass: 'tw:[&_.mat-bottom-sheet-container]:w-screen',
                     injector: this.root.getComponentInjector(),
                     disableClose: true,
                 },
@@ -314,7 +317,7 @@ export class CrudMutationService {
 
         // add more call back
     }
-    private async loadMutationFormFieldValues(
+    private async loadMutationUiInputValues(
         value: string | number | null,
     ): Promise<boolean> {
         // this method is called only for update to fill up the form with existing values from database using api
@@ -464,7 +467,7 @@ export class CrudMutationService {
                 continue;
             }
 
-            const result = this.root.validation.normalizeAndValidateCrudFormFieldValue(
+            const result = this.root.validation.normalizeAndValidateCrudUiInputValue(
                 input[key],
                 fieldInfo,
                 input,
@@ -511,7 +514,7 @@ export class CrudMutationService {
                 continue;
             }
 
-            const result = this.root.validation.normalizeAndValidateCrudFormFieldValue(
+            const result = this.root.validation.normalizeAndValidateCrudUiInputValue(
                 input[key],
                 fieldInfo,
                 input,
@@ -522,7 +525,7 @@ export class CrudMutationService {
             if (result.valid) {
                 output[key] = result.value;
             } else {
-                output[key] = this.root.validation.normalizeCrudFormFieldValue(
+                output[key] = this.root.validation.normalizeCrudUiInputValue(
                     input[key],
                     fieldInfo,
                     input,
@@ -536,7 +539,7 @@ export class CrudMutationService {
     }
     private shouldOmitMutationFormValue(
         value: unknown,
-        fieldInfo: CrudFormFieldInfoType,
+        fieldInfo: CrudUiInputInfoType,
     ): boolean {
         switch (fieldInfo.type) {
             // Empty values for these types represent an explicit state/clear action.
@@ -553,7 +556,7 @@ export class CrudMutationService {
                 return value === null || value === undefined || value === '';
         }
     }
-    public mutationFormFieldErrors(
+    public mutationUiInputErrors(
         error: unknown,
     ): CrudMutationFieldErrorType | undefined {
         if (!(error instanceof BfwApiSdkError)) {

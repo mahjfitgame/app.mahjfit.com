@@ -16,6 +16,8 @@ export class CrudState extends CrudRootState {
     public readonly listing: CrudListingState;
     public readonly mutation: CrudMutationState;
     public readonly upload: CrudUploadState;
+    // same upload form, own instance - module scoped, no record
+    public readonly multiUpload: CrudUploadState;
     public readonly view: CrudViewState;
 
     // ████ STATE DEBUGGER ██████████████████████████████████████████████
@@ -49,6 +51,12 @@ export class CrudState extends CrudRootState {
             this.validation,
         );
         this.upload = new CrudUploadState(
+            this,
+            this.action,
+            this.crudInjector,
+            this.validation,
+        );
+        this.multiUpload = new CrudUploadState(
             this,
             this.action,
             this.crudInjector,

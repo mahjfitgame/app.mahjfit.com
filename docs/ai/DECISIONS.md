@@ -115,3 +115,33 @@ This document records the architectural and design decisions established from ex
   - `src/app/module/business/game/state/state.ts` (`captureDevelopmentPayload`, `development_with_actual_tiles`).
 - **Rationale**: Provides immediate diagnosis of state desynchronization during QA and bot simulation without requiring attached IDE debuggers or invasive console logging.
 - **Status**: **ACTIVE**
+
+---
+
+### DEC-011: Open Area Layout Mirrors the Private Area (Shell + `nav/` + Body-Only Modules)
+- **Decision**: The open area gets a real layout shell (`src/app/area/open/{component,state,service,const,template}`) and an `open/nav/` folder with the same six files and roles as `private/nav/` (state + service provided on the layout via `OPEN_NAV_PROVIDER`, component with a `position` input and no providers). Each module under `src/app/module/business/` holds only its body.
+- **Date / Origin**: 2026-12-03, from the approved `design-html` trial. Plan: `docs/OPEN_AREA_LAYOUT_PLAN.md`.
+- **Evidence**: `src/app/area/open/component.ts` (providers), `src/app/area/open/nav/*`, `src/app/module/business/home/template.html`.
+- **Rationale**: One pattern across areas; the header/footer are written once for every open page.
+- **Status**: **ACTIVE**
+
+---
+
+### DEC-012: Static HTML for Open-Area Content Until the API Exists
+- **Decision**: Menus, copy, and social / app-store links are written directly in the HTML. No `type.ts`, no const arrays, no i18n keys and no env/config keys for this content. Placeholder pages use `href="#"`. The newsletter form is HTML only.
+- **Date / Origin**: 2026-12-02, user direction while reviewing the plan (revisions 2–4).
+- **Evidence**: `src/app/area/open/template.html`, `src/app/area/open/nav/template.html`, `src/app/module/business/home/template.html`.
+- **Rationale**: The content will come from an API whose shape isn't known yet; typed models now would be rewritten later. When it lands, menu items move into `OpenNavState` the same way `PrivateNavState` builds its menus.
+- **Status**: **ACTIVE (temporary until the content API exists)**
+
+---
+
+### DEC-013: Home Renders at `/` (No `/home` URL) and Full-Screen Pages Hide the Header/Footer
+- **Decision**:
+  1. `HomeRoute` owns `url_slug: ''` and renders in place at `/`; `OpenAreaRoute` keeps no `default_child_key` (a second `path: ''` redirect entry would self-redirect).
+  2. The open layout hides its header/footer for `/game`, `/game/:gkeyid`, `/403`, `/404`, `/503` via a URL-derived `noHeaderFooter` computed, without editing those modules and without moving the `<router-outlet>`.
+  3. `design-html/` is kept as physical reference code but unregistered (no registry row).
+- **Date / Origin**: 2026-12-02/03, user answers Q1 (hide header/footer on full-screen pages: yes), Q2 (no `/home`), and the P5 instruction to keep `design-html` unwired.
+- **Evidence**: `src/app/module/business/home/slug.ts`, `src/app/area/open/route.ts` (doc block), `src/app/area/open/state.ts` (`noHeaderFooter`), `src/app/area/open/registry.ts` (OLDCODE row), `no_header_footer` on each page's `nav()`.
+- **Rationale**: Cleaner public URL; the game and status pages are full-screen designs; a single outlet avoids re-creating `GameComponent` (INV-004, INV-013).
+- **Status**: **ACTIVE**

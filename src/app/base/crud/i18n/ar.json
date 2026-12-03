@@ -68,6 +68,9 @@
         "LISTING_SEARCH": {
             "OPEN_LABEL": "فتح مرشح البحث",
             "TAB_NAME": "تصفية"
+        },
+        "SUB_MODULE": {
+            "EXIT_LABEL": "إغلاق {{label}}"
         }
     }
 }

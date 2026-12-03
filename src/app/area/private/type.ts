@@ -9,7 +9,9 @@ export interface PrivateAreaModuleInfoType {
     i18n: null | {
         title: string | null,
         hint: string | null
-    }
+    },
+    /** plain text after the title, e.g. a sub-module's parent record. optional: modules leave it out */
+    subTitle?: string | null,
 }
 
 export type SlotEndSideBarTabLabelType = Portal<any>;

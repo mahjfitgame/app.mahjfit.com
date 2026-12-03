@@ -1,2 +1,3 @@
 // file: src/app/module/business/home/slug.ts
-export const SLUG_HOME: string = 'home' as const;
+// ⚠ '' = home renders at '/'. there is no /home url
+export const SLUG_HOME: string = '' as const;

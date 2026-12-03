@@ -1,32 +1,40 @@
-// file: src/app/base/crud/validation.ts
-import { computed, inject, resource, Service } from "@angular/core";
+import { inject, Service } from "@angular/core";
 import { formatDate } from '@angular/common';
-import { SchemaPathTree, email, hidden, maxLength, minLength, pattern, required, validate, validateAsync, max, min } from "@angular/forms/signals";
-import { CrudFieldInfoType, CrudFieldOptionType, CrudFieldValidationResultType, CrudFieldValidationType, CrudFormFieldInfoType, CrudFormFieldValueAngularValidatorLookUpType, CrudFormFieldValueNormalizerLookUpType, CrudFormFieldValueValidatorLookUpType, CrudFieldValueFormatterLookUpType, CrudStateMutationFieldObjType, CrudFieldValidationInfoType, CrudModuleContextType, CrudMediaDimensionValidationResult } from "@base/crud/type";
+import { SchemaPathTree } from "@angular/forms/signals";
+import {
+    CrudFieldInfoType,
+    CrudFieldOptionType,
+    CrudFieldValidationResultType,
+    CrudUiInputInfoType,
+    CrudUiInputValueNormalizerLookUpType,
+    CrudUiInputValueValidatorLookUpType,
+    CrudFieldValueFormatterLookUpType,
+    CrudStateMutationFieldObjType,
+    CrudFieldValidationInfoType,
+    CrudModuleContextType,
+} from "@base/crud/type";
 import { CrudFieldNormalizeModeEnum, CrudFieldUiTypeEnum, CrudFieldValidationEnum } from "@base/crud/enum";
-import { ConfService } from "@libs/conf/service";
 import { CrudUtility } from "@base/crud/utility";
+import { UiInputFormValidation } from "@base/ui-input/form/validation";
+import { ConfService } from "@libs/conf/service";
 import { I18nService } from "@base/internationalization/service";
-import { FormFieldFileUtility } from "@base/form-fields/file/utility";
+import { UiInputFileUtility } from "@base/ui-input/file/utility";
 
 @Service({ autoProvided: false })
 export class CrudValidation {
-    private static readonly URL_PATTERN = /^(https?|ftp):\/\/[^\s$.?#].[^\s]*$/i;
-    private static readonly TIME_PATTERN = /^([01]?[0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?(\s?[AP]M)?$/i;
-    private static readonly DATETIME_TIME_PATTERN = /[0-9]:[0-9]/;
-    private static readonly COLOR_PATTERN = /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/;
-    private static readonly DIGIT_PATTERN = /^\d+$/;
-    private static readonly DECIMAL_PATTERN = /^[+-]?([0-9]*[.])?[0-9]+$/;
-    private static readonly TEXT_PATTERN = /^[a-zA-Z\s\u00C0-\u017F,.'-]+$/;
+    public static readonly URL_PATTERN = UiInputFormValidation.URL_PATTERN;
+    public static readonly TIME_PATTERN = UiInputFormValidation.TIME_PATTERN;
+    public static readonly DATETIME_TIME_PATTERN = UiInputFormValidation.DATETIME_TIME_PATTERN;
+    public static readonly COLOR_PATTERN = UiInputFormValidation.COLOR_PATTERN;
+    public static readonly DIGIT_PATTERN = UiInputFormValidation.DIGIT_PATTERN;
+    public static readonly DECIMAL_PATTERN = UiInputFormValidation.DECIMAL_PATTERN;
+    public static readonly TEXT_PATTERN = UiInputFormValidation.TEXT_PATTERN;
 
-    private readonly utility = inject(CrudUtility);
-    private readonly fileUtility = inject(FormFieldFileUtility);
-
+    public readonly utility = inject(CrudUtility);
+    public readonly uiInputValidation = inject(UiInputFormValidation);
     private readonly conf = inject(ConfService);
     private readonly i18n = inject(I18nService);
-
-    /** Dimensions decoded per-File by MEDIA_DIMENSION's async check - read back for the {{current_dimension}} message placeholder. */
-    private readonly mediaDimensionCache = new WeakMap<File, { width: number; height: number }>();
+    private readonly fileUtility = inject(UiInputFileUtility);
 
     private readonly fieldFormatter: CrudFieldValueFormatterLookUpType = {
         [CrudFieldUiTypeEnum.NONE]: (value) => value,
@@ -136,14 +144,14 @@ export class CrudValidation {
         },
     };
 
-    private readonly formFieldValidator: CrudFormFieldValueValidatorLookUpType = {
+    private readonly uiInputValidator: CrudUiInputValueValidatorLookUpType = {
         [CrudFieldValidationEnum.REQUIRED]: (v: any) => {
             return this.utility.isValidationEmpty(v)
                 ? this.validationFailure(v, 'GL.VALIDATION.REQUIRED')
                 : this.validationSuccess(v);
         },
 
-        [CrudFieldValidationEnum.MIN_LENGTH]: (v: any, fi: CrudFormFieldInfoType) => {
+        [CrudFieldValidationEnum.MIN_LENGTH]: (v: any, fi: CrudUiInputInfoType) => {
             const minLength = fi.validation?.[CrudFieldValidationEnum.MIN_LENGTH]?.value as number | undefined;
             if (minLength === undefined || minLength === null) return this.validationSuccess(v);
             if (this.utility.isValidationEmpty(v)) return this.validationSuccess(v);
@@ -154,7 +162,7 @@ export class CrudValidation {
                 : this.validationFailure(v, this.i18n.translate('GL.VALIDATION.MIN_LENGTH', { min_length: minLength }));
         },
 
-        [CrudFieldValidationEnum.MAX_LENGTH]: (v: any, fi: CrudFormFieldInfoType) => {
+        [CrudFieldValidationEnum.MAX_LENGTH]: (v: any, fi: CrudUiInputInfoType) => {
             const maxLength = fi.validation?.[CrudFieldValidationEnum.MAX_LENGTH]?.value as number | undefined;
             if (maxLength === undefined || maxLength === null) return this.validationSuccess(v);
             if (this.utility.isValidationEmpty(v)) return this.validationSuccess(v);
@@ -165,7 +173,7 @@ export class CrudValidation {
                 : this.validationFailure(v, this.i18n.translate('GL.VALIDATION.MAX_LENGTH', { max_length: maxLength }));
         },
 
-        [CrudFieldValidationEnum.MIN]: (v: any, fi: CrudFormFieldInfoType) => {
+        [CrudFieldValidationEnum.MIN]: (v: any, fi: CrudUiInputInfoType) => {
             const minValue = fi.validation?.[CrudFieldValidationEnum.MIN]?.value;
             if (minValue === undefined || minValue === null) return this.validationSuccess(v);
             if (this.utility.isValidationEmpty(v)) return this.validationSuccess(v);
@@ -187,7 +195,7 @@ export class CrudValidation {
             return this.validationFailure(v, this.i18n.translate('GL.VALIDATION.MIN', { min: minValue }));
         },
 
-        [CrudFieldValidationEnum.MAX]: (v: any, fi: CrudFormFieldInfoType) => {
+        [CrudFieldValidationEnum.MAX]: (v: any, fi: CrudUiInputInfoType) => {
             const maxValue = fi.validation?.[CrudFieldValidationEnum.MAX]?.value;
             if (maxValue === undefined || maxValue === null) return this.validationSuccess(v);
             if (this.utility.isValidationEmpty(v)) return this.validationSuccess(v);
@@ -209,7 +217,7 @@ export class CrudValidation {
             return this.validationFailure(v, this.i18n.translate('GL.VALIDATION.MAX', { max: maxValue }));
         },
 
-        [CrudFieldValidationEnum.PATTERN]: (v: any, fi: CrudFormFieldInfoType) => {
+        [CrudFieldValidationEnum.PATTERN]: (v: any, fi: CrudUiInputInfoType) => {
             const patternValue = fi.validation?.[CrudFieldValidationEnum.PATTERN]?.value;
             if (!patternValue) return this.validationSuccess(v);
             if (this.utility.isValidationEmpty(v)) return this.validationSuccess(v);
@@ -229,21 +237,21 @@ export class CrudValidation {
                 : this.validationFailure(v, 'GL.VALIDATION.EMAIL');
         },
 
-        [CrudFieldValidationEnum.DATE]: (v: any, fi: CrudFormFieldInfoType) => {
+        [CrudFieldValidationEnum.DATE]: (v: any, fi: CrudUiInputInfoType) => {
             if (this.utility.isValidationEmpty(v)) return this.validationSuccess(v);
             return this.utility.toValidDate(v) !== null
                 ? this.validationSuccess(v)
                 : this.validationFailure(v, 'GL.VALIDATION.DATE');
         },
 
-        [CrudFieldValidationEnum.TIME]: (v: any, fi: CrudFormFieldInfoType) => {
+        [CrudFieldValidationEnum.TIME]: (v: any, fi: CrudUiInputInfoType) => {
             if (this.utility.isValidationEmpty(v)) return this.validationSuccess(v);
             return this.isTimeValueValid(v)
                 ? this.validationSuccess(v)
                 : this.validationFailure(v, 'GL.VALIDATION.TIME');
         },
 
-        [CrudFieldValidationEnum.DATETIME]: (v: any, fi: CrudFormFieldInfoType) => {
+        [CrudFieldValidationEnum.DATETIME]: (v: any, fi: CrudUiInputInfoType) => {
             if (this.utility.isValidationEmpty(v)) return this.validationSuccess(v);
             return this.isDatetimeValueValid(v)
                 ? this.validationSuccess(v)
@@ -257,7 +265,7 @@ export class CrudValidation {
                 : this.validationFailure(v, 'GL.VALIDATION.URL');
         },
 
-        [CrudFieldValidationEnum.MATCH_FIELD]: (v: any, fi: CrudFormFieldInfoType, r?: Record<string, any>) => {
+        [CrudFieldValidationEnum.MATCH_FIELD]: (v: any, fi: CrudUiInputInfoType, r?: Record<string, any>) => {
             const matchField = fi.validation?.[CrudFieldValidationEnum.MATCH_FIELD]?.value as string | undefined;
             if (!matchField || !r) return this.validationSuccess(v);
             return v === r[matchField]
@@ -293,7 +301,7 @@ export class CrudValidation {
                 : this.validationFailure(v, 'GL.VALIDATION.TEXT');
         },
 
-        [CrudFieldValidationEnum.FILE_EXTENSION]: (v: any, fi: CrudFormFieldInfoType) => {
+        [CrudFieldValidationEnum.FILE_EXTENSION]: (v: any, fi: CrudUiInputInfoType) => {
             if (this.utility.isValidationEmpty(v)) return this.validationSuccess(v);
 
             const extensionMimeMap = fi.validation?.[CrudFieldValidationEnum.FILE_EXTENSION]?.value;
@@ -312,7 +320,7 @@ export class CrudValidation {
                 : this.validationFailure(v, this.i18n.translate('GL.VALIDATION.EXTENSION', { allowed: allowed.join(', ') }));
         },
 
-        [CrudFieldValidationEnum.FILE_SIZE]: (v: any, fi: CrudFormFieldInfoType) => {
+        [CrudFieldValidationEnum.FILE_SIZE]: (v: any, fi: CrudUiInputInfoType) => {
             if (this.utility.isValidationEmpty(v)) return this.validationSuccess(v);
 
             const maxSize = this.fileUtility.getMaxFileSize(fi.validation?.[CrudFieldValidationEnum.FILE_SIZE]?.value);
@@ -334,7 +342,7 @@ export class CrudValidation {
             return this.validationSuccess(v);
         },
 
-        [CrudFieldValidationEnum.MAX_FILES]: (v: any, fi: CrudFormFieldInfoType) => {
+        [CrudFieldValidationEnum.MAX_FILES]: (v: any, fi: CrudUiInputInfoType) => {
             if (this.utility.isValidationEmpty(v)) return this.validationSuccess(v);
 
             const maxFiles = this.fileUtility.getMaxFiles(fi.validation?.[CrudFieldValidationEnum.MAX_FILES]?.value);
@@ -346,7 +354,7 @@ export class CrudValidation {
                 : this.validationFailure(v, this.i18n.translate('GL.VALIDATION.MAX_FILES', { max_files: maxFiles, current_files: count }));
         },
 
-        [CrudFieldValidationEnum.OPTION_RANGE]: (v: any, fi: CrudFormFieldInfoType) => {
+        [CrudFieldValidationEnum.OPTION_RANGE]: (v: any, fi: CrudUiInputInfoType) => {
             if (this.utility.isValidationEmpty(v)) return this.validationSuccess(v);
             if (!fi.option) return this.validationSuccess(v);
 
@@ -357,7 +365,7 @@ export class CrudValidation {
                 : this.validationFailure(v, 'GL.VALIDATION.OPTION_RANGE');
         },
 
-        [CrudFieldValidationEnum.FN]: (v: any, fi: CrudFormFieldInfoType, r?: Record<string, any>) => {
+        [CrudFieldValidationEnum.FN]: (v: any, fi: CrudUiInputInfoType, r?: Record<string, any>) => {
             const fn = fi.validation?.[CrudFieldValidationEnum.FN]?.value;
             if (typeof fn !== 'function') {
                 return this.validationSuccess(v);
@@ -382,299 +390,6 @@ export class CrudValidation {
             return this.validationSuccess(v);
         },
     };
-
-    private readonly signalFormFieldValidator: CrudFormFieldValueAngularValidatorLookUpType = {
-        // REQUIRED
-        [CrudFieldValidationEnum.REQUIRED]: <T>(sp: SchemaPathTree<T>, f: string, validationType: CrudFieldValidationEnum, rule: CrudFieldValidationInfoType, fi: CrudFormFieldInfoType) => {
-            required((sp as any)[f], { message: rule.message });
-        },
-
-        // MIN_LENGTH
-        [CrudFieldValidationEnum.MIN_LENGTH]: <T>(sp: SchemaPathTree<T>, f: string, validationType: CrudFieldValidationEnum, rule: CrudFieldValidationInfoType, fi: CrudFormFieldInfoType) => {
-            minLength((sp as any)[f], rule.value as number, { message: rule.message });
-        },
-
-        // MAX_LENGTH
-        [CrudFieldValidationEnum.MAX_LENGTH]: <T>(sp: SchemaPathTree<T>, f: string, validationType: CrudFieldValidationEnum, rule: CrudFieldValidationInfoType, fi: CrudFormFieldInfoType) => {
-            maxLength((sp as any)[f], rule.value as number, { message: rule.message });
-        },
-
-        // MIN
-        [CrudFieldValidationEnum.MIN]: <T>(sp: SchemaPathTree<T>, f: string, validationType: CrudFieldValidationEnum, rule: CrudFieldValidationInfoType, fi: CrudFormFieldInfoType) => {
-            validate((sp as any)[f], (ctx) => {
-                const val = ctx.value();
-                if (val === null || val === undefined || val === '') return null;
-
-                const isNumericField = fi.type === CrudFieldUiTypeEnum.NUMBER
-                    || fi.type === CrudFieldUiTypeEnum.SLIDER
-                    || fi.type === CrudFieldUiTypeEnum.RANGE;
-
-                if (isNumericField) {
-                    return Number(val) >= Number(rule.value) ? null : { kind: 'min', message: rule.message };
-                }
-
-                const dateVal = new Date(val as any).getTime();
-                const minVal = new Date(rule.value as any).getTime();
-
-                if (!isNaN(dateVal) && !isNaN(minVal)) {
-                    return dateVal >= minVal ? null : { kind: 'min', message: rule.message };
-                }
-
-                return Number(val) >= Number(rule.value) ? null : { kind: 'min', message: rule.message };
-            });
-        },
-
-        // MAX
-        [CrudFieldValidationEnum.MAX]: <T>(sp: SchemaPathTree<T>, f: string, validationType: CrudFieldValidationEnum, rule: CrudFieldValidationInfoType, fi: CrudFormFieldInfoType) => {
-            validate((sp as any)[f], (ctx) => {
-                const val = ctx.value();
-                if (val === null || val === undefined || val === '') return null;
-
-                const isNumericField = fi.type === CrudFieldUiTypeEnum.NUMBER
-                    || fi.type === CrudFieldUiTypeEnum.SLIDER
-                    || fi.type === CrudFieldUiTypeEnum.RANGE;
-
-                if (isNumericField) {
-                    return Number(val) <= Number(rule.value) ? null : { kind: 'max', message: rule.message };
-                }
-
-                const dateVal = new Date(val as any).getTime();
-                const maxVal = new Date(rule.value as any).getTime();
-
-                if (!isNaN(dateVal) && !isNaN(maxVal)) {
-                    return dateVal <= maxVal ? null : { kind: 'max', message: rule.message };
-                }
-
-                return Number(val) <= Number(rule.value) ? null : { kind: 'max', message: rule.message };
-            });
-        },
-
-        // PATTERN
-        [CrudFieldValidationEnum.PATTERN]: <T>(sp: SchemaPathTree<T>, f: string, validationType: CrudFieldValidationEnum, rule: CrudFieldValidationInfoType, fi: CrudFormFieldInfoType) => {
-            pattern((sp as any)[f], rule.value as any, { message: rule.message });
-        },
-
-        // EMAIL
-        [CrudFieldValidationEnum.EMAIL]: <T>(sp: SchemaPathTree<T>, f: string, validationType: CrudFieldValidationEnum, rule: CrudFieldValidationInfoType, fi: CrudFormFieldInfoType) => {
-            email((sp as any)[f], { message: rule.message });
-        },
-
-        // DATE
-        [CrudFieldValidationEnum.DATE]: <T>(sp: SchemaPathTree<T>, f: string, validationType: CrudFieldValidationEnum, rule: CrudFieldValidationInfoType, fi: CrudFormFieldInfoType) => {
-            validate((sp as any)[f], (ctx) => {
-                const val = ctx.value();
-                if (!val) return null;
-                return this.utility.toValidDate(val) !== null
-                    ? null
-                    : { kind: 'date', message: rule.message };
-            });
-        },
-
-        // TIME
-        [CrudFieldValidationEnum.TIME]: <T>(sp: SchemaPathTree<T>, f: string, validationType: CrudFieldValidationEnum, rule: CrudFieldValidationInfoType, fi: CrudFormFieldInfoType) => {
-            validate((sp as any)[f], (ctx) => {
-                const val = ctx.value();
-                if (!val) return null;
-                return this.isTimeValueValid(val)
-                    ? null
-                    : { kind: 'time', message: rule.message };
-            });
-        },
-
-        // DATETIME
-        [CrudFieldValidationEnum.DATETIME]: <T>(sp: SchemaPathTree<T>, f: string, validationType: CrudFieldValidationEnum, rule: CrudFieldValidationInfoType, fi: CrudFormFieldInfoType) => {
-            validate((sp as any)[f], (ctx) => {
-                const val = ctx.value();
-                if (!val) return null;
-
-                return this.isDatetimeValueValid(val)
-                    ? null
-                    : { kind: 'datetime', message: rule.message };
-            });
-        },
-
-        // URL
-        [CrudFieldValidationEnum.URL]: <T>(sp: SchemaPathTree<T>, f: string, validationType: CrudFieldValidationEnum, rule: CrudFieldValidationInfoType, fi: CrudFormFieldInfoType) => {
-            pattern((sp as any)[f], CrudValidation.URL_PATTERN, { message: rule.message });
-        },
-
-        // MATCH_FIELD
-        [CrudFieldValidationEnum.MATCH_FIELD]: <T>(sp: SchemaPathTree<T>, f: string, validationType: CrudFieldValidationEnum, rule: CrudFieldValidationInfoType, fi: CrudFormFieldInfoType) => {
-            validate((sp as any)[f], (ctx) => {
-                const currentVal = ctx.value();
-                const otherVal = ctx.valueOf((sp as any)[rule.value as string]);
-                return currentVal === otherVal ? null : { kind: 'mismatch', message: rule.message };
-            });
-        },
-
-        // COLOR
-        [CrudFieldValidationEnum.COLOR]: <T>(sp: SchemaPathTree<T>, f: string, validationType: CrudFieldValidationEnum, rule: CrudFieldValidationInfoType, fi: CrudFormFieldInfoType) => {
-            pattern((sp as any)[f], CrudValidation.COLOR_PATTERN, { message: rule.message });
-        },
-
-        // DIGIT
-        [CrudFieldValidationEnum.DIGIT]: <T>(sp: SchemaPathTree<T>, f: string, validationType: CrudFieldValidationEnum, rule: CrudFieldValidationInfoType, fi: CrudFormFieldInfoType) => {
-            pattern((sp as any)[f], CrudValidation.DIGIT_PATTERN, { message: rule.message });
-        },
-
-        // DECIMAL
-        [CrudFieldValidationEnum.DECIMAL]: <T>(sp: SchemaPathTree<T>, f: string, validationType: CrudFieldValidationEnum, rule: CrudFieldValidationInfoType, fi: CrudFormFieldInfoType) => {
-            validate((sp as any)[f], (ctx) => {
-                const val = ctx.value();
-                if (val === null || val === undefined || val === '') return null;
-
-                return this.isDecimalValueValid(val)
-                    ? null
-                    : { kind: 'decimal', message: rule.message };
-            });
-        },
-
-        // TEXT
-        [CrudFieldValidationEnum.TEXT]: <T>(sp: SchemaPathTree<T>, f: string, validationType: CrudFieldValidationEnum, rule: CrudFieldValidationInfoType, fi: CrudFormFieldInfoType) => {
-            validate((sp as any)[f], (ctx) => {
-                const val = ctx.value();
-                if (val === null || val === undefined || val === '') return null;
-
-                return this.isTextValueValid(val, true)
-                    ? null
-                    : { kind: 'text', message: rule.message };
-            });
-        },
-
-        // EXTENSION
-        [CrudFieldValidationEnum.FILE_EXTENSION]: <T>(sp: SchemaPathTree<T>, f: string, validationType: CrudFieldValidationEnum, rule: CrudFieldValidationInfoType, fi: CrudFormFieldInfoType) => {
-            validate((sp as any)[f], (ctx) => {
-                const value = ctx.value();
-                if (this.utility.isValidationEmpty(value)) return null;
-
-                // a picked FILE field holds File/File[], not the filename string the
-                // url-matrix-restored path used to assume - read .name off each File.
-                const files = Array.isArray(value) ? value : [value];
-
-                const allowedExt = this.fileUtility.getAllowedFileExtensions(rule.value);
-                const allowedMimeTypes = this.fileUtility.getAllowedMimeTypes(rule.value);
-                const isValid = files.every((item) => {
-                    const fileName = item instanceof File ? item.name : this.utility.toStringValue(item);
-                    return this.fileUtility.hasAllowedExtension(fileName, allowedExt) && this.fileUtility.hasAllowedMimeType(item, allowedMimeTypes);
-                });
-
-                return isValid ? null : { kind: 'extension', message: rule.message };
-            });
-        },
-
-        // FILE_SIZE
-        [CrudFieldValidationEnum.FILE_SIZE]: <T>(sp: SchemaPathTree<T>, f: string, validationType: CrudFieldValidationEnum, rule: CrudFieldValidationInfoType, fi: CrudFormFieldInfoType) => {
-            validate((sp as any)[f], (ctx) => {
-                const value = ctx.value();
-                if (this.utility.isValidationEmpty(value)) return null;
-
-                const maxSize = this.fileUtility.getMaxFileSize(rule.value);
-                if (maxSize === null) return null;
-
-                const files = Array.isArray(value) ? value : [value];
-                const isValid = files.every((file) => !(file instanceof File) || file.size <= maxSize);
-
-                return isValid ? null : { kind: 'file_size', message: rule.message };
-            });
-        },
-
-        // MEDIA_DIMENSION
-        [CrudFieldValidationEnum.MEDIA_DIMENSION]: <T>(sp: SchemaPathTree<T>, f: string, validationType: CrudFieldValidationEnum, rule: CrudFieldValidationInfoType, fi: CrudFormFieldInfoType) => {
-            validateAsync((sp as any)[f], {
-                params: (ctx) => {
-                    const value = ctx.value();
-                    if (this.utility.isValidationEmpty(value)) return undefined;
-
-                    const files = (Array.isArray(value) ? value : [value]).filter((item): item is File => item instanceof File);
-                    return files.length > 0 ? files : undefined;
-                },
-                factory: (params) => {
-                    /**
-                     * params() hands back a fresh array on every re-evaluation (the field's
-                     * touched/dirty/sync-validity signals all retrigger it). A resource discards
-                     * an in-flight load whose request object is no longer identical, so without
-                     * this equality the picked file's decode is thrown away mid-flight and the
-                     * field sits pending forever - an image wins that race, a video does not.
-                     */
-                    const stableFiles = computed(() => params(), {
-                        equal: (a, b) => a === b || (!!a && !!b && a.length === b.length && a.every((file, i) => file === b[i])),
-                    });
-
-                    return resource({
-                        params: () => stableFiles(),
-                        loader: ({ params: files }) => Promise.all(files.map((file) => this.readMediaDimensionResult(file))),
-                    });
-                },
-                onSuccess: (results) => {
-                    // a file whose size could not be read is never silently accepted - several
-                    // FILE_FORMAT_VIDEO entries (mkv/avi/wmv/flv) are containers no browser can
-                    // decode, so passing those through would skip the check entirely.
-                    const readable = results.filter((r) => r.status === 'ok');
-                    if (readable.length !== results.length) {
-                        return { kind: 'media_dimension_unsupported', message: 'GL.VALIDATION.MEDIA_DIMENSION_UNSUPPORTED' };
-                    }
-
-                    const isValid = readable.every((r) => this.fileUtility.isMediaDimensionValid(r, rule.value));
-                    return isValid ? null : { kind: 'media_dimension', message: rule.message };
-                },
-                onError: () => ({ kind: 'media_dimension_unsupported', message: 'GL.VALIDATION.MEDIA_DIMENSION_UNSUPPORTED' }),
-            });
-        },
-
-        // MAX_FILES
-        [CrudFieldValidationEnum.MAX_FILES]: <T>(sp: SchemaPathTree<T>, f: string, validationType: CrudFieldValidationEnum, rule: CrudFieldValidationInfoType, fi: CrudFormFieldInfoType) => {
-            validate((sp as any)[f], (ctx) => {
-                const value = ctx.value();
-                if (this.utility.isValidationEmpty(value)) return null;
-
-                const maxFiles = this.fileUtility.getMaxFiles(rule.value);
-                if (maxFiles === null) return null;
-
-                return this.fileUtility.countFiles(value) <= maxFiles ? null : { kind: 'max_files', message: rule.message };
-            });
-        },
-
-        // OPTION_RANGE
-        [CrudFieldValidationEnum.OPTION_RANGE]: <T>(sp: SchemaPathTree<T>, f: string, validationType: CrudFieldValidationEnum, rule: CrudFieldValidationInfoType, fi: CrudFormFieldInfoType) => {
-            validate((sp as any)[f], (ctx) => {
-                const value = ctx.value();
-                if (this.utility.isValidationEmpty(value)) return null;
-
-                /**
-                 * Resolved HERE and not hoisted out: this runs inside validate(),
-                 * so reading a signal bag registers a dependency and the rule
-                 * re-runs by itself once the options land. A value restored before
-                 * they arrived stops being reported as out of range the moment
-                 * the real list is in.
-                 */
-                const options = this.utility.getOptionValues(fi.option);
-                if (options.length === 0) return null;
-
-                // support multiselect/array values
-                const isValid = this.isOptionValueAllowed(value, fi.option);
-
-                return isValid ? null : { kind: 'option_range', message: rule.message };
-            });
-        },
-
-        // FN
-        [CrudFieldValidationEnum.FN]: <T>(sp: SchemaPathTree<T>, f: string, validationType: CrudFieldValidationEnum, rule: CrudFieldValidationInfoType, fi: CrudFormFieldInfoType) => {
-            validate((sp as any)[f], (ctx) => {
-                if (typeof rule.value === 'function') {
-                    const record: any = ctx.valueOf(sp as any);
-                    const fv = record[f];
-                    const result = rule.value(fv, fi, record);
-                    const valid = typeof result === 'boolean'
-                        ? result
-                        : result?.valid !== false;
-
-                    return valid ? null : { kind: 'custom', message: rule.message };
-                }
-                return null;
-            });
-        },
-    };
-
 
     constructor() {}
 
@@ -800,9 +515,9 @@ export class CrudValidation {
     /**
      * Normalize a form value according to its CRUD field type.
      */
-    public normalizeCrudFormFieldValue(
+    public normalizeCrudUiInputValue(
         v: unknown,
-        fi: CrudFormFieldInfoType,
+        fi: CrudUiInputInfoType,
         r: Record<string, any> = {},
         mode: CrudFieldNormalizeModeEnum = CrudFieldNormalizeModeEnum.CTOS,
         context?: CrudModuleContextType,
@@ -819,10 +534,10 @@ export class CrudValidation {
          * - encrypt before sending to client
          */
 
-        const normalizer: CrudFormFieldValueNormalizerLookUpType = {
+        const normalizer: CrudUiInputValueNormalizerLookUpType = {
             [CrudFieldUiTypeEnum.NONE]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
@@ -831,20 +546,20 @@ export class CrudValidation {
 
             [CrudFieldUiTypeEnum.HIDDEN]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
-                return this.getFormFieldSourceValue(v, fi) ?? null;
+                return this.getUiInputSourceValue(v, fi) ?? null;
             },
 
             [CrudFieldUiTypeEnum.TEXT]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
-                const src = this.getFormFieldSourceValue(v, fi);
+                const src = this.getUiInputSourceValue(v, fi);
 
                 if (this.utility.isNil(src)) {
                     return '';
@@ -855,11 +570,11 @@ export class CrudValidation {
 
             [CrudFieldUiTypeEnum.TEXTAREA]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
-                const src = this.getFormFieldSourceValue(v, fi);
+                const src = this.getUiInputSourceValue(v, fi);
 
                 if (this.utility.isNil(src)) {
                     return '';
@@ -870,7 +585,7 @@ export class CrudValidation {
 
             [CrudFieldUiTypeEnum.SELECT]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
@@ -881,7 +596,7 @@ export class CrudValidation {
 
             [CrudFieldUiTypeEnum.BUTTON_SELECT]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
@@ -893,18 +608,18 @@ export class CrudValidation {
              * allowed-set and fieldOptionHasValue() would throw every real key away as soon
              * as the field also declares [option_default].
              *
-             * ⚠ It is not EMPTY any more - FormFieldAutosuggestState.publishLearnedOption()
+             * ⚠ It is not EMPTY any more - UiInputAutosuggestState.publishLearnedOption()
              * stamps the labels the control has named into it - and that changes nothing
              * here: what it holds is what this session happened to browse, never the set of
              * keys the api would accept. Still not something to validate or filter against.
              */
             [CrudFieldUiTypeEnum.AUTOSUGGEST]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
-                const src = this.getFormFieldSourceValue(v, fi);
+                const src = this.getUiInputSourceValue(v, fi);
 
                 return this.utility.isBlankValue(src) ? null : src;
             },
@@ -922,11 +637,11 @@ export class CrudValidation {
              */
             [CrudFieldUiTypeEnum.MULTISELECTAUTOSUGGEST]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
-                const src = this.getFormFieldSourceValue(v, fi);
+                const src = this.getUiInputSourceValue(v, fi);
 
                 if (this.utility.isBlankValue(src)) {
                     return [];
@@ -949,7 +664,7 @@ export class CrudValidation {
 
             [CrudFieldUiTypeEnum.MULTISELECT]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
@@ -958,7 +673,7 @@ export class CrudValidation {
 
             [CrudFieldUiTypeEnum.BUTTON_MULTISELECT]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
@@ -967,7 +682,7 @@ export class CrudValidation {
 
             [CrudFieldUiTypeEnum.RADIO]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
@@ -976,7 +691,7 @@ export class CrudValidation {
 
             [CrudFieldUiTypeEnum.CHECKBOX]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
@@ -985,21 +700,21 @@ export class CrudValidation {
 
             [CrudFieldUiTypeEnum.NUMBER]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
-                return this.utility.toFiniteNumber(this.getFormFieldSourceValue(v, fi));
+                return this.utility.toFiniteNumber(this.getUiInputSourceValue(v, fi));
             },
 
             [CrudFieldUiTypeEnum.FLAG]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
                 // Unlike ordinary blank fields, a FLAG's null is an explicit off value.
-                const src = v === null ? null : this.getFormFieldSourceValue(v, fi);
+                const src = v === null ? null : this.getUiInputSourceValue(v, fi);
 
                 if (src === null) {
                     return null;
@@ -1060,11 +775,11 @@ export class CrudValidation {
 
             [CrudFieldUiTypeEnum.SWITCH]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
-                const src = this.getFormFieldSourceValue(v, fi);
+                const src = this.getUiInputSourceValue(v, fi);
 
                 if (this.utility.isSwitchOptionType(fi.option)) {
                     /**
@@ -1101,48 +816,48 @@ export class CrudValidation {
 
             [CrudFieldUiTypeEnum.DATE]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
-                return this.utility.toValidDate(this.getFormFieldSourceValue(v, fi));
+                return this.utility.toValidDate(this.getUiInputSourceValue(v, fi));
             },
 
             [CrudFieldUiTypeEnum.TIME]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
-                return this.utility.normalizeTimeString(this.getFormFieldSourceValue(v, fi));
+                return this.utility.normalizeTimeString(this.getUiInputSourceValue(v, fi));
             },
 
             [CrudFieldUiTypeEnum.DATETIME]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
-                return this.utility.toValidDate(this.getFormFieldSourceValue(v, fi));
+                return this.utility.toValidDate(this.getUiInputSourceValue(v, fi));
             },
 
             // DATETIME_RANGE holds one half of the pair; each key normalizes as a datetime
             [CrudFieldUiTypeEnum.DATETIME_RANGE]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
-                return this.utility.toValidDate(this.getFormFieldSourceValue(v, fi));
+                return this.utility.toValidDate(this.getUiInputSourceValue(v, fi));
             },
 
             [CrudFieldUiTypeEnum.PASSWORD]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
-                const src = this.getFormFieldSourceValue(v, fi);
+                const src = this.getUiInputSourceValue(v, fi);
 
                 if (this.utility.isNil(src)) {
                     return '';
@@ -1153,11 +868,11 @@ export class CrudValidation {
 
             [CrudFieldUiTypeEnum.EMAIL]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
-                const src = this.getFormFieldSourceValue(v, fi);
+                const src = this.getUiInputSourceValue(v, fi);
 
                 if (this.utility.isNil(src)) {
                     return '';
@@ -1168,11 +883,11 @@ export class CrudValidation {
 
             [CrudFieldUiTypeEnum.URL]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
-                const src = this.getFormFieldSourceValue(v, fi);
+                const src = this.getUiInputSourceValue(v, fi);
 
                 if (this.utility.isNil(src)) {
                     return '';
@@ -1183,11 +898,11 @@ export class CrudValidation {
 
             [CrudFieldUiTypeEnum.TEL]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
-                const src = this.getFormFieldSourceValue(v, fi);
+                const src = this.getUiInputSourceValue(v, fi);
 
                 if (this.utility.isNil(src)) {
                     return '';
@@ -1198,41 +913,41 @@ export class CrudValidation {
 
             [CrudFieldUiTypeEnum.SLIDER]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
-                return this.utility.toFiniteNumber(this.getFormFieldSourceValue(v, fi));
+                return this.utility.toFiniteNumber(this.getUiInputSourceValue(v, fi));
             },
 
             // RANGE holds one half of the pair; each key normalizes as a plain number
             [CrudFieldUiTypeEnum.RANGE]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
-                return this.utility.toFiniteNumber(this.getFormFieldSourceValue(v, fi));
+                return this.utility.toFiniteNumber(this.getUiInputSourceValue(v, fi));
             },
 
             [CrudFieldUiTypeEnum.FILE]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
-                const src = this.getFormFieldSourceValue(v, fi);
+                const src = this.getUiInputSourceValue(v, fi);
 
                 return this.utility.isBlankValue(src) ? null : src;
             },
 
             [CrudFieldUiTypeEnum.COLOR]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
-                const src = this.getFormFieldSourceValue(v, fi);
+                const src = this.getUiInputSourceValue(v, fi);
 
                 if (this.utility.isNil(src)) {
                     return '';
@@ -1243,11 +958,11 @@ export class CrudValidation {
 
             [CrudFieldUiTypeEnum.HTML]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
-                const src = this.getFormFieldSourceValue(v, fi);
+                const src = this.getUiInputSourceValue(v, fi);
 
                 if (this.utility.isNil(src)) {
                     return '';
@@ -1258,20 +973,20 @@ export class CrudValidation {
 
             [CrudFieldUiTypeEnum.ARRAY]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
-                return this.utility.toArrayValue(this.getFormFieldSourceValue(v, fi));
+                return this.utility.toArrayValue(this.getUiInputSourceValue(v, fi));
             },
 
             [CrudFieldUiTypeEnum.JSON]: (
                 v: any,
-                fi: CrudFormFieldInfoType,
+                fi: CrudUiInputInfoType,
                 r: any,
                 mode: CrudFieldNormalizeModeEnum,
             ) => {
-                return this.utility.toJsonValue(this.getFormFieldSourceValue(v, fi));
+                return this.utility.toJsonValue(this.getUiInputSourceValue(v, fi));
             },
         };
 
@@ -1294,9 +1009,9 @@ export class CrudValidation {
         return encVal;
     }
 
-    private getFormFieldSourceValue(
+    private getUiInputSourceValue(
         value: any,
-        fieldInfo: CrudFormFieldInfoType,
+        fieldInfo: CrudUiInputInfoType,
     ): any {
         if (!this.utility.isNil(value)) {
             return value;
@@ -1315,7 +1030,7 @@ export class CrudValidation {
 
     private decryptConfiguredFieldValue(
         value: any,
-        fieldInfo: CrudFormFieldInfoType,
+        fieldInfo: CrudUiInputInfoType,
         context?: CrudModuleContextType,
     ): any {
         if (!fieldInfo.apply_enc || this.utility.isBlankValue(value)) {
@@ -1330,7 +1045,7 @@ export class CrudValidation {
 
     private encryptConfiguredFieldValue(
         value: any,
-        fieldInfo: CrudFormFieldInfoType,
+        fieldInfo: CrudUiInputInfoType,
         context?: CrudModuleContextType,
     ): any {
         if (!fieldInfo.apply_enc || this.utility.isBlankValue(value)) {
@@ -1344,7 +1059,7 @@ export class CrudValidation {
 
     private decryptInputByMode(
         value: any,
-        fieldInfo: CrudFormFieldInfoType,
+        fieldInfo: CrudUiInputInfoType,
         mode: CrudFieldNormalizeModeEnum,
         context?: CrudModuleContextType,
     ): any {
@@ -1381,7 +1096,7 @@ export class CrudValidation {
 
     private encryptOutputByMode(
         value: any,
-        fieldInfo: CrudFormFieldInfoType,
+        fieldInfo: CrudUiInputInfoType,
         mode: CrudFieldNormalizeModeEnum,
         context?: CrudModuleContextType,
     ): any {
@@ -1400,7 +1115,7 @@ export class CrudValidation {
 
     private fieldOptionHasValue(
         value: any,
-        fieldInfo: CrudFormFieldInfoType,
+        fieldInfo: CrudUiInputInfoType,
     ): boolean {
         if (this.utility.isNil(value)) {
             return false;
@@ -1422,7 +1137,7 @@ export class CrudValidation {
             || this.utility.hasOptionValue(fieldInfo.option, value);
     }
 
-    private getDefaultOptionValue(fieldInfo: CrudFormFieldInfoType): any {
+    private getDefaultOptionValue(fieldInfo: CrudUiInputInfoType): any {
         const defaultOption = this.utility.getFirstOptionValue(fieldInfo.option_default);
 
         if (defaultOption !== null) {
@@ -1434,7 +1149,7 @@ export class CrudValidation {
 
     private normalizeSingleOptionValue(
         value: any,
-        fieldInfo: CrudFormFieldInfoType,
+        fieldInfo: CrudUiInputInfoType,
         mode: CrudFieldNormalizeModeEnum,
         context?: CrudModuleContextType,
     ): any {
@@ -1497,7 +1212,7 @@ export class CrudValidation {
 
     private normalizeMultiOptionValue(
         value: any,
-        fieldInfo: CrudFormFieldInfoType,
+        fieldInfo: CrudUiInputInfoType,
         mode: CrudFieldNormalizeModeEnum,
         context?: CrudModuleContextType,
     ): any[] {
@@ -1546,76 +1261,37 @@ export class CrudValidation {
     }
 
     private isTimeValueValid(value: any): boolean {
-        return CrudValidation.TIME_PATTERN.test(this.utility.toStringValue(value));
+        return this.uiInputValidation.isTimeValueValid(value);
     }
 
     private isDatetimeValueValid(value: any): boolean {
-        return this.utility.toValidDate(value) !== null
-            && CrudValidation.DATETIME_TIME_PATTERN.test(this.utility.toStringValue(value));
+        return this.uiInputValidation.isDatetimeValueValid(value);
     }
 
     private isDecimalValueValid(value: any): boolean {
-        return CrudValidation.DECIMAL_PATTERN.test(this.utility.toStringValue(value));
+        return this.uiInputValidation.isDecimalValueValid(value);
     }
 
     private isTextValueValid(
         value: any,
         requireString: boolean = false,
     ): boolean {
-        if (requireString && typeof value !== 'string') {
-            return false;
-        }
-
-        return CrudValidation.TEXT_PATTERN.test(this.utility.toStringValue(value));
-    }
-
-
-
-    private async readMediaDimensionResult(file: File): Promise<CrudMediaDimensionValidationResult> {
-        const result = await this.fileUtility.readMediaDimensions(
-            file,
-            file.name,
-            this.conf.fileFormatImage,
-            this.conf.fileFormatVideo,
-        );
-
-        if (result.status === 'ok') {
-            this.mediaDimensionCache.set(file, { width: result.width, height: result.height });
-        }
-
-        return result;
-    }
-
-    /**
-     * The picked file(s)' own decoded size, for the {{current_dimension}} message placeholder.
-     * Reads back mediaDimensionCache - populated by MEDIA_DIMENSION's async check, so this is only
-     * ever consulted once that check has already run (and failed) for the value being displayed.
-     */
-    private formatCurrentMediaDimension(value: unknown): string | undefined {
-        const files = (Array.isArray(value) ? value : [value]).filter((item): item is File => item instanceof File);
-        const sizes = files
-            .map((file) => this.mediaDimensionCache.get(file))
-            .filter((dim): dim is { width: number; height: number } => !!dim)
-            .map((dim) => `${dim.width}x${dim.height}px`);
-
-        return sizes.length > 0 ? sizes.join(', ') : undefined;
+        return this.uiInputValidation.isTextValueValid(value, requireString);
     }
 
     private isOptionValueAllowed(
         value: any,
-        option: CrudFieldOptionType,
+        option?: CrudFieldOptionType,
     ): boolean {
-        return Array.isArray(value)
-            ? value.every((item) => this.utility.hasOptionValue(option, item))
-            : this.utility.hasOptionValue(option, value);
+        return option ? this.uiInputValidation.isOptionValueAllowed(value, option as any) : true;
     }
 
     /**
      * Validate one already-normalized CRUD form value.
      */
-    private validateCrudFormFieldValue(
+    private validateCrudUiInputValue(
         v: unknown,
-        fi: CrudFormFieldInfoType,
+        fi: CrudUiInputInfoType,
         r?: Record<string, any>
     ): CrudFieldValidationResultType {
         const errors: string[] = [];
@@ -1623,7 +1299,7 @@ export class CrudValidation {
         const validationEntries = Object.entries(fi.validation ?? {}) as [CrudFieldValidationEnum, CrudFieldValidationInfoType][];
 
         for (const [validationType, rule] of validationEntries) {
-            const validate = this.formFieldValidator[validationType];
+            const validate = this.uiInputValidator[validationType];
             if (!validate) continue;
 
             const result = validate(v, fi, r);
@@ -1641,19 +1317,19 @@ export class CrudValidation {
     }
 
     /**
-     * @normalizeAndValidateCrudFormFieldValue
+     * @normalizeAndValidateCrudUiInputValue
      * Normalize and validate a CRUD form field value.
      */
-    public normalizeAndValidateCrudFormFieldValue(
+    public normalizeAndValidateCrudUiInputValue(
         v: unknown,
-        fi: CrudFormFieldInfoType,
+        fi: CrudUiInputInfoType,
         r?: Record<string, any>,
         mode: CrudFieldNormalizeModeEnum = CrudFieldNormalizeModeEnum.CTOS,
         context?: CrudModuleContextType,
     ): CrudFieldValidationResultType {
-        const nv = this.normalizeCrudFormFieldValue(v, fi, r, mode, context);
+        const nv = this.normalizeCrudUiInputValue(v, fi, r, mode, context);
 
-        const vr = this.validateCrudFormFieldValue(nv, fi, r);
+        const vr = this.validateCrudUiInputValue(nv, fi, r);
 
         const resp: CrudFieldValidationResultType = {
             valid: vr.valid,
@@ -1662,36 +1338,6 @@ export class CrudValidation {
         };
 
         return resp;
-    }
-
-    /**
-     * Interpolation values used by the shared GL.VALIDATION messages.
-     *
-     * Lives here and not in the form-field component: the placeholder names
-     * ({{min_length}}, {{allowed}}, …) belong to the messages this class raises,
-     * so the bag that fills them moves whenever a rule's message does.
-     */
-    public validationMessageParams(fi: CrudFormFieldInfoType, value?: unknown): Record<string, any> {
-        const validation = fi.validation;
-        const allowed = validation?.[CrudFieldValidationEnum.FILE_EXTENSION]?.value;
-        const maxSize = validation?.[CrudFieldValidationEnum.FILE_SIZE]?.value;
-        const mediaDimension = validation?.[CrudFieldValidationEnum.MEDIA_DIMENSION]?.value;
-        const maxFiles = validation?.[CrudFieldValidationEnum.MAX_FILES]?.value;
-
-        return {
-            min_length: validation?.[CrudFieldValidationEnum.MIN_LENGTH]?.value,
-            max_length: validation?.[CrudFieldValidationEnum.MAX_LENGTH]?.value,
-            min: validation?.[CrudFieldValidationEnum.MIN]?.value,
-            max: validation?.[CrudFieldValidationEnum.MAX]?.value,
-            expected: validation?.[CrudFieldValidationEnum.MATCH_FIELD]?.value,
-            allowed: allowed === undefined ? undefined : this.fileUtility.getAllowedFileExtensions(allowed).join(', '),
-            max_size: maxSize === undefined ? undefined : this.fileUtility.formatFileSize(Number(maxSize)),
-            current_size: maxSize === undefined ? undefined : this.fileUtility.formatCurrentFileSize(value),
-            dimension: mediaDimension === undefined ? undefined : this.fileUtility.formatMediaDimensionRule(mediaDimension),
-            current_dimension: mediaDimension === undefined ? undefined : this.formatCurrentMediaDimension(value),
-            max_files: maxFiles,
-            current_files: maxFiles === undefined ? undefined : this.fileUtility.countFiles(value),
-        };
     }
 
     /**
@@ -1717,8 +1363,6 @@ export class CrudValidation {
         return encryptedValue;
     }
 
-    // Apply validation methods available from "@angular/forms/signals".
-    // TODO: hidden() logic is pending with angular forms, not clear at this time.
     /**
      *  @setCrudSignalFormValidation
      */
@@ -1726,21 +1370,6 @@ export class CrudValidation {
         sp: SchemaPathTree<T>, // schema path
         fObj: CrudStateMutationFieldObjType, // fields info
     ): void {
-
-        const keys = Object.keys(fObj);
-        for (let i = 0; i < keys.length; i++) {
-            const f = keys[i];
-            const fi = fObj[f];
-
-            if (fi.validation) {
-                const rules = Object.entries(fi.validation) as [CrudFieldValidationEnum, CrudFieldValidationInfoType][];
-
-                for (const [validationType, rule] of rules) {
-                    const apply = this.signalFormFieldValidator[validationType];
-                    if (!apply) continue;
-                    apply(sp, f, validationType, rule, fi);
-                }
-            }
-        }
+        this.uiInputValidation.setSignalFormValidation(sp, fObj as any);
     }
 }

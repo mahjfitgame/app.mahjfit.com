@@ -43,7 +43,9 @@
     "generate:tiles": "node scripts/generate-tile-atlases.js",
     "clean.cap.web": "rm -rf android/app/src/main/assets/public ios/App/App/public",
     "brand.name": "npx trapeze run tools/brand.yaml --android-project android --ios-project ios/App",
-    "brand.assets": "npx @capacitor/assets generate --assetPath public/assets/brand --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#111111' --splashBackgroundColor '#ffffff' --splashBackgroundColorDark '#111111' --pwaManifestPath public/manifest.webmanifest",
+    "brand.assets.open": "npx @capacitor/assets generate --assetPath public/assets/brand --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#111111' --splashBackgroundColor '#ffffff' --splashBackgroundColorDark '#111111' --pwaManifestPath public/open/manifest.webmanifest",
+    "brand.assets.private": "npx @capacitor/assets generate --assetPath public/assets/brand --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#111111' --splashBackgroundColor '#ffffff' --splashBackgroundColorDark '#111111' --pwaManifestPath public/private/manifest.webmanifest",
+    "brand.assets": "npm run brand.assets.open",
     "brand": "npm run clean.cap.web && npm run brand.name && npm run brand.assets && npx cap sync",
     "sync.apps": "npm run brand"
   },

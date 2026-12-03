@@ -18,6 +18,9 @@ import { Router } from "@angular/router"; import {
 } from "@angular/core";
 import Phaser from "phaser";
 import { Capacitor } from "@capacitor/core";
+/* NEWCODE */
+import { HomeRoute } from "@module/business/home/route";
+/* NEWCODE */
 
 import { PhaserScene } from "./scenes/scene";
 /* OLDCODE
@@ -3867,7 +3870,13 @@ export class PhaserComponent implements AfterViewInit {
   /* NEWCODE */
   public onExitGame(): void {
     // Redirect to home route
+    /* OLDCODE
     void this.router.navigate(["/home"]);
+    OLDCODE */
+    /* NEWCODE */
+    // ⚠ home renders at '/' now, there is no /home url (it would fall through to /404)
+    void this.router.navigate(HomeRoute.absolutePathArr());
+    /* NEWCODE */
   }
 
   public onStartNewGame(): void {

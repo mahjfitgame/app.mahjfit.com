@@ -21,7 +21,7 @@ export class CrudSearchFilterService {
     // ████████████████████████████████████████████████████████████████████
     /** Current normalized-looking values from the child search field object. */
     public searchFilterInputValues(): CrudSearchFilterInputType {
-        return this.root.formFieldInputValues(
+        return this.root.uiInputValues(
             this.root.state.searchFilter.searchFilterFieldObj(),
             true,
         );

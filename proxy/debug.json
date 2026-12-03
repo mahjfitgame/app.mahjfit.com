@@ -1,7 +1,7 @@
 [
     {
         "context": ["/graphql", "/rest"],
-        "target": "https://192.168.0.200:20178",
+        "target": "https://api-mahjfit-com.thatsend.dev",
         "secure": false,
         "changeOrigin": true,
         "xfwd": true,
@@ -9,10 +9,12 @@
     },
     {
         "context": ["/socket.io"],
-        "target": "https://192.168.0.200:20179",
+        "target": "https://ws-mahjfit-com.thatsend.dev",
         "secure": false,
         "changeOrigin": true,
         "ws": true,
+        // NEWCODE: live socket server rejects unknown Origins (400 "Bad request"); rewrite to its allowed origin
+        "headers": { "Origin": "https://mahjfit-com.thatsend.dev" },
         "xfwd": true,
         "logLevel": "debug"
     }

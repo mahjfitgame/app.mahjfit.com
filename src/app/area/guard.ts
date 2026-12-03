@@ -3,7 +3,7 @@ import { inject } from "@angular/core";
 import { type CanMatchFn, type CanActivateFn, type CanActivateChildFn, type CanDeactivateFn, type Route, type UrlSegment, type PartialMatchRouteSnapshot, type GuardResult, Router, RedirectCommand } from "@angular/router";
 import { SLUG_FOUNDATION_PARAM_PUBLICID } from "@libs/foundation/const";
 import { ContextProfileService } from "@libs/context-profile/service";
-import { DashboardRoute } from "src/app/module/shared/dashboard/route";
+import { DashboardRoute } from "@module/shared/dashboard/route";
 import { SigninRoute } from "@module/shared/preboarding/signin/route";
 import { SLUG_SIGNOUT } from "@module/shared/onboarding/signout/slug";
 

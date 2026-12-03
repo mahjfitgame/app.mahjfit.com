@@ -41,8 +41,9 @@ export class HomeRoute extends FoundationModuleRoute {
     /**
      * DATA OWNED. ⚠ THE SEAM
      *
-     * ⚠ '/' no longer renders home in place, OpenAreaRoute.default_child_key
-     * redirects it here. /home is the canonical url
+     * ⚠ url_slug '' : home renders IN PLACE at '/', no redirect, no /home url.
+     * a leaf, so the builder emits pathMatch:'full'. this is why
+     * OpenAreaRoute.nav() has NO default_child_key
      */
     public static override nav(): FoundationModuleRouteNavType {
         return {

@@ -10,6 +10,9 @@ import { GameInstanceRoute } from './route';
 import { PhaserComponent } from "./phaser/component";
 import { MatIconModule } from '@angular/material/icon';
 import { environment } from "../../../../../env/env";
+/* NEWCODE */
+import { HomeRoute } from '@module/business/home/route';
+/* NEWCODE */
 
 
 @Component({
@@ -93,7 +96,13 @@ export class GameComponent implements OnInit, AfterViewInit {
       const gameStartedResp = await this.service.state.startGame();
       // If game could not be started (e.g. already ended or invalid key), redirect to home
       if (!gameStartedResp) {
+        /* OLDCODE
         this.router.navigate(['/home']);
+        OLDCODE */
+        /* NEWCODE */
+        // ⚠ home renders at '/' now, there is no /home url (it would fall through to /404)
+        this.router.navigate(HomeRoute.absolutePathArr());
+        /* NEWCODE */
         return;
       }
     } else {

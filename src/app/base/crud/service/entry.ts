@@ -1,10 +1,14 @@
 // file: src/app/base/crud/service/entry.ts
 import { effect, Service, untracked } from "@angular/core";
-import { CrudActionUiLayoutEnum } from "@base/crud/enum";
+import { CrudActionUiLayoutEnum, CrudFieldNormalizeModeEnum, CrudFieldUiTypeEnum } from "@base/crud/enum";
 import {
     CrudFieldObj,
-    CrudFormFieldInfoType,
+    CrudFieldOptionLoaderType,
+    CrudFieldOptionType,
+    CrudFieldValueLoaderType,
+    CrudUiInputInfoType,
     CrudSetFieldObjType,
+    CrudSubModuleScopeType,
 } from "@base/crud/type";
 import { CrudRootService } from "./root";
 import { CrudActionService } from "./action";
@@ -101,6 +105,14 @@ export class CrudService extends CrudRootService {
                     return;
                 }
 
+                // shares the upload dialog, so no upload close here
+                if (this.upload.isMultiUploadActionActive()) {
+                    this.mutation.closeMutationOverlay();
+                    this.view.closeViewOverlay();
+                    void this.upload.initMultiUploadActionFromUrl();
+                    return;
+                }
+
                 if (this.view.isViewActionActive()) {
                     this.mutation.closeMutationOverlay();
                     this.upload.closeUploadOverlay();
@@ -155,6 +167,9 @@ export class CrudService extends CrudRootService {
         if (fieldObj.upload) {
             this.state.upload.setUploadFieldObj(fieldObj.upload);
         }
+        if (fieldObj.multiUpload) {
+            this.state.multiUpload.setUploadFieldObj(fieldObj.multiUpload);
+        }
         if (fieldObj.view) {
             this.state.view.setViewFieldObj(fieldObj.view);
         }
@@ -181,6 +196,187 @@ export class CrudService extends CrudRootService {
 
         // resolve mutation form wrapper automatically, must keep this call here as it need MutationFieldObj
         this.mutation.resolveMutationActionUiLayout();
+    }
+    /**
+     * …/sub/:frk/:frv - lock the FK field to frv. Does nothing on the module's own url.
+     * Call right after setFieldObj(), before initCrudStateFromUrl().
+     */
+    public initSubModuleFromRoute(): void {
+        const scope = this.getSubModuleScopeFromRoute();
+        this.state.setSubModuleScope(scope);
+
+        if (scope === null) {
+            return;
+        }
+
+        this.lockSubModuleUiInput(scope);
+        // the title waits for the label load, then reuses the shared loaders - no 2nd request
+        void this.lockSubModuleSearchFilterField(scope).then(() => this.setSubModuleTitle(scope));
+    }
+
+    // ████████████████████████████████████████████████████████████████████
+    // ███ SUB MODULE █████████████████████████████████████████████████████
+    // ████████████████████████████████████████████████████████████████████
+    /** { frk, field, frv } from the url, or null when not opened as a sub-module */
+    private getSubModuleScopeFromRoute(): CrudSubModuleScopeType | null {
+        const fromRoute = this.route.readSubModuleFromRoute();
+        if (fromRoute === null) {
+            return null;
+        }
+
+        // frk -> FK field, from the module's subModule() map
+        const field = this.state.getModuleRoute().subModule()[fromRoute.frk];
+        if (!field) {
+            return null;
+        }
+
+        return {
+            frk: fromRoute.frk,
+            field: field,
+            frv: fromRoute.frv,
+            returnUrl: this.url.readSubModuleReturnUrl(),
+        };
+    }
+
+    /** search filter: fixed to frv, disabled, kept on reset, left out of the url matrix */
+    private lockSubModuleSearchFilterField(scope: CrudSubModuleScopeType): Promise<void> {
+        const fieldInfo = this.state.searchFilter.searchFilterFieldObj()[scope.field];
+
+        if (!fieldInfo) {
+            this.log.error(`[crud] sub-module field "${scope.field}" is missing in the search filter`);
+            return Promise.resolve();
+        }
+
+        const value = this.toSubModuleFieldValue(scope.frv, fieldInfo);
+
+        // one request per loader, shared by the title and the field's own control:
+        // the locked field only ever holds frv, so one answer serves both
+        const valueLoader = fieldInfo.value_loader;
+        // autosuggest's option_loader needs a typed query - its control names frv by value_loader
+        const optionLoader = this.isAutosuggestField(fieldInfo) ? undefined : fieldInfo.option_loader;
+        let parentLabel: ReturnType<CrudFieldValueLoaderType> | undefined;
+        let parentOptions: ReturnType<CrudFieldOptionLoaderType> | undefined;
+
+        this.state.searchFilter.updateSearchFilterFieldObj(scope.field, {
+            value: value,
+            default: value,          // reset goes back to it
+            disabled: true,
+            url_matrix_param: null,  // the path already carries it
+            // lazy: the first caller (label load, title or control) sends it, the rest reuse it
+            ...(valueLoader ? { value_loader: () => (parentLabel ??= valueLoader([scope.frv])) } : {}),
+            ...(optionLoader
+                ? { option_loader: () => (parentOptions ??= optionLoader({ abortSignal: new AbortController().signal })) }
+                : {}),
+        });
+
+        // the patched field, so this label load uses the shared loaders too (autosuggest loads its own)
+        const lockedFieldInfo = this.state.searchFilter.searchFilterFieldObj()[scope.field];
+        return this.url.loadValueLabelFromUrlState(
+            [{ fieldKey: scope.field, fieldInfo: lockedFieldInfo, value: value }],
+            (key, patch) => this.state.searchFilter.updateSearchFilterFieldObj(key, patch),
+        );
+    }
+
+    /** create / update / multi-upload: preset to frv and disabled */
+    private lockSubModuleUiInput(scope: CrudSubModuleScopeType): void {
+        // set*, not update*: rebuilds the form so it picks up the new default
+        const mutationFieldObj = this.state.mutation.mutationFieldObj();
+        const mutationFieldInfo = mutationFieldObj[scope.field];
+        if (mutationFieldInfo) {
+            this.state.mutation.setMutationFieldObj({
+                ...mutationFieldObj,
+                [scope.field]: {
+                    ...mutationFieldInfo,
+                    default: this.toSubModuleFieldValue(scope.frv, mutationFieldInfo),
+                    disabled: true,
+                },
+            });
+        }
+
+        const multiUploadFieldObj = this.state.multiUpload.uploadFieldObj();
+        const multiUploadFieldInfo = multiUploadFieldObj[scope.field];
+        if (multiUploadFieldInfo) {
+            this.state.multiUpload.setUploadFieldObj({
+                ...multiUploadFieldObj,
+                [scope.field]: {
+                    ...multiUploadFieldInfo,
+                    default: this.toSubModuleFieldValue(scope.frv, multiUploadFieldInfo),
+                    disabled: true,
+                },
+            });
+        }
+    }
+
+    /** parent record's label -> module subTitle + its breadcrumb crumb */
+    private async setSubModuleTitle(scope: CrudSubModuleScopeType): Promise<void> {
+        const fieldInfo = this.state.searchFilter.searchFilterFieldObj()[scope.field];
+        const subTitle = await this.getSubModuleParentLabel(scope.frv, fieldInfo);
+
+        // async: write only while this scope is still the live route and the header is still ours
+        const live = this.route.readSubModuleFromRoute();
+        const info = this.paLayout.state.moduleInfo();
+        if (live?.frk !== scope.frk || live.frv !== scope.frv || !info || info.url !== this.state.getModuleRoute().absolutePath()) {
+            return;
+        }
+
+        const subUrl = this.url.getCrudBaseUrl();
+        this.paLayout.state.setModuleInfo({ ...info, url: subUrl, subTitle });
+        // keyed by this sub url, so the unscoped page's crumbs are never touched
+        // raw: a record value, not an i18n key - the crumb template skips transloco for it
+        this.breadcrumb.set(subUrl, { label: subTitle, info: { raw: true } });
+    }
+
+    /**
+     * frv -> its display label, from the first source the field declares:
+     * option + option_default in hand -> value_loader -> option_loader -> the raw frv
+     */
+    private async getSubModuleParentLabel(frv: string, fieldInfo?: CrudUiInputInfoType): Promise<string> {
+        if (!fieldInfo) {
+            return frv;
+        }
+
+        try {
+            // 1. options already in hand - flatOption() unwraps signals and groups; option_default rides along
+            const known: Record<string, any> = {
+                ...this.utility.flatOption(fieldInfo.option),
+                ...(fieldInfo.option_default ?? {}),
+            };
+            let found = known[frv];
+
+            // 2. value_loader - names a given key (autosuggest fields)
+            if (found === undefined && fieldInfo.value_loader) {
+                found = (await fieldInfo.value_loader([frv]))?.[frv];
+            }
+
+            // 3. option_loader - the complete list (select fields); autosuggest needs a typed query, so skip it
+            if (found === undefined && fieldInfo.option_loader && !this.isAutosuggestField(fieldInfo)) {
+                const options = await fieldInfo.option_loader({ abortSignal: new AbortController().signal });
+                found = this.utility.flatOption(options as CrudFieldOptionType)[frv];
+            }
+
+            // an option is a plain label, or an item carrying .label
+            const label = typeof found === 'object' && found !== null ? found.label : found;
+            return label === undefined || label === null || label === '' ? frv : String(label);
+        } catch {
+            return frv; // cosmetic only - never block the page on it
+        }
+    }
+
+    /** autosuggest names values by value_loader; its option_loader needs a typed query */
+    private isAutosuggestField(fieldInfo: CrudUiInputInfoType): boolean {
+        return fieldInfo.type === CrudFieldUiTypeEnum.AUTOSUGGEST
+            || fieldInfo.type === CrudFieldUiTypeEnum.MULTISELECTAUTOSUGGEST;
+    }
+
+    /** frv converted the way a url value is, e.g. '42' -> ['42'] for a multi-select */
+    private toSubModuleFieldValue(frv: string, fieldInfo: CrudUiInputInfoType): unknown {
+        return this.validation.normalizeAndValidateCrudUiInputValue(
+            frv,
+            fieldInfo,
+            undefined,
+            CrudFieldNormalizeModeEnum.CTOS,
+            this.state.getCrudModuleContext(),
+        ).value;
     }
 
     // ████████████████████████████████████████████████████████████████████
@@ -214,9 +410,9 @@ export class CrudService extends CrudRootService {
     }
     /** One change path for every CRUD-rendered form control. */
     public onCrudFieldValueChange(
-        ffObj: CrudFieldObj,
+        uiInputObj: CrudFieldObj,
         fkey: string,
-        finfo: CrudFormFieldInfoType,
+        finfo: CrudUiInputInfoType,
         value: any,
     ): void {
         const previousValue = finfo.value;
@@ -226,7 +422,7 @@ export class CrudService extends CrudRootService {
             fieldValue: any,
             markAsDirty = false,
         ): void => {
-            if (!Object.is(ffObj, this.state.mutation.mutationFieldObj())) return;
+            if (!Object.is(uiInputObj, this.state.mutation.mutationFieldObj())) return;
 
             const fieldTree = (this.state.mutation.mutationForm as any)?.[field];
             if (typeof fieldTree !== 'function') return;
@@ -246,7 +442,7 @@ export class CrudService extends CrudRootService {
         ): void => {
             const belongsToSearchForm = this.state.listing
                 .listingSearchFormLayout()
-                .some((fieldObj) => Object.is(ffObj, fieldObj));
+                .some((fieldObj) => Object.is(uiInputObj, fieldObj));
 
             if (!belongsToSearchForm) return;
 
@@ -266,9 +462,12 @@ export class CrudService extends CrudRootService {
             fieldValue: any,
             markAsDirty = false,
         ): void => {
-            if (!Object.is(ffObj, this.state.upload.uploadFieldObj())) return;
+            // upload and multi upload share one form shape
+            const slice = [this.state.upload, this.state.multiUpload]
+                .find((s) => Object.is(uiInputObj, s.uploadFieldObj()));
+            if (!slice) return;
 
-            const fieldTree = (this.state.upload.uploadForm as any)?.[field];
+            const fieldTree = (slice.uploadForm as any)?.[field];
             if (typeof fieldTree !== 'function') return;
 
             const fieldState = fieldTree();
@@ -294,9 +493,9 @@ export class CrudService extends CrudRootService {
 
         const patchDependentFieldInfo = (
             targetField: string,
-            changes: Partial<CrudFormFieldInfoType>,
+            changes: Partial<CrudUiInputInfoType>,
         ): void => {
-            const dependentField = ffObj[targetField] as CrudFormFieldInfoType | undefined;
+            const dependentField = uiInputObj[targetField] as CrudUiInputInfoType | undefined;
 
             if (!dependentField) return;
 
@@ -308,13 +507,13 @@ export class CrudService extends CrudRootService {
             dependentValue: any,
             options?: { emitChange?: boolean },
         ): void => {
-            const dependentField = ffObj[targetField] as CrudFormFieldInfoType | undefined;
+            const dependentField = uiInputObj[targetField] as CrudUiInputInfoType | undefined;
 
             if (!dependentField) return;
 
             if (options?.emitChange) {
                 this.onCrudFieldValueChange(
-                    ffObj,
+                    uiInputObj,
                     targetField,
                     dependentField,
                     dependentValue,
@@ -331,7 +530,7 @@ export class CrudService extends CrudRootService {
             previousValue,
             fkey,
             finfo,
-            ffObj,
+            uiInputObj,
             setDependentFieldValue,
             patchDependentFieldInfo,
         });

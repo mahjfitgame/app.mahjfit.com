@@ -69,10 +69,24 @@ The application partitions its routes into four distinct top-level **Areas** def
 2. **`PrivateAreaRegistry` (`@area/private`)**: Houses backoffice administration tools and operator dashboards.
 3. **`ProtectedAreaRegistry` (`@area/protected`)**: Houses logged-in user profiles, history, and personal settings.
 4. **`OpenAreaRegistry` (`@area/open`)**: The public surface of the application:
-   - `HomeRoute` (`/` and `/home`): Marketing, home screen, game launch entry.
+   - `HomeRoute` (`/` only, `SLUG_HOME = ''`, rendered in place with no redirect): Marketing, home screen, game launch entry. There is no `/home` url (updated 2026-12-03; previously `/` redirected to `/home`). `OpenAreaRoute.nav()` therefore has **no** `default_child_key`.
    - `GameRoute` (`/game`): Game creation redirector.
    - `GameInstanceRoute` (`/game/:gkeyid`): Active game session with keyid parameter.
-   - `HttpStatusNotFoundRoute` (`/404`) and `HttpStatusServiceUnavailableRoute` (`/503`).
+   - `HttpStatusForbiddenRoute` (`/403`), `HttpStatusNotFoundRoute` (`/404`) and `HttpStatusServiceUnavailableRoute` (`/503`).
+
+### Open Area Layout Shell (2026-12-03)
+`OpenAreaLayoutComponent` (`src/app/area/open/`) follows the same shape as `PrivateAreaLayoutComponent`:
+
+| Piece | Private area | Open area |
+| :--- | :--- | :--- |
+| Layout providers | `PrivateAreaLayoutState`, `PrivateAreaLayoutService`, `PRIVATE_NAV_PROVIDER` | `OpenAreaLayoutState`, `OpenAreaLayoutService`, `OPEN_NAV_PROVIDER` |
+| Layout injects | `service`, `nav` | `service`, `nav` |
+| Inline `mat-menu` in layout template | avatar menu reads `nav.state.onboardingNav` | hamburger reads `nav.state.gameUrl` |
+| Nav component | `<private-nav-component [position]>` | `<open-nav-component [position]>` (BOTTOM = footer columns, host `display: contents`) |
+
+- **Template shape**: one root `<div>` (keeps `src/theme/open/_layout.scss`'s `open-area-layout-component > header|main|footer` rules from applying), `@if (!noHeaderFooter)` header, **one** `<main><router-outlet /></main>`, `@if (!noHeaderFooter)` footer.
+- **Hidden header/footer**: `OpenAreaLayoutState.noHeaderFooter` (from `UrlState.routeUrl()`) hides the header and footer for nav rows with `no_header_footer: true` (game, game instance, 403, 404, 503). The router outlet never moves, so `/game` is never re-created (see INV-016).
+- **Modules hold body only**: e.g. `src/app/module/business/home/template.html`. Its `:host` is a flex column so its sections lay out exactly as they did inside the trial's `<main>`.
 
 ### Guard Enforcement
 `GameRoute` and `GameInstanceRoute` declare:

@@ -68,6 +68,9 @@
         "LISTING_SEARCH": {
             "OPEN_LABEL": "શોધ ફિલ્ટર ખોલો",
             "TAB_NAME": "ફિલ્ટર"
+        },
+        "SUB_MODULE": {
+            "EXIT_LABEL": "{{label}} બંધ કરો"
         }
     }
 }

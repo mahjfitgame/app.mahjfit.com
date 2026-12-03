@@ -15,7 +15,7 @@ import { BfwApiService } from "@libs/third-party-apis/bfw-api/service";
 import { AuthorisationRoleEnumAddon, AuthorisationRoleMapAddon, UserAuthentication } from "@bfw/api-sdk/graphql/endpoints/shared";
 import { BfwApiSdkError } from "@bfw/api-sdk/core";
 import { ForgotPasswordState } from "./state";
-import { PREBOARDING_FORGOTPASSWORD_I18N_KEY } from "src/app/module/shared/preboarding/forgot-password/const";
+import { PREBOARDING_FORGOTPASSWORD_I18N_KEY } from "@module/shared/preboarding/forgot-password/const";
 import { RecoverPasswordRoute } from "../recover-password/route";
 import { ForgotPasswordRoute } from "./route";
 import { FoundationModuleServiceType } from "@libs/foundation/module/type";

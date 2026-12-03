@@ -9,7 +9,7 @@ import { I18nService } from "@base/internationalization/service";
 import { PrivateAreaLayoutService } from "@area/private/service";
 import { BfwApiService } from "@libs/third-party-apis/bfw-api/service";
 import { FoundationModuleServiceType } from "@libs/foundation/module/type";
-import { DASHBOARD_I18N_KEY } from "src/app/module/shared/dashboard/const";
+import { DASHBOARD_I18N_KEY } from "@module/shared/dashboard/const";
 import { DashboardRoute } from "./route";
 import { DashboardState } from "./state";
 

@@ -11,7 +11,7 @@ import { AppStepSigninInputDto, AppStepSigninUserOutputDto, AppStepSigninUserOut
 import { NotifyService } from "@base/notify/service";
 import { NotifyBannerService } from "@base/notify-banner/service";
 import { BfwApiSdkError, BfwApiSdkResponse } from "@bfw/api-sdk/core";
-import { AuthAreaLayoutStateRuntimeEnum } from "src/app/area/auth/enum";
+import { AuthAreaLayoutStateRuntimeEnum } from "@area/auth/enum";
 import { SigninState } from "./state";
 import { ContextProfileService } from "@libs/context-profile/service";
 import { SignatureService } from "@libs/signature/service";
@@ -608,6 +608,7 @@ export class SigninService implements FoundationModuleServiceType {
                 // set the stateful info in persistent storage
                 const sfinfo: ContextProfileStatefulInfo = {
                     user: {
+                keyid: user?.keyid ?? null,
                         fname: user?.fname ?? null,
                         mname: user?.mname ?? null,
                         lname: user?.lname ?? null,

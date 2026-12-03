@@ -42,6 +42,7 @@ export const FOUNDATION_MODULE_ACTION: FoundationActionEnum[] = [
     FoundationActionEnum.IMPORT,
     FoundationActionEnum.EXPORT,
     FoundationActionEnum.INSIGHT,
+    FoundationActionEnum.MULTI_UPLOAD,
 ];
 
 export const FOUNDATION_RECORD_ACTION: FoundationActionEnum[] = [
@@ -80,6 +81,7 @@ export const FOUNDATION_LISTING_ACTION: FoundationActionEnum[] = [
 
 export const FOUNDATION_ACTION_ROUTE_CONFIG: Partial<Record<FoundationActionEnum, FoundationActionRouteConfigType>> = {
     [FoundationActionEnum.CREATE]:          { slug: FoundationActionEnum.CREATE,                                                          labelKey: 'GL.ACTION.CREATE',          aliasSuffix: 'Create' },
+    [FoundationActionEnum.MULTI_UPLOAD]:    { slug: FoundationActionEnum.MULTI_UPLOAD,                                                    labelKey: 'GL.ACTION.MULTI_UPLOAD',    aliasSuffix: 'MultiUpload' },
     [FoundationActionEnum.UPDATE]:          { slug: `${FoundationActionEnum.UPDATE}/:${FoundationRouteDefaultParamEnum.INDEX}`,             labelKey: 'GL.ACTION.UPDATE',          aliasSuffix: 'Update' },
     [FoundationActionEnum.VIEW]:            { slug: `${FoundationActionEnum.VIEW}/:${FoundationRouteDefaultParamEnum.INDEX}`,               labelKey: 'GL.ACTION.VIEW',            aliasSuffix: 'View' },
     [FoundationActionEnum.UPLOAD]:          { slug: `${FoundationActionEnum.UPLOAD}/:${FoundationRouteDefaultParamEnum.INDEX}`,             labelKey: 'GL.ACTION.UPLOAD',          aliasSuffix: 'Upload' },

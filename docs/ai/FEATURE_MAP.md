@@ -26,6 +26,7 @@ This document provides a comprehensive inventory of all major features implement
 | `FEAT-016` | **Device Layout & Safe-Area** | `PhaserLayoutGame` / `device` | `PhaserLayoutDevice` | `@capacitor/screen-orientation` |
 | `FEAT-017` | **Debug State & Inspection** | `GameComponent` sidebar | `GameState._development` | `environment.DEBUG` |
 | `FEAT-018` | **Area Routing & Authentication**| `AreaRoute` / `AreaGuard` | `ContextProfileService` | Router, Auth API |
+| `FEAT-019` | **Open Area Layout & Home Page** | `OpenAreaLayoutComponent` / `HomeComponent` (`/`) | `OpenAreaLayoutState` / `OpenNavState` / `HomeState` | `UrlState`, `ContextProfileService`, Angular Material menu |
 
 ---
 
@@ -238,3 +239,26 @@ This document provides a comprehensive inventory of all major features implement
   - `src/app/module/business/game/template.html` (`<aside class="debug-panel">`)
 - **Key Symbols**:
   - `GameState.development_with_actual_tiles`: Decodes physical tile IDs into human-readable tile codes.
+
+---
+
+### FEAT-019: Open Area Layout & Home Page
+- **Purpose**: The public website shell (header, hamburger menu, footer) shared by every open page, plus the Home landing page body. Built from the approved `design-html` trial (2026-12-02), same structure as the private area.
+- **Entry Points**:
+  - `src/app/area/open/component.ts` (`OpenAreaLayoutComponent`, selector `open-area-layout-component`)
+  - `src/app/area/open/template.html` (header, single `<main><router-outlet /></main>`, footer)
+  - `src/app/area/open/nav/` (`OpenNavComponent`, `OpenNavState`, `OpenNavService`, `OPEN_NAV_PROVIDER`): mirrors `src/app/area/private/nav/`
+  - `src/app/module/business/home/` (`HomeComponent`, `HomeState`, `HomeService`, `HOME_PROVIDER`): body only
+- **Key Symbols**:
+  - `OpenAreaLayoutState.noHeaderFooter`: `computed` over `UrlState.routeUrl()`. `true` on `/game`, `/game/:gkeyid`, `/403`, `/404`, `/503` → header and footer hidden, `<main>` becomes `display: contents`.
+  - `no_header_footer` (`FoundationModuleRouteNavType`): set on the edge-to-edge pages' `nav()` rows; the state reads it from `OpenAreaRegistry.navs()`.
+  - `OpenAreaLayoutState.userFirstName` / `userInitial`: header greeting (fname → username → ''; never the email, never `user_monogram_avatar`).
+  - `OpenNavState.gameUrl`: "Play For Free" link (hamburger + footer).
+  - `SLUG_HOME = ''`: Home renders at `/` with no redirect. There is no `/home` url.
+- **Menus (static HTML today, from an API later)**:
+  - Hamburger (everyone): Play For Free · Premium Plan · ─ · How to Play · FAQs · Contact Us.
+  - Footer Game: Play For Free · Premium Plan. Footer Support: FAQs · Contact Us · Privacy · Terms.
+  - Signed-in menu items are not built yet; they will be a separate header-only menu.
+- **Placeholders**: every link except Play For Free, logo, Sign In/Up and the CTAs is `href="#"` (social, app store, Premium, How to Play, FAQs, Contact, Privacy, Terms). The newsletter form only prevents reload.
+- **Reference**: `src/app/area/open/design-html/` is kept as physical code for reference only. It is not registered or routed (see its `route.ts` header).
+- **Tests**: none automated. Manual checks are in `docs/OPEN_AREA_LAYOUT_PLAN.md` §5.

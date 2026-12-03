@@ -111,6 +111,15 @@ This document records confirmed defects, technical risks, fragile code paths, te
 
 ---
 
+### DEF-006: `npm test` Fails to Compile: `Cannot find namespace 'Phaser'`
+- **Severity**: Medium (no unit tests run at all)
+- **Location**: `src/app/module/business/game/phaser/type.ts`, `src/app/module/business/game/phaser/scenes/type.ts`; `tsconfig.spec.json`
+- **Description**: `claim-queue.spec.ts` imports `phaser/const.ts` → `phaser/type.ts`, which uses the global `Phaser` namespace without importing it. `tsconfig.spec.json` sets `"types": ["vitest/globals"]`, so Phaser's globals aren't loaded and the test build stops with 8 × TS2503. `ng build` is unaffected.
+- **Found**: 2026-12-03 while verifying the open-area layout. Pre-existing; not caused by that change (none of these files were modified).
+- **Fix Options**: add an explicit `import Phaser from "phaser"` (type-only) in the two type files, or add `"phaser"` to `tsconfig.spec.json` `types`.
+
+---
+
 ## 2. Technical Risks & Fragile Code Paths
 
 ### RISK-001: Extreme Source File Monoliths
@@ -151,6 +160,19 @@ This document records confirmed defects, technical risks, fragile code paths, te
 - **Location**: `src/app/module/business/game/phaser/scenes/scene.ts`
 - **Description**: When playing against fast bots (`BotLevelModeEnum.FAST`), multiple bot picks, discards, and pass turns can arrive across WebSockets in milliseconds. While `PhaserScene` contains a sequential queue with acceleration, long tween chains (such as Charleston passing or discard flights) can occasionally overlap if tweens are not forcefully completed or killed when incoming state jumps forward.
 - **Mitigation Strategy**: Ensure every state update checks if an ongoing tween matches the incoming snapshot revision and accelerates or snaps to target if lagging behind.
+
+---
+
+### RISK-004: Open-Area Placeholders and Unverified Signed-In Header
+- **Severity**: Low
+- **Location**: `src/app/area/open/template.html`, `src/app/area/open/nav/template.html`
+- **Description**:
+  - Many links are `href="#"` until their pages/URLs exist: Premium Plan, How to Play, FAQs, Contact Us, Privacy, Terms, the 3 social links, the 2 app-store badges and the signed-in avatar link. Clicking one scrolls to the top.
+  - The newsletter form does not save (HTML only).
+  - The header's "LEVEL 1: WARM UP" is hard-coded.
+  - When the header/footer are hidden, `<main>` is `display: contents`, which drops its landmark role in some screen readers on `/game` and the status pages.
+  - The signed-in header (avatar initial / first name) was not visually compared on 2026-12-03 because the local API handshake failed; signed-out was pixel-checked.
+- **Mitigation Strategy**: Replace each `#` as the page/URL lands (one-line changes); verify the signed-in header against `design-html` with a working backend.
 
 ---
 

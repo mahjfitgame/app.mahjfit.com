@@ -5,6 +5,7 @@ import { FoundationActionRoute } from "@libs/foundation/action/route";
 import { CrudActionRecordIndexType } from "@base/crud/type";
 import { UrlService } from "@libs/url/service";
 import { FoundationRouteDefaultParamEnum } from "@libs/foundation/route/enum";
+import { FoundationModulePath } from "@libs/foundation/module/path";
 
 /**
  * @CrudRoute
@@ -90,6 +91,24 @@ export class CrudRoute {
                 FoundationRouteDefaultParamEnum.INDEX,
             ),
         );
+    }
+
+    /**
+     * { frk, frv } on a …/sub/:frk/:frv url - frv DECODED from its token.
+     * null on the module's own url. The frk -> field lookup is CrudService's job.
+     */
+    public readSubModuleFromRoute(): { frk: string; frv: string } | null {
+        const params = this.url.state.getActivatedRouteSnapshot().paramMap;
+        const frk = params.get(FoundationRouteDefaultParamEnum.FRK);
+        const token = params.get(FoundationRouteDefaultParamEnum.FRV);
+
+        if (!frk || !token) {
+            return null;
+        }
+
+        // canMatch already proved it decodes; this is the one decode crud reads
+        const frv = FoundationModulePath.decSubModuleFrv(frk, token);
+        return frv === null ? null : { frk, frv };
     }
 
     public readIsCrudActionRoute(): boolean {

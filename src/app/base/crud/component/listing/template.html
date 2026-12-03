@@ -2,8 +2,17 @@
  @let displayFields = service.state.listing.getDisplayFieldsValue() 
     ?? service.state.listing.getDisplayFieldsDefault() 
     ?? [];
+@let recordPositionMode = service.state.action.hasRecordPositionAction();
 <mat-card>
-    <mat-card-content class="tw:p-1! tw:overflow-auto">
+    <!-- ROW drop list - the table inside stays the COLUMN drop list -->
+    <mat-card-content
+        class="tw:p-1! tw:overflow-auto"
+        cdkDropList
+        crudListingRowDropList
+        cdkDropListLockAxis="y"
+        [cdkDropListDisabled]="!recordPositionMode"
+        (cdkDropListDropped)="service.listing.dragAndDropRecord($event)"
+    >
         <table
             mat-table
             class="tw:w-full tw:bg-transparent!"
@@ -17,6 +26,47 @@
         @let hoverColor = 'tw:hover:bg-slate-200! tw:dark:hover:bg-slate-200/15!';
         @let roundedCorner = 'tw:first:rounded-s-md tw:last:rounded-e-md';
         @let columnMove = 'tw:cursor-grab tw:active:cursor-grabbing!';
+
+        <!-- RECORD POSITION: drag handle, the listing is always ordered by this field -->
+        @if (recordPositionMode) {
+        @let deletedField = service.state.deletedField();
+        @let dragHint = 'GL.CRUD.RECORD_ACTION.RECORD_POSITION.DRAG_HINT' | transloco;
+        <ng-container [matColumnDef]="service.CrudListingAdditionalColumnsEnum.RECORD_POSITION">
+            <th mat-header-cell *matHeaderCellDef [ngClass]="[base, hoverColor, roundedCorner]"></th>
+            <!-- crudListingRowHandleCell: the handle joins the ROW list, not the table's column list -->
+            <td mat-cell *matCellDef="let row" crudListingRowHandleCell class="tw:align-top">
+                <!-- no handle on a soft-deleted row: the api refuses it as from/to (it still shifts with others) -->
+                @if (service.state.hasRecordIndex(row) && !(deletedField && row[deletedField])) {
+                <!-- cdkDrag on the handle, rootElement moves the whole <tr>; cdkDragHandle keeps the drag to this icon only -->
+                <!-- 40px icon button = the checkbox's 40px box, so both centre on one line; tabindex -1: drag is pointer-only -->
+                <button
+                    mat-icon-button
+                    type="button"
+                    tabindex="-1"
+                    cdkDrag
+                    cdkDragHandle
+                    cdkDragRootElement="tr"
+                    [cdkDragData]="row"
+                    [cdkDragDisabled]="service.state.listing.recordPositionProcessing()"
+                    class="tw:leading-0"
+                    [class]="columnMove"
+                    [attr.aria-label]="dragHint"
+                    [matTooltip]="dragHint"
+                    matTooltipPosition="below"
+                >
+                    <mat-icon class="material-symbols-rounded">drag_indicator</mat-icon>
+                    <!-- shadow + radius come from the global .cdk-drag-preview (_thirdparty.scss);
+                         padding needs `!` to beat CDK's @layer cdk-resets on the preview -->
+                    
+                    <div *cdkDragPreview class="tw:backdrop-blur-xs tw:px-3! tw:py-1! tw:text-sm tw:font-medium">
+                        {{ service.state.getRecordLabelFieldValue(row) ?? service.state.getRecordIndexColumnValue(row) }}
+                    </div>
+                </button>
+                }
+            </td>
+            <td mat-footer-cell *matFooterCellDef [ngClass]="[base, roundedCorner]"></td>
+        </ng-container>
+        }
 
         <!-- FIRST COLUMN -->
         @if(service.state.action.hasRecordSelectionAction()){
@@ -149,7 +199,7 @@
         </ng-container>
         }
 
-        @let listingColumns = service.state.listing.getListingColumnPositionValue() ?? [];
+        @let listingColumns = service.state.listing.listingRenderColumns();
         <tr mat-header-row *matHeaderRowDef="listingColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: listingColumns" class="tw:hover:bg-slate-50/60! tw:dark:hover:bg-slate-50/3!"></tr>
         <tr mat-footer-row *matFooterRowDef="listingColumns"></tr>
