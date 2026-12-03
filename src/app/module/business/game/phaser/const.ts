@@ -19,6 +19,13 @@ export const ICON_SETTINGS_PRESSED = "icon_settings_pressed";
 export const ICON_HELP_NORMAL = "icon_help_normal";
 export const ICON_HELP_HOVER = "icon_help_hover";
 export const ICON_HELP_PRESSED = "icon_help_pressed";
+/* NEWCODE */
+export const ICON_EXITGAME_SVG = "icon_exitgame_svg";
+export const ICON_MORE_SVG = "icon_more_svg";
+export const ICON_HINT_SVG = "icon_hint_svg";
+export const ICON_CARD_SVG = "icon_card_svg";
+export const ICON_SORT_SVG = "icon_sort_svg";
+/* NEWCODE */
 
 export const COLOR_BLUE = "#264089";
 export const COLOR_BLUE_NUM = 0x264089;

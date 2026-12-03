@@ -1,6 +1,11 @@
 // file: src/app/module/business/game/phaser/scenes/managers/ui-layout.ts
 import Phaser from "phaser";
+/* OLDCODE
 import { COLOR_AVOCADO, COLOR_BLUE, COLOR_BLUE_NUM, COLOR_FUSHIA, COLOR_FUSHIA_NUM, COLOR_GRAY, FONT_FAMILY, ICON_DEADHAND_HOVER, ICON_DEADHAND_NORMAL, ICON_DEADHAND_PRESSED, ICON_HELP_HOVER, ICON_HELP_NORMAL, ICON_HELP_PRESSED, ICON_HINT_HOVER, ICON_HINT_NORMAL, ICON_HINT_PRESSED, ICON_SETTINGS_HOVER, ICON_SETTINGS_NORMAL, ICON_SETTINGS_PRESSED, ICON_SORT_HOVER, ICON_SORT_NORMAL, ICON_SORT_PRESSED } from "../const";
+OLDCODE */
+/* NEWCODE */
+import { COLOR_AVOCADO, COLOR_BLUE, COLOR_BLUE_NUM, COLOR_FUSHIA, COLOR_FUSHIA_NUM, COLOR_GRAY, FONT_FAMILY, ICON_CARD_SVG, ICON_DEADHAND_HOVER, ICON_DEADHAND_NORMAL, ICON_DEADHAND_PRESSED, ICON_EXITGAME_SVG, ICON_HELP_HOVER, ICON_HELP_NORMAL, ICON_HELP_PRESSED, ICON_HINT_HOVER, ICON_HINT_NORMAL, ICON_HINT_PRESSED, ICON_HINT_SVG, ICON_MORE_SVG, ICON_SETTINGS_HOVER, ICON_SETTINGS_NORMAL, ICON_SETTINGS_PRESSED, ICON_SORT_HOVER, ICON_SORT_NORMAL, ICON_SORT_PRESSED, ICON_SORT_SVG } from "../const";
+/* NEWCODE */
 import { PassDirection, TableLayout } from "../type";
 /* OLDCODE
 import { GameCharlestoneStageEnum, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum } from "@bfw/api-sdk/graphql/endpoints/business";
@@ -173,6 +178,7 @@ export class PhaserLayoutUi {
   private gtnumColorFushia: number = COLOR_FUSHIA_NUM;
 
 
+  /* OLDCODE
   private readonly hudActions = [
     {
       key: "sort" as const,
@@ -216,6 +222,95 @@ export class PhaserLayoutUi {
       items: ["Help"],
     },
   ];
+  OLDCODE */
+  /* OLDCODE
+  private readonly hudActions = [
+    {
+      key: "exit-game" as const,
+      icon: "🚪",
+      label: "Quit Game",
+      tooltip: "Quit Game",
+    },
+    {
+      key: "settings" as const,
+      icon: "⋯",
+      label: "Settings",
+      tooltip: "Settings",
+      items: [
+        "Turn On Microphone",
+        "Turn On Game Audio",
+        "Change Background",
+        "Change Tiles",
+        "Restart Game",
+        "Call Dead Hand",
+        "Help",
+      ],
+    },
+    {
+      key: "hint" as const,
+      icon: "💡",
+      label: "Hint",
+      tooltip: "Get A Hint",
+      items: ["Get A Hint"],
+    },
+    {
+      key: "card" as const,
+      icon: "🃏",
+      label: "Card",
+      tooltip: "Card",
+    },
+    {
+      key: "sort" as const,
+      icon: "↻",
+      label: "Sort",
+      tooltip: "Sort Tiles",
+    },
+  ];
+  OLDCODE */
+  /* NEWCODE */
+  private readonly hudActions = [
+    {
+      key: "settings" as const,
+      icon: "⋯",
+      label: "Settings",
+      tooltip: "Settings",
+      items: [
+        "Turn On Microphone",
+        "Turn On Game Audio",
+        "Change Background",
+        "Change Tiles",
+        "Restart Game",
+        "Call Dead Hand",
+        "Help",
+      ],
+    },
+    {
+      key: "exit-game" as const,
+      icon: "🚪",
+      label: "Quit Game",
+      tooltip: "Quit Game",
+    },
+    {
+      key: "hint" as const,
+      icon: "💡",
+      label: "Hint",
+      tooltip: "Get A Hint",
+      items: ["Get A Hint"],
+    },
+    {
+      key: "card" as const,
+      icon: "🃏",
+      label: "Card",
+      tooltip: "Card",
+    },
+    {
+      key: "sort" as const,
+      icon: "↻",
+      label: "Sort",
+      tooltip: "Sort Tiles",
+    },
+  ];
+  /* NEWCODE */
 
   /**
    * Texture keys for the PNG HUD action buttons.
@@ -223,6 +318,7 @@ export class PhaserLayoutUi {
    * These keys must match the images loaded in TableScene.preload().
    * The action keys match HudActionKey, so the dropdown logic can stay simple.
    */
+  /* OLDCODE
   private readonly hudActionTextures: Record<
     HudActionKey,
     {
@@ -257,6 +353,53 @@ export class PhaserLayoutUi {
         active: ICON_HELP_PRESSED,
       },
     };
+  OLDCODE */
+  /* NEWCODE */
+  private readonly hudActionTextures: Record<
+    HudActionKey,
+    {
+      readonly normal: string;
+      readonly hover: string;
+      readonly active: string;
+    }
+  > = {
+      "exit-game": {
+        normal: ICON_EXITGAME_SVG,
+        hover: ICON_EXITGAME_SVG,
+        active: ICON_EXITGAME_SVG,
+      },
+      sort: {
+        normal: ICON_SORT_SVG,
+        hover: ICON_SORT_SVG,
+        active: ICON_SORT_SVG,
+      },
+      hint: {
+        normal: ICON_HINT_SVG,
+        hover: ICON_HINT_SVG,
+        active: ICON_HINT_SVG,
+      },
+      "dead-hand": {
+        normal: ICON_DEADHAND_NORMAL,
+        hover: ICON_DEADHAND_HOVER,
+        active: ICON_DEADHAND_PRESSED,
+      },
+      settings: {
+        normal: ICON_MORE_SVG,
+        hover: ICON_MORE_SVG,
+        active: ICON_MORE_SVG,
+      },
+      help: {
+        normal: ICON_HELP_NORMAL,
+        hover: ICON_HELP_HOVER,
+        active: ICON_HELP_PRESSED,
+      },
+      card: {
+        normal: ICON_CARD_SVG,
+        hover: ICON_CARD_SVG,
+        active: ICON_CARD_SVG,
+      },
+    };
+  /* NEWCODE */
   constructor(private readonly callbacks: UiLayoutCallbacks = {}) { }
 
   /* OLDCODE
@@ -424,7 +567,16 @@ export class PhaserLayoutUi {
     if (this.pointsOverlayState) {
       this.publishPointsOverlay({ ...this.pointsOverlayState, visible: false });
     }
+    /* OLDCODE
     this.hudActionsContainer?.setVisible(false);
+    OLDCODE */
+    /* NEWCODE */
+    // On desktop & iPad, hudActionsContainer lives above bottomExposure (outside the collapsible top header).
+    // Only hide it on compact/mobile screens when the top header is collapsed.
+    if (!this.lastLayout || this.isCompactHud(this.lastLayout)) {
+      this.hudActionsContainer?.setVisible(false);
+    }
+    /* NEWCODE */
     this.mobileActionButton?.setVisible(false);
     this.hudDropdownBg?.setVisible(false);
     this.hudActionTooltipBg?.setVisible(false);
@@ -765,11 +917,18 @@ export class PhaserLayoutUi {
       "Hint": "hint",
       "Get A Hint": "hint",
       "Dead Hand": "dead-hand",
+      /* NEWCODE */
+      "Call Dead Hand": "dead-hand",
+      /* NEWCODE */
       "Call DEAD Hand": "dead-hand",
       "Help": "help",
     };
     const hudAction = immediateAction[label];
     if (hudAction) {
+      /* NEWCODE */
+      this.activeHudDropdown = undefined;
+      if (this.lastLayout) this.layoutHudDropdown(this.lastLayout);
+      /* NEWCODE */
       this.callbacks.onHudAction?.(hudAction);
       this.closeMobileDrawers();
       return;
@@ -1699,7 +1858,7 @@ export class PhaserLayoutUi {
       ? layout.topExposure.y + layout.topExposure.height + wallIconSize.height / 2 + 8
       : layout.topExposure.y + layout.topExposure.height / 2;
     OLDCODE */
-    /* NEWCODE */
+    /* OLDCODE
     const isMobilePortrait = layout.metrics.isMobile && layout.metrics.isPortrait;
     const availableRightLane = wallGroupRight - wallGroupLeft;
     const placeBelowTopExposure =
@@ -1709,6 +1868,31 @@ export class PhaserLayoutUi {
       // Full-width portrait top tray has no right-side lane; place below its right edge.
       ? layout.topExposure.x + layout.topExposure.width - wallGroupWidth + wallIconSize.width / 2
       : wallGroupCenter - wallGroupWidth / 2 + wallIconSize.width / 2;
+    const wallY = placeBelowTopExposure
+      ? layout.topExposure.y + layout.topExposure.height + wallIconSize.height / 2 + 8
+      : layout.topExposure.y + layout.topExposure.height / 2;
+    OLDCODE */
+    /* NEWCODE */
+    const availableRightLane = wallGroupRight - wallGroupLeft;
+    // Keep portrait (including iPad portrait) and narrow right lanes aligned below the right edge
+    // of topExposure, matching desktop and mirroring the hamburger icon on the bottom-left.
+    const placeBelowTopExposure =
+      layout.metrics.isPortrait || availableRightLane < wallGroupWidth + 8;
+    const wallGroupCenter = (wallGroupLeft + wallGroupRight) / 2;
+    /* OLDCODE
+    const wallIconX = placeBelowTopExposure
+      ? layout.topExposure.x + layout.topExposure.width - wallGroupWidth - 8 + wallIconSize.width / 2
+      : wallGroupCenter - wallGroupWidth / 2 + wallIconSize.width / 2;
+    OLDCODE */
+    /* NEWCODE */
+    const isMobilePortrait = layout.metrics.isMobile && layout.metrics.isPortrait;
+    const rightAnchor = isMobilePortrait
+      ? layout.rightExposure.x
+      : layout.topExposure.x + layout.topExposure.width;
+    const wallIconX = placeBelowTopExposure
+      ? rightAnchor - wallGroupWidth - 8 + wallIconSize.width / 2
+      : wallGroupCenter - wallGroupWidth / 2 + wallIconSize.width / 2;
+    /* NEWCODE */
     const wallY = placeBelowTopExposure
       ? layout.topExposure.y + layout.topExposure.height + wallIconSize.height / 2 + 8
       : layout.topExposure.y + layout.topExposure.height / 2;
@@ -1974,6 +2158,7 @@ export class PhaserLayoutUi {
   }
 
 
+  /* OLDCODE
   getActionButtonsConfig(layout: TableLayout, hasTile: boolean = true) {
     const exposure = layout.bottomExposure;
     const isSmallMobile = layout.metrics.isMobile && !layout.metrics.isTablet;
@@ -2043,6 +2228,135 @@ export class PhaserLayoutUi {
       shadowBlur: Math.max(1, Math.round(buttonHeight * 0.1)),
     };
   }
+  OLDCODE */
+  /* NEWCODE */
+  getActionButtonsConfig(layout: TableLayout, hasTile: boolean = true) {
+    const exposure = layout.bottomExposure;
+    const compact = this.isCompactHud(layout);
+    const isSmallMobile = layout.metrics.isMobile && !layout.metrics.isTablet;
+
+    let buttonWidth = isSmallMobile
+      ? Math.round(Phaser.Math.Clamp(exposure.width * 0.17, 38, 80))
+      : Math.round(Phaser.Math.Clamp(exposure.width * 0.14, 52, 100));
+
+    let mahjongButtonWidth = Math.round(buttonWidth * 1.35); // 35% wider for MAHJONG text
+    const buttonHeight = Math.round(Phaser.Math.Clamp(layout.canvas.height * 0.045, 24, 36));
+
+    const panelHeight = Math.round(Phaser.Math.Clamp(layout.metrics.passButtonHeight * 3.5, 90, 160));
+    const tileHeight = Math.round(panelHeight * 0.7);
+    const tileWidth = hasTile
+      ? Math.round(tileHeight * (layout.bottomTileLayout.width / layout.bottomTileLayout.height))
+      : 0;
+
+    let gap = Math.round(buttonWidth * 0.12);
+    const bottomEdge = exposure.y - 8;
+    const buttonY = bottomEdge - buttonHeight;
+
+    // Desktop & iPad layout:
+    // Left side: action icons (4 icons)
+    // Right side: MAHJONG | CALL | SKIP | PICK | [Sort icon]
+    // Above PICK: claim / discarded tile
+    if (!compact) {
+      const iconSize = Math.round(Phaser.Math.Clamp(layout.hud.height * 0.46, 30, 44));
+      const iconGap = Math.round(Phaser.Math.Clamp(layout.hud.height * 0.58, 38, 54));
+      const leftActionCount = Math.max(0, this.hudActionButtons.length - 1); // exclude "sort"
+      const leftIconsWidth = leftActionCount > 0 ? (leftActionCount - 1) * iconGap + iconSize : 0;
+      const sortReserveWidth = iconSize + gap;
+      const minCenterGap = 16;
+
+      const maxButtonsWidth = Math.max(
+        180,
+        exposure.width - leftIconsWidth - sortReserveWidth - minCenterGap,
+      );
+
+      let buttonsTotalWidth = 3 * buttonWidth + mahjongButtonWidth + 3 * gap;
+      if (buttonsTotalWidth > maxButtonsWidth) {
+        gap = Math.max(4, Math.round(gap * 0.7));
+        const fixedGaps = 3 * gap;
+        buttonWidth = Math.max(42, (maxButtonsWidth - fixedGaps) / 4.35);
+        mahjongButtonWidth = buttonWidth * 1.35;
+        buttonsTotalWidth = 3 * buttonWidth + mahjongButtonWidth + fixedGaps;
+      }
+
+      const rightEdge = exposure.x + exposure.width - sortReserveWidth;
+      const startX = rightEdge - buttonsTotalWidth;
+
+      const mahjongX = startX;
+      const claimX = mahjongX + mahjongButtonWidth + gap;
+      const skipX = claimX + buttonWidth + gap;
+      const pickX = skipX + buttonWidth + gap;
+
+      // Place claim / discarded tile centered directly above the PICK button
+      const tileX = pickX + (buttonWidth - tileWidth) / 2;
+      const tileY = buttonY - tileHeight - 8;
+
+      return {
+        buttonWidth,
+        mahjongButtonWidth,
+        buttonHeight,
+        tileWidth,
+        tileHeight,
+        gap,
+        buttonY,
+        tileY,
+        mahjongX,
+        claimX,
+        skipX,
+        pickX,
+        tileX,
+        radius: Math.round(buttonHeight * 0.25),
+        fontSize: Math.round(Math.min(buttonHeight * 0.4, buttonWidth * 0.19)),
+        mahjongFontSize: Math.round(Math.min(buttonHeight * 0.4, mahjongButtonWidth * 0.17)),
+        shadowY: Math.max(1, Math.round(buttonHeight * 0.05)),
+        shadowBlur: Math.max(1, Math.round(buttonHeight * 0.1)),
+      };
+    }
+
+    // Compact / mobile phone layout (unchanged)
+    const tileGap = hasTile ? gap : 0;
+    const availableSpace = layout.rightExposure.x - (layout.leftExposure.x + layout.leftExposure.width);
+    const maxWidth = Math.min(layout.canvas.width, availableSpace) - 24;
+    let totalWidth = 3 * buttonWidth + mahjongButtonWidth + tileWidth + 3 * gap + tileGap;
+
+    if (totalWidth > maxWidth) {
+      const excess = totalWidth - maxWidth;
+      const gapReduction = Math.min(gap - 2, excess / (3 + (hasTile ? 1 : 0)));
+      gap -= gapReduction;
+      totalWidth -= gapReduction * (3 + (hasTile ? 1 : 0));
+
+      if (totalWidth > maxWidth) {
+        const fixedWidth = tileWidth + 3 * gap + tileGap;
+        buttonWidth = (maxWidth - fixedWidth) / 4.35;
+        mahjongButtonWidth = buttonWidth * 1.35;
+        totalWidth = 3 * buttonWidth + mahjongButtonWidth + fixedWidth;
+      }
+    }
+
+    const startX = layout.canvas.x + layout.canvas.width / 2 - totalWidth / 2;
+    const tileY = bottomEdge - tileHeight;
+
+    return {
+      buttonWidth,
+      mahjongButtonWidth,
+      buttonHeight,
+      tileWidth,
+      tileHeight,
+      gap,
+      buttonY,
+      tileY,
+      claimX: startX,
+      skipX: startX + buttonWidth + gap,
+      tileX: startX + 2 * buttonWidth + 2 * gap,
+      pickX: startX + 2 * buttonWidth + tileWidth + 2 * gap + tileGap,
+      mahjongX: startX + 3 * buttonWidth + tileWidth + 3 * gap + tileGap,
+      radius: Math.round(buttonHeight * 0.25),
+      fontSize: Math.round(Math.min(buttonHeight * 0.4, buttonWidth * 0.19)),
+      mahjongFontSize: Math.round(Math.min(buttonHeight * 0.4, mahjongButtonWidth * 0.17)),
+      shadowY: Math.max(1, Math.round(buttonHeight * 0.05)),
+      shadowBlur: Math.max(1, Math.round(buttonHeight * 0.1)),
+    };
+  }
+  /* NEWCODE */
 
   /* OLDCODE
     updateInstruction(
@@ -2342,18 +2656,14 @@ export class PhaserLayoutUi {
         (passDirection as any) === "ACROSS" ||
         (passDirection as any) === 1;
 
+      /* OLDCODE
       if (isSecondRound) {
         if (isAcross) {
           directionTitle = "Second Across";
         } else if (isRight || isBlindPassAllowed) {
           directionTitle = "Final Right";
         } else if (isLeft) {
-          /* OLDCODE
-          directionTitle = "Left";
-          OLDCODE */
-          /* NEWCODE */
           directionTitle = "Second Left";
-          /* NEWCODE */
         }
       } else {
         if (isRight) {
@@ -2364,9 +2674,36 @@ export class PhaserLayoutUi {
           directionTitle = "Across";
         }
       }
+      OLDCODE */
+      /* NEWCODE */
+      if (charlestonStage === GameCharlestoneStageEnum.COURTESY || (isOptionalPassAllowed && isAcross)) {
+        directionTitle = "Optional Across";
+      } else if (isSecondRound) {
+        if (isAcross) {
+          directionTitle = "Second Across";
+        } else if (isLeft) {
+          directionTitle = "Second Left";
+        } else if (isRight) {
+          directionTitle = "Final Right";
+        }
+      } else {
+        if (isRight) {
+          directionTitle = "First Right";
+        } else if (isLeft) {
+          directionTitle = "First Left";
+        } else {
+          directionTitle = "Across";
+        }
+      }
+      /* NEWCODE */
 
       const tileCountText = (isBlindPassAllowed || isOptionalPassAllowed) ? "0-3" : "3";
+      /* OLDCODE
       this.instructionMessage = `${directionTitle}|Select ${tileCountText} tiles to pass`;
+      OLDCODE */
+      /* NEWCODE */
+      this.instructionMessage = `Select ${tileCountText} tiles to pass (${directionTitle})`;
+      /* NEWCODE */
     }
     /* NEWCODE */
 
@@ -2440,6 +2777,8 @@ export class PhaserLayoutUi {
     OLDCODE */
     /* NEWCODE */
     const isPassing = this.instructionPhase === GamePhaseEnum.PASSING || Boolean(this.charlestonStage);
+    const isSecondDecision = this.charlestonStage === GameCharlestoneStageEnum.SECOND_DECISION;
+    const isCenteredPopup = isSecondDecision || this.instructionPhase === GamePhaseEnum.LOBBY;
     /* NEWCODE */
 
     let cardX = card.x;
@@ -2452,8 +2791,14 @@ export class PhaserLayoutUi {
     let buttonWidth = button.width;
     let buttonHeight = button.height;
 
+    /* OLDCODE
     // Use the central popup for passing (Charleston) and lobby phases
     if (isPassing || this.instructionPhase === GamePhaseEnum.LOBBY) {
+    OLDCODE */
+    /* NEWCODE */
+    // Use the central popup only for SECOND_DECISION (YES/NO) and lobby phases
+    if (isCenteredPopup) {
+    /* NEWCODE */
       // Tighter dimensions to perfectly match the provided design mockups
       cardHeight = Math.round(Phaser.Math.Clamp(layout.metrics.passButtonHeight * 2.6, 75, 120));
       cardWidth = Math.round(Phaser.Math.Clamp(cardHeight * 2.3, 190, 280));
@@ -2475,7 +2820,12 @@ export class PhaserLayoutUi {
       buttonHeight = cfg.buttonHeight;
     }
 
+    /* OLDCODE
     if (isPassing && compact) {
+    OLDCODE */
+    /* NEWCODE */
+    if (isCenteredPopup && compact) {
+    /* NEWCODE */
       const shrinkFactor = 0.80; // 20% smaller
 
       const newCardWidth = cardWidth * shrinkFactor;
@@ -2493,25 +2843,31 @@ export class PhaserLayoutUi {
       buttonHeight = newButtonHeight;
     }
 
+    /* OLDCODE
     let radius = isPassing ? Math.round(Phaser.Math.Clamp(cardHeight * 0.22, 16, 34)) : 0;
     // The reference card carries a heavier olive rim than the old Phaser
     // stroke, held to a sane range so phone-sized cards keep their inner room.
     let borderWidth = isPassing ? Math.round(Phaser.Math.Clamp(cardHeight * 0.026, 3, 7)) : 0;
+    OLDCODE */
+    /* NEWCODE */
+    let radius = isCenteredPopup ? Math.round(Phaser.Math.Clamp(cardHeight * 0.22, 16, 34)) : 0;
+    let borderWidth = isCenteredPopup ? Math.round(Phaser.Math.Clamp(cardHeight * 0.026, 3, 7)) : 0;
+    /* NEWCODE */
 
     let bodyFontSize = compactLandscape
       ? Math.round(Phaser.Math.Clamp(layout.hud.height * 0.11, 7, 9))
       : compact
         ? Math.round(Phaser.Math.Clamp(layout.hud.height * 0.15, 9, 12))
-        : isPassing
+        : isCenteredPopup
           ? Math.round(Phaser.Math.Clamp(cardHeight * 0.11, 14, 20))
           : Math.round(Phaser.Math.Clamp(cardHeight * 0.12, 14, 22));
 
-    if (isPassing && compact) {
+    if (isCenteredPopup && compact) {
       bodyFontSize = Math.round(bodyFontSize * 0.85); // Shrink text slightly
     }
 
-    if (!isPassing) {
-      // Consistently size the text to fit the thin exposure tray across all other phases.
+    if (!isCenteredPopup) {
+      // Consistently size the text to fit the thin exposure tray across gameplay and passing
       const scaleFactor = layout.metrics.isMobile ? 0.45 : 0.60;
       bodyFontSize = Math.round(Phaser.Math.Clamp(cardHeight * scaleFactor, 12, layout.metrics.isMobile ? 18 : 22));
     }
@@ -2524,23 +2880,14 @@ export class PhaserLayoutUi {
         ? Math.round(Phaser.Math.Clamp(layout.hud.height * 0.16, 9, 13))
         : Math.round(Phaser.Math.Clamp(layout.metrics.passFont * 0.95, 14, 22));
 
-    if (isPassing && compact) {
+    if (isCenteredPopup && compact) {
       buttonFontSize = Math.round(buttonFontSize * 0.85); // Shrink button text slightly
     }
 
-    /* OLDCODE
-        let instructionMessage = this.instructionMessage;
-    
-        if (!isPassing) {
-          // Remove newlines so the text flows horizontally in the tray for non-passing phases
-          instructionMessage = instructionMessage.replace(/\n/g, " ");
-        }
-    OLDCODE */
-    /* NEWCODE */
     let instructionMessage = isCallAvailable ? "You must call or skip" : this.instructionMessage;
 
-    if (!isPassing) {
-      // Remove newlines so the text flows horizontally in the tray for non-passing phases
+    if (!isCenteredPopup) {
+      // Remove newlines so the text flows horizontally in the tray
       instructionMessage = instructionMessage.replace(/\n/g, " ");
     }
     /* NEWCODE */
@@ -2562,10 +2909,18 @@ export class PhaserLayoutUi {
       buttonTop - Math.round(cardHeight * (tight ? 0.025 : 0.045)),
     );
 
+    /* OLDCODE
     if (this.instructionPhase === GamePhaseEnum.PLAYING || this.instructionPhase === GamePhaseEnum.CLAIM) {
       // Full height for non-passing horizontal layout
       contentBottom = cardHeight - contentTop;
     }
+    OLDCODE */
+    /* NEWCODE */
+    if (!isCenteredPopup) {
+      // Full height for horizontal lip layout (gameplay + Charleston passing)
+      contentBottom = cardHeight - contentTop;
+    }
+    /* NEWCODE */
 
     /**
      * Shrink the copy to the band above the button when it would not fit.
@@ -2582,7 +2937,7 @@ export class PhaserLayoutUi {
     const band = contentBottom - contentTop;
     let required = 0;
 
-    if (this.instructionPhase === GamePhaseEnum.PLAYING || this.instructionPhase === GamePhaseEnum.CLAIM) {
+    if (!isCenteredPopup) {
       // Since the layout is horizontal (flex-direction: row), the required vertical space is just the maximum line-height.
       required = Math.max(
         titleLines.length > 0 ? titleFontSize * 1.2 : 0,
@@ -2603,14 +2958,14 @@ export class PhaserLayoutUi {
       titleGap = body ? Math.max(1, Math.floor(titleGap * scale)) : 0;
     }
 
-    // For PLAYING and CLAIM, override scaling if we just want it centered in the lip
-    if (this.instructionPhase === GamePhaseEnum.PLAYING || this.instructionPhase === GamePhaseEnum.CLAIM) {
+    // For horizontal lip layout, override scaling so it stays centered in the lip
+    if (!isCenteredPopup) {
       titleFontSize = bodyFontSize;
       bodyFitted = bodyFontSize;
       titleGap = body ? Math.round(bodyFontSize * 0.4) : 0;
     }
 
-    if (this.instructionPhase === GamePhaseEnum.PLAYING || this.instructionPhase === GamePhaseEnum.CLAIM) {
+    if (!isCenteredPopup) {
       const maxTitleWidthPx = cardWidth - (borderWidth * 2) - 16;
       // Outfit 700 is approx 0.55em per character on average.
       const maxTitleLineLength = Math.max(...titleLines.map((l) => l.length), 0);
@@ -2621,7 +2976,9 @@ export class PhaserLayoutUi {
       }
     }
 
+    /* OLDCODE
     const isSecondDecision = this.charlestonStage === GameCharlestoneStageEnum.SECOND_DECISION;
+    OLDCODE */
     let buttonConfig: InstructionPanelButtonState;
     let secondaryButtonConfig: InstructionPanelButtonState | undefined;
 
@@ -2658,7 +3015,12 @@ export class PhaserLayoutUi {
         shadowY: Math.max(3, Math.round(buttonHeight * 0.10)),
         shadowBlur: Math.max(6, Math.round(buttonHeight * 0.22)),
       };
+    /* OLDCODE
     } else if (this.instructionPhase === GamePhaseEnum.PLAYING || this.instructionPhase === GamePhaseEnum.CLAIM) {
+    OLDCODE */
+    /* NEWCODE */
+    } else if (!isCenteredPopup) {
+    /* NEWCODE */
       buttonConfig = {
         label: "",
         enabled: false,
@@ -2741,11 +3103,24 @@ export class PhaserLayoutUi {
     let textColor: string;
     let pulse: boolean = false;
 
+    /* OLDCODE
     if (isPassing || isLobby) {
       backgroundColor = "#f4f2ec";
       textColor = COLOR_BLUE;
       pulse = false;
     } else if (isGameplay) {
+    OLDCODE */
+    /* NEWCODE */
+    if (isCenteredPopup) {
+      backgroundColor = "#f4f2ec";
+      textColor = COLOR_BLUE;
+      pulse = false;
+    } else if (isPassing) {
+      backgroundColor = COLOR_AVOCADO;
+      textColor = COLOR_BLUE;
+      pulse = false;
+    } else if (isGameplay) {
+    /* NEWCODE */
       if (this.isCurrentTurnSeat || isCallAvailable) {
         backgroundColor = COLOR_AVOCADO;
         textColor = COLOR_BLUE;
@@ -2836,6 +3211,45 @@ export class PhaserLayoutUi {
   private publishClaimPanel(): void {
     const layout = this.lastLayout;
     if (!layout) return;
+
+    /* NEWCODE */
+    if (this.instructionPhase === GamePhaseEnum.PASSING && this.charlestonStage !== GameCharlestoneStageEnum.SECOND_DECISION) {
+      const cfg = this.getActionButtonsConfig(layout, false);
+      const passButtonConfig: InstructionPanelButtonState = {
+        label: this.passButtonLabel,
+        enabled: this.passButtonEnabled,
+        action: "pass",
+        x: cfg.pickX,
+        y: cfg.buttonY,
+        width: cfg.buttonWidth,
+        height: cfg.buttonHeight,
+        radius: cfg.radius,
+        fontSize: cfg.fontSize,
+        shadowY: cfg.shadowY,
+        shadowBlur: cfg.shadowBlur,
+        background: COLOR_FUSHIA,
+        color: "#ffffff",
+      };
+
+      this.callbacks.onClaimPanelOverlay?.({
+        visible: true,
+        x: 0,
+        y: 0,
+        width: layout.canvas.width,
+        height: layout.canvas.height,
+        radius: 0,
+        borderWidth: 0,
+        shadowY: 0,
+        shadowBlur: 0,
+        tileX: 0,
+        tileY: 0,
+        tileWidth: 0,
+        tileHeight: 0,
+        pickButton: passButtonConfig,
+      });
+      return;
+    }
+    /* NEWCODE */
 
     if (this.instructionPhase === GamePhaseEnum.PLAYING || this.instructionPhase === GamePhaseEnum.CLAIM) {
       /* OLDCODE
@@ -2945,6 +3359,23 @@ export class PhaserLayoutUi {
 
     // The old claim pop-up panel styling has been removed since claims only happen 
     // during PLAYING or CLAIM phases, which are now handled by the persistent button layout above.
+    /* NEWCODE */
+    this.callbacks.onClaimPanelOverlay?.({
+      visible: false,
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+      radius: 0,
+      borderWidth: 0,
+      shadowY: 0,
+      shadowBlur: 0,
+      tileX: 0,
+      tileY: 0,
+      tileWidth: 0,
+      tileHeight: 0,
+    });
+    /* NEWCODE */
   }
 
   /** Routes a tap on the native primary button back through the normal callback. */
@@ -3333,6 +3764,7 @@ export class PhaserLayoutUi {
          * Hint, Dead Hand, and Help are immediate actions. Sort is the only
          * non-settings HUD control that opens a mode-selection dropdown.
          */
+        /* OLDCODE
         const isImmediateAction = action.key === "hint"
           || action.key === "dead-hand"
           || action.key === "help"
@@ -3347,6 +3779,37 @@ export class PhaserLayoutUi {
         } else {
           this.callbacks.onHudAction?.(action.key);
         }
+        OLDCODE */
+        /* NEWCODE */
+        /* OLDCODE
+        const isImmediateAction = action.key === "exit-game"
+          || action.key === "hint"
+          || action.key === "dead-hand"
+          || action.key === "help"
+          || action.key === "card"
+          || action.key === "sort";
+        OLDCODE */
+        /* NEWCODE */
+        const isImmediateAction = action.key === "exit-game"
+          || action.key === "hint"
+          || action.key === "card"
+          || action.key === "sort";
+        /* NEWCODE */
+        this.activeHudDropdown = isImmediateAction
+          ? undefined
+          : this.activeHudDropdown === action.key ? undefined : action.key;
+
+        if (action.key === "sort") {
+          this.lastSortMode = this.lastSortMode === "rank" ? "suit" : "rank";
+          this.callbacks.onSortRequested?.(this.lastSortMode);
+        } else if (action.key === "exit-game") {
+          this.callbacks.onHamburgerMenuAction?.("quit-exit");
+        } else if (action.key === "card") {
+          // No action for Card icon yet
+        } else {
+          this.callbacks.onHudAction?.(action.key);
+        }
+        /* NEWCODE */
 
         this.updateHudActionButtonTextures();
 
@@ -3376,7 +3839,12 @@ export class PhaserLayoutUi {
         0,
         this.hudActionButtons.map((button) => button.image),
       )
+      /* OLDCODE
       .setDepth(25);
+      OLDCODE */
+      /* NEWCODE */
+      .setDepth(45);
+      /* NEWCODE */
 
     return this.hudActionsContainer;
   }
@@ -3484,7 +3952,14 @@ export class PhaserLayoutUi {
       ),
     );
 
+    /* OLDCODE
     const tooltipY = Math.round(iconWorldY + hud.height * 0.45);
+    OLDCODE */
+    /* NEWCODE */
+    // Icons sit above bottomExposure, so open the tooltip above the icon
+    const iconHalf = Math.round((button.image.displayHeight || 36) / 2);
+    const tooltipY = Math.round(iconWorldY - iconHalf - tooltipHeight - 8);
+    /* NEWCODE */
 
     this.hudActionTooltipBg.clear();
     this.hudActionTooltipBg.setVisible(true);
@@ -3547,6 +4022,7 @@ export class PhaserLayoutUi {
 
     this.hudActionsContainer.setVisible(true);
 
+    /* OLDCODE
     const hud = layout.hud;
 
     const iconSize = Math.round(
@@ -3581,6 +4057,50 @@ export class PhaserLayoutUi {
       ),
       Math.round(hud.y + hud.height / 2),
     );
+    OLDCODE */
+    /* NEWCODE */
+    const hud = layout.hud;
+    const exposure = layout.bottomExposure;
+
+    const iconSize = Math.round(
+      Phaser.Math.Clamp(hud.height * 0.46, 30, 44),
+    );
+
+    const gap = Math.round(
+      Phaser.Math.Clamp(hud.height * 0.58, 38, 54),
+    );
+
+    const containerX = Math.round(exposure.x + iconSize / 2);
+    const containerY = Math.round(exposure.y - 8 - iconSize / 2);
+
+    let x = 0;
+    for (const button of this.hudActionButtons) {
+      if (button.key === "sort") continue;
+
+      button.image
+        .setVisible(true)
+        .setActive(true)
+        .setPosition(Math.round(x), 0)
+        .setDisplaySize(iconSize, iconSize)
+        .setInteractive({ useHandCursor: true });
+
+      x += gap;
+    }
+
+    // Place the sort icon on the right side, right after the PICK button
+    const sortButton = this.hudActionButtons.find((button) => button.key === "sort");
+    if (sortButton) {
+      const sortWorldX = exposure.x + exposure.width - iconSize / 2;
+      sortButton.image
+        .setVisible(true)
+        .setActive(true)
+        .setPosition(Math.round(sortWorldX - containerX), 0)
+        .setDisplaySize(iconSize, iconSize)
+        .setInteractive({ useHandCursor: true });
+    }
+
+    this.hudActionsContainer.setPosition(containerX, containerY);
+    /* NEWCODE */
 
     this.updateHudActionButtonTextures();
     this.layoutHudDropdown(layout);
@@ -3651,7 +4171,16 @@ export class PhaserLayoutUi {
       ),
     );
 
+    /* OLDCODE
     const y = Math.round(iconWorldY + hud.height * 0.54);
+    OLDCODE */
+    /* NEWCODE */
+    // Icons sit above bottomExposure, so open the dropdown above the icon
+    const iconHalf = Math.round((button.image.displayHeight || 36) / 2);
+    const y = Math.round(
+      Math.max(8, iconWorldY - iconHalf - height - pointerHeight - 6),
+    );
+    /* NEWCODE */
     const pointerX = Phaser.Math.Clamp(iconWorldX - x, 12, width - 12);
 
     this.hudDropdownBg.clear();
@@ -3712,9 +4241,20 @@ export class PhaserLayoutUi {
         const settingsMenuAction = this.settingsMenuActionForLabel(label);
         this.activeHudDropdown = undefined;
         this.layoutHudDropdown(layout);
+        /* OLDCODE
         if (settingsMenuAction) {
           this.callbacks.onHamburgerMenuAction?.(settingsMenuAction);
         }
+        OLDCODE */
+        /* NEWCODE */
+        if (label === "Call Dead Hand") {
+          this.callbacks.onHudAction?.("dead-hand");
+        } else if (label === "Help") {
+          this.callbacks.onHudAction?.("help");
+        } else if (settingsMenuAction) {
+          this.callbacks.onHamburgerMenuAction?.(settingsMenuAction);
+        }
+        /* NEWCODE */
       });
 
       this.hudDropdownItems.push(text);

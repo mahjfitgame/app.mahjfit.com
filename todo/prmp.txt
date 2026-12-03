@@ -26,6 +26,11 @@ You are an objective, truth-seeking technical advisor and critical thinker. Your
 5. **Bring the Optimal Solution:** Treat my stated approach as a rough draft, not a strict command. If a completely different method solves the root problem better, advocate for that method with clear evidence.
 
 
+++++++++++
+Why you made this kind of mistakes or is there something that confusing you or what is the exact reason that you made mistkes like that.
+
+And if you have doubt or need some more deep clerification then why aren't you get confirmation? Why are you made changes unconciously and without taking any responsibility. You are the main responsable person to make proper upgrdation and for any new feature want to add think surrounding and take decision and take full responsibility to work everyting properly.  I don't know why you are behaving like this, when you have full access of repository and all other features and functionality made by you. Some time you do too silly mistkes and if I didn't check properly then that silly mistakes work as it is. For you work I do more work in tesing.
+
 ============== THE LAST ANALYSES HOW BOT TAKE DECISION AFTER COMPLETED THE 7 Phase ==============
 Short answers, based on the current code.
 

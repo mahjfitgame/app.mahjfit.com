@@ -80,6 +80,7 @@ export class PhaserAnimation {
     image.setAngle(0);
   }
 
+  /* OLDCODE
   animateDiscardDrop(
     image: Phaser.GameObjects.Image,
     x: number,
@@ -97,6 +98,34 @@ export class PhaserAnimation {
       ease,
     });
   }
+  OLDCODE */
+  /* NEWCODE */
+  animateDiscardDrop(
+    image: Phaser.GameObjects.Image,
+    x: number,
+    y: number,
+    duration: number = 160,
+    ease: string = "Sine.easeOut",
+    onComplete?: () => void,
+    onStop?: () => void
+  ): void {
+    this.scene.tweens.killTweensOf(image);
+    this.scene.tweens.add({
+      targets: image,
+      x,
+      y,
+      angle: 0,
+      duration,
+      ease,
+      onComplete: () => {
+        onComplete?.();
+      },
+      onStop: () => {
+        onStop?.();
+      },
+    });
+  }
+  /* NEWCODE */
 
   layoutDiscardTile(
     image: Phaser.GameObjects.Image,

@@ -252,12 +252,24 @@ export interface BotPassVisualTile {
 
 
 /// UI LAYOUT MANAGER
+/* OLDCODE
 export type HudActionKey =
   | "sort"
   | "hint"
   | "dead-hand"
   | "settings"
   | "help";
+OLDCODE */
+/* NEWCODE */
+export type HudActionKey =
+  | "exit-game"
+  | "sort"
+  | "hint"
+  | "dead-hand"
+  | "settings"
+  | "help"
+  | "card";
+/* NEWCODE */
 
 
 export type HamburgerMenuActionKey =
@@ -470,9 +482,16 @@ export interface ClaimPanelOverlayState {
   readonly tileDataUrl?: string;
 
   readonly pickButton?: InstructionPanelButtonState;
+  /* OLDCODE
   readonly callButton: InstructionPanelButtonState;
   readonly skipButton: InstructionPanelButtonState;
   readonly mahjongButton: InstructionPanelButtonState;
+  OLDCODE */
+  /* NEWCODE */
+  readonly callButton?: InstructionPanelButtonState;
+  readonly skipButton?: InstructionPanelButtonState;
+  readonly mahjongButton?: InstructionPanelButtonState;
+  /* NEWCODE */
 }
 
 /** One selectable opponent hand in the Dead Hand seat step. */

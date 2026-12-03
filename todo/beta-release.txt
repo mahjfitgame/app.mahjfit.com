@@ -201,11 +201,40 @@ Remove the table borers
 Change the arrow up and down icon with the hamburder icon
 Change the close button icon every where need it looks sharp and very clear.
 Display the tile count same as mobile device, as It should be right side of the top exposure.
+Added main blue logo as water mark in center of game board.
+Move header menu action icons at bottom exposure, left side.
 
 39]
 Auto pick 
-Add logo as water marked in center of discard area.
+DONE - Add logo as water marked in center of discard area.
 
 DONE - 40]
 When wall game its play the CALL sound and then play the wall game sound, why its like that?
 
+41]
+Confetti, want multiple confetti play when mahjong means for few seconds it should be shown and right now it is start inside the mahjong popup but need this in whole game table.
+
+42]
+Dead hand (when game end, only one real player and if that real player hand is dead), I checked the last state of game play and play_seats have all seats data with the all tiles in rack hand. But it still now reveal the all tiles to the exposed section. 
+
+DONE - 43]
+When double-clicking a rack tile on the bottom seat to discard it, the flight animation gets interrupted mid-flight by the incoming WebSocket state update, causing the tile to travel only part of the way (around the bottom exposure panel) before snapping directly into the discard area.
+
+44]
+On qiit game, open confirmation dialog with below text and Yes No buttons.
+Are you sure you would like to leave this game?
+
+45]
+On reload why everythig is getting blank, it working properly before.
+
+
+
+
+#]
+- Need to adjust animation for tile discard for current user. It's not shoing at all.
+- SKIP and CALL is not working after hint
+- Some after blind pass if I pass withouth tile it still allow me pass the real time. This is sometime issue. Pass dialough also apper again, kind of blink.
+- Tour functionlity in user account and game board so users lern how to wrok within it.
+
+#]
+Code cleanup, remove the commented and unwanted code from the file.

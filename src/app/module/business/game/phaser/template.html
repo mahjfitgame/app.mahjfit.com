@@ -121,6 +121,12 @@
 }
 }
 
+@if (charlestonDirectionCapsule(); as capsule) {
+@if (capsule.visible) {
+<div class="charleston-direction-capsule" aria-hidden="true">{{ capsule.text }}</div>
+}
+}
+
 @if (claimPanelOverlay(); as state) {
 @if (state.visible) {
 <div class="instruction-panel" aria-hidden="false" [style.display]="'block'" [style.left.px]="state.x"
@@ -140,14 +146,16 @@
     (click)="state.pickButton.enabled && onClaimPanelClick('pick')">{{ state.pickButton.label }}</button>
   }
 
+  @if (state.callButton; as callBtn) {
   <button type="button" class="instruction-panel__button"
-    [style.left.px]="state.callButton.x - state.x - state.borderWidth"
-    [style.top.px]="state.callButton.y - state.y - state.borderWidth" [style.width.px]="state.callButton.width"
-    [style.height.px]="state.callButton.height" [style.borderRadius.px]="state.callButton.radius"
-    [style.fontSize.px]="state.callButton.fontSize"
-    [style.backgroundColor]="state.callButton.enabled ? state.callButton.background : '#9eb5c1'"
-    [style.color]="state.callButton.color" [attr.aria-disabled]="!state.callButton.enabled"
-    (click)="state.callButton.enabled && onClaimPanelClick('call')">{{ state.callButton.label }}</button>
+    [style.left.px]="callBtn.x - state.x - state.borderWidth"
+    [style.top.px]="callBtn.y - state.y - state.borderWidth" [style.width.px]="callBtn.width"
+    [style.height.px]="callBtn.height" [style.borderRadius.px]="callBtn.radius"
+    [style.fontSize.px]="callBtn.fontSize"
+    [style.backgroundColor]="callBtn.enabled ? callBtn.background : '#9eb5c1'"
+    [style.color]="callBtn.color" [attr.aria-disabled]="!callBtn.enabled"
+    (click)="callBtn.enabled && onClaimPanelClick('call')">{{ callBtn.label }}</button>
+  }
 
   @if (state.tileDataUrl) {
   <img [src]="state.tileDataUrl" alt="Claim Tile" style="position: absolute; pointer-events: none;"
@@ -155,36 +163,31 @@
     [style.height.px]="state.tileHeight">
   }
 
+  @if (state.skipButton; as skipBtn) {
   <button type="button" class="instruction-panel__button"
-    [style.left.px]="state.skipButton.x - state.x - state.borderWidth"
-    [style.top.px]="state.skipButton.y - state.y - state.borderWidth" [style.width.px]="state.skipButton.width"
-    [style.height.px]="state.skipButton.height" [style.borderRadius.px]="state.skipButton.radius"
-    [style.fontSize.px]="state.skipButton.fontSize"
-    [style.backgroundColor]="state.skipButton.enabled ? state.skipButton.background : '#9eb5c1'"
-    [style.color]="state.skipButton.color" [attr.aria-disabled]="!state.skipButton.enabled"
-    (click)="state.skipButton.enabled && onClaimPanelClick('skip')">{{ state.skipButton.label }}</button>
+    [style.left.px]="skipBtn.x - state.x - state.borderWidth"
+    [style.top.px]="skipBtn.y - state.y - state.borderWidth" [style.width.px]="skipBtn.width"
+    [style.height.px]="skipBtn.height" [style.borderRadius.px]="skipBtn.radius"
+    [style.fontSize.px]="skipBtn.fontSize"
+    [style.backgroundColor]="skipBtn.enabled ? skipBtn.background : '#9eb5c1'"
+    [style.color]="skipBtn.color" [attr.aria-disabled]="!skipBtn.enabled"
+    (click)="skipBtn.enabled && onClaimPanelClick('skip')">{{ skipBtn.label }}</button>
+  }
 
-  <!-- OLDCODE
-  <button type="button" class="instruction-panel__button" [style.left.px]="state.mahjongButton.x - state.x - state.borderWidth"
-    [style.top.px]="state.mahjongButton.y - state.y - state.borderWidth" [style.width.px]="state.mahjongButton.width"
-    [style.height.px]="state.mahjongButton.height" [style.borderRadius.px]="state.mahjongButton.radius"
-    [style.fontSize.px]="state.mahjongButton.fontSize"
-    [style.backgroundColor]="state.mahjongButton.enabled ? state.mahjongButton.background : '#9eb5c1'"
-    [style.color]="state.mahjongButton.color"
-    [attr.aria-disabled]="!state.mahjongButton.enabled" (click)="state.mahjongButton.enabled && onMahjongButtonClick()">{{ state.mahjongButton.label }}</button>
-  OLDCODE -->
   <!-- NEWCODE -->
+  @if (state.mahjongButton; as mahjongBtn) {
   <button type="button" class="instruction-panel__button"
     [class.instruction-panel__button--shake]="mahjongButtonShaking()"
-    [style.left.px]="state.mahjongButton.x - state.x - state.borderWidth"
-    [style.top.px]="state.mahjongButton.y - state.y - state.borderWidth" [style.width.px]="state.mahjongButton.width"
-    [style.height.px]="state.mahjongButton.height" [style.borderRadius.px]="state.mahjongButton.radius"
-    [style.fontSize.px]="state.mahjongButton.fontSize"
-    [style.backgroundColor]="(state.mahjongButton.enabled && !mahjongButtonProcessing()) ? state.mahjongButton.background : '#9eb5c1'"
-    [style.color]="state.mahjongButton.color"
-    [attr.aria-disabled]="!state.mahjongButton.enabled || mahjongButtonProcessing()"
-    (click)="state.mahjongButton.enabled && !mahjongButtonProcessing() && onMahjongButtonClick()">{{
-    state.mahjongButton.label }}</button>
+    [style.left.px]="mahjongBtn.x - state.x - state.borderWidth"
+    [style.top.px]="mahjongBtn.y - state.y - state.borderWidth" [style.width.px]="mahjongBtn.width"
+    [style.height.px]="mahjongBtn.height" [style.borderRadius.px]="mahjongBtn.radius"
+    [style.fontSize.px]="mahjongBtn.fontSize"
+    [style.backgroundColor]="(mahjongBtn.enabled && !mahjongButtonProcessing()) ? mahjongBtn.background : '#9eb5c1'"
+    [style.color]="mahjongBtn.color"
+    [attr.aria-disabled]="!mahjongBtn.enabled || mahjongButtonProcessing()"
+    (click)="mahjongBtn.enabled && !mahjongButtonProcessing() && onMahjongButtonClick()">{{
+    mahjongBtn.label }}</button>
+  }
   <!-- NEWCODE -->
 
 </div>
@@ -658,7 +661,7 @@ OLDCODE -->
     OLDCODE -->
 <!-- NEWCODE -->
 <!-- OLDCODE
-<!-- Dynamic positioning: applies top or bottom classes and alignment to fit inside screen -->
+Dynamic positioning: applies top or bottom classes and alignment to fit inside screen
 <div class="hint-callout-tooltip" [class.hint-callout-tooltip--bottom]="hint.placement === 'bottom'"
   [class.hint-callout-tooltip--top]="hint.placement === 'top'"
   [class.hint-callout-tooltip--align-right]="hint.align === 'right'"
@@ -674,7 +677,7 @@ OLDCODE -->
       {{ hint.distanceText }}
     </span>
   </div>
-  <!-- Arrow pointing directly to the bulb icon -->
+  Arrow pointing directly to the bulb icon
   <div class="hint-callout-arrow" [style.left]="hint.arrowLeft != null ? (hint.arrowLeft + 'px') : ''"
     [style.right]="hint.arrowRight != null ? (hint.arrowRight + 'px') : ''">
   </div>

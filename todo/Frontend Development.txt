@@ -4,8 +4,128 @@ Current:
 [tech][Frontend][D1] Integreate discard and calim tile with bot auto turn - preparing exposure tiles and display
 [tech][Frontend development][D1] Game Play - UI update and backend work as required
 
+=================== NEXT MEETING ================ 
+37]
+When exposure have scroll that time it load the duplicate tile, the tile must be 13 only with or without exposure.
 
-================ NEXT MEETING ================ 
+
+=================== REPLY ===================
+Today, I started testing the basic game features on the demo server.
+
+After that, I worked on the game board UI adjustments. I completed the action icon rearrangement and checked the logic for showing all exposed seat tiles during the wall game. It seems to be working fine.
+
+I also completed one more task:
+
+Removed the Charleston instruction popup.
+Added small instruction text to show only the direction.
+Moved the other helpful text to the instruction panel.
+Placed the PASS button in the same position as the other action buttons.
+
+I will keep you updated on the progress.
+Thank you!
++++++++++
+
+I think the beta landing page you showed on the call is an old version (which is why it showed siamese as a bullet point).
+
+Here is the approved design from Carolyn in the dropbox folder; https://www.dropbox.com/scl/fo/xjuc0kq47cte9iwauvs94/AI11D3LIPSXRRCQEAlORwu8/Screens/Beta%20Landing%20Page?dl=0&preview=beta-landingpage-desktop-v5.psd&rlkey=outaksy41h4h5pj3doqx0k5tb&subfolder_nav_tracking=1
+
+Also, regarding the updated UI for the game board; do you think if we added back in a very thin blue border line with drop shadow that it would take up too much room?
+
+I love all the new space we have for the racks and tiles, but the blue border gives it that game board look at feel.
+
+If you think it will takeaway from the new space then understand.
+
+=================== Progress meeting: 02 DEC 2026 4:30 PM PST ===================
+https://meet.google.com/wid-zsso-bhd
+
+During last week we worked on all major feedback points.
+
+1]
+Update mahjong, dead hand, wall game popup as per provided feedback.
+PART OF POINT 3
+
+2]
+Highlight issue on some computer device beacuase of WebGl/Canvas not enable or not supported by the web browser. We highlight the tiles when user click on Hint icon (bulb icon). 
+User may not have idea what is WebGl and as its techncial we cannot realy on user settings, so we need to handle this from the code base. We removed the dependency of WebGl support for highlight issue. Now, highlight process is controlled manually by code. (Support Both WebGL and Canvas Mode).
+PART OF POINT 2
+
+3]
+For Hints - keep them up on the screen until they are clicked off- before they disappear too soon
+Also for hints - can we match the colors for the suits. right now the hint is all white - but accorrding to design notes I sent, the background of should be mahjfit fushia, so the different suits of the hand can be white, green, blue). This point is done and you can see the results.
+PART OF POINT 2
+
+4]
+Update bottom rack to show the bottom rack tile to exposure and tile count issue. Fixing one by one and after testing
+PART OF POINT 2
+
+5]
+Error handling when websocket disconnect, this will also fix the charleston round when pass and socket is not connected that time tile come back to rack and on reload it continue from the same stage. This issue was found by you guys repeatedly. Now, its fixed. 
+PART OF POINT 2
+
+
+6]
+Discarded Tile  
+Any time a tile is discarded, whether you can call it or not, include an enlarged visual of it for the user. Need to add the discarded tile near the buttons for the visual. Now, its done. You can see the results on game board.
+PART OF POINT 2
+
+7]
+Need the full height exposure panel of side (Left and right) in all device, and no gap between the table and exposure.
+For the top and bottom exposure, 
+Full width size minus the left and right exposure width so the top and bottom exposure set between the left and right exposure. 
+Make some space between the exposure and around the table and exposure.
+This is done as a part of UI layout adjustment, still working on not completed 100%.
+PART OF POINT 3
+
+8]
+Upgrade the logic for the joker exchange, and also check the Joker exchaned animation for the batter UI.
+When the bot selects a tile to discard that matches an exposed tile containing a joker, it will first replace the joker with the matching tile from its hand. Then, it will select another tile from its hand and discard it. Along with this it will also consider the winning hand, and if winning hand has single or pair then joker exchange will not happen. This was a big point, we also changed on backend API.
+PART OF POINT 2
+
+9]
+Changed the game board layout
+Removed the table borers
+Changed the close button icon every where need it looks sharp and very clear.
+Moved the tile count same as mobile device, as It should be right side of the top exposure.
+Added main brand logo as water mark in center of game board, for proper branding.
+Moved header menu action icons at bottom exposure, left side.
+Changed the action button icons with the newly designed icon set.
+This is not completed yet, still need to do more modifications.
+PART OF POINT 3
+
+
+10]
+Home page design and development 
+Homepage design is completed, today we will finish integration and will upload to demo, so you can acess. Work is half completed so, did not uploaded to demo at this moment.
+PART OF POINT 15
+
+You may experience some UI-related issues, as I recently updated the layout and still wokring on plus haven't yet completed testing across different screen sizes.
+
+Some small points that we fixed and all of them took 2-3 hours of work to get done.
+
+11]
+old iPad issue solved
+PART OF POINT 2
+
+PART OF POINT 2]
+- Initial rack didn’t load sometime, I fixed that.
+- Some time revert pass tile didn’t able to add again to the pass waiting area during charleson round. fixed that as well.
+- Mobile header action button fridged the app after few time clicked on the submenu.
+
+PART OF POINT 3]
+- For the second across, can you please change the copy to “Second Across”, and then for the last right, revise the copy to “Final Right” - now done.
+- Warning in console
+Phaser.GameObjects.Components.Mask.setMask: This method is not supported in WebGL. Create a Mask filter instead. - fix now.
+- There was an error with tile loading. Technically file scene.ts:2491 [TILE FRAME MISSING] mahjong-tiles-2x @2x.png. Object reconcileRackTiles @ scene.ts:2491.
+Now, issue solved and error gone.
+
+
+NOTES]
+- Need to adjust animation for tile discard for current user. It's not shoing at all.
+- SKIP and CALL is not working after hint
+- Some after blind pass if I pass withouth tile it still allow me pass the real time. This is sometime issue. Pass dialough also apper again, kind of blink.
+- Tour functionlity in user account and game board so users lern how to wrok within it.
+
+================ PREVIOUS MEETING ================ 
 1]
 Started work on feedback point update bottom rack to show the bottom rack tile to exposure and tile count issue.
 Fixing one by one and testing it.
@@ -32,6 +152,18 @@ Make some space between the exposure and around the table and exposure.
 8]
 Upgrade the logic for the joker exchange, and also check the Joker exchaned animation for the batter UI.
 When the bot selects a tile to discard that matches an exposed tile containing a joker, it will first replace the joker with the matching tile from its hand. Then, it will select another tile from its hand and discard it.
+9]
+Changed the game board layout
+Removed the table borers
+Changed the arrow up and down icon with the hamburder icon
+Changed the close button icon every where need it looks sharp and very clear.
+Moved the tile count same as mobile device, as It should be right side of the top exposure.
+Added main blue logo as water mark in center of game board.
+Moved header menu action icons at bottom exposure, left side.
+Changed the action button icons with the newly designed icon set. 
+
+You may experience some UI-related issues, as I recently updated the layout and haven't yet completed testing across different screen sizes. 
+
 
 
 
@@ -106,7 +238,7 @@ Make the header common across all device, want same header like mobile, default 
 
 
 33]
-Remove the charleston instruction popup and just make the small capcule type instruction which show the direction only and set text to instruction panel and show the PASS button at same place where other buttons are.
+Remove the charleston instruction popup and just make the small capcule type instruction which show the direction only and invisible after few seconds and set text to instruction panel and show the PASS button at same place where other buttons are.
 
 34]
 Mobile adjust the buttons Mahjong, Dead Hand, Wall Game.
@@ -147,13 +279,29 @@ When wall game its play the CALL sound and then play the wall game sound, why it
 
 
 
+
 Game Play - Display an enlarged image of every discarded tile, whether it is callable or not
 Game Play - Upgrade the joker exchange logic - before discard check for joker exchange for bot seat
 ================ REPLY ===================
 FOR CLIENT]
-Today, I started the work with joker exchange logic and completed this, also done testing.
-After that I regenerated the AudioSprite with the new provided sound files and attached that with the specific action.
+Today, I started and completed the Joker Exchange logic and finished testing it.
+After that, I regenerated the AudioSprite using the newly provided sound files and assigned the sounds to their respective actions.
 
+I also worked on the following UI-related improvements:
+
+- Updated the game board layout.
+- Removed the table borders.
+- Replaced the up and down arrow icons with a hamburger menu icon.
+- Updated the close button icons wherever needed to make them sharper and clearer.
+- Moved the tile count to the top-right corner of the screen, matching the mobile layout.
+- Added the main blue logo as a watermark in the center of the game board.
+Moved the header menu action icons to the bottom-left corner of the screen.
+Updated the action button icons with the newly designed icon set
+
+You may experience some UI-related issues, as I recently updated the layout and haven't yet completed testing across different screen sizes. 
+
+
+Deployed upgradate code and features to our demo game server. Currently I am testing it and if I found any issue then I will fix that first and then move to the next point.
 
 I will keep you updated on the progress.
 Thank you!

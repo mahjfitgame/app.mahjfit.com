@@ -495,6 +495,7 @@ export class PhaserLayoutGame {
     const discardPanelGap = this.discardPanelGap(tableOuter);
     // Expand discard area by reducing horizontal margin from 0.055 to 0.015
     const discardAreaInsetX = tableOuter.width * 0.015;
+    /* OLDCODE
     const discardArea: Rect = {
       x: leftExposure.x + leftExposure.width + discardAreaInsetX,
       y: topExposure.y + topExposure.height + discardPanelGap,
@@ -507,6 +508,25 @@ export class PhaserLayoutGame {
         (topExposure.y + topExposure.height) -
         discardPanelGap * 2,
     };
+    OLDCODE */
+    /* NEWCODE */
+    const discardAreaTop = topExposure.y + topExposure.height + Math.max(discardPanelGap, 38);
+    /* OLDCODE
+    const discardAreaBottom = bottomExposure.y - discardPanelGap;
+    OLDCODE */
+    /* NEWCODE */
+    const discardAreaBottom = bottomExposure.y - Math.max(discardPanelGap, 50);
+    /* NEWCODE */
+    const discardArea: Rect = {
+      x: leftExposure.x + leftExposure.width + discardAreaInsetX,
+      y: discardAreaTop,
+      width:
+        rightExposure.x -
+        (leftExposure.x + leftExposure.width) -
+        discardAreaInsetX * 2,
+      height: Math.max(120, discardAreaBottom - discardAreaTop),
+    };
+    /* NEWCODE */
     /* NEWCODE */
 
     /**
@@ -915,8 +935,18 @@ export class PhaserLayoutGame {
     OLDCODE */
     /* NEWCODE */
     const discardPanelGap = this.discardPanelGap(tableOuter);
+    /* OLDCODE
     const discardAreaTop = topExposure.y + topExposure.height + discardPanelGap;
+    OLDCODE */
+    /* NEWCODE */
+    const discardAreaTop = topExposure.y + topExposure.height + Math.max(discardPanelGap, 38);
+    /* NEWCODE */
+    /* OLDCODE
     const discardAreaBottom = bottomExposure.y - discardPanelGap;
+    OLDCODE */
+    /* NEWCODE */
+    const discardAreaBottom = bottomExposure.y - Math.max(discardPanelGap, 50);
+    /* NEWCODE */
     const discardAreaInsetX = tableOuter.width * 0.015;
 
     const discardArea: Rect = {
@@ -1369,8 +1399,18 @@ export class PhaserLayoutGame {
     /* NEWCODE */
     const discardPanelGap = this.discardPanelGap(tableOuter);
     // Remove arbitrary +35 to allow full vertical discard height
+    /* OLDCODE
     const discardAreaTop = topExposure.y + topExposure.height + discardPanelGap;
+    OLDCODE */
+    /* NEWCODE */
+    const discardAreaTop = topExposure.y + topExposure.height + Math.max(discardPanelGap, 38);
+    /* NEWCODE */
+    /* OLDCODE
     const discardAreaBottom = bottomExposure.y - discardPanelGap;
+    OLDCODE */
+    /* NEWCODE */
+    const discardAreaBottom = bottomExposure.y - Math.max(discardPanelGap, 50);
+    /* NEWCODE */
     const discardAreaInsetX = tableOuter.width * 0.015;
 
     const discardArea: Rect = {
@@ -2288,7 +2328,12 @@ export class PhaserLayoutGame {
     OLDCODE */
     /* NEWCODE */
     const discardPanelGap = this.discardPanelGap(tableOuter);
+    /* OLDCODE
     const discardAreaTop = topExposure.y + topExposure.height + discardPanelGap;
+    OLDCODE */
+    /* NEWCODE */
+    const discardAreaTop = topExposure.y + topExposure.height + Math.max(discardPanelGap, 38);
+    /* NEWCODE */
     const discardAreaBottom = bottomExposure.y - discardPanelGap;
     const discardAreaInsetX = tableOuter.width * 0.012;
 
