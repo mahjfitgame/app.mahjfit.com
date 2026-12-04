@@ -5,8 +5,27 @@ Current:
 [tech][Frontend development][D1] Game Play - UI update and backend work as required
 
 =================== NEXT MEETING ================ 
-37]
+1]
 When exposure have scroll that time it load the duplicate tile, the tile must be 13 only with or without exposure.
+2]
+Remove the charleston instruction popup and just make the small capcule type instruction which show the direction only and set text to instruction panel and show the PASS button at same place where other buttons are.
+3]
+When double-clicking a rack tile on the bottom seat to discard it, the flight animation gets interrupted mid-flight by the incoming WebSocket state update, causing the tile to travel only part of the way (around the bottom exposure panel) before snapping directly into the discard area.
+4]
+On reload why everythig is getting blank, it working properly before.
+5]
+On quitt game, open confirmation dialog with below text and Yes No buttons.
+Are you sure you would like to leave this game?
+
+
+Confetti, want multiple confetti play when mahjong means for few seconds it should be shown and right now it is start inside the mahjong popup but need this in whole game table.
+
+Dead hand (when game end, only one real player and if that real player hand is dead), I checked the last state of game play and play_seats have all seats data with the all tiles in rack hand. But it still now reveal the all tiles to the exposed section. 
+
+Auto pick 
+
+As we changed the game board design now need to adjust the header part as well, adjust header same as the mobile design for all devices.
+Make the header common across all device, want same header like mobile, default invisible and when click on arrow down it visible the header and when click arrow up 
 
 
 =================== REPLY ===================

@@ -735,5 +735,23 @@ OLDCODE -->
 }
 <!-- NEWCODE -->
 <!-- NEWCODE -->
+@if (wsConnectionState() === 'disconnected' || wsConnectionState() === 'reconnecting' || isWsResyncing()) {
+<div role="status" aria-live="polite"
+  class="tw:pointer-events-none tw:fixed tw:left-1/2 tw:top-3 tw:-translate-x-1/2 tw:z-[450] tw:flex tw:items-center tw:gap-2 tw:rounded-full tw:px-3.5 tw:py-1.5 tw:text-xs tw:font-semibold tw:text-white tw:shadow-lg tw:border tw:border-white/25 tw:backdrop-blur-xs"
+  [style.backgroundColor]="wsConnectionState() === 'disconnected' ? '#F04846' : '#264089'">
+  <span class="tw:inline-block tw:h-2.5 tw:w-2.5 tw:rounded-full tw:bg-white tw:animate-pulse"></span>
+  <span>
+    @if (isWsResyncing()) {
+      Syncing game state...
+    } @else if (wsConnectionState() === 'reconnecting') {
+      Reconnecting to game server...
+    } @else {
+      Connection lost. Reconnecting...
+    }
+  </span>
+</div>
+}
+<!-- NEWCODE -->
+<!-- NEWCODE -->
 <img id="phaser-drag-tile-proxy" class="drag-tile-proxy" alt="" aria-hidden="true" />
 <!-- NEWCODE -->

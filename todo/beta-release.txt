@@ -178,7 +178,7 @@ As we changed the game board design now need to adjust the header part as well, 
 Make the header common across all device, want same header like mobile, default invisible and when click on arrow down it visible the header and when click arrow up 
 
 
-33]
+DONE - 33]
 Remove the charleston instruction popup and just make the small capcule type instruction which show the direction only and set text to instruction panel and show the PASS button at same place where other buttons are.
 
 34]
@@ -186,16 +186,24 @@ Mobile adjust the buttons Mahjong, Dead Hand, Wall Game.
 
 35]
 Error handling for [WS] Connection error: Bad request, while game play.
+Need proper error handling for the all actions, if we get any error from the API response then manage it properly.
+Manage when WS is disconnect and revert the action or show proper message.
+For example while Charlestone
+Suppose bottom seat pass 3 tiles to right and if it fails
+then it should revert the action and tiles should be in the hand.
+
+Do that type of error handling for all actions with revert ability.
+
 There are still bugs in the charleston too. When I pass three tiles to the right, the animation takes the tiles away, but I don't get any new tiles and the animation still says “pass to the right”
 
 DONE - 36]
 Upgrade the logic for the joker exchange, and also check the Joker exchaned animation for the batter UI.
 When the bot selects a tile to discard that matches an exposed tile containing a joker, it will first replace the joker with the matching tile from its hand. Then, it will select another tile from its hand and discard it.
 
-37]
+DONE - 37]
 When exposure have scroll that time it load the duplicate tile, the tile must be 13 only with or without exposure.
 
-38]
+DONE - 38]
 Change the game board layout
 Remove the table borers
 Change the arrow up and down icon with the hamburder icon
@@ -221,11 +229,22 @@ DONE - 43]
 When double-clicking a rack tile on the bottom seat to discard it, the flight animation gets interrupted mid-flight by the incoming WebSocket state update, causing the tile to travel only part of the way (around the bottom exposure panel) before snapping directly into the discard area.
 
 44]
-On qiit game, open confirmation dialog with below text and Yes No buttons.
+On quitt game, open confirmation dialog with below text and Yes No buttons.
 Are you sure you would like to leave this game?
 
 45]
 On reload why everythig is getting blank, it working properly before.
+
+46]
+In iPad and Desktop device, add small table border 
+
+47]
+Cross check the Flowers tiles image, might be atlast have multiple 8 flowers and we need to load that all right now might be it load two type of flowers. 
+Need to adjust in database table
+
+48]
+Shoe WINNER text in the center of exposure panel of wiiner seat.
+
 
 
 

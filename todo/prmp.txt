@@ -31,6 +31,164 @@ Why you made this kind of mistakes or is there something that confusing you or w
 
 And if you have doubt or need some more deep clerification then why aren't you get confirmation? Why are you made changes unconciously and without taking any responsibility. You are the main responsable person to make proper upgrdation and for any new feature want to add think surrounding and take decision and take full responsibility to work everyting properly.  I don't know why you are behaving like this, when you have full access of repository and all other features and functionality made by you. Some time you do too silly mistkes and if I didn't check properly then that silly mistakes work as it is. For you work I do more work in tesing.
 
+
+
++++++++++++
+I am not sure about the current issue is because of your lack or it is because of technical glitchis, whatever the isseu is it never happen becuase all code and all thread is manage under you, I just give the task and give the confirmation but you have the main command to handle this repository code so if I made any mistakes or you have any confusion in my instruction or it conflict with the current code base then you have to identify the things and take the confirmation from my side so we are on same page and it never break the existing working things.
+
+
+
+
+
+============= WHY AI AGENT MAKE MISTAKES ==============
+Ran check recent git commits
+Ran grep revealOpponentHands in scene.ts
+Ran grep all_seat_exposures in state.ts
+Analyzed component.ts:L1430-1600
+Ran find winnerId handling in component.ts
+Ran find mahjong:reveal-opponents in component.ts
+Analyzed scene.ts:L9115-9220
+Analyzed component.ts:L1920-2125
+Ran grep renderExposuresSet in scene.ts
+Ran grep handleExposuresSet in scene.ts
+Ran grep deferClaimVisualUpdate in scene.ts
+Ran grep mahjongWin in component.ts
+Analyzed scene.ts:L6250-6420
+Analyzed component.ts:L1810-1935
+Analyzed scene.ts:L6420-6650
+Analyzed state.ts:L650-770
+Ran grep all_seat_exposures in component.ts
+Analyzed scene.ts:L6190-6250
+Ran check recent commit stats
+Analyzed component.ts:L1715-1820
+Analyzed state.ts:L515-625
+Ran grep lastFinishedRevealKey in component.ts
+Ran check commit 655531c diff in scene.ts and component.ts
+Analyzed phase-play-after-before-plan-order-independent-finish-reveal.md:L1-120
+Analyzed phase-play-after-before-plan-live-opponent-hand-reveal.md:L1-120
+Analyzed component.ts:L1620-1720
+Analyzed component.ts:L2180-2300
+Ran check emitResolvedClaimPresentation in component.ts
+Ran check setTablePhase in scene.ts
+Ran check GamePhaseEnum values and usages
+Ran check if revealedOpponentHandsSprites exists in scene.ts · Exited with code 1
+Analyzed component.ts:L4200-4260
+Ran inspect setMahjongWinPopup in component.ts
+Ran grep mahjongWin across game module
+Analyzed scene.ts:L1492-1600
+Analyzed scene.ts:L1770-1900
+Ran grep table:phase in component.ts
+Analyzed scene.ts:L9650-9920
+Ran grep layoutCalledOpponentExposureTiles in scene.ts
+Analyzed state.ts:L1600-1760
+Ran grep ordered_seats in state.ts
+Analyzed state.ts:L850-920
+Analyzed component.ts:L3700-3750
+Analyzed component.ts:L3745-3820
+Ran grep reconcileRackTiles in scene.ts
+Ran check every call to setMahjongWinPopup
+Analyzed phase-play-after-before-plan-hide-winner-exposure-tiles.md:L1-120
+Ran grep table:wall-game and mahjong:win in src
+Analyzed phase-play-after-before-plan-order-independent-finish-reveal.md:L121-277
+Analyzed component.ts:L1250-1430
+Analyzed scene.ts:L2610-2700
+Ran check setMahjongWinPopup calls
+Analyzed scene.ts:L2700-2850
+Analyzed component.ts:L3500-3700
+Ran grep activeClaimPresentation in scene.ts
+Analyzed template.html:L1-100
+Ran grep winner signals in game module
+Analyzed scene.ts:L9060-9165
+Ran inspect end of revealOpponentHands
+Analyzed scene.ts:L2845-2960
+Analyzed component.ts:L207
+Ran grep revealBottomHandToExposure in scene.ts
+Ran grep killTweensOf in scene.ts
+Ran check discard rendering in scene.ts
+Ran grep finished_reason across game module
+Analyzed scene.ts:L9590-9670
+Ran grep removeTileFromDiscardArea in scene.ts
+
+I checked the screenshot (including the `play` object in your browser console) against the current code in `state.ts`, `component.ts`, and `scene.ts`.
+
+Look closely at **four** things happening together in your screenshot:
+1. The **MAH JONGG!** popup is open (`TEST1AK56 earned 50 points`).
+2. **Top / Left / Right exposure trays** are **empty**.
+3. **Bottom's own rack tiles** (`2 Dot, 4 Dot, ...`) and **Bottom's own exposure tiles** (`FFF, 666 Bam`) are **still visible** (even though `revealOpponentHands` is supposed to hide both when `winner === "bottom"`).
+4. **Debug opponent hands** (`debugOpponentHandTiles`) on the outer margins are **still visible** (even though `renderDebugOpponentHands` suppresses them when `tablePhase === FINISHED`).
+
+That proves **Phaser's `revealOpponentHands()` either never ran or got trapped/wiped out** after Angular opened the Mahjong popup. Here is the exact technical cause and why this keeps happening across threads.
+
+---
+
+### 1. Technical Root Causes Found in the Code
+
+#### Cause A: `claim:resolved` (`activeClaimPresentation`) trapped `"mahjong:win"` in the queue
+Look at your console in the screenshot: **`last_claim`** is present (`from_seat: 12496`), and Bottom won with 6 exposed + 8 concealed = 14 tiles.
+1. In [component.ts](file:///Users/softdev/Documents/DeveloperHD/nestjs/mahjfit.com/app.mahjfit.com/src/app/module/business/game/phaser/component.ts#L1742-L1756), the `exposures` `effect()` runs **before** the `FINISHED` `effect()`. It calls [`emitResolvedClaimPresentation`](file:///Users/softdev/Documents/DeveloperHD/nestjs/mahjfit.com/app.mahjfit.com/src/app/module/business/game/phaser/component.ts#L3525-L3554), which sees `isMahjong === true` and emits `"claim:resolved"`.
+2. In [scene.ts](file:///Users/softdev/Documents/DeveloperHD/nestjs/mahjfit.com/app.mahjfit.com/src/app/module/business/game/phaser/scenes/scene.ts#L9683-L9715), `handleResolvedClaimPresentation` sets `this.activeClaimPresentation = payload` and depends **only** on a Phaser tween's `onComplete` callback (`existingImage` flight) to eventually trigger `finishClaimPresentation()`. There is **no safety timeout** on `handleResolvedClaimPresentation`, and if [`layoutDiscardTiles`](file:///Users/softdev/Documents/DeveloperHD/nestjs/mahjfit.com/app.mahjfit.com/src/app/module/business/game/phaser/scenes/scene.ts#L11606) (`tweens.killTweensOf(runtime.image)`) or a discard update interrupts that tween, `onComplete` never fires.
+3. Because `activeClaimPresentation` stays set, [`showMahjongWinCelebration`](file:///Users/softdev/Documents/DeveloperHD/nestjs/mahjfit.com/app.mahjfit.com/src/app/module/business/game/phaser/scenes/scene.ts#L8790-L8793) hits `deferClaimVisualUpdate({ type: "mahjong", ... })` and **queues `"mahjong:win"` indefinitely**, while Angular has already opened the HTML popup.
+   - Result: Bottom's rack stays visible, Bottom's exposures stay visible, and opponent exposures stay empty.
+
+#### Cause B: `renderExposuresSet()` destroys revealed opponent tiles after `revealOpponentHands()`
+Even when `"mahjong:win"` **does** run:
+1. [`all_seat_exposures`](file:///Users/softdev/Documents/DeveloperHD/nestjs/mahjfit.com/app.mahjfit.com/src/app/module/business/game/state/state.ts#L722-L756) in `state.ts` only adds opponent rack hands when `isWallGame === true` (`reason === "WALL_EMPTY"`), **not** when `reason === "MAHJONG"`.
+2. Meanwhile, in [`renderExposuresSet`](file:///Users/softdev/Documents/DeveloperHD/nestjs/mahjfit.com/app.mahjfit.com/src/app/module/business/game/phaser/scenes/scene.ts#L6492-L6497):
+   ```ts
+   for (const seat of ["top", "left", "right"] as const) {
+     const melds = exposures[seat];
+     this.calledOpponentExposureTiles[seat].forEach((img) => img.destroy());
+     this.calledOpponentExposureTiles[seat] = [];
+   ```
+   While Bottom has `this.revealedBottomHandSprites` preserved inside `renderExposuresSet` ([scene.ts:6456-6474](file:///Users/softdev/Documents/DeveloperHD/nestjs/mahjfit.com/app.mahjfit.com/src/app/module/business/game/phaser/scenes/scene.ts#L6456-L6474)), **opponents have zero protection**. Any `exposures:update` (deferred or from a later WebSocket frame) destroys all opponent tiles created by `revealOpponentHands`.
+
+#### Cause C: Late `rack:set` and `table:phase` ordering
+- [`reconcileRackTiles`](file:///Users/softdev/Documents/DeveloperHD/nestjs/mahjfit.com/app.mahjfit.com/src/app/module/business/game/phaser/scenes/scene.ts#L2852) sets `existingRuntime.image.setVisible(true)` without checking if the game is `FINISHED` (and bottom's hand was hidden).
+- [`setTablePhase(GamePhaseEnum.FINISHED)`](file:///Users/softdev/Documents/DeveloperHD/nestjs/mahjfit.com/app.mahjfit.com/src/app/module/business/game/phaser/scenes/scene.ts#L1492-L1588) never clears `debugOpponentHandTiles`, and in `component.ts` the `debug:opponent-hands` effect ([line 1782](file:///Users/softdev/Documents/DeveloperHD/nestjs/mahjfit.com/app.mahjfit.com/src/app/module/business/game/phaser/component.ts#L1782)) executes **before** `table:phase` ([line 2257](file:///Users/softdev/Documents/DeveloperHD/nestjs/mahjfit.com/app.mahjfit.com/src/app/module/business/game/phaser/component.ts#L2257)), so debug hands stay visible after `FINISHED`.
+
+---
+
+### 2. Why Bugs Keep Returning (Multi-Thread Issue)
+
+Yes — **running multiple separate threads against the same tightly coupled files (`component.ts`, `scene.ts`, `state.ts`) is the main reason fixes keep breaking each other.** Here is what happened in your repo:
+
+1. **No single owner of end-of-game state**:
+   - **Thread 1** fixed Wall Game by putting opponent hands into `state.ts:all_seat_exposures()` only for `WALL_EMPTY`, and added `revealedBottomHandSprites` protection only for Bottom in `scene.ts`.
+   - **Thread 2** implemented Discard/Claim animation (`activeClaimPresentation` + `deferredClaimVisualUpdates`), deferring `"exposures:update"` and `"mahjong:win"`.
+   - **Thread 3** implemented `lastOpponentHandsRevealKey` + `"mahjong:reveal-opponents"` directly inside `component.ts`.
+   - Each thread saw only its own feature, so Thread 2's queue could trap Thread 3's `"mahjong:win"`, and Thread 1's `renderExposuresSet()` kept wiping out Thread 3's `calledOpponentExposureTiles`.
+2. **Duplicate communication channels (`exposures:update` vs `mahjong:win` vs `mahjong:reveal-opponents`)**:
+   - Opponents' end-of-game tiles are rendered by two separate systems that fight each other (`renderExposuresSet` destroys what `revealOpponentHands` creates).
+
+---
+
+### 3. Best Way to Manage This Moving Forward
+
+1. **One Main Branch Thread for Architecture / Integration**:
+   - Keep **one primary conversation** for all changes touching core shared files (`state.ts`, `component.ts`, `scene.ts`) so the full state machine and event ordering stay in one context.
+   - Only use separate threads for isolated UI/styling tasks (e.g., SCSS, static HTML, separate route modules), or start any new thread by pointing it to the plan/work log and requiring a conflict check before editing.
+2. **Require Conflict & Regression Check Before Applying**:
+   - Always ask for a **Before / After Plan + Regression Risk Check** (especially checking existing `effect()` ordering, `deferClaimVisualUpdate`, and `renderExposuresSet` / `reconcileRackTiles` interactions) before editing code — which matches your preference to confirm before changes land.
+3. **Move End-of-Game Opponent Reveal to One Authoritative Path**:
+   Instead of `renderExposuresSet()` and `revealOpponentHands()` fighting over `calledOpponentExposureTiles`:
+   - Treat **`play_phase() === GamePhaseEnum.FINISHED`** cleanly in **one place**:
+     1. In `scene.ts`, **never let `activeClaimPresentation` block `GamePhaseEnum.FINISHED` / `"mahjong:win"`** — when `mahjong:win` or `FINISHED` arrives, flush/clear any pending claim presentation immediately (and add a safety fallback timer to `handleResolvedClaimPresentation` so a killed tween can never jam the queue during gameplay either).
+     2. In `scene.ts`, track revealed opponent sprites (or protect `this.isGameFinishedRevealed`) in `renderExposuresSet()`, **or** have [`state.ts:all_seat_exposures`](file:///Users/softdev/Documents/DeveloperHD/nestjs/mahjfit.com/app.mahjfit.com/src/app/module/business/game/state/state.ts#L722-L756) handle opponent rack hands uniformly for non-winning seats on **both** `WALL_EMPTY` and `MAHJONG` — then `renderExposuresSet()` becomes the single idempotent renderer for exposures on all seats!
+     3. In `scene.ts:setTablePhase(GamePhaseEnum.FINISHED)`, immediately clear `debugOpponentHandTiles`, and in `reconcileRackTiles()`, keep rack tiles hidden if `this.tablePhase === GamePhaseEnum.FINISHED` and the bottom hand is hidden/revealed.
+     4. In `component.ts`, make `"mahjong:reveal-opponents"` emit only through `showMahjongWinCelebration` / guarded scene method, and ensure `table:phase` runs before or syncs properly with finish handling.
+
+---
+
+### Confirm How You'd Like to Proceed
+
+If you approve, I will first prepare a clean **Before / After Plan** in `todo/` for this unified fix covering:
+1. Immediate claim-queue release on Mahjong (`scene.ts`) + safety timer so `activeClaimPresentation` can never stall `"mahjong:win"`.
+2. Unified opponent hand reveal protection so `renderExposuresSet()` never wipes out Mahjong revealed opponent tiles (for **both** bottom winner and opponent winner).
+3. Hiding Bottom's rack & exposure cleanly when `winner === "bottom"` even if `rack:set` or `exposures:update` fires afterwards, and clearing `debugOpponentHandTiles` on `GamePhaseEnum.FINISHED`.
+
+Shall I prepare that Before / After Plan for your review?
+
+
 ============== THE LAST ANALYSES HOW BOT TAKE DECISION AFTER COMPLETED THE 7 Phase ==============
 Short answers, based on the current code.
 

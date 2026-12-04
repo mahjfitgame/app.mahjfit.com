@@ -104,7 +104,12 @@ export class PhaserFlow {
 
     this.state.passWaitingTileIds.length = 0;
     this.state.selectedIds.clear();
+    /* OLDCODE
     this.state.rackTiles = this.state.rackTiles.filter((tile) => !ids.includes(tile.tile_id!));
+    OLDCODE */
+    /* NEWCODE */
+    // Preserve authoritative rackTiles mirror on state so failed passes can revert cleanly back to hand
+    /* NEWCODE */
 
     callbacks.onSelectionChanged();
     callbacks.onPassCompleted({ tileIds: ids, direction: this.state.passDirection });

@@ -4,6 +4,38 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 
 ---
 
+## [2026-12-04] Full WebSocket Error Handling, Disconnect/Reconnect Recovery & Action Revert
+
+- **Agent**: Antigravity
+- **Task**:
+  - Implement robust, unified WebSocket error handling (`[WS] Connection error: Bad request`, server `subscribeError` failures, local emit throws, action watchdog timeouts, and socket disconnects/reconnects) with full visual revert and authoritative state re-sync across all gameplay actions (Charleston pass, Charleston second-round vote, pick, discard, claim/skip, reverse call, create exposure, Joker exchange, tile sort, Mah Jongg declare, Dead Hand call).
+- **Root Cause**:
+  - `PhaserComponent` only handled `game.subscribe.action.charlestone` / `pass_round` and discard fallback; errors on other actions or generic connection errors left optimistic UI mutations stranded.
+  - `PhaserFlow.applyPassWaitingResult()` mutated `this.state.rackTiles` before server confirmation, `submitPassWaitingTiles()` destroyed `passCloseButtons` and had no generation cancellation on failure, and `handlePassFailed()` left tiles stranded if close buttons or rack state were out of sync.
+  - `GameState` did not track in-flight WS action transactions (`pending_ws_action`), did not clean up `subscribeError`, and did not monitor `ws.onStateChange` to revert in-flight actions on disconnect or re-join rooms and re-sync authoritative state via `publicStart` after reconnect.
+- **Implementation**:
+  - `src/app/module/business/game/state/ws-action-coordinator.ts` & `ws-action-coordinator.spec.ts`:
+    - Added pure helpers `resolveActionTypeFromWsEvent`, `formatGameActionErrorMessage`, and `isPendingActionConfirmed` plus 10 Vitest unit tests.
+  - `src/app/module/business/game/state/state.ts`:
+    - Added `ws_connection_state`, `is_ws_connected`, `is_ws_resyncing`, `pending_ws_action`, `_personalRevision`, `clearActionError()`, `reconnectWsIfNeeded()`, `resyncGameStateFromServer()`, and `executeWsAction()` with pre-flight connection checks, 7000ms watchdog timeout, try/catch error capture, `onStateChange` room re-join + state resync on reconnect, and deterministic listener cleanup.
+    - Routed all 11 `publish*` WS action methods through `executeWsAction()`.
+  - `src/app/module/business/game/phaser/component.ts`:
+    - Expanded `play_action_error` effect to handle and revert every `WsGameActionType`, added `ws_connection_state` / `is_ws_resyncing` effect for connection toasts and post-reconnect `resyncSceneFromAuthoritativeState()`, added `showActionErrorToast()` deduplication, and wired `isWsConnected` / `onWsBlockedAction` callbacks.
+  - `src/app/module/business/game/phaser/flow.ts` & `scenes/type.ts` & `scenes/scene.ts`:
+    - Preserved `state.rackTiles` in `PhaserFlow.applyPassWaitingResult()`.
+    - Updated `handlePassFailed()` (with `passSubmissionGeneration` abort guard) to cleanly return passed tiles back to the bottom rack hand (`zone = "rack"`, `rackOrder`, interactive & draggable), added `handlePickFailed`, `handleClaimFailed`, `handleReverseCallFailed`, `handleExposureFailed`, `handleJokerExchangeFailed`, and `handleOrderTilesFailed`, and guarded pre-animation actions when WS is disconnected.
+  - `src/app/module/business/game/phaser/template.html`:
+    - Added a non-blocking top-center WS connection / reconnecting / syncing status banner using `tw:` Tailwind classes and Mahjfit color tokens (`#F04846`, `#264089`).
+- **Verification**:
+  - `./node_modules/.bin/tsc --noEmit` exited with code 0.
+  - `./node_modules/.bin/ngc -p tsconfig.app.json --noEmit` exited with code 0.
+  - `./node_modules/.bin/vitest run src/app/module/business/game/state/ws-action-coordinator.spec.ts` passed (10/10 tests).
+- **Invariants Upheld**:
+  - Strictly preserved all replaced code with `/* OLDCODE ... OLDCODE */` and labeled additions with `/* NEWCODE ... NEWCODE */`.
+  - Did not read or modify `todo/Frontend Development.txt`.
+
+---
+
 ## [2026-12-02] Fix Spurious CALL Sound Before Wall Game Sound
 
 - **Agent**: Antigravity

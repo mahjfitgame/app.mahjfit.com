@@ -137,6 +137,8 @@ export class PhaserScene extends Phaser.Scene {
   private readonly animatingDiscardTileIds = new Set<number>();
   private pendingLocalDiscard?: { tileId: number; originalRackIndex: number };
   /* NEWCODE */
+  private passSubmissionGeneration = 0;
+  /* NEWCODE */
   /* NEWCODE */
   private lastServerOrder: string = "";
   // NEWCODE
@@ -1082,6 +1084,12 @@ export class PhaserScene extends Phaser.Scene {
     this.game.events.on("pass:failed", this.handlePassFailed, this);
     /* NEWCODE */
     this.game.events.on("discard:failed", this.handleDiscardFailed, this);
+    this.game.events.on("pick:failed", this.handlePickFailed, this);
+    this.game.events.on("claim:failed", this.handleClaimFailed, this);
+    this.game.events.on("reverse-call:failed", this.handleReverseCallFailed, this);
+    this.game.events.on("exposure:failed", this.handleExposureFailed, this);
+    this.game.events.on("joker-exchange:failed", this.handleJokerExchangeFailed, this);
+    this.game.events.on("order-tiles:failed", this.handleOrderTilesFailed, this);
     /* NEWCODE */
     this.game.events.on("hamburger:html-action", (label: string) => {
       this.uiLayoutManager.handleHtmlDrawerItem(label);
@@ -1141,7 +1149,14 @@ export class PhaserScene extends Phaser.Scene {
       this.game.events.off("claim:resolved", this.handleResolvedClaimPresentation, this);
       this.game.events.off("claim:presentation:reset", this.resetClaimPresentation, this);
       /* NEWCODE */
+      this.game.events.off("pass:failed", this.handlePassFailed, this);
       this.game.events.off("discard:failed", this.handleDiscardFailed, this);
+      this.game.events.off("pick:failed", this.handlePickFailed, this);
+      this.game.events.off("claim:failed", this.handleClaimFailed, this);
+      this.game.events.off("reverse-call:failed", this.handleReverseCallFailed, this);
+      this.game.events.off("exposure:failed", this.handleExposureFailed, this);
+      this.game.events.off("joker-exchange:failed", this.handleJokerExchangeFailed, this);
+      this.game.events.off("order-tiles:failed", this.handleOrderTilesFailed, this);
       /* NEWCODE */
 
       this.resetClaimPresentation();
@@ -1340,6 +1355,12 @@ export class PhaserScene extends Phaser.Scene {
       /* NEWCODE */
 
       if (this.stateManager.isPersonalTurn) {
+        /* NEWCODE */
+        if (this.callbacks.isWsConnected && !this.callbacks.isWsConnected()) {
+          this.callbacks.onWsBlockedAction?.("pick a tile");
+          return;
+        }
+        /* NEWCODE */
         this.isPickAnimating = true;
         this.isWaitingForPickResponse = true;
         this.updatePassButtonState();
@@ -1888,6 +1909,11 @@ export class PhaserScene extends Phaser.Scene {
 
       runtime.image.removeAllListeners();
       this.registerTileInput(runtime);
+      /* NEWCODE */
+      runtime.image.clearTint();
+      runtime.image.setAngle(0);
+      this.input.setDraggable(runtime.image, true);
+      /* NEWCODE */
 
       if (!this.rackOrder.includes(tileId)) {
         const safeIdx = Phaser.Math.Clamp(originalIndex, 0, this.rackOrder.length);
@@ -1908,9 +1934,8 @@ export class PhaserScene extends Phaser.Scene {
   }
   /* NEWCODE */
 
+  /* OLDCODE
   private handlePassFailed(): void {
-    // console.log("[TableScene] pass failed! Reverting optimistic pass.");
-
     // Stop the UI locking since it failed
     this.isPassAnimating = false;
     this.hasCompletedFirstCharlestonVisualPass = false;
@@ -1964,6 +1989,192 @@ export class PhaserScene extends Phaser.Scene {
     this.layoutPassWaitingArea();
     this.layoutPassWaitingTiles(true); // Animate backward
   }
+  OLDCODE */
+  /* NEWCODE */
+  /** Rolls back a failed or disconnected Charleston pass and returns all passed tiles back into the player's hand. */
+  private handlePassFailed(payload?: { tileIds?: readonly number[] }): void {
+    this.passSubmissionGeneration += 1;
+    this.isPassAnimating = false;
+    this.lastSubmittedPassDestination = undefined;
+    this.botAutoStagedDestination = undefined;
+    this.clearBotPassVisualTiles();
+    this.isBotPassVisualAnimating = false;
+
+    this.stateManager.passAnimationClones.forEach((clone) => clone.destroy());
+    this.stateManager.passAnimationClones.length = 0;
+
+    const revertedIds = Array.from(
+      new Set(
+        [
+          ...this.stateManager.optimisticPassTileIds,
+          ...this.passWaitingTileIds,
+          ...(payload?.tileIds ?? []),
+        ]
+          .map((id) => Number(id))
+          .filter((id) => Number.isFinite(id)),
+      ),
+    );
+    this.stateManager.optimisticPassTileIds.length = 0;
+    this.passWaitingTileIds.length = 0;
+
+    for (const close of this.passCloseButtons.values()) {
+      close.disableInteractive();
+      close.destroy();
+    }
+    this.passCloseButtons.clear();
+
+    for (const id of revertedIds) {
+      const runtime = this.tileMap.get(id);
+      if (runtime && runtime.image.active) {
+        this.tweens.killTweensOf(runtime.image);
+        runtime.zone = "rack";
+        runtime.selected = false;
+        runtime.isDragging = false;
+        runtime.image.clearTint();
+        runtime.image.setAngle(0);
+        runtime.image.setDepth(30);
+        runtime.image.setVisible(true).setAlpha(1);
+        this.applyTileTextureFilter(runtime.image, true);
+        runtime.image.removeAllListeners();
+        this.registerTileInput(runtime);
+        this.input.setDraggable(runtime.image, true);
+
+        if (!this.rackOrder.includes(id)) {
+          this.rackOrder.push(id);
+        }
+      }
+    }
+
+    this.selectedIds.clear();
+    this.callbacks.onSelectionChanged([]);
+
+    this.reconcileRackTiles(false);
+    this.reindexRackRuntimeSlots();
+    this.layoutRackTiles(true);
+    this.layoutPassWaitingArea();
+    this.layoutPassWaitingTiles(false);
+    this.layoutPickSeatSelector();
+    this.updateInstructionText();
+    this.updatePassButtonState();
+  }
+
+  private handlePickFailed(): void {
+    this.isWaitingForPickResponse = false;
+    this.isPickAnimating = false;
+    this.pendingLocalPickRuntime = undefined;
+    this.animatingPickTileId = undefined;
+    this.updatePassButtonState();
+    this.updateInstructionText();
+  }
+
+  private handleClaimFailed(): void {
+    this.pendingCallTileId = undefined;
+    this.pendingClaimTileId = undefined;
+    this.pendingCallHasExposedRackTile = false;
+    this.exposureBuildAsset = undefined;
+    this.activeExposureBuildTileIds = [];
+    for (const button of this.exposureCloseButtons.values()) {
+      button.destroy();
+    }
+    this.exposureCloseButtons.clear();
+    this.reconcileRackTiles(true);
+    this.layoutRackTiles(true);
+    this.updateInstructionText();
+    this.updatePassButtonState();
+  }
+
+  private handleReverseCallFailed(): void {
+    this.reverseCallInFlight = false;
+    this.pendingReverseCallVisual = undefined;
+    const isBuilding =
+      (this.tablePhase === GamePhaseEnum.PLAYING || this.tablePhase === GamePhaseEnum.CLAIM || (this.tablePhase as any) === 3 || (this.tablePhase as any) === 4) &&
+      (this.turnStage === GameTurnStageEnum.NEED_EXPOSURE || (this.turnStage as any) === GameTurnStageEnuAddon.NEED_EXPOSURE || (this.turnStage as any) === 3 || (this.turnStage as any) === "3");
+    if (isBuilding && this.pendingCallTileId != null && !this.activeExposureBuildTileIds.includes(this.pendingCallTileId)) {
+      this.activeExposureBuildTileIds.push(this.pendingCallTileId);
+      if (this.allTiles[this.pendingCallTileId]) {
+        this.exposureBuildAsset = this.gameService.assetBaseName(this.allTiles[this.pendingCallTileId]);
+      }
+    }
+    this.updateExposureCloseButtonsState();
+    this.updateInstructionText();
+  }
+
+  private handleExposureFailed(payload?: { tileIds?: readonly number[] }): void {
+    const failedIds = Array.from(
+      new Set([
+        ...this.activeExposureBuildTileIds,
+        ...(payload?.tileIds ?? []),
+      ].map((id) => Number(id)).filter((id) => Number.isFinite(id))),
+    );
+    this.activeExposureBuildTileIds = [];
+    this.exposureBuildAsset = undefined;
+    for (const button of this.exposureCloseButtons.values()) {
+      button.destroy();
+    }
+    this.exposureCloseButtons.clear();
+
+    for (const id of failedIds) {
+      if (this.isTileInAnyExposure(id)) continue;
+      const runtime = this.tileMap.get(id);
+      if (runtime && runtime.image.active && runtime.zone === "exposure") {
+        this.tweens.killTweensOf(runtime.image);
+        runtime.zone = "rack";
+        runtime.selected = false;
+        runtime.isDragging = false;
+        runtime.image.clearTint();
+        runtime.image.setAngle(0);
+        runtime.image.setDepth(30);
+        runtime.image.setVisible(true).setAlpha(1);
+        this.applyTileTextureFilter(runtime.image, true);
+        runtime.image.removeAllListeners();
+        this.registerTileInput(runtime);
+        this.input.setDraggable(runtime.image, true);
+        if (!this.rackOrder.includes(id)) {
+          this.rackOrder.push(id);
+        }
+      }
+    }
+
+    this.reconcileRackTiles(true);
+    this.reindexRackRuntimeSlots();
+    this.layoutRackTiles(true);
+    this.updateInstructionText();
+  }
+
+  private handleJokerExchangeFailed(): void {
+    const pending = this.pendingLocalJokerSwap;
+    this.pendingLocalJokerSwap = undefined;
+
+    if (pending?.fromTileId != null) {
+      const runtime = this.tileMap.get(pending.fromTileId);
+      if (runtime && runtime.image.active) {
+        this.tweens.killTweensOf(runtime.image);
+        runtime.zone = "rack";
+        runtime.selected = false;
+        runtime.isDragging = false;
+        runtime.image.clearTint();
+        runtime.image.setAngle(0);
+        runtime.image.setDepth(30);
+        runtime.image.setVisible(true).setAlpha(1);
+        this.applyTileTextureFilter(runtime.image, true);
+        runtime.image.removeAllListeners();
+        this.registerTileInput(runtime);
+        this.input.setDraggable(runtime.image, true);
+        if (!this.rackOrder.includes(pending.fromTileId)) {
+          this.rackOrder.push(pending.fromTileId);
+        }
+        this.returnTileToSlot(runtime);
+      }
+    }
+
+    this.layoutRackTiles(true);
+    this.updateInstructionText();
+  }
+
+  private handleOrderTilesFailed(): void {
+    this.isExplicitSortRequested = false;
+  }
+  /* NEWCODE */
 
   private lastCharlestonSoundKey?: string;
 
@@ -8455,6 +8666,15 @@ export class PhaserScene extends Phaser.Scene {
 
     // Call backend via callbacks with error rollback
     if (this.callbacks.onLocalPlayerJokerExchange) {
+      /* NEWCODE */
+      if (this.callbacks.isWsConnected && !this.callbacks.isWsConnected()) {
+        clearTimeout(fallbackTimer);
+        this.pendingLocalJokerSwap = undefined;
+        this.returnTileToSlot(replacement);
+        this.callbacks.onWsBlockedAction?.("swap Joker");
+        return;
+      }
+      /* NEWCODE */
       try {
         await this.callbacks.onLocalPlayerJokerExchange(targetJokerTileId, rackReplacementTileId as number, targetSeat);
       } catch (err) {
@@ -11784,6 +12004,11 @@ export class PhaserScene extends Phaser.Scene {
       this.returnTileToSlot(runtime);
       return;
     }
+    if (this.callbacks.isWsConnected && !this.callbacks.isWsConnected()) {
+      this.returnTileToSlot(runtime);
+      this.callbacks.onWsBlockedAction?.("discard tile");
+      return;
+    }
 
     /* OLDCODE
         if (this.turnStage === GameTurnStageEnum.NEED_EXPOSURE) {
@@ -13436,6 +13661,12 @@ export class PhaserScene extends Phaser.Scene {
   OLDCODE */
   /* NEWCODE */
   private submitPassWaitingTiles(): void {
+    /* NEWCODE */
+    if (this.callbacks.isWsConnected && !this.callbacks.isWsConnected()) {
+      this.callbacks.onWsBlockedAction?.("pass tiles");
+      return;
+    }
+    /* NEWCODE */
     if (this.botPassVisualTiles.length === 0) {
       this.isBotPassVisualAnimating = false;
     }
@@ -13445,6 +13676,8 @@ export class PhaserScene extends Phaser.Scene {
     }
     if (!this.passFlowManager.beginSubmission()) return;
     /* NEWCODE */
+    this.passSubmissionGeneration += 1;
+    const submissionGen = this.passSubmissionGeneration;
     // Clear hint highlights when submitting Charleston pass
     this.clearHintHighlights();
     /* NEWCODE */
@@ -13477,6 +13710,9 @@ export class PhaserScene extends Phaser.Scene {
     let botVisualsFinished = false;
 
     const finishWhenBothAnimationsComplete = (): void => {
+      /* NEWCODE */
+      if (submissionGen !== this.passSubmissionGeneration) return;
+      /* NEWCODE */
       if (!selectedTilesFinished || !botVisualsFinished) return;
 
       this.lastSubmittedPassDestination = this.currentPassDestination;

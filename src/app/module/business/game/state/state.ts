@@ -29,6 +29,18 @@ import { BfwApiSdkError, BfwApiSdkResponse } from "@bfw/api-sdk/core";
 import { FoundationModuleStateType } from "@libs/foundation/module/type";
 import { Router } from "@angular/router";
 import { environment } from "../../../../../../env/env";
+/* NEWCODE */
+import {
+    ConfirmStateSnapshot,
+    formatGameActionErrorMessage,
+    GameActionErrorPayload,
+    GameWsConnectionState,
+    isPendingActionConfirmed,
+    PendingWsAction,
+    resolveActionTypeFromWsEvent,
+    WsGameActionType,
+} from "./ws-action-coordinator";
+/* NEWCODE */
 
 @Service({ autoProvided: false })
 export class GameState extends SignalStateService implements FoundationModuleStateType {
@@ -78,6 +90,15 @@ export class GameState extends SignalStateService implements FoundationModuleSta
     private unsubscribePlay: unknown = null;
     private unsubscribePersonal: unknown = null;
     private unsubscribeDebug: unknown = null;
+    private unsubscribeError: unknown = null;
+    private unsubscribeWsState: (() => void) | null = null;
+    private wsActionWatchdogTimer: ReturnType<typeof setTimeout> | null = null;
+    private wsActionSeq = 0;
+    private wsErrorSeq = 0;
+    private hasJoinedRoomsOnce = false;
+    private isResyncingAfterReconnect = false;
+    private reconnectAttemptInFlight = false;
+    private readonly WS_ACTION_TIMEOUT_MS = 7000;
     /* NEWCODE */
 
     private validateUrlGkeyid(value: unknown): value is string | null {
@@ -152,10 +173,19 @@ export class GameState extends SignalStateService implements FoundationModuleSta
     private readonly _playRevision = signal(0);
     public readonly play_revision = this._playRevision.asReadonly();
 
+    /* OLDCODE
     public setPlay(value: GameStatePlayOutputDto): void {
         this._play.set(value);
         this._playRevision.update((revision) => revision + 1);
     }
+    OLDCODE */
+    /* NEWCODE */
+    public setPlay(value: GameStatePlayOutputDto): void {
+        this._play.set(value);
+        this._playRevision.update((revision) => revision + 1);
+        this.evaluatePendingWsActionConfirmation();
+    }
+    /* NEWCODE */
 
     // ████ [3] _personal SIGNAL ███████████████████████████████████████████
     private readonly _personal = signal<any>({} as any); // change any with respected type
@@ -164,11 +194,22 @@ export class GameState extends SignalStateService implements FoundationModuleSta
     OLDCODE */
     /* NEWCODE */
     public readonly personal = this._personal.asReadonly();
+    private readonly _personalRevision = signal(0);
+    public readonly personal_revision = this._personalRevision.asReadonly();
     /* NEWCODE */
 
+    /* OLDCODE
     public setPersonal(value: GameStatePersonalOutputDto): void {
         this._personal.set(value);
     }
+    OLDCODE */
+    /* NEWCODE */
+    public setPersonal(value: GameStatePersonalOutputDto): void {
+        this._personal.set(value);
+        this._personalRevision.update((revision) => revision + 1);
+        this.evaluatePendingWsActionConfirmation();
+    }
+    /* NEWCODE */
 
     // ████ [4] _development SIGNAL (debug API payload only) ███████████████
     // This is intentionally separate from gameplay state. It may contain the
@@ -483,7 +524,16 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     // ████ _play_wall_count SIGNAL ███████████████████████████████████████████
     public readonly play_round_count = signal<number>(1);
+    /* OLDCODE
     public readonly play_action_error = signal<{ event: string, message: string } | null>(null);
+    OLDCODE */
+    /* NEWCODE */
+    public readonly play_action_error = signal<GameActionErrorPayload | null>(null);
+    public readonly ws_connection_state = signal<GameWsConnectionState>('idle');
+    public readonly is_ws_connected = computed<boolean>(() => this.ws_connection_state() === 'connected');
+    public readonly is_ws_resyncing = signal<boolean>(false);
+    public readonly pending_ws_action = signal<PendingWsAction | null>(null);
+    /* NEWCODE */
     public readonly play_wall_count = computed<number>(() => {
         return this.play().wall_count;
     });
@@ -1629,6 +1679,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     // ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬
     // ████ API CALLS ███████████████████████████████████████████████████
+    /* OLDCODE
     public async afterGameStart(): Promise<void> {
         // connect to web socket to listen the game live events
         await this.api.sdk.graphql.ws.connect();
@@ -1653,6 +1704,379 @@ export class GameState extends SignalStateService implements FoundationModuleSta
         // When user exist or lost connection
         //await this.api.sdk.graphql.ws.gameEngine.leaveSubject(this.personal_seat_u_id());
     }
+    OLDCODE */
+    /* NEWCODE */
+    public clearActionError(): void {
+        this.play_action_error.set(null);
+    }
+
+    private clearWsActionWatchdog(): void {
+        if (this.wsActionWatchdogTimer !== null) {
+            clearTimeout(this.wsActionWatchdogTimer);
+            this.wsActionWatchdogTimer = null;
+        }
+    }
+
+    private async subscribeErrorCleanup(): Promise<void> {
+        if (!this.unsubscribeError) {
+            return;
+        }
+        if (typeof this.unsubscribeError === 'function') {
+            this.unsubscribeError();
+            this.unsubscribeError = null;
+            return;
+        }
+        if (
+            typeof this.unsubscribeError === 'object' &&
+            'unsubscribe' in this.unsubscribeError &&
+            typeof (this.unsubscribeError as { unsubscribe?: unknown }).unsubscribe === 'function'
+        ) {
+            (this.unsubscribeError as { unsubscribe: () => void }).unsubscribe();
+            this.unsubscribeError = null;
+        }
+    }
+
+    private cleanupWsStateListener(): void {
+        if (this.unsubscribeWsState) {
+            this.unsubscribeWsState();
+            this.unsubscribeWsState = null;
+        }
+        this.clearWsActionWatchdog();
+    }
+
+    private buildConfirmSnapshot(): ConfirmStateSnapshot {
+        const hand = this.personal_seat_rack_first_hand();
+        const handTileIds = Object.values(hand)
+            .map((t: any) => Number(t?.tile_id))
+            .filter((id) => Number.isFinite(id));
+        const discardTileIds = this.play_discards_tiles()
+            .map((t: any) => Number(t?.tile_id))
+            .filter((id) => Number.isFinite(id));
+        const exposedTileIds = this.personal_seat_rack_first_exposures_meld()
+            .flatMap((meld: any) => Array.isArray(meld?.tiles) ? meld.tiles : [])
+            .map((t: any) => Number(t?.tile_id))
+            .filter((id) => Number.isFinite(id));
+
+        return {
+            playRev: this._playRevision(),
+            personalRev: this._personalRevision(),
+            personalSeatId: this.personal_seat_id(),
+            phase: this.play_phase(),
+            turnStage: this.play_turn_stage(),
+            currentTurnSeatId: this.play_current_turn_seat_id(),
+            passStage: this.play_pass_stage(),
+            passDirection: this.play_pass_direction(),
+            passRound: this.play_pass_round(),
+            passSubmissions: this.personal_pass_submissions(),
+            passSecondVotes: this.personal_pass_second_votes(),
+            handTileIds,
+            discardTileIds,
+            hasActiveClaim: Boolean(this.play_claim()),
+            claimIntents: (this.play_claim() as any)?.intents,
+            jokerExchangeSeq: this.play_joker_exchange_seq(),
+            exposedTileIds,
+        };
+    }
+
+    private evaluatePendingWsActionConfirmation(): void {
+        const pending = this.pending_ws_action();
+        if (!pending) return;
+
+        if (isPendingActionConfirmed(pending, this.buildConfirmSnapshot())) {
+            this.clearWsActionWatchdog();
+            this.pending_ws_action.set(null);
+        }
+    }
+
+    private emitActionFailure(options: {
+        event: string;
+        rawMessage: string;
+        actionType?: WsGameActionType;
+        tileId?: number;
+        tileIds?: readonly number[];
+        vote?: boolean;
+        claimAction?: string;
+        isConnectionError?: boolean;
+    }): void {
+        const pending = this.pending_ws_action();
+        const actionType = resolveActionTypeFromWsEvent(options.event, options.actionType ?? pending?.type);
+        const tileId = options.tileId ?? pending?.tileId;
+        const tileIds = options.tileIds ?? pending?.tileIds;
+        const vote = options.vote ?? pending?.vote;
+        const claimAction = options.claimAction ?? pending?.claimAction;
+
+        this.clearWsActionWatchdog();
+        this.pending_ws_action.set(null);
+
+        const friendlyMessage = formatGameActionErrorMessage(
+            actionType,
+            options.rawMessage,
+            options.isConnectionError === true,
+        );
+
+        this.wsErrorSeq += 1;
+        this.play_action_error.set({
+            id: this.wsErrorSeq,
+            event: options.event,
+            message: friendlyMessage,
+            actionType,
+            tileId,
+            tileIds,
+            vote,
+            claimAction,
+            isConnectionError: options.isConnectionError === true,
+        });
+    }
+
+    private async joinGameRooms(): Promise<void> {
+        const keyid = this.game_keyid();
+        if (!keyid) return;
+        await this.api.sdk.graphql.ws.gameEngine.joinGroup(keyid);
+        const uId = this.personal_seat_u_id();
+        if (uId) {
+            await this.api.sdk.graphql.ws.gameEngine.joinSubject(`${keyid}-${uId}`);
+        }
+    }
+
+    public async reconnectWsIfNeeded(): Promise<void> {
+        if (this.reconnectAttemptInFlight) return;
+        const ws = this.api.sdk.graphql.ws;
+        if (ws.connectionState === 'connected' || ws.connectionState === 'connecting') {
+            return;
+        }
+        this.reconnectAttemptInFlight = true;
+        try {
+            await ws.connect();
+        } catch (error) {
+            console.warn('[GameState] WS reconnect attempt failed:', error);
+        } finally {
+            this.reconnectAttemptInFlight = false;
+        }
+    }
+
+    public async resyncGameStateFromServer(): Promise<boolean> {
+        if (this.isResyncingAfterReconnect) return false;
+        const keyid = this.game_keyid() || this.url_gkeyid() || this.createdGame()?.keyid;
+        if (!keyid) return false;
+
+        this.isResyncingAfterReconnect = true;
+        this.is_ws_resyncing.set(true);
+        try {
+            const resp: BfwApiSdkResponse<GameStateOutputDto> = await this.api.sdk.graphql.gameEngine.publicStart({
+                selection: this.commonSelectionFields,
+                input: { keyid } as unknown as GameStatePublicStartInputDto,
+            });
+            if (resp?.data) {
+                const data = resp.data as GameStateOutputDto & { private?: GameStatePersonalOutputDto; development?: unknown };
+                this.setGame(data.game as GameStateGameOutputDto);
+                this.setPlay(data.play as GameStatePlayOutputDto);
+                const personalData = (data.personal ?? data.private) as GameStatePersonalOutputDto;
+                if (personalData) {
+                    this.setPersonal(personalData);
+                }
+                this.captureDevelopmentPayload(data);
+                return true;
+            }
+            return false;
+        } catch (error) {
+            console.warn('[GameState] Failed to resync authoritative state:', error);
+            return false;
+        } finally {
+            this.isResyncingAfterReconnect = false;
+            this.is_ws_resyncing.set(false);
+        }
+    }
+
+    private async handleWsReconnected(): Promise<void> {
+        try {
+            await this.joinGameRooms();
+            await this.resyncGameStateFromServer();
+        } catch (error) {
+            console.warn('[GameState] Failed to rejoin rooms / resync after reconnect:', error);
+        }
+    }
+
+    private async executeWsAction(
+        type: WsGameActionType,
+        meta: { tileId?: number; tileIds?: readonly number[]; vote?: boolean; claimAction?: string },
+        emitter: () => Promise<void> | void,
+    ): Promise<boolean> {
+        const ws = this.api.sdk.graphql.ws;
+        const connState = ws.connectionState as GameWsConnectionState;
+        this.ws_connection_state.set(connState);
+
+        if (connState === 'disconnected' || connState === 'reconnecting') {
+            this.emitActionFailure({
+                event: `ws.disconnected.${type}`,
+                rawMessage: 'Connection lost',
+                actionType: type,
+                tileId: meta.tileId,
+                tileIds: meta.tileIds,
+                vote: meta.vote,
+                claimAction: meta.claimAction,
+                isConnectionError: true,
+            });
+            void this.reconnectWsIfNeeded();
+            return false;
+        }
+
+        if (connState !== 'connected') {
+            try {
+                await ws.connect();
+                this.ws_connection_state.set(ws.connectionState as GameWsConnectionState);
+                await this.joinGameRooms();
+            } catch (connectErr: any) {
+                this.ws_connection_state.set(ws.connectionState as GameWsConnectionState);
+                this.emitActionFailure({
+                    event: `ws.connect_failed.${type}`,
+                    rawMessage: connectErr?.message || 'Unable to connect to game server',
+                    actionType: type,
+                    tileId: meta.tileId,
+                    tileIds: meta.tileIds,
+                    vote: meta.vote,
+                    claimAction: meta.claimAction,
+                    isConnectionError: true,
+                });
+                return false;
+            }
+        }
+
+        const existingPending = this.pending_ws_action();
+        if (existingPending && type !== 'order_tiles') {
+            this.emitActionFailure({
+                event: `ws.busy.${type}`,
+                rawMessage: 'Previous move is still syncing. Please try again.',
+                actionType: type,
+                tileId: meta.tileId,
+                tileIds: meta.tileIds,
+                vote: meta.vote,
+                claimAction: meta.claimAction,
+            });
+            return false;
+        }
+
+        const handTileIds = Object.values(this.personal_seat_rack_first_hand())
+            .map((t: any) => Number(t?.tile_id))
+            .filter((id) => Number.isFinite(id));
+
+        const actionSeq = ++this.wsActionSeq;
+        const pending: PendingWsAction = {
+            id: actionSeq,
+            type,
+            tileId: meta.tileId,
+            tileIds: meta.tileIds ? [...meta.tileIds] : undefined,
+            vote: meta.vote,
+            claimAction: meta.claimAction,
+            startedAt: Date.now(),
+            baselinePlayRev: this._playRevision(),
+            baselinePersonalRev: this._personalRevision(),
+            baselinePassStage: this.play_pass_stage(),
+            baselinePassDirection: this.play_pass_direction(),
+            baselinePassRound: this.play_pass_round(),
+            baselineTurnStage: this.play_turn_stage(),
+            baselineJokerSeq: this.play_joker_exchange_seq(),
+            baselineHandCount: handTileIds.length,
+            baselineDiscardCount: this.play_discards_tiles().length,
+        };
+
+        this.clearWsActionWatchdog();
+        this.pending_ws_action.set(pending);
+        this.wsActionWatchdogTimer = setTimeout(() => {
+            const active = this.pending_ws_action();
+            if (!active || active.id !== actionSeq) return;
+            this.emitActionFailure({
+                event: `ws.timeout.${type}`,
+                rawMessage: 'Server did not respond in time. Syncing game state.',
+                actionType: type,
+                tileId: meta.tileId,
+                tileIds: meta.tileIds,
+                vote: meta.vote,
+                claimAction: meta.claimAction,
+                isConnectionError: ws.connectionState !== 'connected',
+            });
+            void this.resyncGameStateFromServer();
+        }, this.WS_ACTION_TIMEOUT_MS);
+
+        try {
+            await emitter();
+            return true;
+        } catch (err: any) {
+            const active = this.pending_ws_action();
+            if (!active || active.id === actionSeq) {
+                const errMsg = err?.message || 'Connection error';
+                const isConn = ws.connectionState !== 'connected' || String(errMsg).toLowerCase().includes('not connected');
+                this.emitActionFailure({
+                    event: `ws.emit_error.${type}`,
+                    rawMessage: errMsg,
+                    actionType: type,
+                    tileId: meta.tileId,
+                    tileIds: meta.tileIds,
+                    vote: meta.vote,
+                    claimAction: meta.claimAction,
+                    isConnectionError: isConn,
+                });
+                if (isConn) {
+                    void this.reconnectWsIfNeeded();
+                }
+            }
+            return false;
+        }
+    }
+
+    public async afterGameStart(): Promise<void> {
+        const ws = this.api.sdk.graphql.ws;
+
+        await this.subscribeErrorCleanup();
+        this.cleanupWsStateListener();
+
+        this.ws_connection_state.set(ws.connectionState as GameWsConnectionState);
+
+        this.unsubscribeWsState = ws.onStateChange((state) => {
+            const nextState = state as GameWsConnectionState;
+            const prevState = this.ws_connection_state();
+            this.ws_connection_state.set(nextState);
+
+            if (nextState === 'disconnected' || nextState === 'reconnecting') {
+                const pending = this.pending_ws_action();
+                if (pending) {
+                    this.emitActionFailure({
+                        event: `ws.state.${nextState}`,
+                        rawMessage: 'Connection lost',
+                        actionType: pending.type,
+                        tileId: pending.tileId,
+                        tileIds: pending.tileIds,
+                        vote: pending.vote,
+                        claimAction: pending.claimAction,
+                        isConnectionError: true,
+                    });
+                }
+            } else if (nextState === 'connected' && prevState !== 'connected' && this.hasJoinedRoomsOnce) {
+                void this.handleWsReconnected();
+            }
+        });
+        this.registerDeactivationCleanup(() => this.cleanupWsStateListener());
+
+        // connect to web socket to listen the game live events
+        await ws.connect();
+        this.ws_connection_state.set(ws.connectionState as GameWsConnectionState);
+
+        this.unsubscribeError = ws.subscribeError({
+            response: (err) => {
+                console.warn('[WS Error]', err.event, err.message);
+                this.emitActionFailure({
+                    event: err.event || '',
+                    rawMessage: err.message || 'Bad request',
+                    isConnectionError: ws.connectionState !== 'connected',
+                });
+            }
+        });
+        this.registerAsyncCleanup(() => this.subscribeErrorCleanup(), 'subscribe error listener');
+
+        // Game room start & personal room join
+        await this.joinGameRooms();
+        this.hasJoinedRoomsOnce = true;
+    }
+    /* NEWCODE */
 
     public async createGame(): Promise<GameCreateOutputDto | false> {
         try {
@@ -2134,11 +2558,10 @@ export class GameState extends SignalStateService implements FoundationModuleSta
     }
 
     // ████ WEB SOCKET CALL PUBLISH CHARLESTONE ████████████████████████████████████████████
+    /* OLDCODE
     public async publishCharlestone(tileIds: readonly number[]): Promise<void> {
-        /* NEWCODE */
         // Clear active hint highlights when Charleston pass is submitted
         this.clearHintMode();
-        /* NEWCODE */
         const game_keyid = this.game_keyid();
         if (!game_keyid) {
             this.log.error('GAME_KEYID IS NULL');
@@ -2206,10 +2629,8 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     // ████ WEB SOCKET CALL PUBLISH CHARLESTONE SECOND ROUND VOTE ████████████████████████████████████████████
     public async publishCharlestoneSecondRoundVote(vote: boolean): Promise<void> {
-        /* NEWCODE */
         // Clear active hint highlights when Charleston vote is submitted
         this.clearHintMode();
-        /* NEWCODE */
         const game_keyid = this.game_keyid();
         if (!game_keyid) {
             this.log.error('GAME_KEYID IS NULL');
@@ -2236,10 +2657,8 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     // ████ WEB SOCKET CALL PUBLISH PICK TILE ████████████████████████████████████████████
     public async publishPickTile(): Promise<void> {
-        /* NEWCODE */
         // Clear active hint highlights when player picks a tile
         this.clearHintMode();
-        /* NEWCODE */
         const game_keyid = this.game_keyid();
         if (!game_keyid) {
             this.log.error('GAME_KEYID IS NULL');
@@ -2261,31 +2680,13 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     // ████ WEB SOCKET CALL PUBLISH DISCARD TILE ████████████████████████████████████████████
     public async publishDiscardTile(tile_id: number): Promise<void> {
-        /* NEWCODE */
         // Clear active hint highlights when player discards a tile
         this.clearHintMode();
-        /* NEWCODE */
         const game_keyid = this.game_keyid();
         if (!game_keyid) {
             this.log.error('GAME_KEYID IS NULL');
             return;
         }
-
-        /* const seatId = this.play_current_turn_seat_id();
-        let discardRackId = this.play_current_turn_rack_id();
-
-        const personalState = this.personal();
-        if (personalState?.seats && personalState.seats[seatId]?.racks) {
-            const racks = personalState.seats[seatId].racks;
-            for (const rackIdStr of Object.keys(racks)) {
-                const rackId = Number(rackIdStr);
-                const rack = racks[rackId];
-                if (rack?.hand && rack.hand[tile_id]) {
-                    discardRackId = rackId;
-                    break;
-                }
-            }
-        } */
 
         await this.api.sdk.graphql.ws.gameEngine?.publishActionDiscardTile({
             input: {
@@ -2305,10 +2706,8 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     // ████ WEB SOCKET CALL PUBLISH CLAIM ████████████████████████████████████████████
     public async publishClaimAction(action: GamePlayActionEnumAddon, tile_id: number): Promise<void> {
-        /* NEWCODE */
         // Clear active hint highlights on Call, Skip or Mahjong claim
         this.clearHintMode();
-        /* NEWCODE */
         const game_keyid = this.game_keyid();
         if (!game_keyid) {
             this.log.error('GAME_KEYID IS NULL');
@@ -2329,12 +2728,9 @@ export class GameState extends SignalStateService implements FoundationModuleSta
         });
     }
 
-    /** Reverse only the server-authorized pending CALL; the API remains authoritative. */
     public async publishReverseCallTile(): Promise<void> {
-        /* NEWCODE */
         // Clear active hint highlights when reversing a call
         this.clearHintMode();
-        /* NEWCODE */
         const game_keyid = this.game_keyid();
         if (!game_keyid) {
             this.log.error('GAME_KEYID IS NULL');
@@ -2355,10 +2751,8 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     // ████ WEB SOCKET JOKER EXCHANGE ████████████████████████████████████████████
     public async publishJokerExchange(targetJokerTileId: number, rackReplacementTileId: number, fromSeatId: number, toSeatId: number, targetRackId: GameRackIDEnumAddon): Promise<void> {
-        /* NEWCODE */
         // Clear active hint highlights on Joker exchange
         this.clearHintMode();
-        /* NEWCODE */
         const game_keyid = this.game_keyid();
         if (!game_keyid) {
             this.log.error('GAME_KEYID IS NULL');
@@ -2386,10 +2780,8 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     // ████ WEB SOCKET MOVE TILES TO EXPOSURE PANEL BY USER ACTION ████████████████████████████████████████████
     public async publishMoveTilesToExposurePanel(tile_ids: number[], targetRackId: number,): Promise<void> {
-        /* NEWCODE */
         // Clear active hint highlights on moving tiles to exposure panel
         this.clearHintMode();
-        /* NEWCODE */
         const game_keyid = this.game_keyid();
         if (!game_keyid) {
             this.log.error('GAME_KEYID IS NULL');
@@ -2416,10 +2808,8 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     // ████ WEB SOCKET ORDER PERSONAL RACK TILES BY USER ACTION ████████████████████████████████████████████
     public async publishOderPersonalRackTiles(sortBy: GameTileOrderEnumAddon): Promise<void> {
-        /* NEWCODE */
         // Clear active hint highlights when player sorts rack tiles
         this.clearHintMode();
-        /* NEWCODE */
         const game_keyid = this.game_keyid();
         if (!game_keyid) {
             this.log.error('GAME_KEYID IS NULL');
@@ -2442,10 +2832,8 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     // ████ WEB SOCKET CALL PUBLISH MAHJONG ██████████████████████████████████████████
     public async publishMahjongDeclare(): Promise<void> {
-        /* NEWCODE */
         // Clear active hint highlights on Mahjong call
         this.clearHintMode();
-        /* NEWCODE */
         const game_keyid = this.game_keyid();
         if (!game_keyid) return;
 
@@ -2465,16 +2853,6 @@ export class GameState extends SignalStateService implements FoundationModuleSta
     }
 
     // ████ WEB SOCKET CALL PUBLISH DEAD ████████████████████████████████████████████
-    /* OLDCODE
-    public async publishDeclareDead(targetSeatId: number): Promise<void> {
-        const game_keyid = this.game_keyid();
-        if (!game_keyid) return;
-
-        // TODO: Wait for API SDK support for DECLAIRDEAD or use a generic action
-        // await this.api.sdk.graphql.ws.gameEngine?.publishAction...
-    }
-    OLDCODE */
-    /* NEWCODE */
     // Sends dead hand action call to backend server via GraphQL WebSocket
     public async publishDeclareDead(
         targetSeatId: number,
@@ -2499,6 +2877,409 @@ export class GameState extends SignalStateService implements FoundationModuleSta
                 reason: reason,
             },
             selections: this.commonSelectionFields,
+        });
+    }
+    OLDCODE */
+    /* NEWCODE */
+    public async publishCharlestone(tileIds: readonly number[]): Promise<boolean> {
+        this.clearHintMode();
+        const game_keyid = this.game_keyid();
+        if (!game_keyid) {
+            this.log.error('GAME_KEYID IS NULL');
+            this.emitActionFailure({
+                event: 'game.subscribe.action.charlestone',
+                rawMessage: 'Game session is not active.',
+                actionType: 'charleston',
+                tileIds,
+            });
+            return false;
+        }
+
+        let gameAction = GamePlayActionEnumAddon.CHARLESTONST1RIGHT as unknown as GamePlayActionEnum;
+        if (this.play_pass_stage() == GameCharlestoneStageEnum.FIRST) {
+            switch (this.play_pass_direction()) {
+                case GamePhaseFirstRoundDirectionEnum.RIGHT:
+                    gameAction = GamePlayActionEnumAddon.CHARLESTONST1RIGHT as unknown as GamePlayActionEnum;
+                    break;
+                case GamePhaseFirstRoundDirectionEnum.LEFT:
+                    gameAction = GamePlayActionEnumAddon.CHARLESTONST1LEFT as unknown as GamePlayActionEnum;
+                    break;
+                case GamePhaseFirstRoundDirectionEnum.ACROSS:
+                    gameAction = GamePlayActionEnumAddon.CHARLESTONST1ACROSS as unknown as GamePlayActionEnum;
+                    break;
+            }
+        } else if (this.play_pass_stage() == GameCharlestoneStageEnum.SECOND) {
+            switch (this.play_pass_direction()) {
+                case GamePhaseSecondRoundDirectionEnum.RIGHT:
+                    gameAction = GamePlayActionEnumAddon.CHARLESTONST2RIGHT as unknown as GamePlayActionEnum;
+                    break;
+                case GamePhaseSecondRoundDirectionEnum.LEFT:
+                    gameAction = GamePlayActionEnumAddon.CHARLESTONST2LEFT as unknown as GamePlayActionEnum;
+                    break;
+                case GamePhaseSecondRoundDirectionEnum.ACROSS:
+                    gameAction = GamePlayActionEnumAddon.CHARLESTONST2ACROSS as unknown as GamePlayActionEnum;
+                    break;
+            }
+        } else if (this.play_pass_stage() == GameCharlestoneStageEnum.COURTESY) {
+            switch (this.play_pass_direction()) {
+                case GamePhaseFirstRoundDirectionEnum.ACROSS:
+                    gameAction = GamePlayActionEnumAddon.COURTESYPASS as unknown as GamePlayActionEnum;
+                    break;
+            }
+        }
+
+        const rackId = this.play_current_turn_rack_id() || this.personal_seat_rack_first_rack_id();
+        return this.executeWsAction('charleston', { tileIds }, async () => {
+            await this.api.sdk.graphql.ws.gameEngine?.publishActionCharlestone({
+                input: {
+                    keyid: game_keyid,
+                    gpaction_id: gameAction,
+                    tile_ids: [...tileIds],
+                    from_gseat_id: this.personal_seat_id(),
+                    game_id: this.game_id(),
+                    u_id: this.personal_seat_u_id(),
+                    rack_id: rackId,
+                },
+                selections: this.commonSelectionFields,
+            });
+        });
+    }
+
+    // ████ WEB SOCKET CALL PUBLISH CHARLESTONE SECOND ROUND VOTE ████████████████████████████████████████████
+    public async publishCharlestoneSecondRoundVote(vote: boolean): Promise<boolean> {
+        this.clearHintMode();
+        const game_keyid = this.game_keyid();
+        if (!game_keyid) {
+            this.log.error('GAME_KEYID IS NULL');
+            this.emitActionFailure({
+                event: 'game.subscribe.action.submit.charlestone.second.round.vote',
+                rawMessage: 'Game session is not active.',
+                actionType: 'charleston_vote',
+                vote,
+            });
+            return false;
+        }
+
+        if (this.play_pass_stage() != GameCharlestoneStageEnum.SECOND_DECISION) {
+            this.emitActionFailure({
+                event: 'game.subscribe.action.submit.charlestone.second.round.vote',
+                rawMessage: 'Charleston decision stage is no longer active.',
+                actionType: 'charleston_vote',
+                vote,
+            });
+            return false;
+        }
+
+        const gameAction = GamePlayActionEnumAddon.SECOND_CHARLESTONE_SUBMIT_VOTES as unknown as GamePlayActionEnum;
+        return this.executeWsAction('charleston_vote', { vote }, async () => {
+            await this.api.sdk.graphql.ws.gameEngine?.publishActionCharlestoneSecondVotes({
+                input: {
+                    keyid: game_keyid,
+                    gpaction_id: gameAction,
+                    second_votes: vote,
+                    id: this.personal_seat_id(),
+                    game_id: this.game_id(),
+                    u_id: this.personal_seat_u_id(),
+                },
+                selections: this.commonSelectionFields,
+            });
+        });
+    }
+
+    // ████ WEB SOCKET CALL PUBLISH PICK TILE ████████████████████████████████████████████
+    public async publishPickTile(): Promise<boolean> {
+        this.clearHintMode();
+        const game_keyid = this.game_keyid();
+        if (!game_keyid) {
+            this.log.error('GAME_KEYID IS NULL');
+            this.emitActionFailure({
+                event: 'game.subscribe.action.pick.tile',
+                rawMessage: 'Game session is not active.',
+                actionType: 'pick',
+            });
+            return false;
+        }
+
+        const seatId = this.play_current_turn_seat_id() || this.personal_seat_id();
+        return this.executeWsAction('pick', {}, async () => {
+            await this.api.sdk.graphql.ws.gameEngine?.publishActionPickTile({
+                input: {
+                    keyid: game_keyid,
+                    gpaction_id: GamePlayActionEnum.PICKFROMWALL,
+                    game_id: this.game_id(),
+                    u_id: this.personal_seat_u_id(),
+                    seat_id: seatId,
+                },
+                selections: this.commonSelectionFields,
+            });
+        });
+    }
+
+    // ████ WEB SOCKET CALL PUBLISH DISCARD TILE ████████████████████████████████████████████
+    public async publishDiscardTile(tile_id: number): Promise<boolean> {
+        this.clearHintMode();
+        const game_keyid = this.game_keyid();
+        if (!game_keyid) {
+            this.log.error('GAME_KEYID IS NULL');
+            this.emitActionFailure({
+                event: 'game.subscribe.action.discard.tile',
+                rawMessage: 'Game session is not active.',
+                actionType: 'discard',
+                tileId: tile_id,
+            });
+            return false;
+        }
+
+        const seatId = this.play_current_turn_seat_id() || this.personal_seat_id();
+        const rackId = this.play_current_turn_rack_id() || this.personal_seat_rack_first_rack_id();
+        return this.executeWsAction('discard', { tileId: tile_id }, async () => {
+            await this.api.sdk.graphql.ws.gameEngine?.publishActionDiscardTile({
+                input: {
+                    keyid: game_keyid,
+                    gpaction_id: GamePlayActionEnum.DISCARD,
+                    game_id: this.game_id(),
+                    u_id: this.personal_seat_u_id(),
+                    seat_id: seatId,
+                    rack_id: rackId,
+                    tile_id: tile_id,
+                },
+                selections: this.commonSelectionFields,
+            });
+        });
+    }
+
+    // ████ WEB SOCKET CALL PUBLISH CLAIM ████████████████████████████████████████████
+    public async publishClaimAction(action: GamePlayActionEnumAddon, tile_id: number): Promise<boolean> {
+        this.clearHintMode();
+        const game_keyid = this.game_keyid();
+        if (!game_keyid) {
+            this.log.error('GAME_KEYID IS NULL');
+            this.emitActionFailure({
+                event: 'game.subscribe.action.claim.tile',
+                rawMessage: 'Game session is not active.',
+                actionType: 'claim',
+                tileId: tile_id,
+                claimAction: String(action),
+            });
+            return false;
+        }
+
+        return this.executeWsAction('claim', { tileId: tile_id, claimAction: String(action) }, async () => {
+            await this.api.sdk.graphql.ws.gameEngine?.publishActionClaimTile({
+                input: {
+                    keyid: game_keyid,
+                    gpaction_id: action as unknown as GamePlayActionEnum,
+                    game_id: this.game_id(),
+                    u_id: this.personal_seat_u_id(),
+                    seat_id: this.personal_seat_id(),
+                    rack_id: this.personal_seat_rack_first_rack_id(),
+                    tile_id: tile_id,
+                },
+                selections: this.commonSelectionFields,
+            });
+        });
+    }
+
+    /** Reverse only the server-authorized pending CALL; the API remains authoritative. */
+    public async publishReverseCallTile(): Promise<boolean> {
+        this.clearHintMode();
+        const game_keyid = this.game_keyid();
+        if (!game_keyid) {
+            this.log.error('GAME_KEYID IS NULL');
+            this.emitActionFailure({
+                event: 'game.subscribe.action.reverse.call.tile',
+                rawMessage: 'Game session is not active.',
+                actionType: 'reverse_call',
+            });
+            return false;
+        }
+
+        return this.executeWsAction('reverse_call', {}, async () => {
+            await this.api.sdk.graphql.ws.gameEngine?.publishActionReverseCallTile({
+                input: {
+                    keyid: game_keyid,
+                    game_id: this.game_id(),
+                    u_id: this.personal_seat_u_id(),
+                    seat_id: this.personal_seat_id(),
+                    rack_id: this.personal_seat_rack_first_rack_id(),
+                },
+                selections: this.commonSelectionFields,
+            });
+        });
+    }
+
+    // ████ WEB SOCKET JOKER EXCHANGE ████████████████████████████████████████████
+    public async publishJokerExchange(
+        targetJokerTileId: number,
+        rackReplacementTileId: number,
+        fromSeatId: number,
+        toSeatId: number,
+        targetRackId: GameRackIDEnumAddon,
+    ): Promise<boolean> {
+        this.clearHintMode();
+        const game_keyid = this.game_keyid();
+        if (!game_keyid) {
+            this.log.error('GAME_KEYID IS NULL');
+            this.emitActionFailure({
+                event: 'game.subscribe.action.exchange.joker',
+                rawMessage: 'Game session is not active.',
+                actionType: 'joker_exchange',
+                tileId: targetJokerTileId,
+            });
+            return false;
+        }
+
+        return this.executeWsAction('joker_exchange', { tileId: targetJokerTileId }, async () => {
+            await this.api.sdk.graphql.ws.gameEngine?.publishActionExchangeJoker({
+                input: {
+                    keyid: game_keyid,
+                    gpaction_id: GamePlayActionEnumAddon.JOKER_EXCHANGE as unknown as GamePlayActionEnum,
+                    game_id: this.game_id(),
+                    u_id: this.personal_seat_u_id(),
+                    id: this.personal_seat_id(),
+                    from_gseat_id: fromSeatId,
+                    to_gseat_id: toSeatId,
+                    rack_id: this.personal_seat_rack_first_rack_id() as unknown as GameRackIDEnum,
+                    to_rack_id: targetRackId as unknown as GameRackIDEnum,
+                    from_tile_id: rackReplacementTileId,
+                    joker_tile_id: targetJokerTileId,
+                },
+                selections: this.commonSelectionFields,
+            });
+        });
+    }
+
+    // ████ WEB SOCKET MOVE TILES TO EXPOSURE PANEL BY USER ACTION ████████████████████████████████████████████
+    public async publishMoveTilesToExposurePanel(tile_ids: number[], targetRackId: number): Promise<boolean> {
+        this.clearHintMode();
+        const game_keyid = this.game_keyid();
+        if (!game_keyid) {
+            this.log.error('GAME_KEYID IS NULL');
+            this.emitActionFailure({
+                event: 'game.subscribe.action.create.exposure',
+                rawMessage: 'Game session is not active.',
+                actionType: 'create_exposure',
+                tileIds: tile_ids,
+            });
+            return false;
+        }
+
+        const action = (tile_ids.length == 3)
+            ? GamePlayActionEnumAddon.PUNG
+            : (tile_ids.length == 4)
+                ? GamePlayActionEnumAddon.KONG
+                : (tile_ids.length == 5)
+                    ? GamePlayActionEnumAddon.QUINT
+                    : GamePlayActionEnumAddon.SEXTET;
+
+        return this.executeWsAction('create_exposure', { tileIds: tile_ids }, async () => {
+            await this.api.sdk.graphql.ws.gameEngine?.publishActionCreateExposure({
+                input: {
+                    keyid: game_keyid,
+                    gpaction_id: action as unknown as GamePlayActionEnum,
+                    u_id: this.personal_seat_u_id(),
+                    seat_id: this.personal_seat_id(),
+                    rack_id: this.personal_seat_rack_first_rack_id(),
+                    tile_ids: tile_ids,
+                },
+                selections: this.commonSelectionFields,
+            });
+        });
+    }
+
+    // ████ WEB SOCKET ORDER PERSONAL RACK TILES BY USER ACTION ████████████████████████████████████████████
+    public async publishOderPersonalRackTiles(sortBy: GameTileOrderEnumAddon): Promise<boolean> {
+        this.clearHintMode();
+        const game_keyid = this.game_keyid();
+        if (!game_keyid) {
+            this.log.error('GAME_KEYID IS NULL');
+            this.emitActionFailure({
+                event: 'game.subscribe.action.order.tiles',
+                rawMessage: 'Game session is not active.',
+                actionType: 'order_tiles',
+            });
+            return false;
+        }
+
+        return this.executeWsAction('order_tiles', {}, async () => {
+            await this.api.sdk.graphql.ws.gameEngine?.publishActionOrderTiles({
+                input: {
+                    keyid: game_keyid,
+                    game_id: this.game_id(),
+                    u_id: this.personal_seat_u_id(),
+                    seat_id: this.personal_seat_id(),
+                    rack_id: this.personal_seat_rack_first_rack_id(),
+                    order_mode: sortBy as unknown as GameTileOrderModeEnum,
+                },
+                selections: this.commonSelectionFields,
+            });
+        });
+    }
+
+    // ████ WEB SOCKET CALL PUBLISH MAHJONG ██████████████████████████████████████████
+    public async publishMahjongDeclare(): Promise<boolean> {
+        this.clearHintMode();
+        const game_keyid = this.game_keyid();
+        if (!game_keyid) {
+            this.emitActionFailure({
+                event: 'game.subscribe.action.call.mahjong',
+                rawMessage: 'Game session is not active.',
+                actionType: 'call_mahjong',
+            });
+            return false;
+        }
+
+        return this.executeWsAction('call_mahjong', {}, async () => {
+            await this.api.sdk.graphql.ws.gameEngine?.publishActionCallMahjong({
+                input: {
+                    keyid: game_keyid,
+                    gpaction_id: GamePlayActionEnum.MAHJONG,
+                    game_id: this.game_id(),
+                    u_id: this.personal_seat_u_id(),
+                    seat_id: this.personal_seat_id(),
+                    rack_id: this.personal_seat_rack_first_rack_id(),
+                },
+                selections: this.commonSelectionFields,
+            });
+        });
+    }
+
+    // ████ WEB SOCKET CALL PUBLISH DEAD ████████████████████████████████████████████
+    // Sends dead hand action call to backend server via GraphQL WebSocket
+    public async publishDeclareDead(
+        targetSeatId: number,
+        reason: GameDeadHandReasonEnum = GameDeadHandReasonEnum.FALSE_MAHJONG,
+    ): Promise<boolean> {
+        const game_keyid = this.game_keyid();
+        if (!game_keyid) {
+            this.emitActionFailure({
+                event: 'game.subscribe.action.call.dead.hand',
+                rawMessage: 'Game session is not active.',
+                actionType: 'call_dead_hand',
+            });
+            return false;
+        }
+
+        const targetSeat = this.ordered_seats().find(s => s.id === targetSeatId);
+        const targetRackId = targetSeat?.racks
+            ? Number(Object.keys(targetSeat.racks)[0]) || GameRackIDEnumAddon.RACK_FIRST
+            : GameRackIDEnumAddon.RACK_FIRST;
+
+        return this.executeWsAction('call_dead_hand', {}, async () => {
+            await this.api.sdk.graphql.ws.gameEngine?.publishActionCallDeadHand({
+                input: {
+                    keyid: game_keyid,
+                    gpaction_id: GamePlayActionEnumAddon.DEAD_HAND_CALL as unknown as GamePlayActionEnum,
+                    game_id: this.game_id(),
+                    u_id: this.personal_seat_u_id(),
+                    id: this.personal_seat_id(),
+                    from_gseat_id: this.personal_seat_id(),
+                    to_gseat_id: targetSeatId,
+                    to_rack_id: (targetRackId || GameRackIDEnumAddon.RACK_FIRST) as unknown as GameRackIDEnum,
+                    reason: reason,
+                },
+                selections: this.commonSelectionFields,
+            });
         });
     }
     /* NEWCODE */

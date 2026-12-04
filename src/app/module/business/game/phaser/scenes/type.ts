@@ -139,6 +139,10 @@ export interface TableSceneCallbacks {
   /** Exchanges a joker with a tile from the player's rack */
   readonly onLocalPlayerJokerExchange?: (targetJokerTileId: number, rackReplacementTileId: number, targetSeat: TableSeat) => Promise<void>;
   readonly onLocalPlayerPick: () => void;
+  /* NEWCODE */
+  readonly isWsConnected?: () => boolean;
+  readonly onWsBlockedAction?: (actionLabel: string) => void;
+  /* NEWCODE */
   /** Updates the crisp HTML wall-count label when its value or layout changes. */
   readonly onWallCountOverlay: (state: WallCountOverlayState) => void;
   /** Updates native mobile player-name labels while Phaser retains their layout. */
