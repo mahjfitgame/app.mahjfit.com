@@ -4,6 +4,33 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 
 ---
 
+## [2026-12-04] Fix Bottom Seat Mahjong Win Opponent Exposure Reveal & Bottom Rack/Exposure Cleanup
+
+- **Agent**: Antigravity
+- **Task**:
+  - Resolve recurring regression where opponent rack hands failed to reveal in their exposure panels (and bottom rack/exposure tiles remained visible) when the bottom seat won Mahjong (especially on a claim win with `last_claim`).
+- **Root Causes**:
+  - `component.ts:emitResolvedClaimPresentation()` emitted `"claim:resolved"` even when `play_phase() === GamePhaseEnum.FINISHED && play_finished_reason() === "MAHJONG"`, causing `scene.ts:handleResolvedClaimPresentation()` to set `activeClaimPresentation` and defer `"exposures:update"` / `"mahjong:win"` (with no fallback timer if the flight tween was interrupted).
+  - `scene.ts:renderExposuresSet()` destroyed `calledOpponentExposureTiles[seat]` unconditionally on every `exposures:update`, wiping out opponent hands revealed by `revealOpponentHands()` because `state.ts:all_seat_exposures()` only includes opponent hands for `WALL_EMPTY`.
+  - `scene.ts:reconcileRackTiles()` set `setVisible(true)` without checking `isBottomWinnerHidden` / `isBottomHandRevealed`, and `setTablePhase(GamePhaseEnum.FINISHED)` did not clear `debugOpponentHandTiles`.
+- **Implementation**:
+  - `src/app/module/business/game/phaser/component.ts`:
+    - Guarded `emitResolvedClaimPresentation()` and `emitExposureClaimPresentationFallback()` to skip emitting `"claim:resolved"` once `play_phase() === GamePhaseEnum.FINISHED`.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Added `isBottomWinnerHidden` and `revealedOpponentTileIds` state tracking, reset outside `GamePhaseEnum.FINISHED` and on `SHUTDOWN`.
+    - Cleared `debugOpponentHandTiles` when entering `GamePhaseEnum.FINISHED` in `setTablePhase()` and in `revealOpponentHands()`.
+    - Updated `showMahjongWinCelebration()` to clear any active claim presentation immediately instead of deferring `"mahjong:win"`.
+    - Updated `revealOpponentHands()` and `revealAllSeatsHandsForWallGame()` to persist `revealedOpponentTileIds[seat]` and `isBottomWinnerHidden`.
+    - Updated `renderExposuresSet()` to keep bottom winner exposures hidden and re-append preserved `revealedOpponentTileIds[seat]` tiles so `exposures:update` never erases end-of-game reveals.
+    - Updated `reconcileRackTiles()` to respect `isBottomWinnerHidden || isBottomHandRevealed` so late rack syncs never unhide bottom rack tiles.
+    - Added a fallback safety timer in `handleResolvedClaimPresentation()` (cleared in `triggerClaimRecognitionBeat()`) so interrupted flight tweens cannot deadlock mid-game claim presentation.
+- **Invariants Upheld**:
+  - Preserved all replaced code with `/* OLDCODE ... OLDCODE */` and labeled additions with `/* NEWCODE ... NEWCODE */`.
+  - Zero access to `todo/Frontend Development.txt`.
+  - Verified compilation with `./node_modules/.bin/tsc --noEmit` (**0 errors**).
+
+---
+
 ## [2026-12-04] Full WebSocket Error Handling, Disconnect/Reconnect Recovery & Action Revert
 
 - **Agent**: Antigravity

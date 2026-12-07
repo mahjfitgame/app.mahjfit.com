@@ -21,6 +21,32 @@
 }
 }
 
+<!-- NEWCODE -->
+@if (hamburgerOverlay(); as state) {
+@if (state.visible) {
+<button type="button" class="hud-hamburger-btn" aria-label="Menu" [style.left.px]="state.x"
+  [style.top.px]="state.y" [style.fontSize.px]="state.fontSize" [style.color]="state.color"
+  (pointerdown)="$event.stopPropagation()"
+  (click)="$event.stopPropagation(); toggleHamburgerMenu()">
+  <span class="material-symbols-rounded">menu</span>
+</button>
+}
+}
+<!-- NEWCODE -->
+
+<!-- NEWCODE -->
+@if (mobileActionOverlay(); as state) {
+@if (state.visible) {
+<button type="button" class="hud-mobile-action-btn" aria-label="Actions" [style.left.px]="state.x"
+  [style.top.px]="state.y" [style.fontSize.px]="state.fontSize" [style.color]="state.color"
+  (pointerdown)="$event.stopPropagation()"
+  (click)="$event.stopPropagation(); toggleMobileActionMenu()">
+  <span class="material-symbols-outlined">more_vert</span>
+</button>
+}
+}
+<!-- NEWCODE -->
+
 @if (pointsState(); as state) {
 @if (state.visible) {
 <div class="hud-points" aria-hidden="false" [style.display]="'block'" [style.left.px]="state.x"
@@ -200,6 +226,7 @@
 @if (state.visible) {
 <div class="mobile-drawer-overlay" aria-hidden="false" [style.display]="'block'" [style.left.px]="state.x"
   [style.top.px]="state.y" [style.width.px]="state.width" [style.height.px]="getMobileDrawerHeight(state)"
+  [style.maxHeight.px]="getMobileDrawerMaxHeight(state)"
   [style.paddingTop]="state.title ? '16px' : '58px'">
   <div class="mobile-drawer-overlay__close" (click)="onMobileDrawerClose()">×</div>
   @if (state.title) {
@@ -212,11 +239,20 @@
   }
   OLDCODE -->
   <!-- NEWCODE -->
-  <!-- Uses (click) so the browser finishes the full touch release before unmounting the drawer, preventing orphaned touch locks -->
+  <!-- OLDCODE
   @for (item of state.items; track item) {
   <div class="mobile-drawer-overlay__item" (click)="$event.stopPropagation(); onMobileDrawerItemClick(item)">{{
     item }}</div>
   }
+  OLDCODE -->
+  <!-- NEWCODE -->
+  @for (item of state.items; track item) {
+  <div class="mobile-drawer-overlay__item"
+    (pointerdown)="onMobileDrawerItemPointerDown($event, item)"
+    (pointerup)="onMobileDrawerItemPointerUp($event, item)"
+    (click)="$event.stopPropagation()">{{ item }}</div>
+  }
+  <!-- NEWCODE -->
   <!-- NEWCODE -->
 </div>
 }

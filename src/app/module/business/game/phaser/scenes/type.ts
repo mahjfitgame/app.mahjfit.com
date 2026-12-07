@@ -154,6 +154,12 @@ export interface TableSceneCallbacks {
   readonly onMobileDrawerOverlay: (state: MobileDrawerOverlayState) => void;
   /** Positions the native mobile header toggle arrow. */
   readonly onMobileHeaderToggleOverlay?: (state: MobileHeaderToggleOverlayState) => void;
+  /* NEWCODE */
+  /** Positions the native Material Rounded hamburger menu icon. */
+  readonly onHamburgerOverlay?: (state: HamburgerOverlayState) => void;
+  /** Positions the native Material Outlined mobile action icon. */
+  readonly onMobileActionOverlay?: (state: MobileActionOverlayState) => void;
+  /* NEWCODE */
   readonly onInstructionPanelOverlay: (state: InstructionPanelOverlayState) => void;
   /* NEWCODE */
   /* OLDCODE
@@ -322,6 +328,12 @@ export interface UiLayoutCallbacks {
   readonly onMobileDrawerOverlay?: (state: MobileDrawerOverlayState) => void;
   /** Positions the native mobile header toggle arrow. */
   readonly onMobileHeaderToggleOverlay?: (state: MobileHeaderToggleOverlayState) => void;
+  /* NEWCODE */
+  /** Positions the native Material Rounded hamburger menu icon. */
+  readonly onHamburgerOverlay?: (state: HamburgerOverlayState) => void;
+  /** Positions the native Material Outlined mobile action icon. */
+  readonly onMobileActionOverlay?: (state: MobileActionOverlayState) => void;
+  /* NEWCODE */
   /** Positions and fills the native instruction card over the table centre. */
   readonly onInstructionPanelOverlay?: (state: InstructionPanelOverlayState) => void;
   readonly onClaimPanelOverlay?: (state: ClaimPanelOverlayState) => void;
@@ -385,6 +397,26 @@ export interface MobileHeaderToggleOverlayState {
   readonly y: number;
   readonly icon: string;
 }
+
+/* NEWCODE */
+export interface HamburgerOverlayState {
+  readonly visible: boolean;
+  readonly x: number;
+  readonly y: number;
+  readonly fontSize: number;
+  readonly color: string;
+}
+/* NEWCODE */
+
+/* NEWCODE */
+export interface MobileActionOverlayState {
+  readonly visible: boolean;
+  readonly x: number;
+  readonly y: number;
+  readonly fontSize: number;
+  readonly color: string;
+}
+/* NEWCODE */
 
 /**
  * Primary action button inside the instruction panel (PICK / PASS / DISCARD).

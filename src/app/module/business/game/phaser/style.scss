@@ -100,6 +100,49 @@
   text-rendering: geometricPrecision;
 }
 
+/* NEWCODE */
+.hud-hamburger-btn,
+.hud-mobile-action-btn {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 240;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+
+  .material-symbols-rounded,
+  .material-symbols-outlined {
+    font-size: inherit;
+    font-weight: normal;
+    font-style: normal;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .material-symbols-rounded {
+    font-family: "Material Symbols Rounded", "Material Icons";
+  }
+
+  .material-symbols-outlined {
+    font-family: "Material Symbols Outlined", "Material Symbols Rounded", "Material Icons";
+  }
+}
+
+/* NEWCODE */
+
 .hud-points {
   position: absolute;
   z-index: 30;
@@ -109,7 +152,12 @@
   font-family: Outfit, Arial, sans-serif;
   font-weight: 500;
   line-height: 1;
+  /* OLDCODE
   color: #f8fafc;
+  OLDCODE */
+  /* NEWCODE */
+  color: #264089;
+  /* NEWCODE */
   -webkit-font-smoothing: antialiased;
   text-rendering: geometricPrecision;
 }
@@ -123,7 +171,12 @@
   font-weight: normal;
   font-style: normal;
   line-height: 1;
+  /* OLDCODE
   color: #d4d12a;
+  OLDCODE */
+  /* NEWCODE */
+  color: #264089;
+  /* NEWCODE */
   -webkit-font-smoothing: antialiased;
   text-rendering: geometricPrecision;
 }
@@ -284,10 +337,32 @@ OLDCODE */
 
 .mobile-drawer-overlay {
   position: absolute;
+  /* OLDCODE
   z-index: 80;
+  OLDCODE */
+  /* NEWCODE */
+  z-index: 250;
+  /* NEWCODE */
   display: none;
   pointer-events: auto;
+  /* OLDCODE
   overflow: hidden;
+  OLDCODE */
+  /* NEWCODE */
+  /* OLDCODE
+  max-height: calc(100vh - 16px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  OLDCODE */
+  /* NEWCODE */
+  max-height: calc(100dvh - 16px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  /* NEWCODE */
+  /* NEWCODE */
   box-sizing: border-box;
   padding: 14px 18px;
   border-radius: 22px;
@@ -323,7 +398,14 @@ OLDCODE */
   font-size: 16px;
   font-weight: 600;
   line-height: 1.55;
+  /* OLDCODE
   padding: 8px 0;
+  OLDCODE */
+  /* NEWCODE */
+  margin: 0 -18px;
+  padding: 10px 18px;
+  touch-action: manipulation;
+  /* NEWCODE */
   white-space: nowrap;
 }
 
@@ -826,6 +908,7 @@ OLDCODE */
   white-space: nowrap;
   box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
 }
+
 /* NEWCODE */
 
 :host(.table-popup-center) .instruction-panel,
@@ -835,7 +918,9 @@ OLDCODE */
 :host(.table-popup-screen) .hud-points,
 :host(.table-popup-screen) .hud-points-icon,
 :host(.table-popup-screen) .hud-player-label,
-:host(.table-popup-screen) .hud-logo {
+:host(.table-popup-screen) .hud-logo,
+:host(.table-popup-screen) .hud-hamburger-btn,
+:host(.table-popup-screen) .hud-mobile-action-btn {
   display: none !important;
 }
 
@@ -887,7 +972,24 @@ OLDCODE */
   place-items: center;
   background: rgba(2, 6, 23, 0.66);
   pointer-events: auto;
+  /* OLDCODE
   overflow: hidden;
+  OLDCODE */
+  /* NEWCODE */
+  /* OLDCODE
+  max-height: calc(100vh - 16px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  OLDCODE */
+  /* NEWCODE */
+  max-height: calc(100dvh - 16px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  /* NEWCODE */
+  /* NEWCODE */
 }
 
 
@@ -1856,6 +1958,7 @@ OLDCODE */
   object-fit: contain;
   image-rendering: -webkit-optimize-contrast;
 }
+
 /* NEWCODE */
 
 /* NEWCODE */

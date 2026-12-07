@@ -124,7 +124,7 @@ Estimated time: 2-3 days
 Before christmast we will be able to relese the working game.
 
 BY DEVELOPER]
-20]
+DONE - 20]
 Joker swap by bot logic test. 
 
 
@@ -173,7 +173,7 @@ Make some space between the exposure and around the table and exposure.
 DONE - 31]
 Adjust the hint tool tip and set the color as per the suit and matching rule set for it.
 
-32]
+DONE - 32]
 As we changed the game board design now need to adjust the header part as well, adjust header same as the mobile design for all devices.
 Make the header common across all device, want same header like mobile, default invisible and when click on arrow down it visible the header and when click arrow up 
 
@@ -184,7 +184,7 @@ Remove the charleston instruction popup and just make the small capcule type ins
 34]
 Mobile adjust the buttons Mahjong, Dead Hand, Wall Game.
 
-35]
+DONE - 35]
 Error handling for [WS] Connection error: Bad request, while game play.
 Need proper error handling for the all actions, if we get any error from the API response then manage it properly.
 Manage when WS is disconnect and revert the action or show proper message.
@@ -222,35 +222,45 @@ When wall game its play the CALL sound and then play the wall game sound, why it
 41]
 Confetti, want multiple confetti play when mahjong means for few seconds it should be shown and right now it is start inside the mahjong popup but need this in whole game table.
 
-42]
+DONE - 42]
 Dead hand (when game end, only one real player and if that real player hand is dead), I checked the last state of game play and play_seats have all seats data with the all tiles in rack hand. But it still now reveal the all tiles to the exposed section. 
 
 DONE - 43]
 When double-clicking a rack tile on the bottom seat to discard it, the flight animation gets interrupted mid-flight by the incoming WebSocket state update, causing the tile to travel only part of the way (around the bottom exposure panel) before snapping directly into the discard area.
 
-44]
+DONE - 44]
 On quitt game, open confirmation dialog with below text and Yes No buttons.
 Are you sure you would like to leave this game?
 
-45]
+DONE - 45]
 On reload why everythig is getting blank, it working properly before.
 
-46]
-In iPad and Desktop device, add small table border 
+DONE - 46]
+In iPad and Desktop device, add small table border.
 
 47]
 Cross check the Flowers tiles image, might be atlast have multiple 8 flowers and we need to load that all right now might be it load two type of flowers. 
 Need to adjust in database table
 
-48]
+DONE - 48]
 Shoe WINNER text in the center of exposure panel of wiiner seat.
 
+DONE - 49]
+Adjust the all exposure tile size same as bottom exposure tile size and also adjust the exposure size.
+
+DONE - 50]
+Setting dropdown menu position adjustment.
+Revert sort botton and add tooltip for Sort by suit and Sort by rank
 
 
+DONE - 51]
+Make the point in center of the top exposure and beetween the arrow and the wall count.
+Move the main heade hamburger menu direct at arrow up and arrow down button and remove the header.
+For the mobile move action button to after the wall tile count.
 
 
 #]
-- Need to adjust animation for tile discard for current user. It's not shoing at all.
+DONE - Need to adjust animation for tile discard for current user. It's not shoing at all.
 - SKIP and CALL is not working after hint
 - Some after blind pass if I pass withouth tile it still allow me pass the real time. This is sometime issue. Pass dialough also apper again, kind of blink.
 - Tour functionlity in user account and game board so users lern how to wrok within it.

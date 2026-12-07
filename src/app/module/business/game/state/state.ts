@@ -204,11 +204,33 @@ export class GameState extends SignalStateService implements FoundationModuleSta
     }
     OLDCODE */
     /* NEWCODE */
+    /* OLDCODE
     public setPersonal(value: GameStatePersonalOutputDto): void {
         this._personal.set(value);
         this._personalRevision.update((revision) => revision + 1);
         this.evaluatePendingWsActionConfirmation();
     }
+    OLDCODE */
+    /* NEWCODE */
+    public setPersonal(value: GameStatePersonalOutputDto): void {
+        const prevGameKey = (this._personal() as any)?.game_keyid;
+        const nextGameKey = (value as any)?.game_keyid;
+        if (prevGameKey && nextGameKey && prevGameKey !== nextGameKey) {
+            this._cachedHandSuggestions.set(null);
+        }
+        const incomingSuggestions =
+            value?.hand_suggestions ??
+            (value as any)?.data?.hand_suggestions ??
+            (value as any)?.personal?.hand_suggestions ??
+            null;
+        if (incomingSuggestions?.suggestions?.length) {
+            this._cachedHandSuggestions.set(incomingSuggestions);
+        }
+        this._personal.set(value);
+        this._personalRevision.update((revision) => revision + 1);
+        this.evaluatePendingWsActionConfirmation();
+    }
+    /* NEWCODE */
     /* NEWCODE */
 
     // ████ [4] _development SIGNAL (debug API payload only) ███████████████
@@ -1174,11 +1196,24 @@ export class GameState extends SignalStateService implements FoundationModuleSta
     }
     OLDCODE */
     /* NEWCODE */
+    /* OLDCODE
     // Raw hand suggestions list received from backend (checks nested payload if needed)
     public readonly personal_hand_suggestions = computed<GameHandSuggestionsOutputDto | null>(() => {
         const p = this.personal();
         return p?.hand_suggestions ?? (p as any)?.data?.hand_suggestions ?? (p as any)?.personal?.hand_suggestions ?? null;
     });
+    OLDCODE */
+    /* NEWCODE */
+    private readonly _cachedHandSuggestions = signal<GameHandSuggestionsOutputDto | null>(null);
+
+    // Raw hand suggestions list received from backend (preserves last non-empty suggestions across automatic updates)
+    public readonly personal_hand_suggestions = computed<GameHandSuggestionsOutputDto | null>(() => {
+        const p = this.personal();
+        const live = p?.hand_suggestions ?? (p as any)?.data?.hand_suggestions ?? (p as any)?.personal?.hand_suggestions ?? null;
+        if (live?.suggestions?.length) return live;
+        return this._cachedHandSuggestions();
+    });
+    /* NEWCODE */
 
     // Hint cycle mode: 0 = Off, 1 = Show Hand 1, 2 = Show Hand 2
     private readonly _hintCycleMode = signal<number>(0);

@@ -20,21 +20,115 @@ Are you sure you would like to leave this game?
 
 Confetti, want multiple confetti play when mahjong means for few seconds it should be shown and right now it is start inside the mahjong popup but need this in whole game table.
 
-Dead hand (when game end, only one real player and if that real player hand is dead), I checked the last state of game play and play_seats have all seats data with the all tiles in rack hand. But it still now reveal the all tiles to the exposed section. 
+Dead hand (when game end, only one real player and if that real player hand is dead), I checked the last state of game play and play_seats have all seats data with the all tiles in rack hand. But it still not reveal the all tiles to the exposed section. 
 
-Auto pick 
-
-As we changed the game board design now need to adjust the header part as well, adjust header same as the mobile design for all devices.
+DONE - As we changed the game board design now need to adjust the header part as well, adjust header same as the mobile design for all devices.
 Make the header common across all device, want same header like mobile, default invisible and when click on arrow down it visible the header and when click arrow up 
+
+39]
+Auto pick 
+DONE - Add logo as water marked in center of discard area.
+
+- Cross check the Flowers tiles image, might be atlast have multiple 8 flowers and we need to load that all right now might be it load two type of flowers. 
+Need to adjust in database table
+
+
+- Some after blind pass if I pass withouth tile it still allow me pass the real time. This is sometime issue. Pass dialough also apper again, kind of blink.
+
+- Tour functionlity in user account and game board so users lern how to wrok within it.
+
+
+
+
 
 
 =================== REPLY ===================
+FOR CLIENT]
+Today, I started working on the mobile layout setup, configured the action button and hamburger menu, and removed the header.
+
+After that, I switched to displaying full-size tiles for testing purposes.
+
+I also completed the following updates:
+
+- Updated the hand suggestion behavior so that it remains visible until the user performs an action, after which it disappears.
+- Centered the point at the top exposure, positioning it between the up/down arrows and the wall count.
+- Moved the main hamburger menu directly above the up and down arrow buttons and removed the header.
+- Adjusted the mobile layout by moving the action button beside the wall tile count.
+- Finally, I tested all the changes on a real iPhone device and made the necessary UI adjustments based on the testing results.
+
+I will keep you updated on the progress.
+Thank you!
+
+
+
+
+++++++++
+TYLER REPLY
+
+@niravraj we had an idea to help players learn leveraging the exposed hands we are using now for testing.
+Can we add a “Teacher Mode” in the settings or game options, and when a player selects it all of the racks hands would be exposed?
+PFA: WhatsApp Image 2026-12-05 at 12.54.51 AM
+REPLY]
+Okay, I will added this point to my point list once I done other point we will start this.
+
+
+JENIFER REPLY
+Hi- as of now, we can’s see the whole tiles in the other racks. 
+We will need to come up with a solution for that. 
+You could push the user's tiles further on top of the racks so they are visible-and then when they are “called” on to the rack, the remaining tiles move over/down to accommodate what is on the rack?
+REPLY]
+Okay, I will added this point to my point list, for now I will just adjust it slight up to rack to show all tiles for testing.
+
+PFA: Shuffle (1)
+New Note: When the game is loading/ start a new game, can you include this sound
+REPLY]
+Okay, I will add this sound when game loading.
++++++++
+
+Today, I worked on fixing the discard tile transition animation when a user double-clicks a tile. This is now working properly.
+
+After that, I worked on upgrading the game board to load all data when the page is reloaded. This is also working as expected.
+
+Additionally, I completed the following tasks:
+- Added a border around the table.
+- Updated the settings menu to remain open until the user clicks outside it.
+
+I will keep you updated on the progress.
+Thank you!
+
+
+++++++++++++++
+curious to see what that may look like
+@raj can you confirm that the tile atlases are all good? I believe you said they are but I want to tell Carolyn.
+REPLY]
+Yes, it works well on all devices and looks good, with clear and easy-to-read text and icons.
+
+
+PFA: WhatsApp Image 2026-12-04 at 3.56.13 AM
+
+would you indrease he size of the direction box to cover the logo on the matt?
+REPLY]
+Actually, the developer removed the direction box. As discussed, we changed the approach by adding a small direction box that briefly displays the direction and automatically disappears after a few seconds.
+The remaining text has been moved to the bottom seat exposure instruction panel.
+
+also- Im unable to see the other player's hands now 
+PFA: WhatsApp Image 2026-12-04 at 4.09.32 AM
+joker exchange
+REPLY]
+This task is completed. You will be able to see the other players' hand tiles in the exposure section after the next update.
+During testing, the developer identified an issue and fixed it on his local machine. He will most likely push the updated changes by tomorrow.
+
+
+
+++++++++++
+ 
+
+FOR CLIENT]
 Today, I started testing the basic game features on the demo server.
 
 After that, I worked on the game board UI adjustments. I completed the action icon rearrangement and checked the logic for showing all exposed seat tiles during the wall game. It seems to be working fine.
 
 I also completed one more task:
-
 Removed the Charleston instruction popup.
 Added small instruction text to show only the direction.
 Moved the other helpful text to the instruction panel.

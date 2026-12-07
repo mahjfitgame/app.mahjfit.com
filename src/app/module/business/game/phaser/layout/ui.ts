@@ -171,6 +171,10 @@ export class PhaserLayoutUi {
   private hudActionTooltipBg?: Phaser.GameObjects.Graphics;
   private hudActionTooltipText?: Phaser.GameObjects.Text;
   private hoveredHudAction?: HudActionKey;
+  /* NEWCODE */
+  private wallCountRightX = 0;
+  private wallCountRowY = 0;
+  /* NEWCODE */
 
   private gtColorBlue: string = COLOR_BLUE;
   private gtColorFushia: string = COLOR_FUSHIA;
@@ -410,7 +414,7 @@ export class PhaserLayoutUi {
 
   createStaticUi(scene: Phaser.Scene): void {
     this.scene = scene;
-  /* NEWCODE */
+    /* NEWCODE */
     /**
      * New explicit PSD HUD.
      * Keep hudTextObjects empty so old array-based HUD cannot duplicate.
@@ -420,7 +424,7 @@ export class PhaserLayoutUi {
     this.hamburgerIcon = scene.add
       .text(0, 0, "☰", {
         fontFamily: FONT_FAMILY,
-        fontSize: "34px",
+        fontSize: "42px",
         fontStyle: "600",
         //color: "#cb2aa3",
         color: this.gtColorFushia,
@@ -460,7 +464,7 @@ export class PhaserLayoutUi {
 
     this.hamburgerIcon.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
       pointer.event?.stopPropagation?.();
-
+      /* OLDCODE
       this.hamburgerMenuOpen = !this.hamburgerMenuOpen;
       this.mobileActionMenuOpen = false;
       this.activeHudDropdown = undefined;
@@ -471,6 +475,10 @@ export class PhaserLayoutUi {
         this.layoutMobileActionDrawer(this.lastLayout);
         this.layoutHudDropdown(this.lastLayout);
       }
+      OLDCODE */
+      /* NEWCODE */
+      this.toggleHamburgerMenu();
+      /* NEWCODE */
     });
 
     /* this.logoText = scene.add
@@ -543,6 +551,21 @@ export class PhaserLayoutUi {
     // this.pickSeatSelector = this.createPickSeatSelector(scene);
   }
 
+  /* NEWCODE */
+  public toggleHamburgerMenu(): void {
+    this.hamburgerMenuOpen = !this.hamburgerMenuOpen;
+    this.mobileActionMenuOpen = false;
+    this.activeHudDropdown = undefined;
+    this.notifyMobileDrawerVisibility();
+
+    if (this.lastLayout) {
+      this.layoutHamburgerDrawer(this.lastLayout);
+      this.layoutMobileActionDrawer(this.lastLayout);
+      this.layoutHudDropdown(this.lastLayout);
+    }
+  }
+  /* NEWCODE */
+
   /** The mobile HUD overlays the table and can be hidden without relayout. */
   setMobileHeaderVisible(visible: boolean): void {
     // When visible, let the normal HUD layout decide which mobile/desktop
@@ -555,18 +578,17 @@ export class PhaserLayoutUi {
       return;
     }
 
+    /* OLDCODE
     this.hamburgerIcon?.setVisible(false);
+    OLDCODE */
+    /* NEWCODE */
+    this.hamburgerIcon?.setVisible(true).setDepth(45);
+    /* NEWCODE */
     this.mobileHeaderBackground?.setVisible(false);
-    // The wall indicator lives beside the top exposure, rather than in the
-    // collapsible mobile header, so it stays available while that header is closed.
+    // The wall indicator and points indicator live beside the top exposure, rather than in the
+    // collapsible mobile header, so they stay available while that header is closed.
     this.hudWallIcon?.setDepth(25);
-    this.hudPointsIcon?.setVisible(false);
-    this.pointsText?.setVisible(false);
-    // The native points text is outside Phaser's display list, so explicitly
-    // hide it with the rest of the collapsible mobile header controls.
-    if (this.pointsOverlayState) {
-      this.publishPointsOverlay({ ...this.pointsOverlayState, visible: false });
-    }
+    this.hudPointsIcon?.setDepth(25);
     /* OLDCODE
     this.hudActionsContainer?.setVisible(false);
     OLDCODE */
@@ -575,12 +597,14 @@ export class PhaserLayoutUi {
     // Only hide it on compact/mobile screens when the top header is collapsed.
     if (!this.lastLayout || this.isCompactHud(this.lastLayout)) {
       this.hudActionsContainer?.setVisible(false);
+      this.hudDropdownBg?.setVisible(false);
+      this.hudActionTooltipBg?.setVisible(false);
+      this.hudActionTooltipText?.setVisible(false);
     }
+    this.mobileActionButton?.setVisible(
+      this.lastLayout ? this.isCompactHud(this.lastLayout) : false,
+    );
     /* NEWCODE */
-    this.mobileActionButton?.setVisible(false);
-    this.hudDropdownBg?.setVisible(false);
-    this.hudActionTooltipBg?.setVisible(false);
-    this.hudActionTooltipText?.setVisible(false);
   }
 
   private createHudActionTooltip(scene: Phaser.Scene): void {
@@ -607,9 +631,18 @@ export class PhaserLayoutUi {
       .setVisible(false);
   }
   private tooltipLabelForAction(actionKey: HudActionKey): string {
+    /* OLDCODE
     const action = this.hudActions.find((item) => item.key === actionKey);
 
     return action?.tooltip ?? "";
+    OLDCODE */
+    /* NEWCODE */
+    if (actionKey === "sort") {
+      return this.lastSortMode === "rank" ? "Sort By Suit" : "Sort By Rank";
+    }
+    const action = this.hudActions.find((item) => item.key === actionKey);
+    return action?.tooltip ?? "";
+    /* NEWCODE */
   }
   private createHamburgerDrawer(scene: Phaser.Scene): void {
     this.hamburgerMenuBg = scene.add.graphics().setDepth(260);
@@ -818,7 +851,7 @@ export class PhaserLayoutUi {
 
     this.mobileActionButton.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
       pointer.event?.stopPropagation?.();
-
+      /* OLDCODE
       this.mobileActionMenuOpen = !this.mobileActionMenuOpen;
 
       this.hamburgerMenuOpen = false;
@@ -827,8 +860,25 @@ export class PhaserLayoutUi {
       this.notifyMobileDrawerVisibility();
 
       this.renderOpenMenusNow();
+      OLDCODE */
+      /* NEWCODE */
+      this.toggleMobileActionMenu();
+      /* NEWCODE */
     });
   }
+
+  /* NEWCODE */
+  public toggleMobileActionMenu(): void {
+    this.mobileActionMenuOpen = !this.mobileActionMenuOpen;
+
+    this.hamburgerMenuOpen = false;
+    this.activeHudDropdown = undefined;
+    this.hudMenuOpen = false;
+    this.notifyMobileDrawerVisibility();
+
+    this.renderOpenMenusNow();
+  }
+  /* NEWCODE */
   private renderOpenMenusNow(): void {
     if (!this.lastLayout) return;
 
@@ -886,15 +936,28 @@ export class PhaserLayoutUi {
   /* NEWCODE */
 
   handleHtmlDrawerItem(label: string): void {
+    /* OLDCODE
     const actions: Record<string, HamburgerMenuActionKey> = {
       "Gameplay Settings": "gameplay-settings", "Your level/play history": "play-history",
       "Account/billing": "account-billing", "Restart Game": "restart-game",
       "Quit/exit": "quit-exit", "Log out": "log-out",
     };
+    OLDCODE */
+    /* NEWCODE */
+    const actions: Record<string, HamburgerMenuActionKey> = {
+      "Gameplay Settings": "gameplay-settings", "Your level/play history": "play-history",
+      "Account/billing": "account-billing", "Restart Game": "restart-game",
+      "Quit Game": "quit-exit", "Quit/exit": "quit-exit", "Log out": "log-out",
+    };
+    /* NEWCODE */
     const action = actions[label];
     if (action) {
       this.closeMobileDrawers();
       this.callbacks.onHamburgerMenuAction?.(action);
+      return;
+    }
+    if (label === "Card") {
+      this.closeMobileDrawers();
       return;
     }
     if (label === "Sort") {
@@ -933,6 +996,7 @@ export class PhaserLayoutUi {
       this.closeMobileDrawers();
       return;
     }
+    /* OLDCODE
     const sortMode = label === "Sort By Rank" ? "rank" : label === "Sort By Suit" ? "suit" : undefined;
     if (sortMode) {
       this.activeHudDropdown = undefined;
@@ -941,6 +1005,23 @@ export class PhaserLayoutUi {
       this.closeMobileDrawers();
       return;
     }
+    OLDCODE */
+    /* NEWCODE */
+    const normalizedLabel = label.toLowerCase();
+    const sortMode = normalizedLabel === "sort by rank"
+      ? "rank"
+      : normalizedLabel === "sort by suit"
+        ? "suit"
+        : undefined;
+    if (sortMode) {
+      this.lastSortMode = sortMode;
+      this.activeHudDropdown = undefined;
+      if (this.lastLayout) this.layoutHudDropdown(this.lastLayout);
+      this.callbacks.onSortRequested?.(sortMode);
+      this.closeMobileDrawers();
+      return;
+    }
+    /* NEWCODE */
     const settingsAction = this.settingsMenuActionForLabel(label);
     this.activeHudDropdown = undefined;
     if (this.lastLayout) this.layoutHudDropdown(this.lastLayout);
@@ -1288,6 +1369,7 @@ export class PhaserLayoutUi {
     /**
      * Root mobile action drawer.
      */
+    /* OLDCODE
     return this.hudActions.map((action) => {
       const textures = this.hudActionTextures[action.key];
 
@@ -1299,6 +1381,31 @@ export class PhaserLayoutUi {
         isSubmenuItem: false,
       };
     });
+    OLDCODE */
+    /* NEWCODE */
+    const mobileOrder: readonly HudActionKey[] = [
+      "sort",
+      "hint",
+      "card",
+      "settings",
+      "exit-game",
+    ];
+    return mobileOrder.map((key) => {
+      const action = this.hudActions.find((item) => item.key === key)!;
+      const textures = this.hudActionTextures[key];
+      const label = key === "sort"
+        ? (this.lastSortMode === "rank" ? "Sort by suit" : "Sort by rank")
+        : action.label;
+
+      return {
+        label,
+        action: key,
+        normalTexture: textures.normal,
+        activeTexture: textures.active,
+        isSubmenuItem: false,
+      };
+    });
+    /* NEWCODE */
   }
 
   private drawOverlayDrawerBackground(
@@ -1336,17 +1443,32 @@ export class PhaserLayoutUi {
 
     if (!this.hamburgerMenuOpen) {
       this.hamburgerMenuContainer.setVisible(false);
+      /* OLDCODE
       if (!this.mobileActionMenuOpen) {
         this.callbacks.onMobileDrawerOverlay?.({ visible: false, x: 0, y: 0, width: 0, height: 0, title: "", items: [] });
       }
+      OLDCODE */
+      /* NEWCODE */
+      if (!this.mobileActionMenuOpen && !this.activeHudDropdown) {
+        this.callbacks.onMobileDrawerOverlay?.({ visible: false, x: 0, y: 0, width: 0, height: 0, title: "", items: [] });
+      }
+      /* NEWCODE */
       return;
     }
 
     const hud = layout.hud;
 
+    /* OLDCODE
     const width = Math.round(
       Phaser.Math.Clamp(layout.canvas.width * 0.46, 250, 360),
     );
+    OLDCODE */
+    /* NEWCODE */
+    const width = Math.min(
+      Math.round(Phaser.Math.Clamp(layout.canvas.width * 0.46, 250, 360)),
+      Math.max(200, layout.canvas.width - 16),
+    );
+    /* NEWCODE */
 
     const headerY = 36;
     const rowStartY = 88;
@@ -1398,6 +1520,7 @@ export class PhaserLayoutUi {
       item.setPosition(26, rowStartY + index * (itemFont + rowGap));
     });
 
+    /* OLDCODE
     this.hamburgerMenuContainer
       .setPosition(
         Math.round(hud.x + 12),
@@ -1416,6 +1539,67 @@ export class PhaserLayoutUi {
       title: "",
       items: this.hamburgerMenuItems.map((item) => item.text),
     });
+    OLDCODE */
+    /* NEWCODE */
+    const hamburgerCenterX = this.hamburgerIcon?.x ?? (layout.topExposure.x + 18);
+    const hamburgerCenterY =
+      this.hamburgerIcon?.y ?? (layout.topExposure.y + layout.topExposure.height + 22);
+    const hamburgerHalfW = Math.round((this.hamburgerIcon?.width || 24) / 2);
+    const hamburgerHalfH = Math.round((this.hamburgerIcon?.height || 24) / 2);
+    /* OLDCODE
+    // Match native drawer height (getMobileDrawerHeight in component.ts) for responsive clamping.
+    const nativeOverlayHeight = Math.max(
+      height,
+      72 + this.hamburgerMenuItems.length * 44,
+    );
+    const drawerX = Math.round(
+      Phaser.Math.Clamp(
+        hamburgerCenterX - hamburgerHalfW,
+        8,
+        Math.max(8, layout.canvas.width - width - 8),
+      ),
+    );
+    const drawerY = Math.round(
+      Phaser.Math.Clamp(
+        hamburgerCenterY + hamburgerHalfH + 8,
+        8,
+        Math.max(8, layout.canvas.height - nativeOverlayHeight - 8),
+      ),
+    );
+    OLDCODE */
+    /* NEWCODE */
+    const drawerX = Math.round(
+      Phaser.Math.Clamp(
+        hamburgerCenterX - hamburgerHalfW,
+        8,
+        Math.max(8, layout.canvas.width - width - 8),
+      ),
+    );
+    const drawerY = Math.round(
+      Phaser.Math.Clamp(
+        hamburgerCenterY + hamburgerHalfH + 8,
+        8,
+        Math.max(8, layout.canvas.height - 128),
+      ),
+    );
+    /* NEWCODE */
+
+    this.hamburgerMenuContainer
+      .setPosition(drawerX, drawerY)
+      // Native HTML owns the visual drawer. This transparent container keeps
+      // the existing Phaser menu-item interactions without duplicate UI.
+      .setAlpha(0.001)
+      .setVisible(true);
+    this.callbacks.onMobileDrawerOverlay?.({
+      visible: true,
+      x: drawerX,
+      y: drawerY,
+      width,
+      height,
+      title: "",
+      items: this.hamburgerMenuItems.map((item) => item.text),
+    });
+    /* NEWCODE */
   }
 
   private layoutMobileActionDrawer(layout: TableLayout): void {
@@ -1446,7 +1630,14 @@ export class PhaserLayoutUi {
       // Disable interactivity on all Phaser drawer rows so invisible objects never intercept touches
       this.mobileActionMenuItems.forEach((label) => label.disableInteractive());
       this.mobileActionMenuIcons.forEach((icon) => icon.disableInteractive());
+      /* OLDCODE
       if (!this.hamburgerMenuOpen) this.callbacks.onMobileDrawerOverlay?.({ visible: false, x: 0, y: 0, width: 0, height: 0, title: "", items: [] });
+      OLDCODE */
+      /* NEWCODE */
+      if (!this.hamburgerMenuOpen && !this.activeHudDropdown) {
+        this.callbacks.onMobileDrawerOverlay?.({ visible: false, x: 0, y: 0, width: 0, height: 0, title: "", items: [] });
+      }
+      /* NEWCODE */
       return;
     }
     /* NEWCODE */
@@ -1472,6 +1663,7 @@ export class PhaserLayoutUi {
      */
     const isSettingsSubmenu = this.mobileActionSubmenu === "settings";
 
+    /* OLDCODE
     const width = Math.round(
       Phaser.Math.Clamp(
         isSettingsSubmenu
@@ -1497,6 +1689,37 @@ export class PhaserLayoutUi {
             : 300,
       ),
     );
+    OLDCODE */
+    /* NEWCODE */
+    const width = Math.min(
+      Math.round(
+        Phaser.Math.Clamp(
+          isSettingsSubmenu
+            ? isPortrait
+              ? layout.canvas.width * 0.72
+              : layout.canvas.width * 0.44
+            : isPortrait
+              ? layout.canvas.width * 0.54
+              : layout.canvas.width * 0.34,
+          isSettingsSubmenu
+            ? isPortrait
+              ? 250
+              : 300
+            : isPortrait
+              ? 190
+              : 220,
+          isSettingsSubmenu
+            ? isPortrait
+              ? 340
+              : 420
+            : isPortrait
+              ? 250
+              : 300,
+        ),
+      ),
+      Math.max(200, layout.canvas.width - 16),
+    );
+    /* NEWCODE */
 
     const headerY = Math.round(
       Phaser.Math.Clamp(hud.height * 0.62, 30, 42),
@@ -1665,6 +1888,7 @@ export class PhaserLayoutUi {
         );
     });
 
+    /* OLDCODE
     this.mobileActionMenuContainer
       .setPosition(
         Math.round(hud.x + hud.width - width - 12),
@@ -1681,6 +1905,69 @@ export class PhaserLayoutUi {
       title: isSettingsSubmenu ? "SETTINGS" : "",
       items: drawerItems.map((item) => item.label),
     });
+    OLDCODE */
+    /* NEWCODE */
+    const drawerTitle = isSettingsSubmenu ? "SETTINGS" : "";
+    const actionButtonCenterX =
+      this.mobileActionButton?.x ?? (hud.x + hud.width - 18);
+    const actionButtonCenterY =
+      this.mobileActionButton?.y ?? (layout.topExposure.y + layout.topExposure.height + 22);
+    const actionButtonHalfW = Math.round((this.mobileActionButton?.width || 24) / 2);
+    const actionButtonHalfH = Math.round((this.mobileActionButton?.height || 24) / 2);
+    /* OLDCODE
+    // Match native drawer height (getMobileDrawerHeight in component.ts) for responsive clamping.
+    const nativeTitleHeight = drawerTitle ? 38 : 0;
+    const nativePaddingHeight = drawerTitle ? 30 : 72;
+    const nativeOverlayHeight = Math.max(
+      height,
+      nativeTitleHeight + nativePaddingHeight + drawerItems.length * 44,
+    );
+    const drawerX = Math.round(
+      Phaser.Math.Clamp(
+        actionButtonCenterX + actionButtonHalfW - width,
+        8,
+        Math.max(8, layout.canvas.width - width - 8),
+      ),
+    );
+    const drawerY = Math.round(
+      Phaser.Math.Clamp(
+        actionButtonCenterY + actionButtonHalfH + 8,
+        8,
+        Math.max(8, layout.canvas.height - nativeOverlayHeight - 8),
+      ),
+    );
+    OLDCODE */
+    /* NEWCODE */
+    const drawerX = Math.round(
+      Phaser.Math.Clamp(
+        actionButtonCenterX + actionButtonHalfW - width,
+        8,
+        Math.max(8, layout.canvas.width - width - 8),
+      ),
+    );
+    const drawerY = Math.round(
+      Phaser.Math.Clamp(
+        actionButtonCenterY + actionButtonHalfH + 8,
+        8,
+        Math.max(8, layout.canvas.height - 128),
+      ),
+    );
+    /* NEWCODE */
+
+    this.mobileActionMenuContainer
+      .setPosition(drawerX, drawerY)
+      .setDepth(260)
+      .setVisible(true);
+    this.callbacks.onMobileDrawerOverlay?.({
+      visible: true,
+      x: drawerX,
+      y: drawerY,
+      width,
+      height,
+      title: drawerTitle,
+      items: drawerItems.map((item) => item.label),
+    });
+    /* NEWCODE */
   }
   private layoutPsdHud(layout: TableLayout, wallTileCount: number): void {
     const hud = layout.hud;
@@ -1689,14 +1976,13 @@ export class PhaserLayoutUi {
     if (this.mobileHeaderBackground) {
       this.mobileHeaderBackground.clear();
       /* OLDCODE
-      this.mobileHeaderBackground.setVisible(layout.metrics.isMobile);
-      OLDCODE */
-      /* NEWCODE */
       this.mobileHeaderBackground.setVisible(true);
-      /* NEWCODE */
-      // Phaser Graphics requires the numeric companion of COLOR_BLUE.
       this.mobileHeaderBackground.fillStyle(COLOR_BLUE_NUM, 1);
       this.mobileHeaderBackground.fillRect(hud.x, hud.y, hud.width, hud.height);
+      OLDCODE */
+      /* NEWCODE */
+      this.mobileHeaderBackground.setVisible(false);
+      /* NEWCODE */
     }
 
     const iconY = Math.round(hud.y + hud.height / 2);
@@ -1718,8 +2004,9 @@ export class PhaserLayoutUi {
       : Math.round(Phaser.Math.Clamp(hud.height * 0.14, 8, 13));
 
     /**
-     * Left hamburger.
+     * Left hamburger (placed directly at the old arrow position below topExposure for all devices).
      */
+    /* OLDCODE
     this.hamburgerIcon
       ?.setVisible(true)
       .setFontSize(
@@ -1739,7 +2026,46 @@ export class PhaserLayoutUi {
         ),
         mobileHeaderControlY,
       );
+    OLDCODE */
+    /* NEWCODE */
+    const isMobilePortraitForHamburger = layout.metrics.isMobile && layout.metrics.isPortrait;
+    const hamburgerX = isMobilePortraitForHamburger && layout.leftExposure
+      ? layout.leftExposure.x + layout.leftExposure.width + 18
+      : layout.topExposure.x + 18;
+    const hamburgerY = layout.topExposure.y + layout.topExposure.height + 22;
 
+    /* OLDCODE
+    this.hamburgerIcon
+      ?.setVisible(true)
+      .setDepth(45)
+      .setFontSize(compact ? 32 : 42)
+      .setFontStyle("600")
+      .setColor(this.gtColorFushia)
+      .setPosition(Math.round(hamburgerX), Math.round(hamburgerY));
+    OLDCODE */
+    /* NEWCODE */
+    const hamburgerFontSize = compact ? 32 : 42;
+    this.hamburgerIcon
+      ?.setVisible(true)
+      .setAlpha(0.001)
+      .disableInteractive()
+      .setDepth(45)
+      .setFontSize(hamburgerFontSize)
+      .setFontStyle("600")
+      .setColor(this.gtColorFushia)
+      .setPosition(Math.round(hamburgerX), Math.round(hamburgerY));
+
+    this.callbacks.onHamburgerOverlay?.({
+      visible: true,
+      x: Math.round(hamburgerX),
+      y: Math.round(hamburgerY),
+      fontSize: hamburgerFontSize,
+      color: this.gtColorFushia,
+    });
+    /* NEWCODE */
+
+    /* NEWCODE */
+    /* OLDCODE
     if (layout.metrics.isMobile && this.hamburgerIcon) {
       const hitWidth = Math.max(mobileTouchTarget, this.hamburgerIcon.width);
       const hitHeight = Math.max(mobileTouchTarget, this.hamburgerIcon.height);
@@ -1753,6 +2079,7 @@ export class PhaserLayoutUi {
         Phaser.Geom.Rectangle.Contains,
       );
     }
+    OLDCODE */
 
     /**
      * Logo: visible on mobile too, but smaller.
@@ -1889,9 +2216,10 @@ export class PhaserLayoutUi {
     const rightAnchor = isMobilePortrait
       ? layout.rightExposure.x
       : layout.topExposure.x + layout.topExposure.width;
+    const mobileActionReserve = compact ? 32 : 0;
     const wallIconX = placeBelowTopExposure
-      ? rightAnchor - wallGroupWidth - 8 + wallIconSize.width / 2
-      : wallGroupCenter - wallGroupWidth / 2 + wallIconSize.width / 2;
+      ? rightAnchor - wallGroupWidth - 8 - mobileActionReserve + wallIconSize.width / 2
+      : wallGroupCenter - wallGroupWidth / 2 - (compact ? mobileActionReserve / 2 : 0) + wallIconSize.width / 2;
     /* NEWCODE */
     const wallY = placeBelowTopExposure
       ? layout.topExposure.y + layout.topExposure.height + wallIconSize.height / 2 + 8
@@ -1908,6 +2236,8 @@ export class PhaserLayoutUi {
 
     const wallCountX = Math.round(wallIconX + wallIconSize.width / 2 + metricGap);
     const wallCountY = Math.round(wallY);
+    this.wallCountRightX = wallCountX + Math.round(this.wallCountText?.width ?? 0);
+    this.wallCountRowY = wallCountY;
     this.wallCountText
       ?.setPosition(wallCountX, wallCountY)
       .setVisible(!useHtmlWallCount);
@@ -1925,6 +2255,7 @@ export class PhaserLayoutUi {
     /**
      * Points.
      */
+    /* OLDCODE
     const pointsIconSize = this.hudPointsIconSize(layout);
     const pointsGroupX = layout.metrics.isTablet && layout.metrics.isPortrait
       // Tablet portrait keeps desktop action icons at the far right.
@@ -1961,6 +2292,61 @@ export class PhaserLayoutUi {
       iconY: Math.round(iconY),
       iconSize: pointsIconSize.height,
     });
+    OLDCODE */
+    /* NEWCODE */
+    const pointsIconSize = this.hudPointsIconSize(layout);
+    const pointsText = compact ? "1,000 PTS" : "1,000 POINTS";
+    const pointsFontSize = wallMetricFont;
+    const useHtmlPoints = true;
+
+    this.pointsText
+      ?.setText(pointsText)
+      .setFontSize(pointsFontSize)
+      .setFontStyle("500")
+      .setColor(COLOR_BLUE);
+
+    const pointsGroupWidth =
+      pointsIconSize.width + metricGap + (this.pointsText?.width ?? 0);
+    const topCenterX = layout.topExposure.x + layout.topExposure.width / 2;
+    /* OLDCODE
+    const pointsGroupX = Math.round(
+      topCenterX - pointsGroupWidth / 2 + pointsIconSize.width / 2,
+    );
+    const pointsY = Math.round(wallY);
+    OLDCODE */
+    /* NEWCODE */
+    const hamburgerRightX =
+      Math.round(hamburgerX) + (this.hamburgerIcon?.width ?? 24) / 2;
+    const pointsGroupX = layout.metrics.isMobile
+      ? Math.round(hamburgerRightX + 12 + pointsIconSize.width / 2)
+      : Math.round(topCenterX - pointsGroupWidth / 2 + pointsIconSize.width / 2);
+    const pointsY = layout.metrics.isMobile
+      ? Math.round(hamburgerY)
+      : Math.round(wallY);
+    /* NEWCODE */
+
+    this.hudPointsIcon
+      ?.setVisible(!useHtmlPoints)
+      .setPosition(pointsGroupX, pointsY);
+
+    if (!useHtmlPoints) this.drawHudPointsIcon(layout);
+
+    const pointsTextX = Math.round(pointsGroupX + pointsIconSize.width / 2 + metricGap);
+    this.pointsText
+      ?.setVisible(!useHtmlPoints)
+      .setPosition(pointsTextX, pointsY);
+
+    this.publishPointsOverlay({
+      text: pointsText,
+      x: pointsTextX,
+      y: pointsY,
+      fontSize: pointsFontSize,
+      visible: useHtmlPoints,
+      iconX: pointsGroupX,
+      iconY: pointsY,
+      iconSize: pointsIconSize.height,
+    });
+    /* NEWCODE */
 
     /**
      * Desktop actions vs mobile action button.
@@ -1984,9 +2370,19 @@ export class PhaserLayoutUi {
       this.mobileActionButton.setVisible(false);
       this.mobileActionMenuOpen = false;
       this.mobileActionMenuContainer?.setVisible(false);
+      /* NEWCODE */
+      this.callbacks.onMobileActionOverlay?.({
+        visible: false,
+        x: 0,
+        y: 0,
+        fontSize: 0,
+        color: "",
+      });
+      /* NEWCODE */
       return;
     }
 
+    /* OLDCODE
     this.mobileActionButton
       .setVisible(true)
       .setDepth(250)
@@ -2005,7 +2401,50 @@ export class PhaserLayoutUi {
         ),
         layout.metrics.isMobile ? mobileHeaderControlY : Math.round(hud.y + hud.height / 2),
       );
+    OLDCODE */
+    /* NEWCODE */
+    const maxActionX = layout.metrics.isMobile && layout.metrics.isPortrait && layout.rightExposure
+      ? layout.rightExposure.x - 16
+      : layout.tableOuter.x + layout.tableOuter.width - 18;
+    const actionButtonX = Math.round(
+      Math.min(maxActionX, this.wallCountRightX + 16),
+    );
+    const actionButtonY = Math.round(
+      this.wallCountRowY || (layout.topExposure.y + layout.topExposure.height + 22),
+    );
 
+    /* OLDCODE
+    this.mobileActionButton
+      .setVisible(true)
+      .setDepth(45)
+      .setFontSize(26)
+      .setFontStyle("700")
+      .setColor(this.gtColorFushia)
+      .setPosition(actionButtonX, actionButtonY);
+    OLDCODE */
+    /* NEWCODE */
+    const actionButtonFontSize = 26;
+    this.mobileActionButton
+      .setVisible(true)
+      .setAlpha(0.001)
+      .disableInteractive()
+      .setDepth(45)
+      .setFontSize(actionButtonFontSize)
+      .setFontStyle("700")
+      .setColor(this.gtColorFushia)
+      .setPosition(actionButtonX, actionButtonY);
+
+    this.callbacks.onMobileActionOverlay?.({
+      visible: true,
+      x: actionButtonX,
+      y: actionButtonY,
+      fontSize: actionButtonFontSize,
+      color: this.gtColorFushia,
+    });
+    /* NEWCODE */
+    /* NEWCODE */
+
+    /* OLDCODE
     if (layout.metrics.isMobile) {
       const hitWidth = Math.max(mobileTouchTarget, this.mobileActionButton.width);
       const hitHeight = Math.max(mobileTouchTarget, this.mobileActionButton.height);
@@ -2019,6 +2458,7 @@ export class PhaserLayoutUi {
         Phaser.Geom.Rectangle.Contains,
       );
     }
+    OLDCODE */
   }
 
   private layoutMobileActionMenu(layout: TableLayout): void {
@@ -2798,7 +3238,7 @@ export class PhaserLayoutUi {
     /* NEWCODE */
     // Use the central popup only for SECOND_DECISION (YES/NO) and lobby phases
     if (isCenteredPopup) {
-    /* NEWCODE */
+      /* NEWCODE */
       // Tighter dimensions to perfectly match the provided design mockups
       cardHeight = Math.round(Phaser.Math.Clamp(layout.metrics.passButtonHeight * 2.6, 75, 120));
       cardWidth = Math.round(Phaser.Math.Clamp(cardHeight * 2.3, 190, 280));
@@ -2825,7 +3265,7 @@ export class PhaserLayoutUi {
     OLDCODE */
     /* NEWCODE */
     if (isCenteredPopup && compact) {
-    /* NEWCODE */
+      /* NEWCODE */
       const shrinkFactor = 0.80; // 20% smaller
 
       const newCardWidth = cardWidth * shrinkFactor;
@@ -3015,12 +3455,12 @@ export class PhaserLayoutUi {
         shadowY: Math.max(3, Math.round(buttonHeight * 0.10)),
         shadowBlur: Math.max(6, Math.round(buttonHeight * 0.22)),
       };
-    /* OLDCODE
-    } else if (this.instructionPhase === GamePhaseEnum.PLAYING || this.instructionPhase === GamePhaseEnum.CLAIM) {
-    OLDCODE */
-    /* NEWCODE */
+      /* OLDCODE
+      } else if (this.instructionPhase === GamePhaseEnum.PLAYING || this.instructionPhase === GamePhaseEnum.CLAIM) {
+      OLDCODE */
+      /* NEWCODE */
     } else if (!isCenteredPopup) {
-    /* NEWCODE */
+      /* NEWCODE */
       buttonConfig = {
         label: "",
         enabled: false,
@@ -3120,7 +3560,7 @@ export class PhaserLayoutUi {
       textColor = COLOR_BLUE;
       pulse = false;
     } else if (isGameplay) {
-    /* NEWCODE */
+      /* NEWCODE */
       if (this.isCurrentTurnSeat || isCallAvailable) {
         backgroundColor = COLOR_AVOCADO;
         textColor = COLOR_BLUE;
@@ -3694,38 +4134,38 @@ export class PhaserLayoutUi {
         isPressed: false,
       };
 
-    /* OLDCODE
-    image.on("pointerover", (pointer: Phaser.Input.Pointer) => {
-      pointer.event?.stopPropagation?.();
+      /* OLDCODE
+      image.on("pointerover", (pointer: Phaser.Input.Pointer) => {
+        pointer.event?.stopPropagation?.();
+  
+        if (this.activeHudDropdown !== action.key) {
+          image.setTexture(button.hoverTexture);
+        }
+  
+        this.showHudActionTooltip(action.key);
+      });
+      OLDCODE */
+      /* NEWCODE */
+      image.on("pointerover", (pointer: Phaser.Input.Pointer) => {
+        pointer.event?.stopPropagation?.();
 
-      if (this.activeHudDropdown !== action.key) {
-        image.setTexture(button.hoverTexture);
-      }
+        /**
+         * Show action meaning on hover.
+         * Do not override the active icon while its dropdown is open.
+         */
+        if (this.activeHudDropdown !== action.key) {
+          image.setTexture(button.hoverTexture);
+        }
 
-      this.showHudActionTooltip(action.key);
-    });
-    OLDCODE */
-    /* NEWCODE */
-    image.on("pointerover", (pointer: Phaser.Input.Pointer) => {
-      pointer.event?.stopPropagation?.();
+        // If the suggested hand tooltip is currently active/visible, suppress the "Get A Hint" hover tooltip
+        if (action.key === "hint" && (this.callbacks.isHintTooltipVisible?.() ?? false)) {
+          this.hideHudActionTooltip();
+          return;
+        }
 
-      /**
-       * Show action meaning on hover.
-       * Do not override the active icon while its dropdown is open.
-       */
-      if (this.activeHudDropdown !== action.key) {
-        image.setTexture(button.hoverTexture);
-      }
-
-      // If the suggested hand tooltip is currently active/visible, suppress the "Get A Hint" hover tooltip
-      if (action.key === "hint" && (this.callbacks.isHintTooltipVisible?.() ?? false)) {
-        this.hideHudActionTooltip();
-        return;
-      }
-
-      this.showHudActionTooltip(action.key);
-    });
-    /* NEWCODE */
+        this.showHudActionTooltip(action.key);
+      });
+      /* NEWCODE */
 
       image.on("pointerout", () => {
         /**
@@ -3802,6 +4242,11 @@ export class PhaserLayoutUi {
         if (action.key === "sort") {
           this.lastSortMode = this.lastSortMode === "rank" ? "suit" : "rank";
           this.callbacks.onSortRequested?.(this.lastSortMode);
+          /* NEWCODE */
+          if (this.lastLayout && this.hoveredHudAction === "sort") {
+            this.layoutHudActionTooltip(this.lastLayout);
+          }
+          /* NEWCODE */
         } else if (action.key === "exit-game") {
           this.callbacks.onHamburgerMenuAction?.("quit-exit");
         } else if (action.key === "card") {
@@ -3844,7 +4289,7 @@ export class PhaserLayoutUi {
       OLDCODE */
       /* NEWCODE */
       .setDepth(45);
-      /* NEWCODE */
+    /* NEWCODE */
 
     return this.hudActionsContainer;
   }
@@ -4096,6 +4541,7 @@ export class PhaserLayoutUi {
         .setActive(true)
         .setPosition(Math.round(sortWorldX - containerX), 0)
         .setDisplaySize(iconSize, iconSize)
+        .setAngle(90)
         .setInteractive({ useHandCursor: true });
     }
 
@@ -4162,7 +4608,16 @@ export class PhaserLayoutUi {
     const width = this.dropdownWidthForAction(action.key, fontSize, paddingX);
     const dropdownItems = action.items;
     const height = paddingY * 2 + dropdownItems!.length * itemHeight;
+    /* NEWCODE */
+    // Match the native HTML drawer height (getMobileDrawerHeight in component.ts)
+    // so the bottom of the dropdown aligns cleanly right above the Settings icon.
+    const nativeOverlayHeight = Math.max(
+      height,
+      38 + 30 + dropdownItems!.length * 44,
+    );
+    /* NEWCODE */
 
+    /* OLDCODE
     const x = Math.round(
       Phaser.Math.Clamp(
         iconWorldX - width * 0.5,
@@ -4170,15 +4625,27 @@ export class PhaserLayoutUi {
         hud.x + hud.width - width - 8,
       ),
     );
+    OLDCODE */
+    /* NEWCODE */
+    const iconHalfW = Math.round((button.image.displayWidth || 36) / 2);
+    const x = Math.round(
+      Phaser.Math.Clamp(
+        iconWorldX - iconHalfW,
+        hud.x + 8,
+        hud.x + hud.width - width - 8,
+      ),
+    );
+    /* NEWCODE */
 
     /* OLDCODE
     const y = Math.round(iconWorldY + hud.height * 0.54);
     OLDCODE */
     /* NEWCODE */
-    // Icons sit above bottomExposure, so open the dropdown above the icon
+    // Icons sit above bottomExposure, so open the dropdown cleanly above the icon
     const iconHalf = Math.round((button.image.displayHeight || 36) / 2);
+    const maxBottomY = iconWorldY - iconHalf - 8;
     const y = Math.round(
-      Math.max(8, iconWorldY - iconHalf - height - pointerHeight - 6),
+      Math.max(8, maxBottomY - nativeOverlayHeight - pointerHeight),
     );
     /* NEWCODE */
     const pointerX = Phaser.Math.Clamp(iconWorldX - x, 12, width - 12);
@@ -4698,6 +5165,21 @@ export class PhaserLayoutUi {
     }
     this.hudActionsContainer?.setVisible(true);
   }
+
+  /* NEWCODE */
+  isPointOnActiveHudAction(x: number, y: number): boolean {
+    if (!this.activeHudDropdown || !this.hudActionsContainer || !this.hudActionsContainer.visible) {
+      return false;
+    }
+    const activeBtn = this.hudActionButtons.find((b) => b.key === this.activeHudDropdown);
+    if (!activeBtn?.image) return false;
+    const cx = this.hudActionsContainer.x + activeBtn.image.x;
+    const cy = this.hudActionsContainer.y + activeBtn.image.y;
+    const halfW = (activeBtn.image.displayWidth || 36) / 2 + 4;
+    const halfH = (activeBtn.image.displayHeight || 36) / 2 + 4;
+    return Math.abs(x - cx) <= halfW && Math.abs(y - cy) <= halfH;
+  }
+  /* NEWCODE */
 
   hideHUD(): void {
     this.hamburgerIcon?.setVisible(false);

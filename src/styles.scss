@@ -36,3 +36,41 @@ canvas {
   display: block;
   image-rendering: auto;
 }
+/* NEWCODE */
+.game-confirm-dialog mat-dialog-actions button {
+  border-radius: 9px !important;
+  font-family: Outfit, Arial, sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  min-width: 84px !important;
+  height: 36px !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important;
+}
+
+.game-confirm-dialog mat-dialog-actions button[mat-flat-button] {
+  background-color: #B92A90 !important;
+  color: #ffffff !important;
+}
+
+.game-confirm-dialog mat-dialog-actions button[mat-flat-button]:hover {
+  background-color: #C453A3 !important;
+}
+
+.game-confirm-dialog mat-dialog-actions button[mat-flat-button]:active {
+  background-color: #921D70 !important;
+}
+
+.game-confirm-dialog mat-dialog-actions button[mat-button] {
+  background-color: #ffffff !important;
+  color: #B92A90 !important;
+  border: 2px solid #B92A90 !important;
+}
+
+.game-confirm-dialog mat-dialog-actions button[mat-button]:hover {
+  background-color: #fdf0f8 !important;
+}
+
+.game-confirm-dialog mat-dialog-actions button[mat-button]:active {
+  background-color: #f3dcee !important;
+}
+/* NEWCODE */

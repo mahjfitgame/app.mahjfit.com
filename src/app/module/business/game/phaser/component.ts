@@ -16,6 +16,7 @@ import { Router } from "@angular/router"; import {
   Injector,
   runInInjectionContext,
   /* NEWCODE */
+  HostListener,
   untracked,
   /* NEWCODE */
 } from "@angular/core";
@@ -55,6 +56,10 @@ import {
   MahjongWinCelebration,
   MobileDrawerOverlayState,
   MobileHeaderToggleOverlayState,
+  /* NEWCODE */
+  HamburgerOverlayState,
+  MobileActionOverlayState,
+  /* NEWCODE */
   PlayerAwayNotice,
   PlayerLabelOverlayKey,
   PlayerLabelOverlayState,
@@ -123,6 +128,9 @@ import { PhaserLayoutGame } from "./layout/game";
 import { GameState } from "../state/state";
 import { GameService } from "../service";
 import { NotifyService } from "src/app/base/notify/service";
+/* NEWCODE */
+import { ConfirmationDialogService } from "@base/confirmation-dialog/service";
+/* NEWCODE */
 
 @Component({
   selector: "app-phaser",
@@ -183,6 +191,9 @@ export class PhaserComponent implements AfterViewInit {
 
   private readonly zone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
+  /* NEWCODE */
+  private readonly confirmationDialog = inject(ConfirmationDialogService);
+  /* NEWCODE */
   private readonly haptics = inject(GameHeptic);
   private readonly el = inject(ElementRef);
 
@@ -222,6 +233,12 @@ export class PhaserComponent implements AfterViewInit {
   private mahjongShakeTimer?: number;
   /* NEWCODE */
   readonly mobileHeaderToggleOverlay = signal<MobileHeaderToggleOverlayState | null>(null);
+  /* NEWCODE */
+  readonly hamburgerOverlay = signal<HamburgerOverlayState | null>(null);
+  /* NEWCODE */
+  readonly mobileActionOverlay = signal<MobileActionOverlayState | null>(null);
+  /* NEWCODE */
+  /* NEWCODE */
 
   readonly mobileDrawerState = signal<MobileDrawerOverlayState | null>(null);
   readonly deadHandSelectionState = signal<DeadHandSeatSelectionState | null>(null);
@@ -2479,6 +2496,8 @@ export class PhaserComponent implements AfterViewInit {
           onMobileDrawerVisibilityChanged: (open) => this.setMobileDrawerOpen(open),
           onMobileDrawerOverlay: (state) => this.setMobileDrawerOverlay(state),
           onMobileHeaderToggleOverlay: (state) => this.setMobileHeaderToggleOverlay(state),
+          onHamburgerOverlay: (state) => this.setHamburgerOverlay(state),
+          onMobileActionOverlay: (state) => this.setMobileActionOverlay(state),
           onInstructionPanelOverlay: (state) => this.setInstructionPanelOverlay(state),
           /* NEWCODE */
           onDiscardAreaOverlay: (rect) => this.discardAreaRect.set(rect),
@@ -2504,7 +2523,12 @@ export class PhaserComponent implements AfterViewInit {
           onTemporaryDiscardCompleted: () =>
             this.zone.run(() => this.temporaryDiscardCompleted.emit()),
           onRestartGame: () => this.zone.run(() => this.onStartNewGame()),
+          /* OLDCODE
           onQuitGame: () => this.zone.run(() => this.onExitGame()),
+          OLDCODE */
+          /* NEWCODE */
+          onQuitGame: () => this.zone.run(() => { void this.onConfirmQuitGame(); }),
+          /* NEWCODE */
         });
         /* NEWCODE */
         this.tableScene = scene;
@@ -2870,9 +2894,11 @@ export class PhaserComponent implements AfterViewInit {
       collapsed,
     );
     this.headerLogoRef.nativeElement.hidden = collapsed;
+    /* OLDCODE
     if (collapsed) {
       this.hideHintTooltip();
     }
+    OLDCODE */
   }
   /* NEWCODE */
 
@@ -2912,6 +2938,18 @@ export class PhaserComponent implements AfterViewInit {
     this.phaser.events.emit("mobile-header:toggle");
   }
 
+  /* NEWCODE */
+  toggleHamburgerMenu(): void {
+    if (!this.phaser) return;
+    this.phaser.events.emit("hamburger:toggle");
+  }
+
+  toggleMobileActionMenu(): void {
+    if (!this.phaser) return;
+    this.phaser.events.emit("mobile-action:toggle");
+  }
+  /* NEWCODE */
+
   private setMobileDrawerOverlay(state: MobileDrawerOverlayState): void {
     this.mobileDrawerState.set(state);
   }
@@ -2919,6 +2957,16 @@ export class PhaserComponent implements AfterViewInit {
   private setMobileHeaderToggleOverlay(state: MobileHeaderToggleOverlayState): void {
     this.mobileHeaderToggleOverlay.set(state);
   }
+
+  /* NEWCODE */
+  private setHamburgerOverlay(state: HamburgerOverlayState): void {
+    this.hamburgerOverlay.set(state);
+  }
+
+  private setMobileActionOverlay(state: MobileActionOverlayState): void {
+    this.mobileActionOverlay.set(state);
+  }
+  /* NEWCODE */
 
 
   /**
@@ -2942,6 +2990,62 @@ export class PhaserComponent implements AfterViewInit {
     this.phaser?.events.emit("mobile-drawer:close");
   }
 
+  /* NEWCODE */
+  @HostListener("document:pointerdown", ["$event"])
+  public onDocumentPointerDown(event: PointerEvent): void {
+    const drawer = this.mobileDrawerState();
+    if (!drawer?.visible) return;
+
+    const target = event.target as HTMLElement | null;
+    if (
+      target?.closest(".mobile-drawer-overlay") ||
+      target?.closest(".hud-hamburger-btn") ||
+      target?.closest(".hud-mobile-action-btn")
+    ) return;
+
+    const rect = this.hostRef?.nativeElement?.getBoundingClientRect();
+    if (
+      rect &&
+      this.tableScene?.isPointOnActiveHudAction?.(
+        event.clientX - rect.left,
+        event.clientY - rect.top,
+      )
+    ) {
+      return;
+    }
+
+    this.onMobileDrawerClose();
+  }
+  /* NEWCODE */
+
+  /* NEWCODE */
+  private drawerItemPointerStart?: { readonly x: number; readonly y: number; readonly item: string };
+
+  public onMobileDrawerItemPointerDown(event: PointerEvent, item: string): void {
+    event.stopPropagation();
+    this.drawerItemPointerStart = {
+      x: event.clientX,
+      y: event.clientY,
+      item,
+    };
+  }
+
+  public onMobileDrawerItemPointerUp(event: PointerEvent, item: string): void {
+    event.stopPropagation();
+    const start = this.drawerItemPointerStart;
+    this.drawerItemPointerStart = undefined;
+    if (!start || start.item !== item) return;
+
+    const dx = Math.abs(event.clientX - start.x);
+    const dy = Math.abs(event.clientY - start.y);
+    // Treat as a genuine tap if finger moved <= 12px (not a scroll)
+    if (dx <= 12 && dy <= 12) {
+      event.preventDefault();
+      this.onMobileDrawerItemClick(item);
+    }
+  }
+  /* NEWCODE */
+
   public onMobileDrawerItemClick(item: string): void {
     this.phaser?.events.emit("hamburger:html-action", item);
   }
@@ -2953,6 +3057,13 @@ export class PhaserComponent implements AfterViewInit {
     const requiredHeight = nativeTitleHeight + nativePaddingHeight + state.items.length * nativeRowHeight;
     return Math.max(Math.round(state.height), requiredHeight);
   }
+
+  /* NEWCODE */
+  public getMobileDrawerMaxHeight(state: MobileDrawerOverlayState): number {
+    const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+    return Math.max(120, Math.floor(viewportHeight - state.y - 8));
+  }
+  /* NEWCODE */
 
   public getInstructionButtonBackground(enabled: boolean): string {
     const color = enabled ? COLOR_FUSHIA : "#777777";
@@ -3513,6 +3624,7 @@ export class PhaserComponent implements AfterViewInit {
     if (!claimKey || claimKey === this.lastResolvedClaimPresentationKey) return false;
     this.lastResolvedClaimPresentationKey = claimKey;
 
+    /* OLDCODE
     const tileId = Number(tile!.tile_id);
     const exposureContainsClaimedTile = Object.values(exposures).some((melds: any[]) =>
       (melds ?? []).some((meld: any) => {
@@ -3525,6 +3637,24 @@ export class PhaserComponent implements AfterViewInit {
     const isMahjong = this.gameState.play_phase() === GamePhaseEnum.FINISHED
       && this.gameState.play_finished_reason() === "MAHJONG";
     if (!exposureContainsClaimedTile && !isMahjong) return false;
+    OLDCODE */
+    /* NEWCODE */
+    // Skip blocking claim animation once the game has already finished
+    if (this.gameState.play_phase() === GamePhaseEnum.FINISHED) {
+      return false;
+    }
+
+    const tileId = Number(tile!.tile_id);
+    const exposureContainsClaimedTile = Object.values(exposures).some((melds: any[]) =>
+      (melds ?? []).some((meld: any) => {
+        const meldTiles = meld?.tiles
+          ? (Array.isArray(meld.tiles) ? meld.tiles : Object.values(meld.tiles))
+          : (meld?.tile ? [meld.tile] : []);
+        return meldTiles.some((meldTile: any) => Number(meldTile?.tile_id) === tileId);
+      }),
+    );
+    if (!exposureContainsClaimedTile) return false;
+    /* NEWCODE */
 
     /* OLDCODE
         const discardedBy = this.gameState.seat_position_by_gseat_id()(Number(fromSeatId));
@@ -3601,6 +3731,10 @@ export class PhaserComponent implements AfterViewInit {
         }
     OLDCODE */
     /* NEWCODE */
+    if (this.gameState.play_phase() === GamePhaseEnum.FINISHED) {
+      return;
+    }
+
     const candidates: Array<{ key: string; tile: GameTileEntityGSDto; fromSeatId: number; calledBy: TableSeat }> = [];
 
     for (const [seat, melds] of Object.entries(exposures)) {
@@ -5161,6 +5295,38 @@ export class PhaserComponent implements AfterViewInit {
     // Redirect to home route
     void this.router.navigate(["/home"]);
   }
+
+  /* NEWCODE */
+  public async onConfirmQuitGame(): Promise<void> {
+    /* OLDCODE
+    const confirmed = await this.confirmationDialog.confirm({
+      titleKey: "Quit Game",
+      messageKey: "Are you sure you would like to leave this game?",
+      confirmLabelKey: "Yes",
+      cancelLabelKey: "No",
+      danger: true,
+    });
+    OLDCODE */
+    /* NEWCODE */
+    const confirmed = await this.confirmationDialog.confirm(
+      {
+        titleKey: "Quit Game",
+        messageKey: "Are you sure you would like to leave this game?",
+        confirmLabelKey: "Yes",
+        cancelLabelKey: "No",
+        danger: false,
+      },
+      {
+        panelClass: ["game-confirm-dialog"],
+      },
+    );
+    /* NEWCODE */
+
+    if (confirmed) {
+      this.onExitGame();
+    }
+  }
+  /* NEWCODE */
 
   public onStartNewGame(): void {
     // Start a new game on /game route

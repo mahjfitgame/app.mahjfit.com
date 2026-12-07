@@ -21,7 +21,7 @@ OLDCODE */
 import { ANIMATION_SPEED, CLAIM_DISCARD_FLIGHT_MS, CLAIM_RECOGNITION_BEAT_MS, CLAIM_TRANSFER_FLIGHT_MS, COLOR_AVOCADO_NUM, COLOR_BLUE, COLOR_BLUE_NUM, COLOR_FUSHIA, COLOR_FUSHIA_NUM, COLOR_GRAY_NUM, COLOR_LAVENDER_NUM, FONT_FAMILY, GAME_TABLE_CONFIG, ICON_DEADHAND_HOVER, ICON_DEADHAND_NORMAL, ICON_DEADHAND_PRESSED, ICON_HELP_HOVER, ICON_HELP_NORMAL, ICON_HELP_PRESSED, ICON_HINT_HOVER, ICON_HINT_NORMAL, ICON_HINT_PRESSED, ICON_SETTINGS_HOVER, ICON_SETTINGS_NORMAL, ICON_SETTINGS_PRESSED, ICON_SORT_HOVER, ICON_SORT_NORMAL, ICON_SORT_PRESSED } from "../const";
 OLDCODE */
 /* NEWCODE */
-import { ANIMATION_SPEED, CLAIM_DISCARD_FLIGHT_MS, CLAIM_RECOGNITION_BEAT_MS, CLAIM_TRANSFER_FLIGHT_MS, COLOR_AVOCADO_NUM, COLOR_BLUE, COLOR_BLUE_NUM, COLOR_FUSHIA, COLOR_FUSHIA_NUM, COLOR_GRAY_NUM, COLOR_LAVENDER_NUM, FONT_FAMILY, GAME_TABLE_CONFIG, ICON_CARD_SVG, ICON_DEADHAND_HOVER, ICON_DEADHAND_NORMAL, ICON_DEADHAND_PRESSED, ICON_EXITGAME_SVG, ICON_HELP_HOVER, ICON_HELP_NORMAL, ICON_HELP_PRESSED, ICON_HINT_HOVER, ICON_HINT_NORMAL, ICON_HINT_PRESSED, ICON_HINT_SVG, ICON_MORE_SVG, ICON_SETTINGS_HOVER, ICON_SETTINGS_NORMAL, ICON_SETTINGS_PRESSED, ICON_SORT_HOVER, ICON_SORT_NORMAL, ICON_SORT_PRESSED, ICON_SORT_SVG } from "../const";
+import { ANIMATION_SPEED, CLAIM_DISCARD_FLIGHT_MS, CLAIM_RECOGNITION_BEAT_MS, CLAIM_TRANSFER_FLIGHT_MS, COLOR_AVOCADO, COLOR_AVOCADO_NUM, COLOR_BLUE, COLOR_BLUE_NUM, COLOR_FUSHIA, COLOR_FUSHIA_NUM, COLOR_GRAY_NUM, COLOR_LAVENDER_NUM, FONT_FAMILY, GAME_TABLE_CONFIG, ICON_CARD_SVG, ICON_DEADHAND_HOVER, ICON_DEADHAND_NORMAL, ICON_DEADHAND_PRESSED, ICON_EXITGAME_SVG, ICON_HELP_HOVER, ICON_HELP_NORMAL, ICON_HELP_PRESSED, ICON_HINT_HOVER, ICON_HINT_NORMAL, ICON_HINT_PRESSED, ICON_HINT_SVG, ICON_MORE_SVG, ICON_SETTINGS_HOVER, ICON_SETTINGS_NORMAL, ICON_SETTINGS_PRESSED, ICON_SORT_HOVER, ICON_SORT_NORMAL, ICON_SORT_PRESSED, ICON_SORT_SVG } from "../const";
 /* NEWCODE */
 import { BotPassVisualTile, CharlestonVisualTransfer, DemoDiscardRequest, DiscardGrid, HamburgerMenuActionKey, HudActionKey, MahjongWinCelebration, ResolvedClaimPresentation, TableOverlayBlockLevel, TableSceneCallbacks, TableSeat, TileCallOffer, TileRuntime, TableSfxConfig, TableSfxId } from "./type";
 import { PhaserLayoutGame } from "../layout/game";
@@ -227,6 +227,19 @@ export class PhaserScene extends Phaser.Scene {
   /* NEWCODE */
   private isBottomHandRevealed: boolean = false;
   private readonly revealedBottomHandSprites: Phaser.GameObjects.Image[] = [];
+  /* NEWCODE */
+  private isBottomWinnerHidden: boolean = false;
+  /* NEWCODE */
+  private winnerSeatForExposureLabel?: TableSeat;
+  private winnerExposureText?: Phaser.GameObjects.Text;
+  private winnerExposureTween?: Phaser.Tweens.Tween;
+  /* NEWCODE */
+  private revealedOpponentTileIds: Record<"top" | "left" | "right", number[]> = {
+    top: [],
+    left: [],
+    right: [],
+  };
+  /* NEWCODE */
   /* NEWCODE */
   /* OLDCODE
   private readonly calledOpponentExposureTiles: Record<"top" | "left" | "right", Phaser.GameObjects.Image[]> = {
@@ -448,6 +461,12 @@ export class PhaserScene extends Phaser.Scene {
         this.callbacks.onMobileDrawerVisibilityChanged(open);
       },
       onMobileDrawerOverlay: (state) => this.callbacks.onMobileDrawerOverlay(state),
+      /* NEWCODE */
+      onHamburgerOverlay: (state) => this.callbacks.onHamburgerOverlay?.(state),
+      /* NEWCODE */
+      onMobileActionOverlay: (state) => this.callbacks.onMobileActionOverlay?.(state),
+      /* NEWCODE */
+      /* NEWCODE */
       onInstructionPanelOverlay: (state) => this.callbacks.onInstructionPanelOverlay(state),
       onClaimPanelOverlay: (state) => this.callbacks.onClaimPanelOverlay(state),
       onMahjongButtonOverlay: (state) => this.callbacks.onMahjongButtonOverlay?.(state),
@@ -1162,6 +1181,13 @@ export class PhaserScene extends Phaser.Scene {
       this.resetClaimPresentation();
       /* NEWCODE */
       this.resetOpponentJokerExchangeState();
+      this.isBottomHandRevealed = false;
+      this.isBottomWinnerHidden = false;
+      /* NEWCODE */
+      this.clearWinnerExposureLabel();
+      /* NEWCODE */
+      this.revealedBottomHandSprites.length = 0;
+      this.revealedOpponentTileIds = { top: [], left: [], right: [] };
       /* NEWCODE */
       this.closeTileCallWindow();
       this.closeMahjongWinCelebration();
@@ -1282,6 +1308,9 @@ export class PhaserScene extends Phaser.Scene {
   }
   /* NEWCODE */
   private handleHamburgerMenuAction(action: HamburgerMenuActionKey): void {
+    /* NEWCODE */
+    this.clearHintHighlights();
+    /* NEWCODE */
     switch (action) {
       case "gameplay-settings":
         // open gameplay settings
@@ -1420,6 +1449,12 @@ export class PhaserScene extends Phaser.Scene {
     }
 
     return this.canPick;
+  }
+  /* NEWCODE */
+
+  /* NEWCODE */
+  public isPointOnActiveHudAction(x: number, y: number): boolean {
+    return this.uiLayoutManager.isPointOnActiveHudAction(x, y);
   }
   /* NEWCODE */
 
@@ -1576,6 +1611,24 @@ export class PhaserScene extends Phaser.Scene {
       }
       this.layoutRackTiles(true);
       /* NEWCODE */
+    }
+    /* NEWCODE */
+
+    /* NEWCODE */
+    if (phase === GamePhaseEnum.FINISHED) {
+      // Clear debug opponent hands cleanly once game is finished
+      for (const seat of ["top", "left", "right"] as const) {
+        this.debugOpponentHandTiles[seat].forEach((img) => img.destroy());
+        this.debugOpponentHandTiles[seat] = [];
+      }
+    } else {
+      // Reset finish reveal flags when outside FINISHED phase
+      this.isBottomHandRevealed = false;
+      this.isBottomWinnerHidden = false;
+      /* NEWCODE */
+      this.clearWinnerExposureLabel();
+      /* NEWCODE */
+      this.revealedOpponentTileIds = { top: [], left: [], right: [] };
     }
     /* NEWCODE */
 
@@ -2193,18 +2246,18 @@ export class PhaserScene extends Phaser.Scene {
       if (direction === GamePhaseFirstRoundDirectionEnum.RIGHT as any) soundKey = "first-right";
       else if (direction === GamePhaseFirstRoundDirectionEnum.ACROSS as any) soundKey = "across";
       else if (direction === GamePhaseFirstRoundDirectionEnum.LEFT as any) soundKey = "first-left";
-    /* OLDCODE
-    } else if (stage === GameCharlestoneStageEnum.SECOND) {
-      if (direction === GamePhaseSecondRoundDirectionEnum.LEFT as any) soundKey = "second-left";
-      else if (direction === GamePhaseSecondRoundDirectionEnum.ACROSS as any) soundKey = "across";
-      else if (direction === GamePhaseSecondRoundDirectionEnum.RIGHT as any) soundKey = "final-right";
-    OLDCODE */
-    /* NEWCODE */
+      /* OLDCODE
+      } else if (stage === GameCharlestoneStageEnum.SECOND) {
+        if (direction === GamePhaseSecondRoundDirectionEnum.LEFT as any) soundKey = "second-left";
+        else if (direction === GamePhaseSecondRoundDirectionEnum.ACROSS as any) soundKey = "across";
+        else if (direction === GamePhaseSecondRoundDirectionEnum.RIGHT as any) soundKey = "final-right";
+      OLDCODE */
+      /* NEWCODE */
     } else if (stage === GameCharlestoneStageEnum.SECOND) {
       if (direction === GamePhaseSecondRoundDirectionEnum.LEFT as any) soundKey = "second-left";
       else if (direction === GamePhaseSecondRoundDirectionEnum.ACROSS as any) soundKey = "second-across";
       else if (direction === GamePhaseSecondRoundDirectionEnum.RIGHT as any) soundKey = "final-right";
-    /* NEWCODE */
+      /* NEWCODE */
     } else if (stage === GameCharlestoneStageEnum.COURTESY) {
       soundKey = "optional-across";
     }
@@ -2849,7 +2902,14 @@ export class PhaserScene extends Phaser.Scene {
 
         // Stop any pass animation tweens and restore visibility and scale for rack tiles
         this.tweens.killTweensOf(existingRuntime.image);
+        /* OLDCODE
         existingRuntime.image.setVisible(true);
+        OLDCODE */
+        /* NEWCODE */
+        // Keep rack hidden when game finished and bottom hand is hidden or moved to exposure
+        const hideBottomRack = this.isBottomWinnerHidden || this.isBottomHandRevealed;
+        existingRuntime.image.setVisible(!hideBottomRack);
+        /* NEWCODE */
         /* OLDCODE
         existingRuntime.image.setScale(1);
         OLDCODE */
@@ -3001,6 +3061,11 @@ export class PhaserScene extends Phaser.Scene {
       const image = this.add.image(startX, startY, texture.atlasKey, texture.frameKey);
       image.setOrigin(0.5);
       image.setDisplaySize(tileWidth, tileHeight);
+      /* NEWCODE */
+      if (this.isBottomWinnerHidden || this.isBottomHandRevealed) {
+        image.setVisible(false);
+      }
+      /* NEWCODE */
       this.applyTileTextureFilter(image, true);
 
       const runtime: TileRuntime = {
@@ -3240,6 +3305,15 @@ export class PhaserScene extends Phaser.Scene {
       }
     }
     this.rackOrder = preservedOrder;
+    console.log("[CHARLESTON][reconcileRackTiles]", {
+      rackTilesIds: this.rackTiles.map((t) => t.tile_id),
+      rackOrder: [...this.rackOrder],
+      passWaitingTileIds: [...this.passWaitingTileIds],
+      optimisticPassTileIds: [...this.stateManager.optimisticPassTileIds],
+      passZoneInTileMap: [...this.tileMap.entries()]
+        .filter(([, r]) => r.zone === "pass")
+        .map(([id]) => id),
+    });
     /* NEWCODE */
     /* NEWCODE */
 
@@ -4467,7 +4541,7 @@ export class PhaserScene extends Phaser.Scene {
       gBg.fill();
     }
     OLDCODE */
-    /* NEWCODE */
+    /* OLDCODE
     // Remove the table black border completely for all devices
     const borderSize = 0;
     const tableCornerRadius = 0;
@@ -4477,6 +4551,96 @@ export class PhaserScene extends Phaser.Scene {
     const feltY = table.y;
     const feltWidth = table.width;
     const feltHeight = table.height;
+    OLDCODE */
+    /* OLDCODE
+    const isDesktopOrIpad = !this.layout.metrics.isMobile || this.layout.metrics.isTablet;
+    const borderSize = isDesktopOrIpad
+      ? Math.max(3, Math.round(Math.min(table.width, table.height) * 0.005))
+      : 0;
+    const tableCornerRadius = 0;
+    const feltCornerRadius = 0;
+
+    const feltX = table.x + borderSize;
+    const feltY = table.y + borderSize;
+    const feltWidth = table.width - borderSize * 2;
+    const feltHeight = table.height - borderSize * 2;
+
+    if (borderSize > 0) {
+      // Top and left border (#051630)
+      gBg.fillStyle(0x051630, 1);
+      gBg.beginPath();
+      gBg.moveTo(feltX + feltWidth, feltY);
+      gBg.lineTo(feltX + feltWidth + borderSize, feltY - borderSize);
+      gBg.lineTo(feltX - borderSize, feltY - borderSize);
+      gBg.lineTo(feltX - borderSize, feltY + feltHeight + borderSize);
+      gBg.lineTo(feltX, feltY + feltHeight);
+      gBg.lineTo(feltX, feltY);
+      gBg.lineTo(feltX + feltWidth, feltY);
+      gBg.closePath();
+      gBg.fill();
+
+      // Bottom and right border (#303845)
+      gBg.fillStyle(0x303845, 1);
+      gBg.beginPath();
+      gBg.moveTo(feltX + feltWidth, feltY);
+      gBg.lineTo(feltX + feltWidth + borderSize, feltY - borderSize);
+      gBg.lineTo(feltX + feltWidth + borderSize, feltY + feltHeight + borderSize);
+      gBg.lineTo(feltX - borderSize, feltY + feltHeight + borderSize);
+      gBg.lineTo(feltX, feltY + feltHeight);
+      gBg.lineTo(feltX + feltWidth, feltY + feltHeight);
+      gBg.lineTo(feltX + feltWidth, feltY);
+      gBg.closePath();
+      gBg.fill();
+    }
+    OLDCODE */
+    /* OLDCODE
+    const isDesktopOrIpad = !this.layout.metrics.isMobile || this.layout.metrics.isTablet;
+    const borderSize = isDesktopOrIpad ? 4 : 0;
+    const tableCornerRadius = 0;
+    const feltCornerRadius = 0;
+
+    const feltX = table.x + borderSize;
+    const feltY = table.y + borderSize;
+    const feltWidth = table.width - borderSize * 2;
+    const feltHeight = table.height - borderSize * 2;
+
+    if (borderSize > 0) {
+      gBg.lineStyle(borderSize, 0x051630, 1);
+      gBg.strokeRect(
+        table.x + borderSize / 2,
+        table.y + borderSize / 2,
+        table.width - borderSize,
+        table.height - borderSize,
+      );
+    }
+    OLDCODE */
+    /* NEWCODE */
+    const isDesktopOrIpad = !this.layout.metrics.isMobile || this.layout.metrics.isTablet;
+    /* OLDCODE
+    const borderSize = isDesktopOrIpad ? 16 : 0;
+    OLDCODE */
+    /* NEWCODE */
+    const borderSize = isDesktopOrIpad
+      ? Math.round(Phaser.Math.Clamp(Math.min(table.width, table.height) * 0.014, 8, 16))
+      : 0;
+    /* NEWCODE */
+    const tableCornerRadius = 0;
+    const feltCornerRadius = 0;
+
+    const feltX = table.x + borderSize;
+    const feltY = table.y + borderSize;
+    const feltWidth = table.width - borderSize * 2;
+    const feltHeight = table.height - borderSize * 2;
+
+    if (borderSize > 0) {
+      gBg.lineStyle(borderSize, COLOR_BLUE_NUM, 1);
+      gBg.strokeRect(
+        table.x + borderSize / 2,
+        table.y + borderSize / 2,
+        table.width - borderSize,
+        table.height - borderSize,
+      );
+    }
     /* NEWCODE */
     /* NEWCODE */
 
@@ -4768,6 +4932,9 @@ export class PhaserScene extends Phaser.Scene {
     );
 
     this.drawActiveSeatExposureHighlight();
+    /* NEWCODE */
+    this.layoutWinnerExposureLabel();
+    /* NEWCODE */
 
     /* OLDCODE
     const discardArea = this.layout.discardArea;
@@ -5271,6 +5438,12 @@ export class PhaserScene extends Phaser.Scene {
       () => this.closeDeadHandSeatSelection(),
     );
     this.game.events.on("mobile-header:toggle", this.toggleMobileHeader, this);
+    /* NEWCODE */
+    this.game.events.on("hamburger:toggle", () => this.uiLayoutManager.toggleHamburgerMenu(), this);
+    /* NEWCODE */
+    this.game.events.on("mobile-action:toggle", () => this.uiLayoutManager.toggleMobileActionMenu(), this);
+    /* NEWCODE */
+    /* NEWCODE */
     this.game.events.on("play-stop-charleston", () => this.soundManager.playCharlestonStopVoice(), this);
 
     this.instructionPanelBg = this.add.graphics().setDepth(50);
@@ -5578,6 +5751,7 @@ export class PhaserScene extends Phaser.Scene {
   private layoutMobileHeaderToggle(): void {
     if (!this.callbacks.onMobileHeaderToggleOverlay) return;
 
+    /* OLDCODE
     if (!this.layout) {
       this.callbacks.onMobileHeaderToggleOverlay({
         visible: false,
@@ -5589,28 +5763,28 @@ export class PhaserScene extends Phaser.Scene {
     }
 
     const topExposure = this.layout.topExposure;
-    /* OLDCODE
-    const toggleX = topExposure.x + 18;
-    OLDCODE */
-    /* NEWCODE */
     const isMobilePortrait = this.layout.metrics.isMobile && this.layout.metrics.isPortrait;
     const toggleX = isMobilePortrait && this.layout.leftExposure
       ? this.layout.leftExposure.x + this.layout.leftExposure.width + 18
       : topExposure.x + 18;
-    /* NEWCODE */
     const toggleY = topExposure.y + topExposure.height + 22;
 
     this.callbacks.onMobileHeaderToggleOverlay({
       visible: true,
       x: Math.round(toggleX),
       y: Math.round(toggleY),
-      /* OLDCODE
-      icon: "menu",
-      OLDCODE */
-      /* NEWCODE */
       icon: this.mobileHeaderCollapsed ? "keyboard_arrow_down" : "keyboard_arrow_up",
-      /* NEWCODE */
     });
+    OLDCODE */
+    /* NEWCODE */
+    // Main header hamburger now sits directly at this position; hide the arrow toggle on all devices.
+    this.callbacks.onMobileHeaderToggleOverlay({
+      visible: false,
+      x: 0,
+      y: 0,
+      icon: "",
+    });
+    /* NEWCODE */
   }
   /* NEWCODE */
   /* NEWCODE */
@@ -5851,8 +6025,8 @@ export class PhaserScene extends Phaser.Scene {
     try {
       const tileObj = (tile && (tile as any).tile_id != null ? this.allTiles[(tile as any).tile_id] : undefined) ?? tile;
       const texture = this.gameService.resolve(tileObj as TileEntityGSDto, 120);
-  /* NEWCODE */
-  /* NEWCODE */
+      /* NEWCODE */
+      /* NEWCODE */
       if (!texture) return undefined;
       const cacheKey = `${texture.atlasKey}:${texture.frameKey}`;
       let dataUrl = this.tileDataUrlCache.get(cacheKey);
@@ -6477,6 +6651,13 @@ export class PhaserScene extends Phaser.Scene {
     this.calledBottomExposureTiles.length = 0;
     this.calledBottomExposureTiles.push(...orderedBottomTiles);
     /* NEWCODE */
+    // Keep bottom exposure tiles hidden if bottom seat won Mahjong
+    if (this.isBottomWinnerHidden) {
+      for (const img of this.calledBottomExposureTiles) {
+        if (img && img.active) img.setVisible(false);
+      }
+    }
+    /* NEWCODE */
 
     /* OLDCODE
         this.layoutCalledBottomExposureTiles();
@@ -6591,6 +6772,45 @@ export class PhaserScene extends Phaser.Scene {
         opponentMeldIndex++;
         /* NEWCODE */
       }
+      /* NEWCODE */
+      // Preserve revealed opponent hand tiles so exposures:update does not wipe them
+      const extraRevealedIds = this.revealedOpponentTileIds[seat];
+      if (extraRevealedIds.length > 0) {
+        const renderedIds = new Set<number>();
+        for (const existingImg of this.calledOpponentExposureTiles[seat]) {
+          const existingId = Number(existingImg?.getData?.("tile-id"));
+          if (!isNaN(existingId)) renderedIds.add(existingId);
+        }
+
+        const revealMeldIndex = this.calledOpponentExposureTiles[seat].length > 0
+          ? (this.calledOpponentExposureTiles[seat][this.calledOpponentExposureTiles[seat].length - 1].getData("meld-index") ?? 0) + 1
+          : 0;
+        const tileSize = this.calledOpponentExposureTileSize(seat);
+
+        for (const rawId of extraRevealedIds) {
+          const numId = Number(rawId);
+          if (isNaN(numId) || renderedIds.has(numId)) continue;
+          renderedIds.add(numId);
+
+          const fullTile = this.allTiles[numId];
+          if (!fullTile) continue;
+
+          const texture = this.gameService.resolve(fullTile as any, Math.round(tileSize.width));
+          if (!texture || !this.textures.exists(texture.atlasKey) || !this.textures.get(texture.atlasKey).has(texture.frameKey)) {
+            continue;
+          }
+
+          const img = this.add.image(-1000, -1000, texture.atlasKey, texture.frameKey).setDepth(42);
+          img.setData("meld-index", revealMeldIndex);
+          img.setData("tile-id", numId);
+          if (seat === "top") img.setAngle(0);
+          else if (seat === "left") img.setAngle(-90);
+          else if (seat === "right") img.setAngle(90);
+          img.setDisplaySize(tileSize.width, tileSize.height);
+          this.calledOpponentExposureTiles[seat].push(img);
+        }
+      }
+      /* NEWCODE */
       this.layoutCalledOpponentExposureTiles(seat);
     }
 
@@ -6641,10 +6861,17 @@ export class PhaserScene extends Phaser.Scene {
       this.debugOpponentHandTiles[seat].forEach((img) => img.destroy());
       this.debugOpponentHandTiles[seat] = [];
 
+      /* OLDCODE
       // Calculate smaller tile size for debug hand display (70% of opponent exposure tile size)
       const baseSize = this.calledOpponentExposureTileSize(seat);
       const smallTileWidth = Math.round(baseSize.width * 0.70);
       const smallTileHeight = Math.round(baseSize.height * 0.70);
+      OLDCODE */
+      /* NEWCODE */
+      // Calculate responsive full-fit tile size so debug hand tiles are never cut off
+      const { width: smallTileWidth, height: smallTileHeight } =
+        this.debugOpponentHandTileSize(seat, tileList.length);
+      /* NEWCODE */
 
       for (const tile of tileList) {
         if (!tile || tile.tile_id == null) continue;
@@ -6736,6 +6963,7 @@ export class PhaserScene extends Phaser.Scene {
   }
   OLDCODE */
   /* NEWCODE */
+  /* OLDCODE
   // Layout debug hand tiles in the space between the table border and exposure
   private layoutDebugOpponentHandTiles(seat: "top" | "left" | "right"): void {
     if (!this.layout) return;
@@ -6790,6 +7018,186 @@ export class PhaserScene extends Phaser.Scene {
       });
     }
   }
+  OLDCODE */
+  /* NEWCODE */
+  private debugOpponentHandTileSize(
+    seat: "top" | "left" | "right",
+    tileCount: number,
+  ): { width: number; height: number; gap: number } {
+    const baseSize = this.calledOpponentExposureTileSize(seat);
+    const aspect = baseSize.width / Math.max(1, baseSize.height);
+    const count = Math.max(1, tileCount);
+
+    if (!this.layout) {
+      const height = Math.round(baseSize.height * 0.70);
+      const width = Math.round(height * aspect);
+      return { width, height, gap: Math.max(1, Math.round(width * 0.05)) };
+    }
+
+    const outer = this.layout.tableOuter;
+    const exposure =
+      seat === "top"
+        ? this.layout.topExposure
+        : seat === "left"
+          ? this.layout.leftExposure
+          : this.layout.rightExposure;
+
+    /* OLDCODE
+    const availThickness =
+      seat === "top"
+        ? Math.max(14, exposure.y - outer.y - 4)
+        : seat === "left"
+          ? Math.max(14, exposure.x - outer.x - 4)
+          : Math.max(14, outer.x + outer.width - (exposure.x + exposure.width) - 4);
+
+    const availSpan =
+      seat === "top"
+        ? Math.max(40, exposure.width - 4)
+        : Math.max(40, exposure.height - 4);
+
+    const maxWidthFromSpan = (availSpan - Math.max(0, count - 1) * 2) / count;
+    const maxHeightFromSpan = maxWidthFromSpan / Math.max(0.1, aspect);
+
+    const height = Math.max(
+      12,
+      Math.floor(Math.min(baseSize.height * 0.75, availThickness, maxHeightFromSpan)),
+    );
+    OLDCODE */
+    /* NEWCODE */
+    const availSpan =
+      seat === "top"
+        ? Math.max(40, exposure.width - 4)
+        : Math.max(40, exposure.height - 4);
+
+    const maxWidthFromSpan = (availSpan - Math.max(0, count - 1) * 2) / count;
+    const maxHeightFromSpan = maxWidthFromSpan / Math.max(0.1, aspect);
+
+    // Keep tiles larger and readable; slight inward overlap onto exposure is allowed
+    const height = Math.max(
+      16,
+      Math.floor(Math.min(baseSize.height * 0.85, maxHeightFromSpan)),
+    );
+    /* NEWCODE */
+    const width = Math.max(9, Math.round(height * aspect));
+    const gap = Math.max(1, Math.min(3, Math.round(width * 0.05)));
+
+    return { width, height, gap };
+  }
+
+  // Layout debug hand tiles in the space between the table border and exposure
+  private layoutDebugOpponentHandTiles(seat: "top" | "left" | "right"): void {
+    if (!this.layout) return;
+    const tiles = this.debugOpponentHandTiles[seat];
+    if (!tiles || tiles.length === 0) return;
+
+    const { width: tileWidth, height: tileHeight, gap } =
+      this.debugOpponentHandTileSize(seat, tiles.length);
+    const step = tileWidth + gap;
+    const outer = this.layout.tableOuter;
+
+    if (seat === "top") {
+      const exposure = this.layout.topExposure;
+      const totalWidth = tiles.length * step - gap;
+      const startX = exposure.x + exposure.width / 2 - totalWidth / 2 + tileWidth / 2;
+      /* OLDCODE
+      const posY = Math.round(
+        Phaser.Math.Clamp(
+          (outer.y + exposure.y) / 2,
+          outer.y + tileHeight / 2 + 2,
+          Math.max(outer.y + tileHeight / 2 + 2, exposure.y - tileHeight / 2 - 2),
+        ),
+      );
+      OLDCODE */
+      /* NEWCODE */
+      /* OLDCODE
+      const posY = Math.round(
+        Math.max(
+          outer.y + tileHeight / 2 + 4,
+          (outer.y + exposure.y) / 2 + Math.round(tileHeight * 0.12),
+        ),
+      );
+      OLDCODE */
+      /* NEWCODE */
+      const posY = Math.round(outer.y + tileHeight / 2);
+      /* NEWCODE */
+      /* NEWCODE */
+
+      tiles.forEach((image, index) => {
+        image.setDisplaySize(tileWidth, tileHeight);
+        image.setAngle(0);
+        image.setPosition(Math.round(startX + index * step), posY);
+      });
+    } else if (seat === "left") {
+      const exposure = this.layout.leftExposure;
+      const totalHeight = tiles.length * step - gap;
+      const startY = exposure.y + exposure.height / 2 - totalHeight / 2 + tileWidth / 2;
+      /* OLDCODE
+      const posX = Math.round(
+        Phaser.Math.Clamp(
+          (outer.x + exposure.x) / 2,
+          outer.x + tileHeight / 2 + 2,
+          Math.max(outer.x + tileHeight / 2 + 2, exposure.x - tileHeight / 2 - 2),
+        ),
+      );
+      OLDCODE */
+      /* NEWCODE */
+      /* OLDCODE
+      const posX = Math.round(
+        Math.max(
+          outer.x + tileHeight / 2 + 4,
+          (outer.x + exposure.x) / 2 + Math.round(tileHeight * 0.12),
+        ),
+      );
+      OLDCODE */
+      /* NEWCODE */
+      const posX = Math.round(outer.x + tileHeight / 2);
+      /* NEWCODE */
+      /* NEWCODE */
+
+      tiles.forEach((image, index) => {
+        image.setDisplaySize(tileWidth, tileHeight);
+        image.setAngle(-90);
+        image.setPosition(posX, Math.round(startY + index * step));
+      });
+    } else if (seat === "right") {
+      const exposure = this.layout.rightExposure;
+      const totalHeight = tiles.length * step - gap;
+      const startY = exposure.y + exposure.height / 2 - totalHeight / 2 + tileWidth / 2;
+      const rightBorderX = outer.x + outer.width;
+      /* OLDCODE
+      const posX = Math.round(
+        Phaser.Math.Clamp(
+          (exposure.x + exposure.width + rightBorderX) / 2,
+          exposure.x + exposure.width + tileHeight / 2 + 2,
+          Math.max(
+            exposure.x + exposure.width + tileHeight / 2 + 2,
+            rightBorderX - tileHeight / 2 - 2,
+          ),
+        ),
+      );
+      OLDCODE */
+      /* NEWCODE */
+      /* OLDCODE
+      const posX = Math.round(
+        Math.min(
+          rightBorderX - tileHeight / 2 - 4,
+          (exposure.x + exposure.width + rightBorderX) / 2 - Math.round(tileHeight * 0.12),
+        ),
+      );
+      OLDCODE */
+      /* NEWCODE */
+      const posX = Math.round(rightBorderX - tileHeight / 2);
+      /* NEWCODE */
+      /* NEWCODE */
+
+      tiles.forEach((image, index) => {
+        image.setDisplaySize(tileWidth, tileHeight);
+        image.setAngle(90);
+        image.setPosition(posX, Math.round(startY + index * step));
+      });
+    }
+  }
+  /* NEWCODE */
   /* NEWCODE */
   /* NEWCODE */
 
@@ -7480,6 +7888,7 @@ export class PhaserScene extends Phaser.Scene {
   OLDCODE */
   /* NEWCODE */
   /** Repositions all local exposure tiles after a resize or orientation change. */
+  /* OLDCODE
   private layoutCalledBottomExposureTiles(): void {
     this.sanitizeBottomExposureTiles();
     let activeIndex = 0;
@@ -7489,16 +7898,59 @@ export class PhaserScene extends Phaser.Scene {
       const tile = this.calledBottomExposureTileSize();
       const target = this.calledBottomExposureTilePosition(activeIndex++);
       image.setDisplaySize(tile.width, tile.height).setPosition(target.x, target.y);
-      /* NEWCODE */
-      // Ensure exposure tiles do not retain shadow
       this.removeTileTextureFilter(image);
-      /* NEWCODE */
       image.setVisible(target.x >= this.layout.bottomExposure.x && target.x <= this.layout.bottomExposure.x + this.layout.bottomExposure.width);
     });
     for (const tileId of this.exposureCloseButtons.keys()) {
       this.positionExposureCloseButton(tileId);
     }
   }
+  OLDCODE */
+  /* NEWCODE */
+  private layoutCalledBottomExposureTiles(): void {
+    this.sanitizeBottomExposureTiles();
+    const activeTiles = this.calledBottomExposureTiles.filter((image) => image.active);
+    if (activeTiles.length === 0) return;
+
+    const baseTile = this.calledBottomExposureTileSize();
+    const baseGap = Math.max(2, Math.round(baseTile.width * 0.05));
+    const availWidth = Math.max(40, this.layout.bottomExposure.width - 8);
+    const maxTileWidth = Math.floor(
+      (availWidth - Math.max(0, activeTiles.length - 1) * baseGap) / activeTiles.length,
+    );
+    const scale = maxTileWidth < baseTile.width ? maxTileWidth / Math.max(1, baseTile.width) : 1;
+    const fittedWidth = Math.max(12, Math.floor(baseTile.width * scale));
+    const fittedHeight = Math.max(16, Math.floor(baseTile.height * scale));
+    const step = fittedWidth + Math.max(1, Math.round(baseGap * scale));
+    const startX = this.layout.bottomExposure.x + 4 + fittedWidth / 2;
+    const targetY = this.calledBottomExposureTilePosition(0).y;
+
+    activeTiles.forEach((image, activeIndex) => {
+      const targetX = scale < 1
+        ? Math.round(startX + activeIndex * step)
+        : this.calledBottomExposureTilePosition(activeIndex).x;
+      image.setDisplaySize(fittedWidth, fittedHeight).setPosition(targetX, targetY);
+      // Ensure exposure tiles do not retain shadow
+      this.removeTileTextureFilter(image);
+      /* OLDCODE
+      image.setVisible(
+        targetX >= this.layout.bottomExposure.x &&
+        targetX <= this.layout.bottomExposure.x + this.layout.bottomExposure.width,
+      );
+      OLDCODE */
+      /* NEWCODE */
+      image.setVisible(
+        !this.isBottomWinnerHidden &&
+        targetX >= this.layout.bottomExposure.x &&
+        targetX <= this.layout.bottomExposure.x + this.layout.bottomExposure.width,
+      );
+      /* NEWCODE */
+    });
+    for (const tileId of this.exposureCloseButtons.keys()) {
+      this.positionExposureCloseButton(tileId);
+    }
+  }
+  /* NEWCODE */
   /* NEWCODE */
 
   /** Calculates a tile size that fits inside the usable opponent exposure tray area. */
@@ -7519,7 +7971,7 @@ export class PhaserScene extends Phaser.Scene {
     );
 
     const rackTile = this.layout.bottomTileLayout;
-
+    /* OLDCODE
     // For vertical trays, the tile is rotated 90 degrees, so its physical height must fit within the tray's width.
     const height = Math.min(
       rackTile.height * 0.9,
@@ -7531,6 +7983,20 @@ export class PhaserScene extends Phaser.Scene {
       width: Math.round(height / aspect),
       height,
     };
+    OLDCODE */
+    /* NEWCODE */
+    const bottomSize = this.calledBottomExposureTileSize();
+    const height = Math.min(
+      bottomSize.height,
+      Math.max(16, Math.round(contentThickness - 2)),
+    );
+    const aspect = rackTile.height / Math.max(1, rackTile.width);
+
+    return {
+      width: height === bottomSize.height ? bottomSize.width : Math.round(height / aspect),
+      height,
+    };
+    /* NEWCODE */
   }
 
   /* OLDCODE
@@ -8787,10 +9253,21 @@ export class PhaserScene extends Phaser.Scene {
   }
 
   /** Closes other windows when the native MAH JONGG popup opens. */
+  /* OLDCODE
   private showMahjongWinCelebration(result: MahjongWinCelebration): void {
     if (this.deferClaimVisualUpdate({ type: "mahjong", payload: result })) return;
     this.renderMahjongWinCelebration(result);
   }
+  OLDCODE */
+  /* NEWCODE */
+  private showMahjongWinCelebration(result: MahjongWinCelebration): void {
+    // Clear any active claim presentation immediately so Mahjong reveals never stall
+    if (this.activeClaimPresentation) {
+      this.resetClaimPresentation();
+    }
+    this.renderMahjongWinCelebration(result);
+  }
+  /* NEWCODE */
 
   /* OLDCODE
   private renderMahjongWinCelebration(result: MahjongWinCelebration): void {
@@ -9118,13 +9595,30 @@ export class PhaserScene extends Phaser.Scene {
   /* NEWCODE */
 
   private revealOpponentHands(result: MahjongWinCelebration): void {
+    /* NEWCODE */
+    // Clear debug hands so margins do not linger after game finishes
+    for (const debugSeat of ["top", "left", "right"] as const) {
+      this.debugOpponentHandTiles[debugSeat].forEach((img) => img.destroy());
+      this.debugOpponentHandTiles[debugSeat] = [];
+    }
+    /* NEWCODE */
+
     // 1. Clean up exposure area for the winner seat (winner hand is displayed in the popup)
     if (result.winner && result.winner !== "bottom") {
+      /* NEWCODE */
+      this.isBottomWinnerHidden = false;
+      /* NEWCODE */
       const winnerSeat = result.winner as Exclude<TableSeat, "bottom">;
+      /* NEWCODE */
+      this.revealedOpponentTileIds[winnerSeat] = [];
+      /* NEWCODE */
       this.calledOpponentExposureTiles[winnerSeat]?.forEach((img) => img.destroy());
       this.calledOpponentExposureTiles[winnerSeat] = [];
       this.layoutCalledOpponentExposureTiles(winnerSeat);
     } else if (result.winner === "bottom") {
+      /* NEWCODE */
+      this.isBottomWinnerHidden = true;
+      /* NEWCODE */
       // If bottom won, hide bottom exposure tiles as well
       for (const img of this.calledBottomExposureTiles) {
         if (img && img.active) img.setVisible(false);
@@ -9142,6 +9636,11 @@ export class PhaserScene extends Phaser.Scene {
     if (result.winner !== "bottom") {
       this.revealBottomHandToExposure();
     }
+    /* NEWCODE */
+    if (result.winner) {
+      this.showWinnerExposureLabel(result.winner);
+    }
+    /* NEWCODE */
 
     if (!result.opponentHands) return;
 
@@ -9153,6 +9652,10 @@ export class PhaserScene extends Phaser.Scene {
       const seat = seatPos as "top" | "left" | "right";
       const tileIds = ids as number[];
       if (tileIds.length === 0) continue;
+
+      /* NEWCODE */
+      this.revealedOpponentTileIds[seat] = tileIds.map(Number).filter((id) => !isNaN(id));
+      /* NEWCODE */
 
       const tileSize = this.calledOpponentExposureTileSize(seat);
       const existingTiles = this.calledOpponentExposureTiles[seat];
@@ -9199,6 +9702,70 @@ export class PhaserScene extends Phaser.Scene {
       }
       this.layoutCalledOpponentExposureTiles(seat);
     }
+  }
+  /* NEWCODE */
+  /* NEWCODE */
+  private showWinnerExposureLabel(winnerSeat: TableSeat): void {
+    this.winnerSeatForExposureLabel = winnerSeat;
+    this.layoutWinnerExposureLabel();
+  }
+
+  private clearWinnerExposureLabel(): void {
+    this.winnerSeatForExposureLabel = undefined;
+    this.winnerExposureTween?.stop();
+    this.winnerExposureTween = undefined;
+    this.winnerExposureText?.destroy();
+    this.winnerExposureText = undefined;
+  }
+
+  private layoutWinnerExposureLabel(): void {
+    if (!this.layout || !this.winnerSeatForExposureLabel) return;
+
+    const seat = this.winnerSeatForExposureLabel;
+    const rect =
+      seat === "bottom"
+        ? this.layout.bottomExposure
+        : seat === "top"
+          ? this.layout.topExposure
+          : seat === "left"
+            ? this.layout.leftExposure
+            : this.layout.rightExposure;
+
+    if (!rect || rect.width <= 0 || rect.height <= 0) return;
+
+    const thickness = seat === "left" || seat === "right" ? rect.width : rect.height;
+    const fontSize = Math.round(Phaser.Math.Clamp(thickness * 0.36, 16, 28));
+    const angle = seat === "left" ? -90 : seat === "right" ? 90 : 0;
+
+    if (!this.winnerExposureText || !this.winnerExposureText.active) {
+      this.winnerExposureText = this.add
+        .text(0, 0, "WINNER", {
+          fontFamily: FONT_FAMILY,
+          fontSize: `${fontSize}px`,
+          fontStyle: "700",
+          color: COLOR_AVOCADO,
+        })
+        .setOrigin(0.5, 0.5)
+        .setDepth(45);
+
+      this.winnerExposureTween?.stop();
+      this.winnerExposureTween = this.tweens.add({
+        targets: this.winnerExposureText,
+        scale: 1.06,
+        alpha: 0.7,
+        duration: 800,
+        yoyo: true,
+        repeat: -1,
+        ease: "Sine.easeInOut",
+      });
+    }
+
+    this.winnerExposureText
+      .setFontSize(fontSize)
+      .setColor(COLOR_AVOCADO)
+      .setAngle(angle)
+      .setPosition(Math.round(rect.x + rect.width / 2), Math.round(rect.y + rect.height / 2))
+      .setVisible(true);
   }
   /* NEWCODE */
   /* OLDCODE
@@ -9288,7 +9855,7 @@ export class PhaserScene extends Phaser.Scene {
     if (!skipWallSound) {
       this.playSfx("wall-game");
     }
-  /* NEWCODE */
+    /* NEWCODE */
     this.expireTileCallWindow();
     this.closeJokerSwapWindow();
 
@@ -9297,6 +9864,10 @@ export class PhaserScene extends Phaser.Scene {
       for (const seat of seatPositions) {
         const tileIds = seatsData[seat] || [];
         if (tileIds.length === 0) continue;
+
+        /* NEWCODE */
+        this.revealedOpponentTileIds[seat] = tileIds.map(Number).filter((id) => !isNaN(id));
+        /* NEWCODE */
 
         const tileSize = this.calledOpponentExposureTileSize(seat);
         const existingTiles = this.calledOpponentExposureTiles[seat];
@@ -9332,18 +9903,18 @@ export class PhaserScene extends Phaser.Scene {
             /* NEWCODE */
             if (seat === "top") {
               image.setAngle(0);
-            /* OLDCODE
+              /* OLDCODE
+              } else if (seat === "left") {
+                image.setAngle(90);
+              } else if (seat === "right") {
+                image.setAngle(-90);
+              OLDCODE */
+              /* NEWCODE */
             } else if (seat === "left") {
-              image.setAngle(90);
-            } else if (seat === "right") {
-              image.setAngle(-90);
-            OLDCODE */
-            /* NEWCODE */
-            } else if (seat === "left") {
               image.setAngle(-90);
             } else if (seat === "right") {
               image.setAngle(90);
-            /* NEWCODE */
+              /* NEWCODE */
             }
             image.setDisplaySize(tileSize.width, tileSize.height);
             this.calledOpponentExposureTiles[seat].push(image);
@@ -9695,6 +10266,13 @@ export class PhaserScene extends Phaser.Scene {
 
       const dist = Phaser.Math.Distance.Between(existingImage.x, existingImage.y, slot.x, slot.y);
       if (dist > 10) {
+        /* NEWCODE */
+        this.claimPresentationTimer?.remove(false);
+        this.claimPresentationTimer = this.time.delayedCall(
+          CLAIM_DISCARD_FLIGHT_MS + CLAIM_RECOGNITION_BEAT_MS + 350,
+          () => this.finishClaimPresentation(payload.key)
+        );
+        /* NEWCODE */
         existingImage.setDisplaySize(grid.tileWidth, grid.tileHeight);
         this.tweens.add({
           targets: existingImage,
@@ -9723,6 +10301,13 @@ export class PhaserScene extends Phaser.Scene {
     }
 
     this.activeClaimPresentation = payload;
+    /* NEWCODE */
+    this.claimPresentationTimer?.remove(false);
+    this.claimPresentationTimer = this.time.delayedCall(
+      CLAIM_DISCARD_FLIGHT_MS + CLAIM_RECOGNITION_BEAT_MS + 350,
+      () => this.finishClaimPresentation(payload.key)
+    );
+    /* NEWCODE */
     const source = this.pickTargetPointForSeat(payload.discardedBy);
     this.addDiscardSlot(tileId);
     const slot = this.discardSlotFor(this.discardSlotIndex(tileId, this.opponentDiscardTiles.length), grid);
@@ -9771,6 +10356,9 @@ export class PhaserScene extends Phaser.Scene {
       });
     }
 
+    /* NEWCODE */
+    this.claimPresentationTimer?.remove(false);
+    /* NEWCODE */
     this.claimPresentationTimer = this.time.delayedCall(
       CLAIM_RECOGNITION_BEAT_MS,
       () => this.finishClaimPresentation(payload.key)
@@ -10350,7 +10938,7 @@ export class PhaserScene extends Phaser.Scene {
   }
 
   private handleLocalBottomJokerExchange(payload: any): void {
-  /* NEWCODE */
+    /* NEWCODE */
     if (!payload || !this.layout) return;
 
     this.soundManager.playJokerExchange();
@@ -11445,7 +12033,23 @@ export class PhaserScene extends Phaser.Scene {
 
     this.charlestonState = state;
 
+    console.log("[CHARLESTON][setCharlestonState]", {
+      stageChanged,
+      roundChanged,
+      round: state?.round,
+      direction: state?.direction,
+      passWaitingTileIds: [...this.passWaitingTileIds],
+      optimisticPassTileIds: [...this.stateManager.optimisticPassTileIds],
+      isPassAnimating: this.isPassAnimating,
+      passSubmissionGeneration: this.passSubmissionGeneration,
+    });
+
     if (stageChanged || roundChanged) {
+      /* NEWCODE */
+      this.passSubmissionGeneration += 1;
+      this.passWaitingTileIds.length = 0;
+      this.selectedIds.clear();
+      /* NEWCODE */
       this.passDirection = (state?.direction as PassDirection) ?? (undefined as any);
       this.lastSubmittedPassDestination = undefined;
       this.botAutoStagedDestination = undefined;
@@ -11458,6 +12062,9 @@ export class PhaserScene extends Phaser.Scene {
         close.destroy();
       }
       this.passCloseButtons.clear();
+      /* NEWCODE */
+      this.reconcileRackTiles(false);
+      /* NEWCODE */
     } else if (state?.direction && !this.passDirection) {
       this.passDirection = state.direction as PassDirection;
     }
@@ -11465,6 +12072,8 @@ export class PhaserScene extends Phaser.Scene {
     if (this.tablePhase === GamePhaseEnum.LOBBY) {
       this.tablePhase = GamePhaseEnum.PASSING;
     }
+
+
 
     /* OLDCODE
     this.updateInstructionText();
@@ -11725,7 +12334,8 @@ export class PhaserScene extends Phaser.Scene {
     // On desktop: reduce tile size by 30% from current size (0.81 * 0.70 = 0.567)
     // On tablet and mobile: keep current size (0.81)
     //const scale = isDesktop ? (0.81 * 0.70) : 0.81;
-    const scale = 0.81;
+    //const scale = 0.81;
+    const scale = isDesktop ? 0.72 : 0.81;
 
     const tileWidth = Math.round(rackTile.width * scale);
     const tileHeight = Math.round(rackTile.height * scale);
@@ -12663,9 +13273,18 @@ export class PhaserScene extends Phaser.Scene {
       );
       OLDCODE */
       /* NEWCODE */
+      /* OLDCODE
       // If rack bounds width is 0 (layout not measured yet), keep visible rather than hiding
       const isVisible = bounds.width <= 0 || (targetX + halfW >= bounds.x && targetX - halfW <= bounds.x + bounds.width);
       runtime.image.setVisible(isVisible);
+      OLDCODE */
+      /* NEWCODE */
+      const hideBottomRack = this.isBottomWinnerHidden || this.isBottomHandRevealed;
+      const isVisible =
+        !hideBottomRack &&
+        (bounds.width <= 0 || (targetX + halfW >= bounds.x && targetX - halfW <= bounds.x + bounds.width));
+      runtime.image.setVisible(isVisible);
+      /* NEWCODE */
       /* NEWCODE */
 
       const isPickFlightTile = this.isPickAnimating &&
@@ -12763,15 +13382,6 @@ export class PhaserScene extends Phaser.Scene {
         );
 
         // Golden yellow border framing the tile
-        this.hintHighlightGraphics.lineStyle(3, 0xfacc15, 0.95);
-        this.hintHighlightGraphics.strokeRoundedRect(
-          bounds.x - 1,
-          bounds.y - 1,
-          bounds.width + 2,
-          bounds.height + 2,
-          cornerRadius + 1,
-        );
-      } else {
         // Normal clean white tile
         runtime.image.clearTint();
       }
@@ -13564,13 +14174,27 @@ export class PhaserScene extends Phaser.Scene {
     if (seat === "top") {
       const width = size.width * 3 + padding * 2;
       const height = size.height + padding * 2;
-
+      /* OLDCODE
       return {
         x: this.layout.topExposure.x + this.layout.topExposure.width / 2 - width / 2,
         y: this.layout.topExposure.y + this.layout.topExposure.height + padding,
         width,
         height,
       };
+      OLDCODE */
+      /* NEWCODE */
+      const topHudBottom = Math.max(
+        this.layout.topExposure.y + this.layout.topExposure.height + 38,
+        this.layout.discardArea?.y ?? 0,
+      );
+
+      return {
+        x: this.layout.topExposure.x + this.layout.topExposure.width / 2 - width / 2,
+        y: topHudBottom,
+        width,
+        height,
+      };
+      /* NEWCODE */
     }
 
     const width = size.width * 3 + padding * 2;
@@ -13598,12 +14222,17 @@ export class PhaserScene extends Phaser.Scene {
       }));
     }
 
+    /* OLDCODE
     const y =
       seat === "top"
         ? this.layout.topExposure.y +
         this.layout.topExposure.height +
         Math.round(size.height * 0.82)
         : rect.y + rect.height / 2;
+    OLDCODE */
+    /* NEWCODE */
+    const y = rect.y + rect.height / 2;
+    /* NEWCODE */
 
     const startX = rect.x + rect.width / 2 - step * (count - 1) / 2;
 
@@ -13710,6 +14339,12 @@ export class PhaserScene extends Phaser.Scene {
     let botVisualsFinished = false;
 
     const finishWhenBothAnimationsComplete = (): void => {
+      console.log("[CHARLESTON][finishPassAnim]", {
+        ids,
+        submissionGen,
+        currentGen: this.passSubmissionGeneration,
+        passWaitingTileIds: [...this.passWaitingTileIds],
+      });
       /* NEWCODE */
       if (submissionGen !== this.passSubmissionGeneration) return;
       /* NEWCODE */
@@ -13723,6 +14358,9 @@ export class PhaserScene extends Phaser.Scene {
       this.hasCompletedFirstCharlestonVisualPass = true;
 
       this.time.delayedCall(260, () => {
+        /* NEWCODE */
+        if (submissionGen !== this.passSubmissionGeneration) return;
+        /* NEWCODE */
         this.tryAutoStageBotPassTilesForCurrentDirection();
       });
     };
