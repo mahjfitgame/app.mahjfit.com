@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T11:27:22.849Z",
+  "generated_at": "2026-12-06T09:37:10.776Z",
   "items": [
     {
       "key": "global",
@@ -33,6 +33,20 @@
       "key": "app.base.internationalization",
       "source": "src/app/base/internationalization/i18n",
       "path": "/i18n-runtime/app/base/internationalization",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.business.dashboard",
+      "source": "src/app/module/business/dashboard/i18n",
+      "path": "/i18n-runtime/app/module/business/dashboard",
       "langs": [
         "ar",
         "en",

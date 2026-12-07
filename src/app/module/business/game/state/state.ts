@@ -28,6 +28,7 @@ import { Router } from "@angular/router";
 import { environment } from "../../../../../../env/env";
 /* NEWCODE */
 import { HomeRoute } from "@module/business/home/route";
+import { NewGameRoute } from "@module/business/new-game/route";
 /* NEWCODE */
 
 @Service({ autoProvided: false })
@@ -1777,17 +1778,27 @@ export class GameState extends SignalStateService implements FoundationModuleSta
                     err?.message?.includes('No game found.') ||
                     err?.message?.includes('Game start failed')
                 );
+                // OLDCODE
+                // if (isNoGameFound) {
+                //     this.clearCreatedGame();
+                //     /* OLDCODE
+                //     this.router.navigate(['/home']);
+                //     OLDCODE */
+                //     /* NEWCODE */
+                //     // ⚠ home renders at '/' now, there is no /home url (it would fall through to /404)
+                //     this.router.navigate(HomeRoute.absolutePathArr());
+                //     /* NEWCODE */
+                //     return false;
+                // }
+                // OLDCODE
+
+                /* NEWCODE */
                 if (isNoGameFound) {
                     this.clearCreatedGame();
-                    /* OLDCODE
-                    this.router.navigate(['/home']);
-                    OLDCODE */
-                    /* NEWCODE */
-                    // ⚠ home renders at '/' now, there is no /home url (it would fall through to /404)
-                    this.router.navigate(HomeRoute.absolutePathArr());
-                    /* NEWCODE */
+                    this.router.navigate(NewGameRoute.absolutePathArr(), { replaceUrl: true });
                     return false;
                 }
+                /* NEWCODE */
             }
             /* NEWCODE */
             /* OLDCODE
@@ -1826,16 +1837,25 @@ export class GameState extends SignalStateService implements FoundationModuleSta
                 isNoGameFound = error.message.includes('No game found.') || error.message.includes('Game start failed');
             }
 
+            // OLDCODE
+            // if (isNoGameFound || error?.status === 400) {
+            //     this.clearCreatedGame();
+            //     /* OLDCODE
+            //     this.router.navigate(['/home']);
+            //     OLDCODE */
+            //     /* NEWCODE */
+            //     // ⚠ home renders at '/' now, there is no /home url (it would fall through to /404)
+            //     this.router.navigate(HomeRoute.absolutePathArr());
+            //     /* NEWCODE */
+            // }
+            // OLDCODE
+
+            /* NEWCODE */
             if (isNoGameFound || error?.status === 400) {
                 this.clearCreatedGame();
-                /* OLDCODE
-                this.router.navigate(['/home']);
-                OLDCODE */
-                /* NEWCODE */
-                // ⚠ home renders at '/' now, there is no /home url (it would fall through to /404)
-                this.router.navigate(HomeRoute.absolutePathArr());
-                /* NEWCODE */
+                this.router.navigate(NewGameRoute.absolutePathArr(), { replaceUrl: true });
             }
+            /* NEWCODE */
 
             return false;
         }

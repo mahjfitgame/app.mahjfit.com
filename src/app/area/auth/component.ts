@@ -10,6 +10,7 @@ import { AuthAreaLayoutState } from '@area/auth/state';
 
 import { AUTH_NAV_PROVIDER } from '@area/auth/nav/provider';
 import { TranslocoModule } from '@jsverse/transloco';
+import { AuthNavComponent } from '@area/auth/nav/component';
 
 @Component({
   selector: 'auth-area-layout-component',
@@ -25,6 +26,8 @@ import { TranslocoModule } from '@jsverse/transloco';
     MatToolbarModule,
     MatButtonModule,
     MatIconModule,
+
+    AuthNavComponent,
 
   ],
   providers: [

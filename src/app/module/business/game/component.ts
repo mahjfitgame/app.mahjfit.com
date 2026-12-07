@@ -12,6 +12,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { environment } from "../../../../../env/env";
 /* NEWCODE */
 import { HomeRoute } from '@module/business/home/route';
+import { NewGameRoute } from '@module/business/new-game/route';
 /* NEWCODE */
 
 
@@ -79,49 +80,69 @@ export class GameComponent implements OnInit, AfterViewInit {
 
   }
 
+  // OLDCODE
+  // async ngOnInit(): Promise<void> {
+  //   await this.service.state.whenReady();
+  //   //this.service.state.setGkeyid(this.gkeyid());
+  //
+  //   // console.log('GAME KEY', this.gkeyid());
+  //
+  //   /* OLDCODE
+  //   if (this.gkeyid()) {
+  //     const gameStartedResp = await this.service.state.startGame();
+  //
+  //   } else {
+  //   OLDCODE */
+  //   /* NEWCODE */
+  //   if (this.gkeyid()) {
+  //     const gameStartedResp = await this.service.state.startGame();
+  //     // If game could not be started (e.g. already ended or invalid key), redirect to home
+  //     if (!gameStartedResp) {
+  //       /* OLDCODE
+  //       this.router.navigate(['/home']);
+  //       OLDCODE */
+  //       /* NEWCODE */
+  //       // ⚠ home renders at '/' now, there is no /home url (it would fall through to /404)
+  //       this.router.navigate(HomeRoute.absolutePathArr());
+  //       /* NEWCODE */
+  //       return;
+  //     }
+  //   } else {
+  //   /* NEWCODE */
+  //     const gameCreatedResp = await this.service.state.createGame();
+  //     // console.log('gameCreatedResp', gameCreatedResp);
+  //
+  //     if (!gameCreatedResp) return;
+  //
+  //     if (gameCreatedResp.keyid) {
+  //       const redirect = GameInstanceRoute.absolutePath(gameCreatedResp.keyid);
+  //       // console.log('redirect', redirect);
+  //
+  //       // if accessing authenticated route without being authenticated then redirect to signin page
+  //       this.router.navigateByUrl(redirect);
+  //       return;
+  //     }
+  //   }
+  // }
+  // OLDCODE
+
+  /* NEWCODE */
   async ngOnInit(): Promise<void> {
+    // no game id: games are created from the /new-game page
+    if (!this.gkeyid()) {
+      this.router.navigate(NewGameRoute.absolutePathArr(), { replaceUrl: true });
+      return;
+    }
+
     await this.service.state.whenReady();
-    //this.service.state.setGkeyid(this.gkeyid());
 
-    // console.log('GAME KEY', this.gkeyid());
-
-    /* OLDCODE
-    if (this.gkeyid()) {
-      const gameStartedResp = await this.service.state.startGame();
-
-    } else {
-    OLDCODE */
-    /* NEWCODE */
-    if (this.gkeyid()) {
-      const gameStartedResp = await this.service.state.startGame();
-      // If game could not be started (e.g. already ended or invalid key), redirect to home
-      if (!gameStartedResp) {
-        /* OLDCODE
-        this.router.navigate(['/home']);
-        OLDCODE */
-        /* NEWCODE */
-        // ⚠ home renders at '/' now, there is no /home url (it would fall through to /404)
-        this.router.navigate(HomeRoute.absolutePathArr());
-        /* NEWCODE */
-        return;
-      }
-    } else {
-    /* NEWCODE */
-      const gameCreatedResp = await this.service.state.createGame();
-      // console.log('gameCreatedResp', gameCreatedResp);
-
-      if (!gameCreatedResp) return;
-
-      if (gameCreatedResp.keyid) {
-        const redirect = GameInstanceRoute.absolutePath(gameCreatedResp.keyid);
-        // console.log('redirect', redirect);
-
-        // if accessing authenticated route without being authenticated then redirect to signin page
-        this.router.navigateByUrl(redirect);
-        return;
-      }
+    // invalid or ended game
+    const gameStartedResp = await this.service.state.startGame();
+    if (!gameStartedResp) {
+      this.router.navigate(NewGameRoute.absolutePathArr(), { replaceUrl: true });
     }
   }
+  /* NEWCODE */
 
   public async ngAfterViewInit(): Promise<void> {
     await this.init();

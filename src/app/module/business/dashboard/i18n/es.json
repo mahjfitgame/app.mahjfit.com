@@ -1,0 +1,12 @@
+{
+  "ACCOUNT_DASHBOARD": {
+    "MODULE": {
+      "TITLE": "Panel",
+      "HINT": "Resumen de tu cuenta."
+    },
+    "WELCOME": "Bienvenido de nuevo,",
+    "CTA": {
+      "START_NEW_GAME": "Nueva partida"
+    }
+  }
+}

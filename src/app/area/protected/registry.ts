@@ -8,6 +8,10 @@ import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 import { ProtectedAreaRoute } from '@area/protected/route';
 import { HomeRoute } from '@module/business/home/route';
 import { SignoutRoute } from '@module/shared/onboarding/signout/route';
+import { AccountDashboardRoute } from '@module/business/dashboard/route'; // NEWCODE
+import { AccountOnboardingRoute } from '@module/business/onboarding/route'; // NEWCODE
+import { AccountProfileRoute } from '@module/business/onboarding/profile/route'; // NEWCODE
+import { RuleBookRoute } from '@module/business/rule-book/route'; // NEWCODE
 
 /**
  * @ProtectedAreaRegistry
@@ -44,6 +48,11 @@ export class ProtectedAreaRegistry {
         //   parent_key: ProtectedAreaRoute.registryKey to get /account/<slug>
 
         // BUSINESS MODULES
+        [AccountDashboardRoute.registryKey]: AccountDashboardRoute, // NEWCODE: renders at /account
+        // NEWCODE
+        [RuleBookRoute.registryKey]: RuleBookRoute,
+        [AccountOnboardingRoute.registryKey]: AccountOnboardingRoute,   // group: no url
+        [AccountProfileRoute.registryKey]: AccountProfileRoute,
     };
 
     // NAVS ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬

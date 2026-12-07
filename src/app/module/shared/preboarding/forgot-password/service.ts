@@ -19,10 +19,12 @@ import { PREBOARDING_FORGOTPASSWORD_I18N_KEY } from "@module/shared/preboarding/
 import { RecoverPasswordRoute } from "../recover-password/route";
 import { ForgotPasswordRoute } from "./route";
 import { FoundationModuleServiceType } from "@libs/foundation/module/type";
+import { AuthAreaLayoutStateRuntimeEnum } from "@area/auth/enum";
 
 @Service({ autoProvided: false })
 export class ForgotPasswordService implements FoundationModuleServiceType {
     public readonly SigninRoute = SigninRoute;
+    public readonly AuthAreaLayoutStateRuntimeEnum = AuthAreaLayoutStateRuntimeEnum;
     public readonly AuthorisationRoleMapAddon = AuthorisationRoleMapAddon;
     public readonly DefaultAuthorisationRole = AuthorisationRoleEnumAddon.USER; //USER
 
@@ -95,8 +97,8 @@ export class ForgotPasswordService implements FoundationModuleServiceType {
                 const publicid = this.ctxp.state.sessionPublicId();
                 
                 if(publicid){
-                    // set returning url
-                    const url = `${this.conf.appHostBackofficeWebDomain}${RecoverPasswordRoute.absolutePath(publicid)}`;
+                    // set returning url, make sure it's diff if its website part or admin area
+                    const url = `${this.conf.appHostWebsiteDomain}${RecoverPasswordRoute.absolutePath(publicid)}`;
                     
                     const http = await this.api.sdk.graphql.userAuthentication.forgotPassword({
                         input: {

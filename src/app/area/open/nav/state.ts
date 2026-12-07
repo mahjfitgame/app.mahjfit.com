@@ -1,6 +1,10 @@
 // file: src/app/area/open/nav/state.ts
 import { Service } from '@angular/core';
-import { GameRoute } from '@module/business/game/route';
+import { AccountDashboardRoute } from '@module/business/dashboard/route';
+import { NewGameRoute } from '@module/business/new-game/route';
+import { RuleBookRoute } from '@module/business/rule-book/route';
+import { AccountProfileRoute } from '@module/business/onboarding/profile/route';
+import { SignoutRoute } from '@module/shared/onboarding/signout/route';
 
 /**
  * @OpenNavState
@@ -18,5 +22,12 @@ export class OpenNavState {
 
     // CLASS PROPERTIES ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
     /** "Play For Free", hamburger + footer. ⚠ class field is safe (Rule 7) */
-    public readonly gameUrl = GameRoute.absolutePathArr();
+    public readonly gameUrl = NewGameRoute.absolutePathArr();
+
+    /** avatar menu, signed in only */
+    public readonly dashboardUrl = AccountDashboardRoute.absolutePathArr();
+    public readonly newGameUrl = NewGameRoute.absolutePathArr();
+    public readonly ruleBookUrl = RuleBookRoute.absolutePathArr();
+    public readonly profileUrl = AccountProfileRoute.absolutePathArr();
+    public readonly signoutUrl = SignoutRoute.absolutePathArr();
 }

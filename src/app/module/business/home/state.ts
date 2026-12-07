@@ -5,7 +5,8 @@ OLDCODE */
 /* NEWCODE */
 import { computed, inject, Service } from "@angular/core";
 import { SignupRoute } from "@module/shared/preboarding/signup/route";
-import { GameRoute } from "@module/business/game/route";
+// OLDCODE: import { GameRoute } from "@module/business/game/route";
+import { NewGameRoute } from "@module/business/new-game/route"; // NEWCODE
 import { ConfService } from "@libs/conf/service";
 import { LogService } from "@libs/log/service";
 import { SignalStateService } from "@libs/signal-state/service";
@@ -48,7 +49,8 @@ export class HomeState extends SignalStateService implements FoundationModuleSta
      */
     public readonly cta = computed<{ label: string; icon: string | null; url: string[] }>(() =>
         this.ctxp.state.authenticated()
-            ? { label: 'HOME.CTA.START_NEW_GAME', icon: 'play_arrow', url: GameRoute.absolutePathArr() }
+            // OLDCODE: ? { label: 'HOME.CTA.START_NEW_GAME', icon: 'play_arrow', url: GameRoute.absolutePathArr() }
+            ? { label: 'HOME.CTA.START_NEW_GAME', icon: 'play_arrow', url: NewGameRoute.absolutePathArr() } // NEWCODE
             : { label: 'HOME.CTA.CREATE_ACCOUNT', icon: null, url: SignupRoute.absolutePathArr() }
     );
 

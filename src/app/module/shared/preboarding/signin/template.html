@@ -1,7 +1,7 @@
 <!-- file: src/app/module/shared/preboarding/signin/template.html -->
 <div class="tw:flex tw:min-h-[75dvh] tw:md:min-h-[80dvh] tw:items-center tw:justify-center">
     <div class="tw:w-full tw:max-w-110">
-        <mat-card class="tw:bg-transparent! tw:md:bfw-bg-gradient-a tw:mb-6 tw:rounded-4xl! tw:overflow-hidden tw:shadow-none! tw:md:shadow-sm!">
+        <mat-card class="tw:bg-white tw:mb-6 tw:rounded-4xl! tw:overflow-hidden tw:shadow-none! tw:md:shadow-sm!">
             <mat-card-header class="tw:flex-col! tw:items-stretch!">
                 <div class="tw:p-2 tw:w-full tw:text-center tw:lg:text-start">
                     <!-- ██████████ HEADING AREA ██████████████████████████████████████ -->
@@ -30,7 +30,7 @@
                     @let fs = service.state.mutationForm.un_pe_pm();
                     @let placeholder = fo.placeholder | transloco;
 
-                    <mat-form-field appearance="outline" class="tw:w-full">
+                    <mat-form-field appearance="outline" class="tw:w-full tw:[&_.mdc-text-field]:bg-field-highlight!">
                         <mat-label>{{ fo.label | transloco }}</mat-label>
                             <input
                                 matInput
@@ -242,6 +242,7 @@
                         }
                         @if(service.state.step() === service.SigninStepEnum.PASSWORD) {
                         <a matButton="text" [routerLink]="service.ForgotPasswordRoute.absolutePath()">
+                        <!-- <a matButton="text" [href]="service.ForgotPasswordRoute.absolutePath()"> -->
                             {{ 'GL.MODULE.PREBOARDING.FORGOT_PASSWORD' | transloco }}
                         </a>
                         }
@@ -311,6 +312,13 @@
     </div>
 </div>
 <!-- inject into auth area layout -->
+<ng-template cdkPortal [authAreaLayout]="service.AuthAreaLayoutStateRuntimeEnum.SLOT_START_SIDE">
+    <img
+    src="assets/jeniffer-and-spencr-6-optimised.png"
+    [alt]="'GL.AREA.AUTH.BANNER_ALT' | transloco"
+    class="tw:h-full tw:w-full tw:object-cover"
+    />
+</ng-template>
 <!--
 <ng-template cdkPortal [authAreaLayout]="service.AuthAreaLayoutStateRuntimeEnum.SLOT_START_SIDE">
     <img

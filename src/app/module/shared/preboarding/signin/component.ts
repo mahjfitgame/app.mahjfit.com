@@ -30,8 +30,8 @@ import { SIGNIN_PROVIDER } from "./provider";
     KeyValuePipe,
     RouterModule,
 
-    //CdkPortal,
-    //AuthAreaLayoutDirective,
+    CdkPortal,
+    AuthAreaLayoutDirective,
 
     MatCardModule,
     MatInputModule,

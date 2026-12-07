@@ -10,6 +10,7 @@ import { HttpStatusNotFoundRoute } from '@module/shared/http-status/not-found/ro
 import { HttpStatusServiceUnavailableRoute } from '@module/shared/http-status/service-unavailable/route';
 import { GameInstanceRoute, GameRoute } from 'src/app/module/business/game/route';
 import { HttpStatusForbiddenRoute } from '@module/shared/http-status/forbidden/route';
+import { NewGameRoute } from '@module/business/new-game/route'; // NEWCODE
 
 
 export class OpenAreaRegistry {
@@ -32,6 +33,7 @@ export class OpenAreaRegistry {
         [HomeRoute.registryKey]: HomeRoute,
         [GameRoute.registryKey]: GameRoute,
         [GameInstanceRoute.registryKey]: GameInstanceRoute,
+        [NewGameRoute.registryKey]: NewGameRoute,
 
         // SHARED MODULES
         [HttpStatusServiceUnavailableRoute.registryKey]: HttpStatusServiceUnavailableRoute,

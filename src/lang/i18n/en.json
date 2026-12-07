@@ -183,6 +183,8 @@
                 "MY_ACCOUNT": "My Account",
                 "MY_PROFILE": "My Profile"
             },
+            "START_NEW_GAME": "Start New Game",
+            "RULE_BOOK": "Rule Book",
             "GEO": {
                 "TITLE": "Geo",
                 "COUNTRY": "Country",

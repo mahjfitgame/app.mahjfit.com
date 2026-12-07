@@ -2,7 +2,7 @@
 
 <div class="tw:flex tw:min-h-[75dvh] tw:items-center tw:justify-center tw:md:min-h-[80dvh]">
     <div class="tw:w-full tw:max-w-110">
-        <mat-card class="tw:mb-6 tw:overflow-hidden tw:rounded-4xl! tw:bg-transparent! tw:shadow-none! tw:md:bfw-bg-gradient-a tw:md:shadow-sm!">
+        <mat-card class="tw:mb-6 tw:overflow-hidden tw:rounded-4xl! tw:bg-white tw:shadow-none! tw:md:shadow-sm!">
             <mat-card-header class="tw:flex-col! tw:items-stretch!">
                 <div class="tw:p-2 tw:w-full tw:text-center tw:lg:text-start">
                     @defer (on idle) {
@@ -26,7 +26,7 @@
                     @let fs_un_pe_pm = service.state.mutationForm.un_pe_pm();
                     @let ph_un_pe_pm = fo_un_pe_pm.placeholder | transloco;
 
-                    <mat-form-field appearance="outline" class="tw:w-full">
+                    <mat-form-field appearance="outline" class="tw:w-full tw:[&_.mdc-text-field]:bg-field-highlight!">
                         <mat-label>{{ fo_un_pe_pm.label | transloco }}</mat-label>
                         <input
                             matInput
@@ -50,11 +50,12 @@
                         }
                     </mat-form-field>
 
-                    @let fo_pass_recover_token = service.state.mutationFieldObj().pass_recover_token;
                     @let fs_pass_recover_token = service.state.mutationForm.pass_recover_token();
+                    <!-- OLDCODE
+                    @let fo_pass_recover_token = service.state.mutationFieldObj().pass_recover_token;
                     @let ph_pass_recover_token = fo_pass_recover_token.placeholder | transloco;
 
-                    <mat-form-field appearance="outline" class="tw:w-full">
+                    <mat-form-field appearance="outline" class="tw:w-full tw:[&_.mdc-text-field]:bg-field-highlight!">
                         <mat-label>{{ fo_pass_recover_token.label | transloco }}</mat-label>
                         <textarea
                             matInput
@@ -78,12 +79,21 @@
                             </mat-hint>
                         }
                     </mat-form-field>
+                    -->
+
+                    <!-- NEWCODE: token stays in the form model from the URL; only its error is shown -->
+                    @if ((fs_pass_recover_token.touched() || fs_pass_recover_token.dirty()) && fs_pass_recover_token.invalid()) {
+                        <mat-error class="tw:flex! tw:items-start tw:gap-1 tw:text-xs">
+                            <mat-icon class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
+                            <span>{{ service.fieldErrorMessage(fs_pass_recover_token) | transloco }}</span>
+                        </mat-error>
+                    }
 
                     @let fo_identify = service.state.mutationFieldObj().identify;
                     @let fs_identify = service.state.mutationForm.identify();
                     @let ph_identify = fo_identify.placeholder | transloco;
 
-                    <mat-form-field appearance="outline" class="tw:w-full">
+                    <mat-form-field appearance="outline" class="tw:w-full tw:[&_.mdc-text-field]:bg-field-highlight!">
                         <mat-label>{{ fo_identify.label | transloco }}</mat-label>
                         <input
                             matInput
@@ -120,7 +130,7 @@
                     @let fs_identify_confirm = service.state.mutationForm.identify_confirm();
                     @let ph_identify_confirm = fo_identify_confirm.placeholder | transloco;
 
-                    <mat-form-field appearance="outline" class="tw:w-full">
+                    <mat-form-field appearance="outline" class="tw:w-full tw:[&_.mdc-text-field]:bg-field-highlight!">
                         <mat-label>{{ fo_identify_confirm.label | transloco }}</mat-label>
                         <input
                             matInput
@@ -180,3 +190,12 @@
         </mat-card>
     </div>
 </div>
+
+<!-- inject into auth area layout -->
+<ng-template cdkPortal [authAreaLayout]="service.AuthAreaLayoutStateRuntimeEnum.SLOT_START_SIDE">
+    <img
+        src="assets/recover-pass-side-banner-optimised.png"
+        [alt]="'GL.AREA.AUTH.BANNER_ALT' | transloco"
+        class="tw:h-full tw:w-full tw:object-cover"
+    />
+</ng-template>

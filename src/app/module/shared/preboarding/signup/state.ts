@@ -262,7 +262,8 @@ export class SignupState extends SignalStateService implements FoundationModuleS
         });
 
         // ─── FIELD: primary_mobile ────────────────────────────────────────────
-        required(sp.primary_mobile, { message: fo.primary_mobile.validation?.required?.message });
+        // OLDCODE: mobile optional
+        // required(sp.primary_mobile, { message: fo.primary_mobile.validation?.required?.message });
         maxLength(sp.primary_mobile, fo.primary_mobile.validation?.max_length?.value, { message: fo.primary_mobile.validation?.max_length?.message });
         validate(sp.primary_mobile, () => {
             const mfError = this.mutationFormError().primary_mobile;
@@ -270,7 +271,13 @@ export class SignupState extends SignalStateService implements FoundationModuleS
         });
 
         // ─── FIELD: primary_mobile_cc ─────────────────────────────────────────
-        required(sp.primary_mobile_cc, { message: fo.primary_mobile_cc.validation?.required?.message });
+        // OLDCODE: country code optional
+        // required(sp.primary_mobile_cc, { message: fo.primary_mobile_cc.validation?.required?.message });
+        // NEWCODE: required only when mobile is entered
+        required(sp.primary_mobile_cc, {
+            when: ({ valueOf }) => !!valueOf(sp.primary_mobile),
+            message: fo.primary_mobile_cc.validation?.required?.message,
+        });
         maxLength(sp.primary_mobile_cc, fo.primary_mobile_cc.validation?.max_length?.value, { message: fo.primary_mobile_cc.validation?.max_length?.message });
         validate(sp.primary_mobile_cc, () => {
             const mfError = this.mutationFormError().primary_mobile_cc;

@@ -184,6 +184,9 @@ body[data-bfw-theme='default'] {
 
   --mat-template-background: light-dark(#F4EDF3, #14172B);
 
+  // auth form field fill (light = tailwind yellow-50)
+  --bfw-field-highlight: light-dark(#FEFCE8, color-mix(in srgb, #C7C22E 16%, #14172B));
+
   // ███ COMPONENT COLOR TOKENS █████████████████████████████████████
   /*
   ⚠ must live HERE, beside the --mat-sys-* they reference, never on `html`.

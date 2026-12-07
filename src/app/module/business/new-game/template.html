@@ -1,0 +1,23 @@
+<!-- file: src/app/module/business/new-game/template.html -->
+<section class="tw:w-full tw:max-w-xl tw:mx-auto tw:px-4 tw:sm:px-6 tw:py-6 tw:sm:py-10">
+  <h1 class="tw:text-2xl tw:sm:text-4xl tw:font-semibold tw:tracking-tight tw:text-primary">Start New Game</h1>
+  <p class="tw:mt-2 tw:text-secondary">Game settings are coming soon. Press Start to play.</p>
+
+  <!-- game criteria fields go here -->
+  <form class="tw:mt-6 tw:flex tw:flex-col tw:gap-4" (submit)="$event.preventDefault(); start()">
+    @if (error(); as message) {
+      <p class="tw:m-0 tw:text-sm tw:text-error" role="alert">{{ message }}</p>
+    }
+
+    <button
+      mat-flat-button
+      color="primary"
+      type="submit"
+      [disabled]="creating()"
+      class="tw:w-full tw:sm:w-fit tw:h-auto! tw:py-3! tw:px-7! tw:shadow-lg"
+    >
+      <mat-icon class="material-symbols-rounded" aria-hidden="true">play_arrow</mat-icon>
+      <span class="tw:text-base tw:font-semibold tw:normal-case">{{ creating() ? 'Starting...' : 'Start' }}</span>
+    </button>
+  </form>
+</section>

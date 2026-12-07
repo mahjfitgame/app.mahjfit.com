@@ -9,7 +9,7 @@ import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 import { UrlService } from '@libs/url/service';
 import { AreaGuard } from '@area/guard';
 import { AuthAreaRoute } from '@area/auth/route';
-import { SLUG_SIGNUP } from '@module/shared/preboarding/signup/slug';
+import { SLUG_SIGNUP, SLUG_SIGNUP_QUERYPARAM_SRC } from '@module/shared/preboarding/signup/slug';
 
 @Service({ autoProvided: false })
 export class SignupRoute extends FoundationModuleRoute {
@@ -63,4 +63,10 @@ export class SignupRoute extends FoundationModuleRoute {
     // NAVIGATION ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
 
     // PARAM GETTERS ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+
+    // QUERY PARAM GETTERS ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    /** live read: called from constructor-time code, where route signals still hold the previous navigation */
+    public readQueryParamSrc(): string | null {
+        return this.url.state.readRouteQueryParam(SLUG_SIGNUP_QUERYPARAM_SRC);
+    }
 }

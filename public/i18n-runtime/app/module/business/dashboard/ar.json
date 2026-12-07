@@ -1,0 +1,12 @@
+{
+  "ACCOUNT_DASHBOARD": {
+    "MODULE": {
+      "TITLE": "لوحة التحكم",
+      "HINT": "نظرة عامة على حسابك."
+    },
+    "WELCOME": "مرحبًا بعودتك،",
+    "CTA": {
+      "START_NEW_GAME": "ابدأ لعبة جديدة"
+    }
+  }
+}

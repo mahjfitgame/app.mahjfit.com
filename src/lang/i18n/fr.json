@@ -189,6 +189,8 @@
                 "MY_ACCOUNT": "Mon compte",
                 "MY_PROFILE": "Mon profil"
             },
+            "START_NEW_GAME": "Nouvelle partie",
+            "RULE_BOOK": "Livre des règles",
             "GEO": {
                 "TITLE": "Géographie",
                 "COUNTRY": "Pays",

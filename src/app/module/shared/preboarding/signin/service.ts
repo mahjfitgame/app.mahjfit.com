@@ -19,7 +19,8 @@ import { UtilityService } from "@libs/utility/service";
 import { SignupRoute } from "../../preboarding/signup/route";
 import { ForgotPasswordRoute } from "../forgot-password/route";
 import { FoundationModuleServiceType } from "@libs/foundation/module/type";
-import { DashboardRoute } from "@module/shared/dashboard/route";
+// OLDCODE: import { DashboardRoute } from "@module/shared/dashboard/route";
+import { AccountDashboardRoute } from "@module/business/dashboard/route"; // NEWCODE
 import { SigninRoute } from "./route";
 import { ContextProfileStatefulInfo, ContextProfileUauthorisation } from "@libs/context-profile/type";
 import { SignoutService } from "@module/shared/onboarding/signout/service";
@@ -29,7 +30,8 @@ export class SigninService implements FoundationModuleServiceType {
     public readonly AllowedAuthorisationRoles = ALLOWED_AUTHORISATION_ROLES;
     public readonly SignupRoute = SignupRoute;
     public readonly ForgotPasswordRoute = ForgotPasswordRoute;
-    public finishRedirectUrl: string = DashboardRoute.absolutePath();
+    // OLDCODE: public finishRedirectUrl: string = DashboardRoute.absolutePath();
+    public finishRedirectUrl: string = AccountDashboardRoute.absolutePath(); // NEWCODE
 
     public readonly AuthAreaLayoutStateRuntimeEnum = AuthAreaLayoutStateRuntimeEnum;
     public readonly SigninStepEnum = SigninStepEnum;
@@ -658,7 +660,8 @@ export class SigninService implements FoundationModuleServiceType {
         // previous false result and the redirect would not happen
                     this.finishRedirectUrl =
                         this.ctxp.state.redirectAfterAuth() ??
-                        DashboardRoute.absolutePath();
+                        // OLDCODE: DashboardRoute.absolutePath();
+                        AccountDashboardRoute.absolutePath(); // NEWCODE
 
                     // wait a while so user can see the success message
                     setTimeout(async () => {
