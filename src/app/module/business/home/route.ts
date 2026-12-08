@@ -7,14 +7,14 @@ import { FoundationModuleRouteDefinitionType, FoundationModuleRouteNavType } fro
 import { FoundationModuleRoute } from '@libs/foundation/module/route';
 import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 import { UrlService } from '@libs/url/service';
-import { SLUG_HOME } from '@module/business/home/slug';
+import { SLUG_BM_HOME } from '@module/business/home/slug';
 import { OpenAreaRoute } from '@area/open/route';
 
 @Service({ autoProvided: false })
-export class HomeRoute extends FoundationModuleRoute {
+export class BMHomeRoute extends FoundationModuleRoute {
     // CLASS PROPERTIES ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
     /** = mod_regisyry_index. ⚠ a db value, renaming it is a migration */
-    public static override readonly registryKey = 'HOME';
+    public static override readonly registryKey = 'BM_HOME';
     public static override readonly area = FoundationAreaEnum.OPEN;
 
     // DEPENDENCIES ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
@@ -26,7 +26,7 @@ export class HomeRoute extends FoundationModuleRoute {
     public static override definition(): FoundationModuleRouteDefinitionType {
         return {
             registryKey: this.registryKey,
-            component: () => import('@module/business/home/component').then((c) => c.HomeComponent),
+            component: () => import('@module/business/home/component').then((c) => c.BMHomeComponent),
             canMatch: [],
             canActivate: [],
             canActivateChild: [],
@@ -41,15 +41,16 @@ export class HomeRoute extends FoundationModuleRoute {
     /**
      * DATA OWNED. ⚠ THE SEAM
      *
-     * ⚠ '/' no longer renders home in place, OpenAreaRoute.default_child_key
-     * redirects it here. /home is the canonical url
+     * ⚠ url_slug '' : home renders IN PLACE at '/', no redirect, no /home url.
+     * a leaf, so the builder emits pathMatch:'full'. this is why
+     * OpenAreaRoute.nav() has NO default_child_key
      */
     public static override nav(): FoundationModuleRouteNavType {
         return {
             registry_key: this.registryKey,
             area_key: this.area,
             parent_key: OpenAreaRoute.registryKey,
-            url_slug: SLUG_HOME,
+            url_slug: SLUG_BM_HOME,
             label: 'GL.MODULE.HOME',
             icon: 'house',
             sort_order: 0,

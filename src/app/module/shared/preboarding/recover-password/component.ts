@@ -9,6 +9,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { RouterModule } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
+import { CdkPortal } from '@angular/cdk/portal';
+import { AuthAreaLayoutDirective } from '@area/auth/directive';
 import { CRUD_PROVIDER } from '@base/crud/provider';
 import { NotifyBannerComponent } from '@base/notify-banner/component';
 import { RecoverPasswordService } from './service';
@@ -21,6 +23,8 @@ import { RECOVER_PASSWORD_PROVIDER } from './provider';
     styleUrl: './style.scss',
     imports: [
         RouterModule,
+        CdkPortal,
+        AuthAreaLayoutDirective,
         MatCardModule,
         MatInputModule,
         MatButtonModule,

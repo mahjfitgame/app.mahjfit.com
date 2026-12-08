@@ -17,6 +17,8 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule } from '@jsverse/transloco';
 
 @Component({
@@ -33,6 +35,8 @@ import { TranslocoModule } from '@jsverse/transloco';
     MatBottomSheetModule,
     MatSidenavModule,
     MatIconModule,
+    MatButtonModule,
+    MatTooltipModule,
     TranslocoModule,
 
     // for parent private area layout slot

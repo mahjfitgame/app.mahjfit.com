@@ -18,6 +18,7 @@ export interface CrudChildStateType {
 
     MUTATION_FIELD_OBJ?: CrudStateMutationFieldObjType;
     UPLOAD_FIELD_OBJ?: CrudStateMutationFieldObjType;
+    MULTI_UPLOAD_FIELD_OBJ?: CrudStateMutationFieldObjType;
 
     VIEW_FIELD_OBJ?: CrudStateViewFieldObjType;
 }

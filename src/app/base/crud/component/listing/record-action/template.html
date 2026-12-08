@@ -15,9 +15,23 @@
 <mat-menu #menu="matMenu" xPosition="before">
 <!-- lazily render menu contents using [matMenuContent] -->
 <ng-template matMenuContent>
-        <!-- ████ SUB_MODULE -->
-        @if (service.state.action.hasSubModule()) {
-            
+        <!-- ████ SUB_MODULE: one item per child module, scoped to this row -->
+        @let subModules = service.state.action.permittedSubModule();
+        @for (sm of subModules; track $index) {
+            @let subModuleUrl = service.url.getSubModuleActionUrl(sm, row());
+            @if (subModuleUrl) {
+                <a
+                    mat-menu-item
+                    [routerLink]="subModuleUrl"
+                    [state]="service.url.getSubModuleNavigationState()"
+                >
+                    <mat-icon class="material-symbols-rounded tw:lg:text-lg! tw:lg:h-6! tw:lg:w-6! tw:lg:flex! tw:lg:items-center! tw:lg:justify-center!">{{ sm.icon }}</mat-icon>
+                    <span>{{ sm.label | transloco }}</span>
+                </a>
+            }
+        }
+        @if (subModules.length > 0) {
+            <mat-divider></mat-divider>
         }
         
         <!-- ████ EDIT -->
@@ -95,6 +109,10 @@
                 </button>
             }
         }
+
+        <!-- ████ RECORD_POSITION: deliberately NO item here. The drag handle column in
+             ../template.html is this action's UI - a drop needs a "to" row, which a menu
+             click does not have. See coding-rules "RECORD_POSITION ..." -->
 
         <!-- ████ DUPLICATE -->
         @if (service.state.action.hasDuplicate()) {

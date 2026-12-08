@@ -1,0 +1,90 @@
+{
+  "BM_PROFILE": {
+    "NAV": {
+      "LABEL": "أقسام الملف الشخصي"
+    },
+    "HERO": {
+      "JOINED": "تاريخ الانضمام",
+      "CHANGE_PHOTO": "تغيير الصورة",
+      "EDIT_PROFILE": "تعديل الملف الشخصي",
+      "FALLBACK_NAME": "مستخدم",
+      "PHOTO_ALT": "صورة الملف الشخصي"
+    },
+    "STATUS": {
+      "VERIFIED": "تم التحقق",
+      "ACTIVE": "نشط",
+      "INACTIVE": "غير نشط",
+      "SUSPENDED": "معلق"
+    },
+    "COMMON": {
+      "NOT_ADDED": "لم تتم الإضافة"
+    },
+    "OVERVIEW": {
+      "COMPLETION": {
+        "PERCENT_COMPLETE": "ملفك الشخصي مكتمل بنسبة {{percent}}%",
+        "STEPS_DONE": "تم إنجاز {{done}} من أصل {{total}} خطوات. يساعد الملف الشخصي المكتمل في تأمين حسابك."
+      },
+      "CHECK": {
+        "PHOTO": "إضافة صورة شخصية",
+        "EMAIL": "تأكيد بريدك الإلكتروني",
+        "MOBILE": "تأكيد رقم هاتفك المحمول",
+        "RECOVERY_EMAIL": "إضافة بريد إلكتروني للاسترداد"
+      }
+    },
+    "ACCOUNT": {
+      "BANNER": {
+        "PENDING_TITLE": "التحقق معلق",
+        "PENDING_EMAIL": "لم يتم التحقق من بريدك الإلكتروني {{email}} بعد.",
+        "PENDING_MOBILE": "لم يتم التحقق من رقم هاتفك {{mobile}} بعد."
+      },
+      "CARD": {
+        "BASIC_DETAILS": "التفاصيل الأساسية",
+        "EMAIL": "البريد الإلكتروني",
+        "PHONE": "الهاتف",
+        "STATUS": "حالة الحساب",
+        "PHOTO": "صورة الملف الشخصي"
+      },
+      "FIELD": {
+        "FNAME": "الاسم الأول",
+        "FNAME_PH": "أدخل اسمك الأول",
+        "MNAME": "اسم الأب / الاسم الأوسط",
+        "MNAME_PH": "أدخل الاسم الأوسط",
+        "LNAME": "اسم العائلة",
+        "LNAME_PH": "أدخل اسم العائلة",
+        "USERNAME": "اسم المستخدم",
+        "USERNAME_PH": "اختر اسم مستخدم فريد",
+        "URL_SLUG": "معرف الرابط",
+        "URL_SLUG_PH": "your-slug",
+        "URL_SLUG_HINT": "اسم مخصص لروابط ملفك الشخصي",
+        "KEYID": "معرف الحساب",
+        "PRIMARY_EMAIL": "البريد الإلكتروني الأساسي",
+        "PRIMARY_EMAIL_PH": "name@example.com",
+        "PRIMARY_EMAIL_HINT": "يستخدم لتسجيل الدخول والإشعارات الأمنية",
+        "RECOVERY_EMAIL": "بريد الاسترداد",
+        "RECOVERY_EMAIL_PH": "recovery@example.com",
+        "RECOVERY_EMAIL_HINT": "يستخدم لإعادة تعيين كلمة المرور",
+        "PRIMARY_MOBILE": "الهاتف المحمول الأساسي",
+        "PRIMARY_MOBILE_HINT": "يستخدم لتسجيل الدخول",
+        "PRIMARY_MOBILE_CC": "رمز الدولة",
+        "WHATSAPP": "واتساب",
+        "WHATSAPP_CC": "رمز الدولة",
+        "RECOVERY_MOBILE": "هاتف الاسترداد",
+        "RECOVERY_MOBILE_CC": "رمز الدولة",
+        "RECOVERY_MOBILE_HINT": "يستخدم لإعادة تعيين كلمة المرور",
+        "STATUS": "الحالة",
+        "MEMBER_SINCE": "تاريخ الانضمام",
+        "LAST_UPDATED": "آخر تحديث",
+        "NOT_VERIFIED": "لم يتم التحقق",
+        "PHOTO": "صورة الملف الشخصي",
+        "PHOTO_HINT": "صورة حتى 5 ميغابايت. الصورة المربعة تبدو أفضل.",
+        "TWO_FACTOR": "المصادقة الثنائية"
+      },
+      "COPY_KEYID": "نسخ معرّف الحساب",
+      "COPIED_TO_CLIPBOARD": "تم نسخ معرف الحساب إلى الحافظة",
+      "SAVED_SUCCESS": "تم حفظ تفاصيل الحساب بنجاح",
+      "ERROR": {
+        "ANY_ONE_REQUIRED": "أدخل اسم مستخدم أو بريدًا إلكترونيًا أساسيًا أو رقم جوال أساسيًا."
+      }
+    }
+  }
+}

@@ -8,6 +8,7 @@ export interface ContextProfileStatefulPayload extends JwtPayload {
 }
 export interface ContextProfileStatefulInfo {
     user: {
+        id?: number | null,
         keyid?: string | null,
         fname?: string | null,
         mname?: string | null,

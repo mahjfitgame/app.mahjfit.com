@@ -24,6 +24,7 @@ import Phaser from "phaser";
 import { Capacitor } from "@capacitor/core";
 /* NEWCODE */
 import { GameWsConnectionState } from "../state/ws-action-coordinator";
+import { BMHomeRoute } from "@module/business/home/route";
 /* NEWCODE */
 
 import { PhaserScene } from "./scenes/scene";
@@ -126,8 +127,8 @@ import { GameHeptic } from "../haptics";
 
 import { PhaserLayoutDevice } from "./layout/device";
 import { PhaserLayoutGame } from "./layout/game";
-import { GameState } from "../state/state";
-import { GameService } from "../service";
+import { BMGameState } from "../state/state";
+import { BMGameService } from "../service";
 import { NotifyService } from "src/app/base/notify/service";
 /* NEWCODE */
 import { ConfirmationDialogService } from "@base/confirmation-dialog/service";
@@ -199,8 +200,8 @@ export class PhaserComponent implements AfterViewInit {
   private readonly el = inject(ElementRef);
 
   // - Main Game service which interect with server --------------
-  private readonly gameService = inject(GameService);
-  private readonly gameState = inject(GameState);
+  private readonly gameService = inject(BMGameService);
+  private readonly gameState = inject(BMGameState);
 
   private phaser?: Phaser.Game;
   private readonly sceneReady = signal(false);
@@ -5317,7 +5318,13 @@ export class PhaserComponent implements AfterViewInit {
   /* NEWCODE */
   public onExitGame(): void {
     // Redirect to home route
+    /* OLDCODE
     void this.router.navigate(["/home"]);
+    OLDCODE */
+    /* NEWCODE */
+    // ⚠ home renders at '/' now, there is no /home url (it would fall through to /404)
+    void this.router.navigate(BMHomeRoute.absolutePathArr());
+    /* NEWCODE */
   }
 
   /* NEWCODE */

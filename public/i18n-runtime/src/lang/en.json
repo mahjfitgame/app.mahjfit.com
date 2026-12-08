@@ -23,6 +23,12 @@
             "RESET": "Reset",
             "TRY_AGAIN": "Try again",
             "CANCEL": "Cancel",
+            "DELETE": "Delete",
+            "RESTORE": "Restore",
+            "MOVE_TO_TRASH": "Move to Trash",
+            "CREATE": "Add",
+            "UPDATE": "Update",
+            "SEARCH": "Search",
             "NEXT": "Next",
             "BACK": "Back",
             "CONTINUE": "Continue",
@@ -49,7 +55,15 @@
             "MODULE_ACTIONS": "Module actions",
             "RECORD_KEY": "Record Key",
             "DATA_LOADING_FAILED": "Data loading failed.",
-            "STEP": "Step"
+            "AUTHENTICATION_REQUIRED": "Please sign in to continue.",
+            "AUTHENTICATION_EXPIRED": "Your session has expired. Please sign in again.",
+            "AUTHENTICATION_INTERRUPTED": "Your session was interrupted. Please sign in again.",
+            "AUTHORISATION_REQUIRED": "You do not have permission to access this.",
+            "STEP": "Step",
+            "DOWNLOAD": "Download",
+            "NO": "No",
+            "NO_MATCH": "No match found",
+            "YES": "Yes"
         },
         "PAGINATION": {
             "PAGE": "Page",
@@ -114,7 +128,11 @@
             "TEXT": "Please enter valid text.",
             "EXTENSION": "Invalid file format. Allowed types: {{allowed}}.",
             "OPTION_RANGE": "The selected value is out of range.",
-            "FN": "The value provided is invalid."
+            "FN": "The value provided is invalid.",
+            "FILE_EXTENSION": "Invalid file format. Allowed types: {{allowed}}.",
+            "FILE_SIZE": "File size exceeds the maximum allowed limit of {{max_size}} (current: {{current_size}}).",
+            "MAX_FILES": "You can select up to {{max_files}} files (selected: {{current_files}}).",
+            "MEDIA_DIMENSION_UNSUPPORTED": "Unable to determine the file's dimensions."
         },
         "FIELD": {
             "COMMON": {
@@ -124,7 +142,12 @@
                 "ALL": "All",
                 "DESELECT": "Deselect",
                 "SELECTED_COUNT": "{{count}} selected",
-                "TEMPLATE_MISSING": "Field Template Missing"
+                "TEMPLATE_MISSING": "Field Template Missing",
+                "CUSTOM_GROUP": "Custom",
+                "MAX_SELECTED": "Max {{max}} allowed",
+                "QUICK_CLOUD_SAVE": "Save this value",
+                "SELECT_GROUP": "Select a group",
+                "USE_CUSTOM": "Use \"{{value}}\""
             },
             "SWITCH": {
                 "ON": "On",
@@ -155,6 +178,15 @@
             "DATETIME": {
                 "CLEAR": "Clear Date Time",
                 "SELECT": "Select Date and Time"
+            },
+            "AUTOSUGGEST": {
+                "SEARCH_BASED_GROUP": "Group not found. Search within the desired group and try again."
+            },
+            "FILE": {
+                "CHOOSE": "Choose file"
+            },
+            "PHONE_CODE": {
+                "PLACEHOLDER": "Code or country"
             }
         },
         "AREA": {
@@ -181,8 +213,20 @@
             "ONBOARDING": {
                 "SIGNOUT": "Sign Out",
                 "MY_ACCOUNT": "My Account",
-                "MY_PROFILE": "My Profile"
+                "MY_PROFILE": "My Profile",
+                "PROFILE": "Profile",
+                "PROFILE_OVERVIEW": "Overview",
+                "PROFILE_OVERVIEW_HINT": "Summary and completion status",
+                "PROFILE_ACCOUNT": "Account",
+                "PROFILE_ACCOUNT_HINT": "User credentials and contact details"
             },
+            "START_NEW_GAME": "Start New Game",
+            "RULE_BOOK": "Rule Book",
+            "PREMIUM_PLAN": "Premium Plan",
+            "HOW_TO_PLAY": "How to Play",
+            "FAQ": "FAQs",
+            "CONTACT_US": "Contact Us",
+            "GAME": "Game",
             "GEO": {
                 "TITLE": "Geo",
                 "COUNTRY": "Country",
@@ -190,8 +234,41 @@
             },
             "HTTP_STATUS": {
                 "NOT_FOUND": "Page Not Found",
+                "FORBIDDEN": "Access Denied",
                 "SERVICE_UNAVAILABLE": "Under Maintenance"
             }
+        },
+        "CRUD": {
+            "MUTATION": {
+                "UPDATE_FAILED": "{{module}} could not be updated."
+            },
+            "RECORD_NOT_FOUND": "{{module}} not found ({{index}}). This record may have been deleted.",
+            "UPLOAD": {
+                "SUCCESS": "File uploaded successfully.",
+                "FAILED": "File upload failed.",
+                "KEY_MISSING": "The key required to upload this file is missing.",
+                "SELECT_REQUIRED": "Please select a file in at least one field.",
+                "DELETE_SUCCESS": "File deleted successfully.",
+                "DELETE_FAILED": "File could not be deleted.",
+                "DELETE_ORPHAN": "The record was not deleted, because its attached file could not be removed first.",
+                "DELETE_CONFIRM_TITLE": "Delete this file?",
+                "DELETE_CONFIRM_MESSAGE": "This will permanently delete the uploaded file. This action cannot be undone."
+            }
+        },
+        "SLIDESHOW": {
+            "OPEN": "Open image viewer",
+            "COUNTER": "slide {{current}} of {{total}}",
+            "PLAY": "Start slideshow",
+            "PAUSE": "Pause slideshow",
+            "ZOOM_IN": "Zoom in",
+            "ZOOM_OUT": "Zoom out",
+            "RESIZE": "Change size",
+            "FULLSCREEN_ENTER": "Full screen",
+            "FULLSCREEN_EXIT": "Exit full screen",
+            "THUMBNAILS": "Thumbnails",
+            "FORMAT_UNSUPPORTED": "Your .{{format}} image can't be previewed in this browser.",
+            "PREVIEW_UNAVAILABLE": "This image can't be previewed in this browser.",
+            "ORIGINAL_KEPT": "We keep your original file, to view please download."
         }
     }
 }

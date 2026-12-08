@@ -3,7 +3,8 @@ import { Component, computed, inject } from '@angular/core';
 import { CrudService } from 'src/app/base/crud/service/entry';
 import { MatCardModule } from '@angular/material/card';
 import { KeyValuePipe, NgClass, NgTemplateOutlet } from '@angular/common';
-import { CdkDrag, CdkDropList } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragHandle, CdkDragPreview, CdkDropList } from '@angular/cdk/drag-drop';
+import { CrudListingRowDropListDirective, CrudListingRowHandleCellDirective } from '@base/crud/directive/listing.row.drag';
 import { A11yModule } from '@angular/cdk/a11y';
 import { MatTableModule } from '@angular/material/table';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -40,7 +41,12 @@ import { CrudListingSearchComponent } from '../listing-search/component';
 
     CdkDropList,
     CdkDrag,
+    CdkDragHandle,
+    CdkDragPreview,
     A11yModule,
+
+    CrudListingRowDropListDirective,
+    CrudListingRowHandleCellDirective,
 
     CrudFieldValueFormatPipe,
     TermHighlightDirective,

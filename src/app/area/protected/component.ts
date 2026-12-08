@@ -1,107 +1,27 @@
 // file: src/app/area/protected/component.ts
-import { CommonModule } from "@angular/common";
-import { Component, inject, OnDestroy, OnInit } from "@angular/core";
-import { PortalModule } from "@angular/cdk/portal";
-import { MatButtonModule } from "@angular/material/button";
-import { MatDividerModule } from "@angular/material/divider";
-import { MatIconModule } from "@angular/material/icon";
-import { MatMenuModule } from "@angular/material/menu";
-import { MatToolbarModule } from "@angular/material/toolbar";
-import { MatTooltipModule } from "@angular/material/tooltip";
-import { RouterModule, RouterOutlet } from "@angular/router";
-import { TranslocoModule } from '@jsverse/transloco';
-import { BreadcrumbComponent, BreadcrumbItemDirective } from 'xng-breadcrumb';
-import { NotifyBannerComponent } from "@base/notify-banner/component";
-import { ProtectedAreaLayoutService } from "@area/protected/service";
-import { ProtectedAreaLayoutState } from "@area/protected/state";
-import { ProtectedNavComponent } from "@area/protected/nav/component";
-import { ProtectedNavService } from "@area/protected/nav/service";
-import { PROTECTED_NAV_PROVIDER } from "@area/protected/nav/provider";
+/*
+The protected area already has its own layout slot. Right now it just borrows the open layout, so switching is one line plus building the new layout.
 
-/**
- * @ProtectedAreaLayoutComponent
- * the shell every /account page renders inside
- *
- * ⚠ DELIBERATELY a top bar and a page, not a copy of the private area. that one
- * is a back office console — two drawers, a tab group, six portal slots. this
- * one is a website's signed in header, so it carries two slots and no drawer.
- * grow it when a module needs the outlet, never ahead of one
- *
- * ⚠ providers live HERE, not on ProtectedNavComponent, so the header menu, the
- * avatar menu and the footer bar all read ONE instance and ONE build
- */
-@Component({
-    selector: 'protected-area-layout-component',
-    standalone: true,
-    templateUrl: './template.html',
-    styleUrl: './style.scss',
-    imports: [
-        RouterOutlet,
-        RouterModule,
-        PortalModule,
+Where it's decided: src/app/area/protected/route.ts:40-45
 
-        CommonModule,
-        MatToolbarModule,
-        MatButtonModule,
-        MatIconModule,
-        MatMenuModule,
-        MatDividerModule,
-        MatTooltipModule,
 
-        BreadcrumbComponent,
-        BreadcrumbItemDirective,
+component: () => import('@area/open/component').then((c) => c.OpenAreaLayoutComponent),
+Each area's definition().component is its layout shell. Every page under /account renders inside that shell's <router-outlet>.
 
-        NotifyBannerComponent,
-        TranslocoModule,
+To give the protected area its own layout:
 
-        ProtectedNavComponent,
-    ],
-    providers: [
-        ProtectedAreaLayoutState,
-        ProtectedAreaLayoutService,
+Build the layout component. src/app/area/protected/component.ts, template.html and style.scss already exist but are empty. Write ProtectedAreaLayoutComponent there, using src/app/area/open/component.ts as your pattern:
+selector, templateUrl, imports
+your header, sidebar and footer
+a <router-outlet> where the pages go
+Point the route at it. In protected/route.ts, switch the component back to the commented OLDCODE line:
 
-        PROTECTED_NAV_PROVIDER,
-    ],
-})
-export class ProtectedAreaLayoutComponent implements OnInit, OnDestroy {
-    // DEPENDENCIES ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
-    public readonly service = inject(ProtectedAreaLayoutService);
+component: () => import('@area/protected/component').then((c) => c.ProtectedAreaLayoutComponent),
+Navigation (optional). If the new shell needs its own menu, use src/app/area/protected/nav/ instead of the open area's nav.
+What stays the same:
 
-    /**
-     * this area's menus, all generated from ProtectedAreaRegistry.build()
-     *
-     * ⚠ read directly by the avatar menu in this template. the header and
-     * footer bars go through <protected-nav-component />, which injects the service
-     * itself
-     */
-    public readonly nav = inject(ProtectedNavService);
-
-    // STATE ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
-    /** the mobile menu. a plain field, nothing outside this shell reads it */
-    protected mobileMenuOpen = false;
-
-    public async ngOnInit(): Promise<void> {
-        this.service.log.debug('[ProtectedAreaLayoutComponent] initialized');
-    }
-
-    public async ngOnDestroy(): Promise<void> {
-        this.service.state.setDefault();
-        this.service.log.debug('[ProtectedAreaLayoutComponent] destroyed and layouts cleared');
-    }
-
-    // BEHAVIOUR ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
-    public toggleMobileMenu(): void {
-        this.mobileMenuOpen = !this.mobileMenuOpen;
-    }
-
-    /**
-     * ⚠ the counterpart of PrivateAreaLayoutComponent.closeSidenavIfSmAndDown().
-     * the header menu is always mounted; only the small screen drawer needs
-     * closing, so a click on a link that is visible anyway must not toggle it
-     */
-    public closeMobileMenuIfSmAndDown(): void {
-        if (this.service.bos.isSmAndDown()) {
-            this.mobileMenuOpen = false;
-        }
-    }
-}
+Guard: canMatch: [AreaGuard.CanMatchAuthenticatedOrRedirect] stays on the area, so signed-out users still never load the protected layout.
+Child pages and URLs: they render inside whichever layout the area points to, so nothing changes in them.
+Routing: src/app/area/route.ts already builds each area separately, so it needs no changes.
+Rule to remember: layout belongs to the area, not the page. Changing one area's component line changes the shell for every page in that area. The private and auth areas already work this way, with their own layouts.
+*/

@@ -10,7 +10,7 @@ import { GlobalProgressBarService } from "@base/global-progress-bar/service";
 import { ContextProfileService } from "@libs/context-profile/service";
 import { BfwApiService } from "@libs/third-party-apis/bfw-api/service";
 import { FoundationModuleStateType } from "@libs/foundation/module/type";
-import { SignupMutationFieldObjType, SignupMutationFormErrorType, SignupMutationFormModelType } from "src/app/module/shared/preboarding/signup/type";
+import { SignupMutationUiInputObjType, SignupMutationFormErrorType, SignupMutationFormModelType } from "@module/shared/preboarding/signup/type";
 import { PREBOARDING_SIGNUP_STATE_STORE_KEY } from "./const";
 import { CrudChildStateType } from "src/app/base/crud/child/type/state";
 import { CrudMutationStateType } from "src/app/base/crud/type";
@@ -33,7 +33,7 @@ export class SignupState extends SignalStateService implements FoundationModuleS
 
     // ████ CRUD OBJECTS ████████████████████████████████████████████
     // set mutation field obj
-    public readonly MUTATION_FIELD_OBJ: SignupMutationFieldObjType = {
+    public readonly MUTATION_FIELD_OBJ: SignupMutationUiInputObjType = {
         arole_id: {
             type: CrudFieldUiTypeEnum.SELECT,
             label: 'PREBOARDING_SIGNUP.FIELD_LABEL.AROLE_ID',
@@ -182,7 +182,7 @@ export class SignupState extends SignalStateService implements FoundationModuleS
 
     // ████ SIGNAL FORM PROPERTIES ██████████████████████████████████████
     
-    public readonly _mutationFieldObj = signal<SignupMutationFieldObjType>(this.MUTATION_FIELD_OBJ);
+    public readonly _mutationFieldObj = signal<SignupMutationUiInputObjType>(this.MUTATION_FIELD_OBJ);
     public readonly mutationFieldObj = this._mutationFieldObj.asReadonly();
 
     public readonly _mutationFormError = signal<SignupMutationFormErrorType>({
@@ -262,7 +262,8 @@ export class SignupState extends SignalStateService implements FoundationModuleS
         });
 
         // ─── FIELD: primary_mobile ────────────────────────────────────────────
-        required(sp.primary_mobile, { message: fo.primary_mobile.validation?.required?.message });
+        // OLDCODE: mobile optional
+        // required(sp.primary_mobile, { message: fo.primary_mobile.validation?.required?.message });
         maxLength(sp.primary_mobile, fo.primary_mobile.validation?.max_length?.value, { message: fo.primary_mobile.validation?.max_length?.message });
         validate(sp.primary_mobile, () => {
             const mfError = this.mutationFormError().primary_mobile;
@@ -270,7 +271,13 @@ export class SignupState extends SignalStateService implements FoundationModuleS
         });
 
         // ─── FIELD: primary_mobile_cc ─────────────────────────────────────────
-        required(sp.primary_mobile_cc, { message: fo.primary_mobile_cc.validation?.required?.message });
+        // OLDCODE: country code optional
+        // required(sp.primary_mobile_cc, { message: fo.primary_mobile_cc.validation?.required?.message });
+        // NEWCODE: required only when mobile is entered
+        required(sp.primary_mobile_cc, {
+            when: ({ valueOf }) => !!valueOf(sp.primary_mobile),
+            message: fo.primary_mobile_cc.validation?.required?.message,
+        });
         maxLength(sp.primary_mobile_cc, fo.primary_mobile_cc.validation?.max_length?.value, { message: fo.primary_mobile_cc.validation?.max_length?.message });
         validate(sp.primary_mobile_cc, () => {
             const mfError = this.mutationFormError().primary_mobile_cc;
@@ -335,7 +342,7 @@ export class SignupState extends SignalStateService implements FoundationModuleS
     }
 
     // ████ SIGNAL FORM METHODS ██████████████████████████████████████████████
-    public setMutationFieldObj(mutationFieldObj: SignupMutationFieldObjType): void {
+    public setMutationFieldObj(mutationFieldObj: SignupMutationUiInputObjType): void {
         this._mutationFieldObj.set(mutationFieldObj);
     }
     public setMutationFormError(error: SignupMutationFormErrorType): void {

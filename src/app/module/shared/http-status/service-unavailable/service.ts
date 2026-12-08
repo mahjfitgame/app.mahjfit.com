@@ -3,7 +3,7 @@
 import { inject, Service } from '@angular/core';
 import { I18nService } from '@base/internationalization/service';
 import { FoundationModuleServiceType } from '@libs/foundation/module/type';
-import { OpenAreaRoute } from 'src/app/area/open/route';
+import { OpenAreaRoute } from '@area/open/route';
 import { SigninRoute } from '@module/shared/preboarding/signin/route';
 import { HTTP_STATUS_SERVICE_UNAVAILABLE_I18N_KEY } from './const';
 import { HttpStatusServiceUnavailableState } from './state';

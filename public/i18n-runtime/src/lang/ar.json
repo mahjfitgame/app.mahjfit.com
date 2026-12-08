@@ -23,6 +23,12 @@
             "RESET": "إعادة تعيين",
             "TRY_AGAIN": "حاول مرة أخرى",
             "CANCEL": "إلغاء",
+            "DELETE": "حذف",
+            "RESTORE": "استعادة",
+            "MOVE_TO_TRASH": "نقل إلى سلة المهملات",
+            "CREATE": "إضافة",
+            "UPDATE": "تحديث",
+            "SEARCH": "بحث",
             "NEXT": "التالي",
             "BACK": "رجوع",
             "CONTINUE": "متابعة",
@@ -49,7 +55,15 @@
             "MODULE_ACTIONS": "إجراءات الوحدة",
             "RECORD_KEY": "مفتاح السجل",
             "DATA_LOADING_FAILED": "فشل تحميل البيانات.",
-            "STEP": "الخطوة"
+            "AUTHENTICATION_REQUIRED": "يرجى تسجيل الدخول للمتابعة.",
+            "AUTHENTICATION_EXPIRED": "انتهت صلاحية جلستك. يرجى تسجيل الدخول مرة أخرى.",
+            "AUTHENTICATION_INTERRUPTED": "تمت مقاطعة جلستك. يرجى تسجيل الدخول مرة أخرى.",
+            "AUTHORISATION_REQUIRED": "ليس لديك إذن للوصول إلى هذا.",
+            "STEP": "الخطوة",
+            "DOWNLOAD": "تنزيل",
+            "NO": "لا",
+            "NO_MATCH": "لم يتم العثور على تطابق",
+            "YES": "نعم"
         },
         "PAGINATION": {
             "PAGE": "صفحة",
@@ -114,7 +128,11 @@
             "TEXT": "يرجى إدخال نص صالح.",
             "EXTENSION": "تنسيق الملف غير صالح. الأنواع المسموح بها: {{allowed}}.",
             "OPTION_RANGE": "القيمة المحددة خارج النطاق.",
-            "FN": "القيمة المقدمة غير صالحة."
+            "FN": "القيمة المقدمة غير صالحة.",
+            "FILE_EXTENSION": "تنسيق الملف غير صالح. الأنواع المسموح بها: {{allowed}}.",
+            "FILE_SIZE": "حجم الملف يتجاوز الحد الأقصى المسموح به وهو {{max_size}} (الحالي: {{current_size}}).",
+            "MAX_FILES": "يمكنك اختيار ما يصل إلى {{max_files}} ملفات (المحدد: {{current_files}}).",
+            "MEDIA_DIMENSION_UNSUPPORTED": "تعذّر تحديد أبعاد الملف."
         },
         "FIELD": {
             "COMMON": {
@@ -124,7 +142,12 @@
                 "ALL": "الكل",
                 "DESELECT": "إلغاء التحديد",
                 "SELECTED_COUNT": "{{count}} محدد",
-                "TEMPLATE_MISSING": "قالب الحقل غير متوفر"
+                "TEMPLATE_MISSING": "قالب الحقل غير متوفر",
+                "CUSTOM_GROUP": "مخصص",
+                "MAX_SELECTED": "الحد الأقصى {{max}} مسموح",
+                "QUICK_CLOUD_SAVE": "حفظ هذه القيمة",
+                "SELECT_GROUP": "اختيار مجموعة",
+                "USE_CUSTOM": "استخدام \"{{value}}\""
             },
             "SWITCH": {
                 "ON": "مفعّل",
@@ -155,6 +178,15 @@
             "DATETIME": {
                 "CLEAR": "مسح التاريخ والوقت",
                 "SELECT": "اختيار التاريخ والوقت"
+            },
+            "AUTOSUGGEST": {
+                "SEARCH_BASED_GROUP": "المجموعة غير موجودة. ابحث ضمن المجموعة المطلوبة وحاول مرة أخرى."
+            },
+            "FILE": {
+                "CHOOSE": "اختر ملفًا"
+            },
+            "PHONE_CODE": {
+                "PLACEHOLDER": "الرمز أو الدولة"
             }
         },
         "AREA": {
@@ -181,8 +213,20 @@
             "ONBOARDING": {
                 "SIGNOUT": "تسجيل الخروج",
                 "MY_ACCOUNT": "حسابي",
-                "MY_PROFILE": "ملفي الشخصي"
+                "MY_PROFILE": "ملفي الشخصي",
+                "PROFILE": "الملف الشخصي",
+                "PROFILE_OVERVIEW": "نظرة عامة",
+                "PROFILE_OVERVIEW_HINT": "الملخص وحالة الاكتمال",
+                "PROFILE_ACCOUNT": "الحساب",
+                "PROFILE_ACCOUNT_HINT": "بيانات الاعتماد ومعلومات الاتصال"
             },
+            "START_NEW_GAME": "ابدأ لعبة جديدة",
+            "RULE_BOOK": "كتاب القواعد",
+            "PREMIUM_PLAN": "الخطة المميزة",
+            "HOW_TO_PLAY": "طريقة اللعب",
+            "FAQ": "الأسئلة الشائعة",
+            "CONTACT_US": "اتصل بنا",
+            "GAME": "اللعبة",
             "GEO": {
                 "TITLE": "الجغرافيا",
                 "COUNTRY": "الدول",
@@ -190,8 +234,41 @@
             },
             "HTTP_STATUS": {
                 "NOT_FOUND": "الصفحة غير موجودة",
+                "FORBIDDEN": "تم رفض الوصول",
                 "SERVICE_UNAVAILABLE": "قيد الصيانة"
             }
+        },
+        "CRUD": {
+            "MUTATION": {
+                "UPDATE_FAILED": "تعذر تحديث {{module}}."
+            },
+            "RECORD_NOT_FOUND": "لم يتم العثور على {{module}} ({{index}}). ربما تم حذف هذا السجل.",
+            "UPLOAD": {
+                "SUCCESS": "تم رفع الملف بنجاح.",
+                "FAILED": "تعذر رفع الملف.",
+                "KEY_MISSING": "المفتاح المطلوب لرفع هذا الملف مفقود.",
+                "SELECT_REQUIRED": "يرجى اختيار ملف في حقل واحد على الأقل.",
+                "DELETE_SUCCESS": "تم حذف الملف بنجاح.",
+                "DELETE_FAILED": "تعذر حذف الملف.",
+                "DELETE_ORPHAN": "لم يتم حذف السجل، لأنه تعذر إزالة الملف المرفق به أولاً.",
+                "DELETE_CONFIRM_TITLE": "حذف هذا الملف؟",
+                "DELETE_CONFIRM_MESSAGE": "سيؤدي هذا إلى حذف الملف الذي تم رفعه نهائيًا. لا يمكن التراجع عن هذا الإجراء."
+            }
+        },
+        "SLIDESHOW": {
+            "OPEN": "فتح عارض الصور",
+            "COUNTER": "الشريحة {{current}} من {{total}}",
+            "PLAY": "بدء عرض الشرائح",
+            "PAUSE": "إيقاف عرض الشرائح مؤقتًا",
+            "ZOOM_IN": "تكبير",
+            "ZOOM_OUT": "تصغير",
+            "RESIZE": "تغيير الحجم",
+            "FULLSCREEN_ENTER": "ملء الشاشة",
+            "FULLSCREEN_EXIT": "إنهاء ملء الشاشة",
+            "THUMBNAILS": "صور مصغرة",
+            "FORMAT_UNSUPPORTED": "لا يمكن معاينة صورتك بصيغة .{{format}} في هذا المتصفح.",
+            "PREVIEW_UNAVAILABLE": "لا يمكن معاينة هذه الصورة في هذا المتصفح.",
+            "ORIGINAL_KEPT": "نحتفظ بملفك الأصلي، لعرضه يرجى تنزيله"
         }
     }
 }

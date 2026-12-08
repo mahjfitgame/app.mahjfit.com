@@ -2,11 +2,10 @@
 import { AfterViewInit, Component, effect, inject, input, OnInit, signal, computed } from "@angular/core";
 import { JsonPipe } from "@angular/common";
 import { Router } from "@angular/router";
-import { GameService } from "./service";
-import { GAME_PROVIDER } from "./provider";
+import { BMGameService } from "./service";
+import { BM_GAME_PROVIDER } from "./provider";
 import { PassDirection } from "./phaser/type";
 import { GamePhaseFirstRoundDirectionEnum } from "@bfw/api-sdk/graphql/endpoints/business";
-import { GameInstanceRoute } from './route';
 import { PhaserComponent } from "./phaser/component";
 import { MatIconModule } from '@angular/material/icon';
 /* OLDCODE
@@ -16,10 +15,13 @@ OLDCODE */
 import { environment } from "../../../../../env/env";
 import { NotifyService } from "@base/notify/service";
 /* NEWCODE */
+/* NEWCODE */
+import { BMNewGameRoute } from '@module/business/new-game/route';
+/* NEWCODE */
 
 
 @Component({
-  selector: "app-game",
+  selector: "bm-game-component",
   standalone: true,
   templateUrl: './template.html',
   styleUrl: './style.scss',
@@ -29,12 +31,12 @@ import { NotifyService } from "@base/notify/service";
     MatIconModule
   ],
   providers: [
-    GAME_PROVIDER
+    BM_GAME_PROVIDER
   ]
 })
-export class GameComponent implements OnInit, AfterViewInit {
+export class BMGameComponent implements OnInit, AfterViewInit {
   public readonly gkeyid = input<string>();
-  protected readonly service = inject(GameService);
+  protected readonly service = inject(BMGameService);
   private readonly router = inject(Router);
   readonly selectedTileIds = signal<readonly number[]>([]);
   /* OLDCODE
@@ -90,9 +92,17 @@ export class GameComponent implements OnInit, AfterViewInit {
 
   }
 
+  /* NEWCODE */
   async ngOnInit(): Promise<void> {
+    // no game id: games are created from the /new-game page
+    if (!this.gkeyid()) {
+      this.router.navigate(BMNewGameRoute.absolutePathArr(), { replaceUrl: true });
+      return;
+    }
+
     await this.service.state.whenReady();
-    //this.service.state.setGkeyid(this.gkeyid());
+    // the game runs from the url keyid only
+    this.service.state.setUrlGkeyid(this.gkeyid());
 
     // console.log('GAME KEY', this.gkeyid());
 

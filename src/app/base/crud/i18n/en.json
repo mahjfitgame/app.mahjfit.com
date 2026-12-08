@@ -68,6 +68,9 @@
         "LISTING_SEARCH": {
             "OPEN_LABEL": "Open search filter",
             "TAB_NAME": "Filter"
+        },
+        "SUB_MODULE": {
+            "EXIT_LABEL": "Close {{label}}"
         }
     }
 }

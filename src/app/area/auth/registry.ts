@@ -10,7 +10,7 @@ import { RecoverPasswordRoute } from '@module/shared/preboarding/recover-passwor
 import { SigninRoute } from '@module/shared/preboarding/signin/route';
 import { SignupRoute } from '@module/shared/preboarding/signup/route';
 import { SignoutRoute } from '@module/shared/onboarding/signout/route';
-import { HomeRoute } from '@module/business/home/route';
+import { BMHomeRoute } from '@module/business/home/route';
 import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 
 export class AuthAreaRegistry {
@@ -28,7 +28,7 @@ export class AuthAreaRegistry {
         [SignoutRoute.registryKey]: SignoutRoute,
 
         // BORROWED — the open area owns the route, this area shows a menu entry
-        [HomeRoute.registryKey]: HomeRoute,               // .area = OPEN
+        [BMHomeRoute.registryKey]: BMHomeRoute,               // .area = OPEN
     };
 
     // NAVS ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
@@ -39,7 +39,7 @@ export class AuthAreaRegistry {
 
             // BORROWED NAV OVERRIDES ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
             {
-                ...HomeRoute.nav(),
+                ...BMHomeRoute.nav(),
                 area_key: this.key,
                 parent_key: AuthAreaRoute.registryKey,
                 sort_order: 0,

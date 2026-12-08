@@ -24,7 +24,7 @@ import {
     CrudRecordKeyType,
     CrudRecordType,
     CrudStateRecordFieldObjType,
-    CrudStateFormFieldObjType,
+    CrudStateUiInputObjType,
 } from "@base/crud/type";
 import { NotifyBannerService } from "@base/notify-banner/service";
 import { DateTimeService } from "@libs/date-time/service";
@@ -32,10 +32,10 @@ import { I18nService } from "@base/internationalization/service";
 import { CRUD_I18N_KEY } from "@base/crud/const";
 import { CrudState } from "src/app/base/crud/state/entry";
 import {
-    FormFieldDatetimeModeEnum,
-    FormFieldDatetimePickerModeEnum,
-    FormFieldDatetimeStartViewEnum,
-} from "@base/form-fields/datetime/enum";
+    UiInputDatetimeModeEnum,
+    UiInputDatetimePickerModeEnum,
+    UiInputDatetimeStartViewEnum,
+} from "@base/ui-input/datetime/enum";
 import { FoundationFieldDefaultNameEnum } from "@libs/foundation/field/enum";
 import { ConfirmationDialogService } from "@base/confirmation-dialog/service";
 import { I18nBidiEnum } from "@base/internationalization/enum";
@@ -59,9 +59,9 @@ export abstract class CrudRootService {
     public readonly UiSizeEnum = BreakpointSizeEnum;
     public readonly CrudEndSideBarTabEnum = CrudEndSideBarTabEnum;
     public readonly CrudActionEnum = FoundationActionEnum;
-    public readonly FormFieldDatetimeModeEnum = FormFieldDatetimeModeEnum;
-    public readonly FormFieldDatetimePickerModeEnum = FormFieldDatetimePickerModeEnum;
-    public readonly FormFieldDatetimeStartViewEnum = FormFieldDatetimeStartViewEnum;
+    public readonly UiInputDatetimeModeEnum = UiInputDatetimeModeEnum;
+    public readonly UiInputDatetimePickerModeEnum = UiInputDatetimePickerModeEnum;
+    public readonly UiInputDatetimeStartViewEnum = UiInputDatetimeStartViewEnum;
     public readonly FoundationFieldDefaultNameEnum = FoundationFieldDefaultNameEnum;
     public readonly I18nBidiEnum = I18nBidiEnum;
 
@@ -103,6 +103,8 @@ export abstract class CrudRootService {
     // ███ OTHER ██████████████████████████████████████████████████████████
     // ████████████████████████████████████████████████████████████████████
     public readonly emptyOptionBag: Record<string, any> = Object.freeze({});
+
+    public readonly slotResolver = (key: string) => this.state.getSlotField(key);
 
     public initI18n(): void {
         this.i18n.useModule(CRUD_I18N_KEY);
@@ -195,8 +197,8 @@ export abstract class CrudRootService {
     // ████████████████████████████████████████████████████████████████████
     // ███ SHARED HELPER (used by search.filter.ts and listing.ts) ███████
     // ████████████████████████████████████████████████████████████████████
-    public formFieldInputValues(
-        fieldObj: CrudStateFormFieldObjType,
+    public uiInputValues(
+        fieldObj: CrudStateUiInputObjType,
         omitEmpty: boolean,
     ): Record<string, any> {
         const output: Record<string, any> = {};

@@ -33,7 +33,7 @@ export class RecoverPasswordRoute extends FoundationModuleRoute {
             component: () => import('./component').then((c) => c.RecoverPasswordComponent),
             canMatch: [
                 AreaGuard.CanMatchUnauthenticated,
-                AreaGuard.CanMatchPublicid,
+                //AreaGuard.CanMatchPublicid,
             ],
             canActivate: [],
             canActivateChild: [],

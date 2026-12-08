@@ -49,6 +49,7 @@ export class HttpStatusServiceUnavailableRoute extends FoundationModuleRoute {
             sort_order: 10,
             actions: this.actionPrivilege(),
             hidden: true,
+            no_header_footer: true,
             nav_position: [FoundationNavPositionEnum.START],
         };
     }

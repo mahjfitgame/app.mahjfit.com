@@ -15,16 +15,13 @@ import { BotLevelModeEnum, Game, GameAllowJoinEnum, GameBoatProfileEntityGSDto, 
 /* NEWCODE */
 import { ConfService } from "@libs/conf/service";
 /* NEWCODE */
-import { jwtDecode } from "jwt-decode";
-/* NEWCODE */
 import { LogService } from "@libs/log/service";
 import { SignalStateService } from "@libs/signal-state/service";
 import { BfwApiService } from "@libs/third-party-apis/bfw-api/service";
 import { GlobalProgressBarService } from "src/app/base/global-progress-bar/service";
-import { GAME_STATE_STORE_KEY } from "../const";
+import { BM_GAME_STATE_STORE_KEY } from "../const";
 import { ContextProfileService } from "@libs/context-profile/service";
-import { GameStateFieldEnum } from "../enum";
-import { GameStateCreated } from "./type";
+import { BMGameStateFieldEnum } from "../enum";
 import { BfwApiSdkError, BfwApiSdkResponse } from "@bfw/api-sdk/core";
 import { FoundationModuleStateType } from "@libs/foundation/module/type";
 import { Router } from "@angular/router";
@@ -40,10 +37,11 @@ import {
     resolveActionTypeFromWsEvent,
     WsGameActionType,
 } from "./ws-action-coordinator";
+import { BMNewGameRoute } from "@module/business/new-game/route";
 /* NEWCODE */
 
 @Service({ autoProvided: false })
-export class GameState extends SignalStateService implements FoundationModuleStateType {
+export class BMGameState extends SignalStateService implements FoundationModuleStateType {
 
     private initializationPromise: Promise<boolean> | null = null;
 
@@ -57,7 +55,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
 
     // ████ CLASS PROPERTIES ████████████████████████████████████████████
-    public override readonly storeKey = GAME_STATE_STORE_KEY;
+    public override readonly storeKey = BM_GAME_STATE_STORE_KEY;
 
     // ████ SIGNAL FORM PROPERTIES ██████████████████████████████████████
     // n/a
@@ -65,7 +63,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     // ████ _urlGkeyid SIGNAL ███████████████████████████████████████████
     private readonly _urlGkeyid = this.cookiePersistSignal<string | null>(
-        GameStateFieldEnum.GAME_KEYID,
+        BMGameStateFieldEnum.GAME_KEYID,
         null,
         {
             debounceMs: 0,
@@ -117,36 +115,6 @@ export class GameState extends SignalStateService implements FoundationModuleSta
         this._urlGkeyid.set(null);
     }
 
-    // ████ _createdGame SIGNAL ███████████████████████████████████████████
-    public readonly createdGame = this.cookiePersistSignal<GameStateCreated | null>(
-        GameStateFieldEnum.CREATED_GAME,
-        null,
-        {
-            debounceMs: 0,
-            crossTab: true,
-            validate: this.validateCreatedGame,
-            deleteOnNull: true,
-            source: {
-                path: '/',
-            }
-        },
-    );
-
-    private validateCreatedGame(value: unknown): value is GameStateCreated | null {
-        return (typeof value === 'object' && (value as any)?.keyid) || value === null;
-    }
-
-    public setCreatedGame(value: GameStateCreated | null | undefined): void {
-        if (value) {
-            this.createdGame.set(value);
-            return;
-        }
-        this.clearCreatedGame();
-    }
-
-    public clearCreatedGame(): void {
-        this.createdGame.set(null);
-    }
 
     // ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬
     // ████ [1] _game SIGNAL ███████████████████████████████████████████
@@ -1676,7 +1644,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
             await this.afterGameStart();
             return true;
         } catch (error) {
-            this.log.error('[GameState] initialization failed', error);
+            this.log.error('[BMGameState] initialization failed', error);
 
             return false;
         } finally {
@@ -2142,7 +2110,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
         OLDCODE */
         /* NEWCODE */
         if (existingPending) {
-        /* NEWCODE */
+            /* NEWCODE */
             /* OLDCODE
             this.emitActionFailure({
                 event: `ws.busy.${type}`,
@@ -2408,7 +2376,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
             } as unknown) as GameStatePublicStartInputDto;
             console.log('[startGame] starting with keyid:', keyid);
             OLDCODE */
-            /* NEWCODE */
+    /* NEWCODE */
     public async startGame(keyidParam?: string) {
         try {
             const createdGame = this.createdGame();
@@ -2427,7 +2395,6 @@ export class GameState extends SignalStateService implements FoundationModuleSta
                 keyid: keyid,
             } as unknown) as GameStatePublicStartInputDto;
             console.log('[startGame] starting with keyid:', keyid);
-            /* NEWCODE */
 
             const startResp: BfwApiSdkResponse<GameStateOutputDto> = await this.api.sdk.graphql.gameEngine.publicStart({
                 selection: this.commonSelectionFields,
@@ -2461,8 +2428,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
                     err?.message?.includes('Game start failed')
                 );
                 if (isNoGameFound) {
-                    this.clearCreatedGame();
-                    this.router.navigate(['/home']);
+                    this.router.navigate(BMNewGameRoute.absolutePathArr(), { replaceUrl: true });
                     return false;
                 }
             }
@@ -2504,8 +2470,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
             }
 
             if (isNoGameFound || error?.status === 400) {
-                this.clearCreatedGame();
-                this.router.navigate(['/home']);
+                this.router.navigate(BMNewGameRoute.absolutePathArr(), { replaceUrl: true });
             }
 
             return false;

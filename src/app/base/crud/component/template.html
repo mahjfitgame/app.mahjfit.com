@@ -22,6 +22,18 @@
         ) {
             <crud-listing-search-component></crud-listing-search-component>
         }
+        <!-- sub-module: leave the scope, back to the module's own listing -->
+        @if (service.state.subModuleScope()) {
+            <a
+                matIconButton
+                [routerLink]="service.url.getSubModuleExitUrl()"
+                [matTooltip]="'CRUD.SUB_MODULE.EXIT_LABEL' | transloco: { label: service.paLayout.state.moduleInfo()?.subTitle ?? '' }"
+                [attr.aria-label]="'CRUD.SUB_MODULE.EXIT_LABEL' | transloco: { label: service.paLayout.state.moduleInfo()?.subTitle ?? '' }"
+                class="tw:rounded-full! tw:text-primary!"
+            >
+                <mat-icon class="material-symbols-rounded">close</mat-icon>
+            </a>
+        }
     </ng-template>
 
     <!-- Main footer toolbar extension -->

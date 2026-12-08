@@ -1,0 +1,322 @@
+// file: src/app/module/business/new-game/state.ts
+import { inject, resource, Service, signal } from "@angular/core";
+import { disabled, form, required, validate } from "@angular/forms/signals";
+import { BotLevelModeEnum, Game, GameAllowJoinEnum, GameCreateInputDto, GameCreateOutputDto, GameModeEnum, GameRule, GameRuleFindInputDto, GameRuleFindOutputSelectionSchema, GameRuleTypeEnumAddon } from "@bfw/api-sdk/graphql/endpoints/business";
+import { RecordSortDirectionEnum, RecordSortNullPositionEnum } from "@bfw/api-sdk/graphql/libs/crud.enum";
+import { ConfService } from "@libs/conf/service";
+import { LogService } from "@libs/log/service";
+import { SignalStateService } from "@libs/signal-state/service";
+import { GlobalProgressBarService } from "@base/global-progress-bar/service";
+import { ContextProfileService } from "@libs/context-profile/service";
+import { BfwApiService } from "@libs/third-party-apis/bfw-api/service";
+import { FoundationModuleStateType } from "@libs/foundation/module/type";
+import { CrudFieldUiTypeEnum } from "@base/crud/enum";
+import { CrudChildStateType } from "src/app/base/crud/child/type/state";
+import { CrudMutationStateType } from "src/app/base/crud/type";
+import { BM_NEW_GAME_STATE_STORE_KEY } from "./const";
+import { BMNewGameCreateInputType, BMNewGameMutationFormErrorType, BMNewGameMutationFormModelType, BMNewGameMutationUiInputObjType } from "./type";
+
+@Service({ autoProvided: false })
+export class BMNewGameState extends SignalStateService implements FoundationModuleStateType, CrudChildStateType, CrudMutationStateType {
+
+    // ████ DEPENDENCIES ████████████████████████████████████████████████
+
+    public readonly conf = inject(ConfService);
+    public readonly log = inject(LogService);
+    public readonly gpbs = inject(GlobalProgressBarService);
+    public readonly ctxp = inject(ContextProfileService);
+    public readonly api = inject(BfwApiService);
+
+    // ████ CLASS PROPERTIES ████████████████████████████████████████████
+
+    public override readonly storeKey = BM_NEW_GAME_STATE_STORE_KEY;
+
+    // ████ CRUD OBJECTS ████████████████████████████████████████████████
+
+    public readonly MUTATION_FIELD_OBJ: BMNewGameMutationUiInputObjType = {
+        grule_id: {
+            type: CrudFieldUiTypeEnum.SELECT,
+            label: 'BM_NEW_GAME.FIELD_LABEL.GRULE_ID',
+            placeholder: 'BM_NEW_GAME.FIELD_PLACEHOLDER.GRULE_ID',
+            hint: 'BM_NEW_GAME.FIELD_HINT.GRULE_ID',
+            mat_icon_prepend: 'style',
+            value: null,
+            option_loader: ({ abortSignal }) => this.loadGameRuleOption(abortSignal),
+            validation: {
+                required: {
+                    message: 'BM_NEW_GAME.VALIDATION.GRULE_ID',
+                    value: true,
+                }
+            }
+        },
+        botlvl_id: {
+            type: CrudFieldUiTypeEnum.BUTTON_SELECT,
+            label: 'BM_NEW_GAME.FIELD_LABEL.BOTLVL_ID',
+            hint: 'BM_NEW_GAME.FIELD_HINT.BOTLVL_ID',
+            mat_icon_prepend: 'speed',
+            value: BotLevelModeEnum.NORMAL,
+            option: {
+                [BotLevelModeEnum.EASY]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.EASY', icon: 'self_improvement' },
+                [BotLevelModeEnum.NORMAL]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.NORMAL', icon: 'directions_walk' },
+                [BotLevelModeEnum.FAST]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.FAST', icon: 'directions_run' },
+            },
+            validation: {
+                required: {
+                    message: 'BM_NEW_GAME.VALIDATION.BOTLVL_ID',
+                    value: true,
+                }
+            }
+        },
+        mode: {
+            type: CrudFieldUiTypeEnum.BUTTON_SELECT,
+            label: 'BM_NEW_GAME.FIELD_LABEL.MODE',
+            hint: 'BM_NEW_GAME.FIELD_HINT.MODE',
+            mat_icon_prepend: 'grid_view',
+            value: GameModeEnum.FOUR_PLAYERS,
+            option: {
+                [GameModeEnum.FOUR_PLAYERS]: { label: 'BM_NEW_GAME.OPTION.MODE.FOUR_PLAYERS', icon: 'groups' },
+                [GameModeEnum.SIAMESE]: { label: 'BM_NEW_GAME.OPTION.MODE.SIAMESE', icon: 'group', disabled: true, badge: 'BM_NEW_GAME.BADGE.COMING_SOON' },
+            },
+            validation: {
+                required: {
+                    message: 'BM_NEW_GAME.VALIDATION.MODE',
+                    value: true,
+                }
+            }
+        },
+        allow_join: {
+            type: CrudFieldUiTypeEnum.RADIO,
+            label: 'BM_NEW_GAME.FIELD_LABEL.ALLOW_JOIN',
+            mat_icon_prepend: 'diversity_3',
+            value: GameAllowJoinEnum.ONLY_BOT,
+            option: {
+                [GameAllowJoinEnum.ONLY_BOT]: { label: 'BM_NEW_GAME.OPTION.ALLOW_JOIN.ONLY_BOT', hint: 'BM_NEW_GAME.OPTION_HINT.ALLOW_JOIN.ONLY_BOT' },
+                [GameAllowJoinEnum.ONLY_FRIEND]: { label: 'BM_NEW_GAME.OPTION.ALLOW_JOIN.ONLY_FRIEND', hint: 'BM_NEW_GAME.OPTION_HINT.ALLOW_JOIN.ONLY_FRIEND' },
+                [GameAllowJoinEnum.PUBLIC]: { label: 'BM_NEW_GAME.OPTION.ALLOW_JOIN.PUBLIC', hint: 'BM_NEW_GAME.OPTION_HINT.ALLOW_JOIN.PUBLIC' },
+            },
+            validation: {
+                required: {
+                    message: 'BM_NEW_GAME.VALIDATION.ALLOW_JOIN',
+                    value: true,
+                }
+            }
+        },
+        hint: {
+            type: CrudFieldUiTypeEnum.FLAG,
+            label: 'BM_NEW_GAME.FIELD_LABEL.HINT',
+            hint: 'BM_NEW_GAME.FIELD_HINT.HINT',
+            mat_icon_prepend: 'lightbulb',
+            // flag: datetime = on, null = off; starts on
+            value: new Date().toISOString(),
+        },
+        tilest_id: {
+            type: CrudFieldUiTypeEnum.HIDDEN,
+            label: 'BM_NEW_GAME.FIELD_LABEL.TILEST_ID',
+            value: 1,
+        },
+    };
+
+    // ████ SIGNAL FORM PROPERTIES ██████████████████████████████████████
+
+    public readonly _mutationFieldObj = signal<BMNewGameMutationUiInputObjType>(this.MUTATION_FIELD_OBJ);
+    public readonly mutationFieldObj = this._mutationFieldObj.asReadonly();
+
+    public readonly _mutationFormError = signal<BMNewGameMutationFormErrorType>(this.emptyMutationFormError());
+    public readonly mutationFormError = this._mutationFormError.asReadonly();
+
+    public readonly _mutationFormModel = signal<BMNewGameMutationFormModelType>(this.defaultMutationFormModel());
+    public readonly mutationFormModel = this._mutationFormModel.asReadonly();
+
+    public readonly _mutationFormProcessing = signal(false);
+    public readonly mutationFormProcessing = this._mutationFormProcessing.asReadonly();
+
+    public readonly mutationForm = form(this._mutationFormModel, (sp) => {
+        const fo = this.mutationFieldObj();
+
+        disabled(sp, { when: () => this.mutationFormProcessing() });
+
+        // ─── FIELD: grule_id ──────────────────────────────────────────────────
+        required(sp.grule_id, { message: fo.grule_id.validation?.required?.message });
+        validate(sp.grule_id, () => {
+            const mfError = this.mutationFormError().grule_id;
+            return mfError ? { kind: 'mf_error', message: mfError } : null;
+        });
+
+        // ─── FIELD: botlvl_id ─────────────────────────────────────────────────
+        required(sp.botlvl_id, { message: fo.botlvl_id.validation?.required?.message });
+
+        // ─── FIELD: mode ──────────────────────────────────────────────────────
+        required(sp.mode, { message: fo.mode.validation?.required?.message });
+
+        // ─── FIELD: allow_join ────────────────────────────────────────────────
+        required(sp.allow_join, { message: fo.allow_join.validation?.required?.message });
+    });
+
+    // ████ MASTER DATA ███████████████████████████████████████████████████
+
+    // runs the field object's option_loader; first row (default rule) is preselected
+    public readonly gruleIdOptionResource = resource({
+        loader: async ({ abortSignal }): Promise<Map<number, string>> => {
+            const option = await (this.mutationFieldObj().grule_id.option_loader!({ abortSignal }) as Promise<Map<number, string>>)
+                .catch((error: unknown) => {
+                    this.log.error('[BMNewGameState] game rule load failed', error);
+                    throw error;
+                });
+
+            if (this.mutationFormModel().grule_id === null) {
+                const first = option.keys().next().value;
+                if (first !== undefined) {
+                    this.updateMutationFormModel({ grule_id: first });
+                }
+            }
+            return option;
+        },
+    });
+
+    // ████ SIGNAL PROPERTIES ███████████████████████████████████████████
+
+    private readonly _error = signal<string | null>(null);
+    public readonly error = this._error.asReadonly();
+
+    constructor() {
+        super();
+        this.initializeSignalState();
+    }
+
+    // ████ LISTENERS ███████████████████████████████████████████████████
+
+    public override onActivate(): void {}
+    public override onDeactivate(): void {}
+
+    // ████ SIGNAL METHODS ██████████████████████████████████████████████
+
+    public setError(error: string | null): void {
+        this._error.set(error);
+    }
+
+    // ████ SIGNAL FORM METHODS █████████████████████████████████████████
+
+    public setMutationFieldObj(mutationFieldObj: BMNewGameMutationUiInputObjType): void {
+        this._mutationFieldObj.set(mutationFieldObj);
+    }
+    public setMutationFormError(error: BMNewGameMutationFormErrorType): void {
+        this._mutationFormError.set(error);
+    }
+    public updateMutationFormError(error: Partial<BMNewGameMutationFormErrorType>): void {
+        this._mutationFormError.update(current => ({ ...current, ...error }));
+    }
+    public clearMutationFormError(): void {
+        this._mutationFormError.set(this.emptyMutationFormError());
+    }
+    public setMutationFormModel(input: BMNewGameMutationFormModelType): void {
+        this._mutationFormModel.set(input);
+    }
+    public updateMutationFormModel(input: Partial<BMNewGameMutationFormModelType>): void {
+        this._mutationFormModel.update(current => ({ ...current, ...input }));
+    }
+    public clearMutationFormModel(): void {
+        this._mutationFormModel.set(this.defaultMutationFormModel());
+    }
+    public setMutationFormProcessing(processing: boolean): void {
+        this._mutationFormProcessing.set(processing);
+    }
+    public setMutationFormValues(input?: BMNewGameMutationFormModelType): void {
+        // not in use but required to satisfy the interface
+    }
+    public resetMutationForm(): void {
+        this.clearMutationFormError();
+        this.clearMutationFormModel();
+        this.mutationForm().reset();
+    }
+
+    private emptyMutationFormError(): BMNewGameMutationFormErrorType {
+        return { grule_id: null, botlvl_id: null, mode: null, allow_join: null, hint: null, tilest_id: null };
+    }
+    // defaults come from the field object
+    private defaultMutationFormModel(): BMNewGameMutationFormModelType {
+        const fo = this.MUTATION_FIELD_OBJ;
+        return {
+            grule_id: fo.grule_id.value,
+            botlvl_id: fo.botlvl_id.value,
+            mode: fo.mode.value,
+            allow_join: fo.allow_join.value,
+            hint: fo.hint.value,
+            tilest_id: fo.tilest_id.value,
+        };
+    }
+
+    // ████ API CALLS ███████████████████████████████████████████████████
+
+    // official rules, not deleted, active null; default rule first, then newest year
+    public async loadGameRuleOption(abortSignal?: AbortSignal): Promise<Map<number, string>> {
+        this.api.sdk.graphql.initialize(GameRule);
+
+        const selection: GameRuleFindOutputSelectionSchema = {
+            rows: {
+                id: true,
+                title: true,
+            }
+        };
+        const filter: GameRuleFindInputDto = {
+            take: 100,
+            withDeleted: false,
+            order: {
+                default: { direction: RecordSortDirectionEnum.DESC, nulls: RecordSortNullPositionEnum.LAST },
+                year: { direction: RecordSortDirectionEnum.DESC, nulls: RecordSortNullPositionEnum.LAST },
+            },
+            where: [
+                {
+                    deleted: { nulls: true },
+                    active: { nulls: true },
+                    type: { equal: String(GameRuleTypeEnumAddon.OFFICIAL) },
+                }
+            ]
+        };
+
+        const http = await this.api.sdk.graphql.gameRule.find({
+            selection: selection,
+            filter: filter,
+            signal: abortSignal,
+        });
+
+        const option = new Map<number, string>();
+        for (const row of http.data.rows ?? []) {
+            if (row.id !== undefined) {
+                option.set(row.id, row.title ?? String(row.id));
+            }
+        }
+        return option;
+    }
+
+    public async createGame(input: BMNewGameCreateInputType): Promise<GameCreateOutputDto | false> {
+        const currentUserId = this.ctxp.state.user_id;
+        if (!currentUserId || currentUserId <= 0) {
+            this.log.error('[BMNewGameState] no signed-in user id, game not created');
+            return false;
+        }
+
+        this.api.sdk.graphql.initialize(Game);
+
+        // sdk type has no null hint
+        const gameCreateInput = {
+            ...input,
+            owner_u_id: currentUserId,
+            dealer_u_id: currentUserId,
+            current_turn_u_id: currentUserId,
+        } as GameCreateInputDto;
+
+        try {
+            const http = await this.api.sdk.graphql.game.create({
+                selection: {
+                    id: true,
+                    keyid: true,
+                },
+                input: [gameCreateInput],
+            });
+            return http.data[0] ?? false;
+        } catch (error: unknown) {
+            this.log.error('[BMNewGameState] game create failed', error);
+            return false;
+        }
+    }
+}

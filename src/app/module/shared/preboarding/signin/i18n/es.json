@@ -17,9 +17,13 @@
         "HEADING": "Verificación 2FA", 
         "SUBHEADING": "Seleccione un método de verificación." 
       },
-      "VERIFY": { 
+      "VERIFY_OTP": { 
         "HEADING": "Verifique su Acceso", 
         "SUBHEADING": "Introduzca su código de verificación de seguridad." 
+      },
+      "VERIFY_SQ_ANSWER": { 
+        "HEADING": "Verifique su Acceso", 
+        "SUBHEADING": "Introduzca la respuesta a su pregunta de seguridad."
       },
       "FINISH": { 
         "HEADING": "Bienvenido a Bordo", 
@@ -30,13 +34,16 @@
       "USERNAME": "Usuario, correo electrónico o móvil",
       "PASSWORD": "Contraseña",
       "OTP": "OTP",
+      "SQ_ANSWER": "Respuesta",
       "KEEP_SIGNED_IN": "Mantener la sesión iniciada",
-      "RESEND_OTP": "Reenviar OTP"
+      "RESEND_OTP": "Reenviar OTP",
+      "MFA_OPTION": "Opción de autenticación multifactor"
     },
     "FIELD_PLACEHOLDER": {
       "USERNAME": "Introduzca su usuario, correo electrónico o móvil",
       "PASSWORD": "Introduzca su contraseña",
-      "OTP": "Introduzca su código de verificación"
+      "OTP": "Introduzca su código de verificación",
+      "SQ_ANSWER": "Introduzca su respuesta de seguridad"
     },
     "MFA": {
       "APP": { 
@@ -52,8 +59,10 @@
       "CONTINUE_WITH": "O continuar con"
     },
     "VALIDATION": {
-      "USER_NOT_FOUND": "Lo sentimos, usuario no encontrado.",
-      "ALREADY_SIGNED_IN": "Ya has iniciado sesión."
+      "INVALID_USER": "Lo sentimos, usuario no encontrado.",
+      "INVALID_IDENTIFY": "Lo sentimos, la contraseña es incorrecta.",
+      "ALREADY_SIGNED_IN": "Ya has iniciado sesión.",
+      "SIGNIN_FAILED": "No se pudo iniciar sesión. Inténtelo de nuevo."
     }
   }
 }

@@ -1,7 +1,7 @@
 <!-- file: src/app/module/shared/preboarding/signup/template.html -->
 <div class="tw:flex tw:min-h-[75dvh] tw:md:min-h-[80dvh] tw:items-center tw:justify-center">
     <div class="tw:w-full tw:max-w-110">
-        <mat-card class="tw:bg-transparent! tw:md:bfw-bg-gradient-a tw:mb-6 tw:rounded-4xl! tw:overflow-hidden tw:shadow-none! tw:md:shadow-sm!">
+        <mat-card class="tw:bg-white tw:mb-6 tw:rounded-4xl! tw:overflow-hidden tw:shadow-none! tw:md:shadow-sm!">
             <mat-card-header class="tw:flex-col! tw:items-stretch!">
                 <div class="tw:p-2 tw:w-full tw:text-center tw:lg:text-start">
                     <!-- ██████████ HEADING AREA ██████████████████████████████████████ -->
@@ -27,7 +27,7 @@
                     @let fo_pe = service.state.mutationFieldObj().primary_email;
                     @let fs_pe = service.state.mutationForm.primary_email();
                     @let ph_pe = fo_pe.placeholder | transloco;
-                    <mat-form-field appearance="outline" class="tw:w-full">
+                    <mat-form-field appearance="outline" class="tw:[&_.mdc-text-field]:bg-field-highlight! tw:w-full">
                         <mat-label>{{ fo_pe.label | transloco }}</mat-label>
                         <input
                             matInput
@@ -48,72 +48,12 @@
                         }
                     </mat-form-field>
 
-                    <!--  ─── FIELD: primary_mobile_cc + primary_mobile ───────────────────────────── -->
-                    @let fo_pmcc = service.state.mutationFieldObj().primary_mobile_cc;
-                    @let fs_pmcc = service.state.mutationForm.primary_mobile_cc();
-                    @let ph_pmcc = fo_pmcc.placeholder | transloco;
-
-                    @let fo_pm = service.state.mutationFieldObj().primary_mobile;
-                    @let fs_pm = service.state.mutationForm.primary_mobile();
-                    @let ph_pm = fo_pm.placeholder | transloco;
-
-                    <div class="tw:flex tw:w-full tw:gap-3">
-                        <mat-form-field appearance="outline" class="tw:w-36 tw:shrink-0">
-                            <mat-label>{{ fo_pmcc.label | transloco }}</mat-label>
-                            <input
-                                matInput
-                                type="number"
-                                inputmode="numeric"
-                                autocomplete="tel-country-code"
-                                [placeholder]="ph_pmcc === fo_pmcc.placeholder ? '' : ph_pmcc"
-                                [formField]="service.state.mutationForm.primary_mobile_cc"
-                                (input)="service.state.clearMutationFormError()"
-                                (keydown.enter)="$event.preventDefault(); service.onSubmit()"
-                            />
-                            @if ((fs_pmcc.touched() || fs_pmcc.dirty()) && fs_pmcc.invalid()) {
-                                <mat-error class="tw:flex! tw:items-start tw:gap-1">
-                                    <mat-icon class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
-                                    <span>
-                                        {{ service.fieldErrorMessage(fs_pmcc) | transloco: {
-                                            max_length: fo_pmcc.validation?.max_length?.value
-                                        } }}
-                                    </span>
-                                </mat-error>
-                            }
-                        </mat-form-field>
-
-                        <mat-form-field appearance="outline" class="tw:min-w-0 tw:flex-1">
-                            <mat-label>{{ fo_pm.label | transloco }}</mat-label>
-                            <input
-                                matInput
-                                type="number"
-                                inputmode="numeric"
-                                autocomplete="tel-national"
-                                [placeholder]="ph_pm === fo_pm.placeholder ? '' : ph_pm"
-                                [formField]="service.state.mutationForm.primary_mobile"
-                                (input)="service.state.clearMutationFormError()"
-                                (keydown.enter)="$event.preventDefault(); service.onSubmit()"
-                            />
-                            <mat-icon matSuffix class="material-symbols-rounded">phone</mat-icon>
-                            @if ((fs_pm.touched() || fs_pm.dirty()) && fs_pm.invalid()) {
-                                <mat-error class="tw:flex! tw:items-start tw:gap-1">
-                                    <mat-icon class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
-                                    <span>
-                                        {{ service.fieldErrorMessage(fs_pm) | transloco: {
-                                            max_length: fo_pm.validation?.max_length?.value
-                                        } }}
-                                    </span>
-                                </mat-error>
-                            }
-                        </mat-form-field>
-                    </div>
-
                     <!--  ─── FIELD: username ─────────────────────────────────────────────────────── -->
                     @let fo_un = service.state.mutationFieldObj().username;
                     @let fs_un = service.state.mutationForm.username();
                     @let ph_un = fo_un.placeholder | transloco;
 
-                    <mat-form-field appearance="outline" class="tw:w-full">
+                    <mat-form-field appearance="outline" class="tw:[&_.mdc-text-field]:bg-field-highlight! tw:w-full">
                         <mat-label>{{ fo_un.label | transloco }}</mat-label>
                         <input
                             matInput
@@ -142,7 +82,7 @@
                     @let fs_i = service.state.mutationForm.identify();
                     @let ph_i = fo_i.placeholder | transloco;
 
-                    <mat-form-field appearance="outline" class="tw:w-full">
+                    <mat-form-field appearance="outline" class="tw:[&_.mdc-text-field]:bg-field-highlight! tw:w-full">
                         <mat-label>{{ fo_i.label | transloco }}</mat-label>
                         <input
                             matInput
@@ -181,7 +121,7 @@
                     @let fs_ic = service.state.mutationForm.identify_confirm();
                     @let ph_ic = fo_ic.placeholder | transloco;
 
-                    <mat-form-field appearance="outline" class="tw:w-full">
+                    <mat-form-field appearance="outline" class="tw:[&_.mdc-text-field]:bg-field-highlight! tw:w-full">
                         <mat-label>{{ fo_ic.label | transloco }}</mat-label>
                         <input
                             matInput
@@ -219,12 +159,77 @@
                         }
                     </mat-form-field>
 
+                    <!--  ─── FIELD: primary_mobile_cc + primary_mobile ───────────────────────────── -->
+                    <!-- Hidden: mobile + country code not asked; submit omits them (service.ts). Uncomment to show. -->
+                    <!--
+                    @let fo_pmcc = service.state.mutationFieldObj().primary_mobile_cc;
+                    @let fs_pmcc = service.state.mutationForm.primary_mobile_cc();
+                    @let ph_pmcc = fo_pmcc.placeholder | transloco;
+
+                    @let fo_pm = service.state.mutationFieldObj().primary_mobile;
+                    @let fs_pm = service.state.mutationForm.primary_mobile();
+                    @let ph_pm = fo_pm.placeholder | transloco;
+
+                    <div class="tw:flex tw:w-full tw:gap-3">
+                        <mat-form-field appearance="outline" class="tw:[&_.mdc-text-field]:bg-field-highlight! tw:w-36 tw:shrink-0">
+                            <mat-label>{{ fo_pmcc.label | transloco }}</mat-label>
+                            <input
+                                matInput
+                                type="number"
+                                inputmode="numeric"
+                                autocomplete="tel-country-code"
+                                [placeholder]="ph_pmcc === fo_pmcc.placeholder ? '' : ph_pmcc"
+                                [formField]="service.state.mutationForm.primary_mobile_cc"
+                                (input)="service.state.clearMutationFormError()"
+                                (keydown.enter)="$event.preventDefault(); service.onSubmit()"
+                            />
+                            @if ((fs_pmcc.touched() || fs_pmcc.dirty()) && fs_pmcc.invalid()) {
+                                <mat-error class="tw:flex! tw:items-start tw:gap-1">
+                                    <mat-icon class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
+                                    <span>
+                                        {{ service.fieldErrorMessage(fs_pmcc) | transloco: {
+                                            max_length: fo_pmcc.validation?.max_length?.value
+                                        } }}
+                                    </span>
+                                </mat-error>
+                            }
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline" class="tw:[&_.mdc-text-field]:bg-field-highlight! tw:min-w-0 tw:flex-1">
+                            <mat-label>{{ fo_pm.label | transloco }}</mat-label>
+                            <input
+                                matInput
+                                type="number"
+                                inputmode="numeric"
+                                autocomplete="tel-national"
+                                [placeholder]="ph_pm === fo_pm.placeholder ? '' : ph_pm"
+                                [formField]="service.state.mutationForm.primary_mobile"
+                                (input)="service.state.clearMutationFormError()"
+                                (keydown.enter)="$event.preventDefault(); service.onSubmit()"
+                            />
+                            <mat-icon matSuffix class="material-symbols-rounded">phone</mat-icon>
+                            @if ((fs_pm.touched() || fs_pm.dirty()) && fs_pm.invalid()) {
+                                <mat-error class="tw:flex! tw:items-start tw:gap-1">
+                                    <mat-icon class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
+                                    <span>
+                                        {{ service.fieldErrorMessage(fs_pm) | transloco: {
+                                            max_length: fo_pm.validation?.max_length?.value
+                                        } }}
+                                    </span>
+                                </mat-error>
+                            }
+                        </mat-form-field>
+                    </div>
+                    -->
+
                     <!--  ─── FIELD: arole_id ─────────────────────────────────────────────────────── -->
+                    <!-- Hidden: signup always submits USER (default in state.ts). Uncomment to allow selection. -->
+                    <!--
                     @let fo_ar = service.state.mutationFieldObj().arole_id;
                     @let fs_ar = service.state.mutationForm.arole_id();
                     @let ph_ar = fo_ar.placeholder | transloco;
 
-                    <mat-form-field appearance="outline" class="tw:w-full">
+                    <mat-form-field appearance="outline" class="tw:[&_.mdc-text-field]:bg-field-highlight! tw:w-full">
                         <mat-label>{{ fo_ar.label | transloco }}</mat-label>
                         <mat-select
                             [placeholder]="ph_ar === fo_ar.placeholder ? '' : ph_ar"
@@ -243,13 +248,16 @@
                             </mat-error>
                         }
                     </mat-form-field>
+                    -->
 
                     <!--  ─── FIELD: connsrc_id ───────────────────────────────────────────────────── -->
+                    <!-- Hidden: value is 1 or ?src=<n> (set in service.ts). Uncomment to show. -->
+                    <!--
                     @let fo_cs = service.state.mutationFieldObj().connsrc_id;
                     @let fs_cs = service.state.mutationForm.connsrc_id();
                     @let ph_cs = fo_cs.placeholder | transloco;
 
-                    <mat-form-field appearance="outline" class="tw:w-full">
+                    <mat-form-field appearance="outline" class="tw:[&_.mdc-text-field]:bg-field-highlight! tw:w-full">
                         <mat-label>{{ fo_cs.label | transloco }}</mat-label>
                         <input
                             matInput
@@ -269,6 +277,7 @@
                             </mat-error>
                         }
                     </mat-form-field>
+                    -->
                     
                     <!-- ██████████ BUTTONS AREA ██████████████████████████████████████ -->
                     <div class="tw:flex tw:items-center tw:justify-end tw:gap-3">
@@ -304,6 +313,13 @@
     </div>
 </div>
 <!-- inject into auth area layout -->
+<ng-template cdkPortal [authAreaLayout]="service.AuthAreaLayoutStateRuntimeEnum.SLOT_START_SIDE">
+    <img
+    src="assets/signup-left-sdie-banner-optimised.png"
+    [alt]="'GL.AREA.AUTH.BANNER_ALT' | transloco"
+    class="tw:h-full tw:w-full tw:object-cover"
+    />
+</ng-template>
 <!--
 <ng-template cdkPortal [authAreaLayout]="service.AuthAreaLayoutStateRuntimeEnum.SLOT_START_SIDE">
     <img

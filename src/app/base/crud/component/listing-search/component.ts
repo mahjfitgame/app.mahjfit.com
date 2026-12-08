@@ -4,7 +4,7 @@ import { CrudService } from 'src/app/base/crud/service/entry';
 import { MatIconModule } from '@angular/material/icon';
 import { CdkPortal } from '@angular/cdk/portal';
 import { PrivateAreaLayoutDirective } from '@area/private/directive';
-import { CrudFormFieldComponent } from 'src/app/base/crud/component/form-field/component';
+import { UiInputFormComponent } from '@base/ui-input/form/component';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -24,7 +24,7 @@ import { TranslocoModule } from '@jsverse/transloco';
     MatButtonModule,
     MatTooltipModule,
 
-    CrudFormFieldComponent,
+    UiInputFormComponent,
   ],
   providers: [],
 })

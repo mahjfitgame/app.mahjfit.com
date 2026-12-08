@@ -1,0 +1,90 @@
+{
+  "BM_PROFILE": {
+    "NAV": {
+      "LABEL": "પ્રોફાઇલ વિભાગો"
+    },
+    "HERO": {
+      "JOINED": "જોડાયા",
+      "CHANGE_PHOTO": "ફોટો બદલો",
+      "EDIT_PROFILE": "પ્રોફાઇલ સંપાદિત કરો",
+      "FALLBACK_NAME": "વપરાશકર્તા",
+      "PHOTO_ALT": "પ્રોફાઇલ ફોટો"
+    },
+    "STATUS": {
+      "VERIFIED": "ચકાસાયેલ",
+      "ACTIVE": "સક્રિય",
+      "INACTIVE": "નિષ્ક્રિય",
+      "SUSPENDED": "સ્થગિત"
+    },
+    "COMMON": {
+      "NOT_ADDED": "ઉમેરેલ નથી"
+    },
+    "OVERVIEW": {
+      "COMPLETION": {
+        "PERCENT_COMPLETE": "તમારી પ્રોફાઇલ {{percent}}% પૂર્ણ છે",
+        "STEPS_DONE": "{{total}} માંથી {{done}} પગલાં પૂર્ણ થયા છે. પૂર્ણ પ્રોફાઇલ તમારા એકાઉન્ટને પુનઃપ્રાપ્ત કરી શકાય તેવું રાખે છે."
+      },
+      "CHECK": {
+        "PHOTO": "પ્રોફાઇલ ફોટો ઉમેરો",
+        "EMAIL": "તમારું ઇમેઇલ ચકાસો",
+        "MOBILE": "તમારો મોબાઇલ નંબર ચકાસો",
+        "RECOVERY_EMAIL": "રિકવરી ઇમેઇલ ઉમેરો"
+      }
+    },
+    "ACCOUNT": {
+      "BANNER": {
+        "PENDING_TITLE": "ચકાસણી બાકી છે",
+        "PENDING_EMAIL": "તમારું ઇમેઇલ {{email}} હજી ચકાસાયેલ નથી.",
+        "PENDING_MOBILE": "તમારો મોબાઇલ નંબર {{mobile}} હજી ચકાસાયેલ નથી."
+      },
+      "CARD": {
+        "BASIC_DETAILS": "મૂળભૂત વિગતો",
+        "EMAIL": "ઇમેઇલ",
+        "PHONE": "ફોન",
+        "STATUS": "એકાઉન્ટ સ્થિતિ",
+        "PHOTO": "પ્રોફાઇલ ફોટો"
+      },
+      "FIELD": {
+        "FNAME": "પ્રથમ નામ",
+        "FNAME_PH": "તમારું પ્રથમ નામ દાખલ કરો",
+        "MNAME": "મધ્યમ નામ",
+        "MNAME_PH": "તમારું મધ્યમ નામ દાખલ કરો",
+        "LNAME": "છેલ્લું નામ",
+        "LNAME_PH": "તમારું છેલ્લું નામ દાખલ કરો",
+        "USERNAME": "વપરાશકર્તા નામ",
+        "USERNAME_PH": "અનન્ય વપરાશકર્તા નામ પસંદ કરો",
+        "URL_SLUG": "પ્રોફાઇલ URL",
+        "URL_SLUG_PH": "તમારું-સ્લગ",
+        "URL_SLUG_HINT": "પ્રોફાઇલ લિંક્સ માટે કસ્ટમ હેન્ડલ",
+        "KEYID": "એકાઉન્ટ ID",
+        "PRIMARY_EMAIL": "મુખ્ય ઇમેઇલ",
+        "PRIMARY_EMAIL_PH": "name@example.com",
+        "PRIMARY_EMAIL_HINT": "સાઇન-ઇન અને સુરક્ષા સૂચનાઓ માટે વપરાય છે",
+        "RECOVERY_EMAIL": "રિકવરી ઇમેઇલ",
+        "RECOVERY_EMAIL_PH": "recovery@example.com",
+        "RECOVERY_EMAIL_HINT": "પાસવર્ડ રીસેટ કરવા માટે વપરાય છે",
+        "PRIMARY_MOBILE": "મુખ્ય મોબાઇલ",
+        "PRIMARY_MOBILE_HINT": "સાઇન-ઇન કરવા માટે વપરાય છે",
+        "PRIMARY_MOBILE_CC": "દેશ કોડ",
+        "WHATSAPP": "વોટ્સએપ",
+        "WHATSAPP_CC": "દેશ કોડ",
+        "RECOVERY_MOBILE": "રિકવરી મોબાઇલ",
+        "RECOVERY_MOBILE_CC": "દેશ કોડ",
+        "RECOVERY_MOBILE_HINT": "પાસવર્ડ રીસેટ કરવા માટે વપરાય છે",
+        "STATUS": "સ્થિતિ",
+        "MEMBER_SINCE": "સભ્ય બન્યા",
+        "LAST_UPDATED": "છેલ્લે અપડેટ",
+        "NOT_VERIFIED": "ચકાસાયેલ નથી",
+        "PHOTO": "પ્રોફાઇલ ફોટો",
+        "PHOTO_HINT": "5 MB સુધીની છબી. ચોરસ છબી સૌથી સારી લાગે છે.",
+        "TWO_FACTOR": "દ્વિ-પરિબળ પ્રમાણીકરણ"
+      },
+      "COPY_KEYID": "એકાઉન્ટ ID કૉપિ કરો",
+      "COPIED_TO_CLIPBOARD": "એકાઉન્ટ ID ક્લિપબોર્ડ પર કૉપિ કર્યું",
+      "SAVED_SUCCESS": "એકાઉન્ટ વિગતો સફળતાપૂર્વક સાચવી લેવામાં આવી છે",
+      "ERROR": {
+        "ANY_ONE_REQUIRED": "વપરાશકર્તા નામ, પ્રાથમિક ઇમેઇલ અથવા પ્રાથમિક મોબાઇલ નંબર દાખલ કરો."
+      }
+    }
+  }
+}

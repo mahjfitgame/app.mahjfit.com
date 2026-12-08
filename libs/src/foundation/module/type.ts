@@ -82,6 +82,9 @@ export interface FoundationModuleRouteType {
      */
     actionPrivilege(): FoundationActionEnum[];
 
+    /** :frk -> FK field this module can be scoped by. the base supplies `{}` */
+    subModule(): FoundationModuleSubModuleType;
+
     /** CODE OWNED, camelCase */
     definition(): FoundationModuleRouteDefinitionType;
 
@@ -94,6 +97,9 @@ export interface FoundationModuleRouteType {
      * needs this. never skip it because "this module is not in a menu"
      */
     nav(): FoundationModuleRouteNavType;
+
+    /** Rule 6 snapshot, delegates to FoundationAreaBuilder.effectiveActions() */
+    hasPermittedAction(action: FoundationActionEnum): boolean;
 
     /** resolved from FoundationModulePath after the build */
     absolutePath(): string;
@@ -108,7 +114,21 @@ export interface FoundationModuleRouteType {
         action: FoundationActionEnum,
         params?: Record<string, string | number>,
     ): string[];
+
+    /** …/<action>/:index - fills :index, so no caller writes the placeholder object */
+    absolutePathActionIndex(action: FoundationActionEnum, index: string | number): string;
+    absolutePathActionIndexArr(action: FoundationActionEnum, index: string | number): string[];
+
+    /** …/sub/:frk/:frv - frv passed raw, encoded by FoundationModulePath */
+    absolutePathSubModule(frk: string, frv: string | number): string;
+    absolutePathSubModuleArr(frk: string, frv: string | number): string[];
 }
+
+/**
+ * @FoundationModuleSubModuleType
+ * :frk -> the FK field it scopes, e.g. { apiauth: 'apiau_id' }. {} = not a sub-module
+ */
+export type FoundationModuleSubModuleType = Record<string, string>;
 
 // ████ ROUTE NAV TYPE ██████████████████████████████████████████████
 // ⚠ moved here from libs/src/foundation/module/nav.ts and renamed from
@@ -167,6 +187,9 @@ export interface FoundationModuleRouteNavType {
      */
     hidden?: boolean;
 
+    /** = no_header_footer. page renders edge to edge, no area header/footer */
+    no_header_footer?: boolean;
+
     /** = active. a false row is dropped entirely, no route and no menu entry */
     active?: boolean;
 
@@ -211,6 +234,7 @@ export interface FoundationModuleRouteNavType {
 
     // PRESENTATION ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
     // no column yet, add one if it ever matters
+    hint?: string;
     divider?: boolean;
     css_class?: string;
 }

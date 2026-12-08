@@ -135,7 +135,7 @@ export class CrudUploadState implements CrudUploadStateType {
         this.uploadFormResetModel = { ...model };
         this.setUploadFormModel(model);
 
-        const formFieldObj = Object.fromEntries(
+        const uiInputObj = Object.fromEntries(
             Object.keys(model).map((key) => [key, this.uploadFieldObj()[key]]),
         ) as CrudStateMutationFieldObjType;
 
@@ -144,7 +144,7 @@ export class CrudUploadState implements CrudUploadStateType {
             this._uploadFormModel,
             (sp) => {
                 disabled(sp, { when: () => this.uploadFormProcessing() });
-                this.validation.setCrudSignalFormValidation(sp, formFieldObj);
+                this.validation.setCrudSignalFormValidation(sp, uiInputObj);
 
                 for (const key of Object.keys(model)) {
                     validate((sp as any)[key], () => {

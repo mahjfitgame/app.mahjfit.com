@@ -27,12 +27,12 @@ This document records the architectural and design decisions established from ex
 
 ---
 
-### DEC-003: Component-Scoped Game Services via `GAME_PROVIDER`
-- **Decision**: Scope `GameState`, `GameService`, `GameHeptic`, and `GameRoute` to `GameComponent` via `GAME_PROVIDER` rather than root singletons (`providedIn: 'root'`).
+### DEC-003: Component-Scoped Game Services via `BM_GAME_PROVIDER`
+- **Decision**: Scope `BMGameState`, `BMGameService`, `GameHeptic`, and `BMGameRoute` to `BMGameComponent` via `BM_GAME_PROVIDER` rather than root singletons (`providedIn: 'root'`).
 - **Date / Origin**: Initial game modularization.
 - **Evidence**:
-  - `src/app/module/business/game/provider.ts` (`GAME_PROVIDER = [GameRoute, GameState, GameHeptic, GameService]`).
-  - `src/app/module/business/game/component.ts` (Line 26: `providers: [GAME_PROVIDER]`).
+  - `src/app/module/business/game/provider.ts` (`BM_GAME_PROVIDER = [BMGameRoute, BMGameState, GameHeptic, BMGameService]`).
+  - `src/app/module/business/game/component.ts` (Line 26: `providers: [BM_GAME_PROVIDER]`).
   - `src/app/module/business/game/state/state.ts` (`@Service({ autoProvided: false })`).
 - **Rationale**: Ensures complete state isolation between game instances. When a user exits to `/home` or starts a new game, the entire state tree, timers, and WebSocket listeners are torn down and garbage-collected.
 - **Status**: **ACTIVE**
@@ -115,3 +115,46 @@ This document records the architectural and design decisions established from ex
   - `src/app/module/business/game/state/state.ts` (`captureDevelopmentPayload`, `development_with_actual_tiles`).
 - **Rationale**: Provides immediate diagnosis of state desynchronization during QA and bot simulation without requiring attached IDE debuggers or invasive console logging.
 - **Status**: **ACTIVE**
+
+---
+
+### DEC-011: Open Area Layout Mirrors the Private Area (Shell + `nav/` + Body-Only Modules)
+- **Decision**: The open area gets a real layout shell (`src/app/area/open/{component,state,service,const,template}`) and an `open/nav/` folder with the same six files and roles as `private/nav/` (state + service provided on the layout via `OPEN_NAV_PROVIDER`, component with a `position` input and no providers). Each module under `src/app/module/business/` holds only its body.
+- **Date / Origin**: 2026-12-03, from the approved `design-html` trial. Plan: `docs/OPEN_AREA_LAYOUT_PLAN.md`.
+- **Evidence**: `src/app/area/open/component.ts` (providers), `src/app/area/open/nav/*`, `src/app/module/business/home/template.html`.
+- **Rationale**: One pattern across areas; the header/footer are written once for every open page.
+- **Status**: **ACTIVE**
+
+---
+
+### DEC-012: Static HTML for Open-Area Content Until the API Exists
+- **Decision**: Menus, copy, and social / app-store links are written directly in the HTML. No `type.ts`, no const arrays, no i18n keys and no env/config keys for this content. Placeholder pages use `href="#"`. The newsletter form is HTML only.
+- **Date / Origin**: 2026-12-02, user direction while reviewing the plan (revisions 2–4).
+- **Evidence**: `src/app/area/open/template.html`, `src/app/area/open/nav/template.html`, `src/app/module/business/home/template.html`.
+- **Rationale**: The content will come from an API whose shape isn't known yet; typed models now would be rewritten later. When it lands, menu items move into `OpenNavState` the same way `PrivateNavState` builds its menus.
+- **Status**: **ACTIVE (temporary until the content API exists)**
+
+---
+
+### DEC-013: Home Renders at `/` (No `/home` URL) and Full-Screen Pages Hide the Header/Footer
+- **Decision**:
+  1. `BMHomeRoute` owns `url_slug: ''` and renders in place at `/`; `OpenAreaRoute` keeps no `default_child_key` (a second `path: ''` redirect entry would self-redirect).
+  2. The open layout hides its header/footer for `/game`, `/game/:gkeyid`, `/403`, `/404`, `/503` via a URL-derived `noHeaderFooter` computed, without editing those modules and without moving the `<router-outlet>`.
+  3. `design-html/` is kept as physical reference code but unregistered (no registry row).
+- **Date / Origin**: 2026-12-02/03, user answers Q1 (hide header/footer on full-screen pages: yes), Q2 (no `/home`), and the P5 instruction to keep `design-html` unwired.
+- **Evidence**: `src/app/module/business/home/slug.ts`, `src/app/area/open/route.ts` (doc block), `src/app/area/open/state.ts` (`noHeaderFooter`), `src/app/area/open/registry.ts` (OLDCODE row), `no_header_footer` on each page's `nav()`.
+- **Rationale**: Cleaner public URL; the game and status pages are full-screen designs; a single outlet avoids re-creating `BMGameComponent` (INV-004, INV-013).
+- **Status**: **ACTIVE**
+
+---
+
+### DEC-014: Profile Forms Use `ui-input` Field Objects; `form-fields` Removed
+- **Decision**:
+  1. Forms are `UiInputObjType` field objects rendered by `ui-input-form-component` (same as the reference project). `src/app/base/form-fields/` is deleted.
+  2. Phone dial codes are stored and picked as the `phone_code` string (`"91"`), not a country-phone-code id.
+  3. No profile banner/cover: the SDK has only `FILE_PROFILE_PHOTO`.
+- **Date / Origin**: 2026-12-08, user direction while planning the profile module.
+- **Evidence**: `src/app/module/business/profile/account/state.ts`, `src/app/module/shared/geo/country-phone-code/utility.ts`.
+- **Rationale**: `ui-input` is identical to the reference's and already used by CRUD; the SDK's `*_cc` columns are strings.
+- **Status**: **ACTIVE**
+

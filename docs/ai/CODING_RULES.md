@@ -71,7 +71,7 @@ All UI work must comply with `.agents/style-typography.md` and the Mahjfit Brand
 - **Dependency Injection**: Use `inject(...)` instead of constructor parameter injection:
   ```typescript
   // Preferred
-  protected readonly service = inject(GameService);
+  protected readonly service = inject(BMGameService);
   private readonly router = inject(Router);
   ```
 - **Control Flow Syntax**: Use modern Angular template control flow (`@if`, `@else`, `@for`, `@switch`). Never use `*ngIf` or `*ngFor`.
@@ -81,13 +81,20 @@ All UI work must comply with `.agents/style-typography.md` and the Mahjfit Brand
   - Never call `.set()` or `.update()` inside a `computed()` selector (must remain pure).
   - Use `effect(() => ...)` strictly for external imperative operations (e.g., emitting events to Phaser or writing to local storage).
 
+### Business Module Naming (`BM` prefix)
+Every module under `src/app/module/business/` is named after its folder, with the `BM` prefix (Business Module), so it never clashes with `module/shared/`:
+- Classes: `BM<Name>Component`, `BM<Name>Route`, `BM<Name>Service`, `BM<Name>State`, `BM<Name>Guard`, module types `BM<Name>...Type`.
+- Constants: `BM_<NAME>_PROVIDER`, `BM_<NAME>_STATE_STORE_KEY`, `BM_<NAME>_I18N_KEY`, slugs `SLUG_BM_<NAME>`.
+- Registry key `'BM_<NAME>'`, selector `'bm-<name>-component'`.
+- Not prefixed: url slug values, store key values, i18n key values, and game-internal types (`Tile*`, `Phaser*`, `phaser/`).
+
 ---
 
 ## 4. Phaser & Game Subsystem Rules
 
 ### 1. Phaser is a Renderer, Not an Authoritative Engine
 - Phaser scenes and managers (`PhaserScene`, `PhaserLayoutUi`, `PhaserAnimation`) must NEVER directly modify game rules, decide turn progressions, or confirm tile ownership.
-- All user interactions (tapping a tile to discard, clicking pass, claiming a tile) must emit callbacks or events to Angular / `GameState`.
+- All user interactions (tapping a tile to discard, clicking pass, claiming a tile) must emit callbacks or events to Angular / `BMGameState`.
 - Only server confirmation via WebSocket payloads updates the confirmed state.
 
 ### 2. Tween & Animation Management
@@ -112,7 +119,7 @@ All UI work must comply with `.agents/style-typography.md` and the Mahjfit Brand
 
 | Pattern | Current Implementation (Preserve) | Recommended Future Standard |
 | :--- | :--- | :--- |
-| **Game State Storage** | Scoped `GameState` inheriting `SignalStateService` | Migrate all public/private server fields into one atomic `GameFrame` signal |
+| **Game State Storage** | Scoped `BMGameState` inheriting `SignalStateService` | Migrate all public/private server fields into one atomic `GameFrame` signal |
 | **Phaser Communication** | `this.game.events.emit(...)` event bus | Strongly-typed Port/Adapter interface between Angular and Phaser |
 | **Large Files** | Monolithic files (`scene.ts` > 7,000 lines) | Incrementally factor out managers (`PhaserExposureManager`, `PhaserDiscardGrid`) without breaking existing working behavior |
 | **Code Replacement** | Commenting out code with `OLDCODE`/`NEWCODE` | Strictly adhere to user's `OLDCODE`/`NEWCODE` preservation rule on every edit |

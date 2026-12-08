@@ -10,6 +10,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { RouterModule } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
+import { CdkPortal } from '@angular/cdk/portal';
+import { AuthAreaLayoutDirective } from '@area/auth/directive';
 import { CRUD_PROVIDER } from 'src/app/base/crud/provider';
 import { NotifyBannerComponent } from 'src/app/base/notify-banner/component';
 import { ForgotPasswordService } from './service';
@@ -25,8 +27,8 @@ import { FORGOT_PASSWORD_PROVIDER } from './provider';
     //KeyValuePipe,
     RouterModule,
     
-    //CdkPortal,
-    //AuthAreaLayoutDirective,
+    CdkPortal,
+    AuthAreaLayoutDirective,
 
     MatCardModule, 
     MatInputModule, 

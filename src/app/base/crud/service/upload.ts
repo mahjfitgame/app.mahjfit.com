@@ -7,6 +7,8 @@ import { BREAKPOINT_WIDTH } from "@libs/breakpoint/const";
 import { CrudUploadDialogComponent } from "src/app/base/crud/component/upload/dialog/component";
 import { CrudUploadFormComponent } from "src/app/base/crud/component/upload/form/component";
 import { BfwApiSdkError } from "@bfw/api-sdk/core";
+import { CrudRecordType } from "@base/crud/type";
+import { CrudUploadState } from "../state/upload";
 import { CrudRootService } from "./root";
 import { CrudActionService } from "./action";
 import { CrudListingService } from "./listing";
@@ -18,6 +20,8 @@ export class CrudUploadService {
     public readonly uploadDialog = inject(MatDialog);
 
     private activeUploadDialogRef: MatDialogRef<CrudUploadDialogComponent> | null = null;
+    // set on open - crudAction() is already null while the dialog closes
+    private openedMultiUpload = false;
 
     constructor(
         private readonly root: CrudRootService,
@@ -87,20 +91,25 @@ export class CrudUploadService {
         return this.root.state.crudAction() === FoundationActionEnum.UPLOAD;
     }
     public getUploadIcon(): string {
-        return 'upload';
+        return this.openedMultiUpload ? 'upload_file' : 'upload';
     }
     public getUploadTitle(): string {
-        return 'GL.ACTION.UPLOAD';
+        return this.openedMultiUpload ? 'GL.ACTION.MULTI_UPLOAD' : 'GL.ACTION.UPLOAD';
     }
     public getUploadFormComponent(): Type<any> {
-        return this.root.state.upload.uploadFormCustomComponent() ?? CrudUploadFormComponent;
+        // a custom form is written for single upload - multi always uses the default
+        return this.openedMultiUpload
+            ? CrudUploadFormComponent
+            : this.root.state.upload.uploadFormCustomComponent() ?? CrudUploadFormComponent;
     }
     public openUploadOverlay(): void {
         // mirrors openViewOverlay() - the setTimeout that calls this can fire
         // after the route has already left the Upload action
-        if (!this.isUploadActionActive() || this.activeUploadDialogRef) {
+        if (!(this.isUploadActionActive() || this.isMultiUploadActionActive()) || this.activeUploadDialogRef) {
             return;
         }
+
+        this.openedMultiUpload = this.isMultiUploadActionActive();
 
         const size = this.root.state.upload.uploadActionUiSize();
 
@@ -126,15 +135,20 @@ export class CrudUploadService {
         }
     }
     public async closeUploadAction(): Promise<void> {
-        await this.action.closeCrudAction(
-            this.root.state.listing.shouldReloadListingAfterAction(FoundationActionEnum.UPLOAD),
-        );
+        const action = this.isMultiUploadActionActive()
+            ? FoundationActionEnum.MULTI_UPLOAD
+            : FoundationActionEnum.UPLOAD;
+
+        await this.action.closeCrudAction(this.root.state.listing.shouldReloadListingAfterAction(action));
     }
 
     // ████████████████████████████████████████████████████████████████████
     // ███ EXECUTION ██████████████████████████████████████████████████████
     // ████████████████████████████████████████████████████████████████████
     public async submitUploadForm(): Promise<void> {
+        // one form id, one submit - multi has its own flow
+        if (this.isMultiUploadActionActive()) return this.submitMultiUploadForm();
+
         if (this.root.state.upload.uploadFormProcessing()) {
             return;
         }
@@ -328,5 +342,111 @@ export class CrudUploadService {
                 ...(finfo.fr_field ? { [finfo.fr_field]: null } : {}),
             });
         }
+    }
+
+    // ████████████████████████████████████████████████████████████████████
+    // ███ MULTI UPLOAD ███████████████████████████████████████████████████
+    // ████████████████████████████████████████████████████████████████████
+    public isMultiUploadActionActive(): boolean {
+        return this.root.state.crudAction() === FoundationActionEnum.MULTI_UPLOAD;
+    }
+    /** The form the open upload dialog shows. */
+    public activeUploadState(): CrudUploadState {
+        return this.openedMultiUpload ? this.root.state.multiUpload : this.root.state.upload;
+    }
+    public async initMultiUploadActionFromUrl(): Promise<void> {
+        // the overlay effect re-runs on listing load - keep the picked files
+        if (this.activeUploadDialogRef) return;
+
+        if (!this.action.ensureActionPermitted(this.root.state.action.hasMultiUpload())) {
+            await this.closeUploadAction();
+            return;
+        }
+
+        // module granted the action but set no MULTI_UPLOAD_FIELD_OBJ - no form to show
+        if (!this.root.state.multiUpload.uploadForm) {
+            await this.closeUploadAction();
+            return;
+        }
+
+        this.root.state.multiUpload.setUploadFormValues();
+
+        setTimeout(() => {
+            this.openUploadOverlay();
+        });
+    }
+    public async submitMultiUploadForm(): Promise<void> {
+        const multiUpload = this.root.state.multiUpload;
+
+        if (multiUpload.uploadFormProcessing()) {
+            return;
+        }
+
+        if (!this.isMultiUploadActionActive()) {
+            this.root.notify.error('No CRUD multi upload action is active.');
+            return;
+        }
+
+        if (!this.action.ensureActionPermitted(this.root.state.action.hasMultiUpload())) {
+            return;
+        }
+
+        let rows: CrudRecordType[] = [];
+
+        const succeeded = await submit(multiUpload.uploadForm, {
+            action: async (field) => {
+                multiUpload.setUploadFormProcessing(true);
+                this.root.gpbs.start();
+                this.root.gpbs.stream = 20;
+
+                try {
+                    const result = await this.action.runMultiUpload({ ...field().value() });
+
+                    this.root.gpbs.stream = 80;
+
+                    if (result.success) {
+                        rows = result.rows ?? [];
+                        return undefined;
+                    }
+
+                    // api is all-or-nothing on validation - nothing saved, stay open
+                    const message = result.message ?? this.action.getMultiUploadFormMessage('failed');
+                    this.root.notify.error(message);
+                    return { kind: 'server', message };
+                } catch (error: unknown) {
+                    this.root.log.error('[MULTI UPLOAD FAILED]', error);
+
+                    const fallbackMessage = this.action.getMultiUploadFormMessage('failed');
+                    const message = error instanceof BfwApiSdkError
+                        ? error.errors()[0] ?? fallbackMessage
+                        : error instanceof Error
+                            ? error.message
+                            : fallbackMessage;
+
+                    this.root.notify.error(message);
+
+                    return { kind: 'server', message };
+                } finally {
+                    this.root.gpbs.stream = 100;
+                    this.root.gpbs.stop();
+                    multiUpload.setUploadFormProcessing(false);
+                }
+            },
+            onInvalid: (field) => {
+                field().errorSummary()[0]?.fieldTree().focusBoundControl();
+            },
+            ignoreValidators: 'none',
+        });
+
+        if (!succeeded) {
+            return;
+        }
+
+        // reversed, so the first file lands on top
+        [...rows].reverse().forEach((row) => this.root.state.listing.prependListingData(row));
+
+        this.root.notify.success(this.action.getMultiUploadFormMessage('success', { count: rows.length }));
+        multiUpload.resetUploadForm();
+        await this.closeUploadAction();
     }
 }

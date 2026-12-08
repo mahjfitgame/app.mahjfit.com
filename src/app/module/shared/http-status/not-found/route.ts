@@ -52,6 +52,7 @@ export class HttpStatusNotFoundRoute extends FoundationModuleRoute {
             sort_order: 20,
             actions: this.actionPrivilege(),
             hidden: true,
+            no_header_footer: true,
             nav_position: [FoundationNavPositionEnum.START],
         };
     }
