@@ -116,6 +116,37 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     }
 
 
+    // ████ _createdGame SIGNAL ███████████████████████████████████████████
+    public readonly createdGame = this.cookiePersistSignal<GameStateCreated | null>(
+        GameStateFieldEnum.CREATED_GAME,
+        null,
+        {
+            debounceMs: 0,
+            crossTab: true,
+            validate: this.validateCreatedGame,
+            deleteOnNull: true,
+            source: {
+                path: '/',
+            }
+        },
+    );
+
+    private validateCreatedGame(value: unknown): value is GameStateCreated | null {
+        return (typeof value === 'object' && (value as any)?.keyid) || value === null;
+    }
+
+    public setCreatedGame(value: GameStateCrea | null | undefined): void {
+        if (value) {
+            this.createdGame.set(value);
+            return;
+        }
+        this.clearCreatedGame();
+    }
+
+    public clearCreatedGame(): void {
+        this.createdGame.set(null);
+    }
+
     // ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬
     // ████ [1] _game SIGNAL ███████████████████████████████████████████
     private readonly _game = signal<GameStateGameOutputDto>({} as GameStateGameOutputDto);
