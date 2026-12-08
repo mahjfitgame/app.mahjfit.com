@@ -2,22 +2,20 @@
 import { AfterViewInit, Component, effect, inject, input, OnInit, signal, computed } from "@angular/core";
 import { JsonPipe } from "@angular/common";
 import { Router } from "@angular/router";
-import { GameService } from "./service";
-import { GAME_PROVIDER } from "./provider";
+import { BMGameService } from "./service";
+import { BM_GAME_PROVIDER } from "./provider";
 import { PassDirection } from "./phaser/type";
 import { GamePhaseFirstRoundDirectionEnum } from "@bfw/api-sdk/graphql/endpoints/business";
-import { GameInstanceRoute } from './route';
 import { PhaserComponent } from "./phaser/component";
 import { MatIconModule } from '@angular/material/icon';
 import { environment } from "../../../../../env/env";
 /* NEWCODE */
-import { HomeRoute } from '@module/business/home/route';
-import { NewGameRoute } from '@module/business/new-game/route';
+import { BMNewGameRoute } from '@module/business/new-game/route';
 /* NEWCODE */
 
 
 @Component({
-  selector: "app-game",
+  selector: "bm-game-component",
   standalone: true,
   templateUrl: './template.html',
   styleUrl: './style.scss',
@@ -27,12 +25,12 @@ import { NewGameRoute } from '@module/business/new-game/route';
     MatIconModule
   ],
   providers: [
-    GAME_PROVIDER
+    BM_GAME_PROVIDER
   ]
 })
-export class GameComponent implements OnInit, AfterViewInit {
+export class BMGameComponent implements OnInit, AfterViewInit {
   public readonly gkeyid = input<string>();
-  protected readonly service = inject(GameService);
+  protected readonly service = inject(BMGameService);
   private readonly router = inject(Router);
   readonly selectedTileIds = signal<readonly number[]>([]);
   readonly boardVisible = signal(true);
@@ -80,66 +78,22 @@ export class GameComponent implements OnInit, AfterViewInit {
 
   }
 
-  // OLDCODE
-  // async ngOnInit(): Promise<void> {
-  //   await this.service.state.whenReady();
-  //   //this.service.state.setGkeyid(this.gkeyid());
-  //
-  //   // console.log('GAME KEY', this.gkeyid());
-  //
-  //   /* OLDCODE
-  //   if (this.gkeyid()) {
-  //     const gameStartedResp = await this.service.state.startGame();
-  //
-  //   } else {
-  //   OLDCODE */
-  //   /* NEWCODE */
-  //   if (this.gkeyid()) {
-  //     const gameStartedResp = await this.service.state.startGame();
-  //     // If game could not be started (e.g. already ended or invalid key), redirect to home
-  //     if (!gameStartedResp) {
-  //       /* OLDCODE
-  //       this.router.navigate(['/home']);
-  //       OLDCODE */
-  //       /* NEWCODE */
-  //       // ⚠ home renders at '/' now, there is no /home url (it would fall through to /404)
-  //       this.router.navigate(HomeRoute.absolutePathArr());
-  //       /* NEWCODE */
-  //       return;
-  //     }
-  //   } else {
-  //   /* NEWCODE */
-  //     const gameCreatedResp = await this.service.state.createGame();
-  //     // console.log('gameCreatedResp', gameCreatedResp);
-  //
-  //     if (!gameCreatedResp) return;
-  //
-  //     if (gameCreatedResp.keyid) {
-  //       const redirect = GameInstanceRoute.absolutePath(gameCreatedResp.keyid);
-  //       // console.log('redirect', redirect);
-  //
-  //       // if accessing authenticated route without being authenticated then redirect to signin page
-  //       this.router.navigateByUrl(redirect);
-  //       return;
-  //     }
-  //   }
-  // }
-  // OLDCODE
-
   /* NEWCODE */
   async ngOnInit(): Promise<void> {
     // no game id: games are created from the /new-game page
     if (!this.gkeyid()) {
-      this.router.navigate(NewGameRoute.absolutePathArr(), { replaceUrl: true });
+      this.router.navigate(BMNewGameRoute.absolutePathArr(), { replaceUrl: true });
       return;
     }
 
     await this.service.state.whenReady();
+    // the game runs from the url keyid only
+    this.service.state.setUrlGkeyid(this.gkeyid());
 
     // invalid or ended game
     const gameStartedResp = await this.service.state.startGame();
     if (!gameStartedResp) {
-      this.router.navigate(NewGameRoute.absolutePathArr(), { replaceUrl: true });
+      this.router.navigate(BMNewGameRoute.absolutePathArr(), { replaceUrl: true });
     }
   }
   /* NEWCODE */

@@ -19,8 +19,8 @@ import { UtilityService } from "@libs/utility/service";
 import { SignupRoute } from "../../preboarding/signup/route";
 import { ForgotPasswordRoute } from "../forgot-password/route";
 import { FoundationModuleServiceType } from "@libs/foundation/module/type";
-// OLDCODE: import { DashboardRoute } from "@module/shared/dashboard/route";
-import { AccountDashboardRoute } from "@module/business/dashboard/route"; // NEWCODE
+//import { DashboardRoute } from "@module/shared/dashboard/route";
+import { BMNewGameRoute } from "@module/business/new-game/route";
 import { SigninRoute } from "./route";
 import { ContextProfileStatefulInfo, ContextProfileUauthorisation } from "@libs/context-profile/type";
 import { SignoutService } from "@module/shared/onboarding/signout/service";
@@ -30,8 +30,8 @@ export class SigninService implements FoundationModuleServiceType {
     public readonly AllowedAuthorisationRoles = ALLOWED_AUTHORISATION_ROLES;
     public readonly SignupRoute = SignupRoute;
     public readonly ForgotPasswordRoute = ForgotPasswordRoute;
-    // OLDCODE: public finishRedirectUrl: string = DashboardRoute.absolutePath();
-    public finishRedirectUrl: string = AccountDashboardRoute.absolutePath(); // NEWCODE
+    // public finishRedirectUrl: string = DashboardRoute.absolutePath();
+    public finishRedirectUrl: string = BMNewGameRoute.absolutePath();
 
     public readonly AuthAreaLayoutStateRuntimeEnum = AuthAreaLayoutStateRuntimeEnum;
     public readonly SigninStepEnum = SigninStepEnum;
@@ -302,6 +302,7 @@ export class SigninService implements FoundationModuleServiceType {
             selected_mfao: true,
             authenticated: {
                 user: {
+                    id: true,
                     keyid: true,
                     fname: true,
                     mname: true,
@@ -610,7 +611,8 @@ export class SigninService implements FoundationModuleServiceType {
                 // set the stateful info in persistent storage
                 const sfinfo: ContextProfileStatefulInfo = {
                     user: {
-                keyid: user?.keyid ?? null,
+                        id: user?.id != null ? Number(user.id) : null,
+                        keyid: user?.keyid ?? null,
                         fname: user?.fname ?? null,
                         mname: user?.mname ?? null,
                         lname: user?.lname ?? null,
@@ -661,7 +663,7 @@ export class SigninService implements FoundationModuleServiceType {
                     this.finishRedirectUrl =
                         this.ctxp.state.redirectAfterAuth() ??
                         // OLDCODE: DashboardRoute.absolutePath();
-                        AccountDashboardRoute.absolutePath(); // NEWCODE
+                        BMNewGameRoute.absolutePath();
 
                     // wait a while so user can see the success message
                     setTimeout(async () => {

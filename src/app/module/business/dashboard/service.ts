@@ -5,12 +5,12 @@ import { LogService } from "@libs/log/service";
 import { ContextProfileService } from "@libs/context-profile/service";
 import { I18nService } from "@base/internationalization/service";
 import { FoundationModuleServiceType } from "@libs/foundation/module/type";
-import { GameRoute } from "@module/business/game/route";
-import { ACCOUNT_DASHBOARD_I18N_KEY } from "./const";
-import { AccountDashboardState } from "./state";
+import { BMGameRoute } from "@module/business/game/route";
+import { BM_DASHBOARD_I18N_KEY } from "./const";
+import { BMDashboardState } from "./state";
 
 @Service({ autoProvided: false })
-export class AccountDashboardService implements FoundationModuleServiceType {
+export class BMDashboardService implements FoundationModuleServiceType {
 
     // ████ DEPENDENCIES ████████████████████████████████████████████████
 
@@ -19,11 +19,11 @@ export class AccountDashboardService implements FoundationModuleServiceType {
     public readonly i18n = inject(I18nService);
     public readonly ctxp = inject(ContextProfileService);
 
-    public readonly state = inject(AccountDashboardState);
+    public readonly state = inject(BMDashboardState);
 
     // ████ MODULE PROPERTIES ███████████████████████████████████████████
 
-    public readonly gameUrl = GameRoute.absolutePathArr();
+    public readonly gameUrl = BMGameRoute.absolutePathArr();
 
     constructor() {
         // █████ FoundationModuleServiceType
@@ -35,7 +35,7 @@ export class AccountDashboardService implements FoundationModuleServiceType {
     // ████ MODULE METHODS ██████████████████████████████████████████████
 
     public initI18n(): void {
-        this.i18n.useModule(ACCOUNT_DASHBOARD_I18N_KEY);
+        this.i18n.useModule(BM_DASHBOARD_I18N_KEY);
     }
     public setModuleInfo(): void {
         // the open layout has no module title bar

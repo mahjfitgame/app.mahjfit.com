@@ -25,7 +25,7 @@ import { PhaserLayoutGame } from "../layout/game";
 import { inject } from "@angular/core";
 import { GameHapticType } from "../../type";
 import { TILE_ATLAS_1X_JSON, TILE_ATLAS_1X_KEY, TILE_ATLAS_1X_PNG, TILE_ATLAS_2X_JSON, TILE_ATLAS_2X_KEY, TILE_ATLAS_2X_PNG } from "../../const";
-import { GameService } from "../../service";
+import { BMGameService } from "../../service";
 /* OLDCODE
 import { GameTileEntity, TileCategoryEnum, TileEntity, TileEntityGSDto, TileTypeEnum } from "@bfw/api-sdk/graphql/endpoints/business";
 OLDCODE */
@@ -336,7 +336,7 @@ export class PhaserScene extends Phaser.Scene {
 
   //constructor(callbacks: TableSceneCallbacks) {
   constructor(
-    private readonly gameService: GameService,
+    private readonly gameService: BMGameService,
     callbacks: TableSceneCallbacks
   ) {
     super({ key: "table-scene" });

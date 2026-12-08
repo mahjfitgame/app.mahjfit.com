@@ -33,7 +33,7 @@ Every AI Agent working on this repository MUST strictly adhere to the following 
 
 ## 4. Step 4: Establish the Root Cause
 - For bug fixes: Identify the precise failure mechanism (e.g., state timing race condition, missing enum mapping, inverted boolean, unhandled safe-area margin).
-- For new features: Identify the exact extension seam (e.g., new WebSocket action publisher in `GameState`, new layout element in `PhaserLayoutUi`, or new modal overlay in template).
+- For new features: Identify the exact extension seam (e.g., new WebSocket action publisher in `BMGameState`, new layout element in `PhaserLayoutUi`, or new modal overlay in template).
 - Distinguish between verified implementation facts and unverified assumptions.
 
 ---

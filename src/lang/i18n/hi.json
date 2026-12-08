@@ -23,6 +23,12 @@
             "RESET": "रीसेट करें",
             "TRY_AGAIN": "फिर से प्रयास करें",
             "CANCEL": "रद्द करें",
+            "DELETE": "हटाएं",
+            "RESTORE": "पुनर्स्थापित करें",
+            "MOVE_TO_TRASH": "ट्रैश में ले जाएं",
+            "CREATE": "जोड़ें",
+            "UPDATE": "अपडेट करें",
+            "SEARCH": "खोजें",
             "NEXT": "अगला",
             "BACK": "वापस",
             "CONTINUE": "जारी रखें",
@@ -49,7 +55,15 @@
             "MODULE_ACTIONS": "मॉड्यूल कार्रवाइयाँ",
             "RECORD_KEY": "रिकॉर्ड कुंजी",
             "DATA_LOADING_FAILED": "डेटा लोड करने में विफल.",
-            "STEP": "चरण"
+            "AUTHENTICATION_REQUIRED": "जारी रखने के लिए कृपया साइन इन करें।",
+            "AUTHENTICATION_EXPIRED": "आपका सत्र समाप्त हो गया है। कृपया फिर से साइन इन करें।",
+            "AUTHENTICATION_INTERRUPTED": "आपका सत्र बाधित हो गया। कृपया फिर से साइन इन करें।",
+            "AUTHORISATION_REQUIRED": "आपको इसे एक्सेस करने की अनुमति नहीं है।",
+            "STEP": "चरण",
+            "DOWNLOAD": "डाउनलोड",
+            "NO": "नहीं",
+            "NO_MATCH": "कोई मिलान नहीं मिला",
+            "YES": "हाँ"
         },
         "PAGINATION": {
             "PAGE": "पृष्ठ",
@@ -114,7 +128,11 @@
             "TEXT": "कृपया मान्य टेक्स्ट दर्ज करें.",
             "EXTENSION": "अमान्य फ़ाइल प्रारूप. अनुमत प्रकार: {{allowed}}.",
             "OPTION_RANGE": "चयनित मान सीमा से बाहर है.",
-            "FN": "दिया गया मान अमान्य है."
+            "FN": "दिया गया मान अमान्य है.",
+            "FILE_EXTENSION": "अमान्य फ़ाइल प्रारूप. अनुमत प्रकार: {{allowed}}.",
+            "FILE_SIZE": "फ़ाइल का आकार अधिकतम अनुमत सीमा {{max_size}} से अधिक है (वर्तमान: {{current_size}}).",
+            "MAX_FILES": "आप अधिकतम {{max_files}} फ़ाइलें चुन सकते हैं (चयनित: {{current_files}}).",
+            "MEDIA_DIMENSION_UNSUPPORTED": "फ़ाइल के आयाम निर्धारित नहीं किए जा सके."
         },
         "FIELD": {
             "COMMON": {
@@ -124,7 +142,12 @@
                 "ALL": "सभी",
                 "DESELECT": "चयन हटाएँ",
                 "SELECTED_COUNT": "{{count}} चयनित",
-                "TEMPLATE_MISSING": "फ़ील्ड टेम्पलेट अनुपलब्ध"
+                "TEMPLATE_MISSING": "फ़ील्ड टेम्पलेट अनुपलब्ध",
+                "CUSTOM_GROUP": "कस्टम",
+                "MAX_SELECTED": "अधिकतम {{max}} की अनुमति",
+                "QUICK_CLOUD_SAVE": "यह मान सहेजें",
+                "SELECT_GROUP": "समूह चुनें",
+                "USE_CUSTOM": "\"{{value}}\" का उपयोग करें"
             },
             "SWITCH": {
                 "ON": "चालू",
@@ -155,6 +178,15 @@
             "DATETIME": {
                 "CLEAR": "तारीख और समय साफ़ करें",
                 "SELECT": "तारीख और समय चुनें"
+            },
+            "AUTOSUGGEST": {
+                "SEARCH_BASED_GROUP": "समूह नहीं मिला। वांछित समूह में खोजें और पुनः प्रयास करें।"
+            },
+            "FILE": {
+                "CHOOSE": "फ़ाइल चुनें"
+            },
+            "PHONE_CODE": {
+                "PLACEHOLDER": "कोड या देश"
             }
         },
         "AREA": {
@@ -181,10 +213,20 @@
             "ONBOARDING": {
                 "SIGNOUT": "साइन आउट",
                 "MY_ACCOUNT": "मेरा खाता",
-                "MY_PROFILE": "मेरी प्रोफ़ाइल"
+                "MY_PROFILE": "मेरी प्रोफ़ाइल",
+                "PROFILE": "प्रोफ़ाइल",
+                "PROFILE_OVERVIEW": "अवलोकन",
+                "PROFILE_OVERVIEW_HINT": "सारांश और पूर्णता स्थिति",
+                "PROFILE_ACCOUNT": "खाता",
+                "PROFILE_ACCOUNT_HINT": "क्रेडेंशियल्स और संपर्क विवरण"
             },
             "START_NEW_GAME": "नया गेम शुरू करें",
             "RULE_BOOK": "नियम पुस्तिका",
+            "PREMIUM_PLAN": "प्रीमियम प्लान",
+            "HOW_TO_PLAY": "कैसे खेलें",
+            "FAQ": "सामान्य प्रश्न",
+            "CONTACT_US": "संपर्क करें",
+            "GAME": "गेम",
             "GEO": {
                 "TITLE": "भूगोल",
                 "COUNTRY": "देश",
@@ -192,8 +234,41 @@
             },
             "HTTP_STATUS": {
                 "NOT_FOUND": "पृष्ठ नहीं मिला",
+                "FORBIDDEN": "पहुँच अस्वीकृत",
                 "SERVICE_UNAVAILABLE": "रखरखाव जारी है"
             }
+        },
+        "CRUD": {
+            "MUTATION": {
+                "UPDATE_FAILED": "{{module}} अपडेट नहीं किया जा सका।"
+            },
+            "RECORD_NOT_FOUND": "{{module}} नहीं मिला ({{index}})। यह रिकॉर्ड हो सकता है कि डिलीट हो गया हो।",
+            "UPLOAD": {
+                "SUCCESS": "फ़ाइल सफलतापूर्वक अपलोड हुई।",
+                "FAILED": "फ़ाइल अपलोड नहीं हो सकी।",
+                "KEY_MISSING": "इस फ़ाइल को अपलोड करने के लिए आवश्यक कुंजी उपलब्ध नहीं है।",
+                "SELECT_REQUIRED": "कृपया कम से कम एक फ़ील्ड में फ़ाइल चुनें।",
+                "DELETE_SUCCESS": "फ़ाइल सफलतापूर्वक हटा दी गई।",
+                "DELETE_FAILED": "फ़ाइल हटाई नहीं जा सकी।",
+                "DELETE_ORPHAN": "रिकॉर्ड नहीं हटाया गया, क्योंकि उससे जुड़ी फ़ाइल पहले हटाई नहीं जा सकी।",
+                "DELETE_CONFIRM_TITLE": "यह फ़ाइल हटाएं?",
+                "DELETE_CONFIRM_MESSAGE": "इससे अपलोड की गई फ़ाइल स्थायी रूप से हट जाएगी। इस क्रिया को पूर्ववत नहीं किया जा सकता।"
+            }
+        },
+        "SLIDESHOW": {
+            "OPEN": "छवि व्यूअर खोलें",
+            "COUNTER": "{{total}} में से स्लाइड {{current}}",
+            "PLAY": "स्लाइडशो शुरू करें",
+            "PAUSE": "स्लाइडशो रोकें",
+            "ZOOM_IN": "ज़ूम इन",
+            "ZOOM_OUT": "ज़ूम आउट",
+            "RESIZE": "आकार बदलें",
+            "FULLSCREEN_ENTER": "पूर्ण स्क्रीन",
+            "FULLSCREEN_EXIT": "पूर्ण स्क्रीन से बाहर निकलें",
+            "THUMBNAILS": "थंबनेल",
+            "FORMAT_UNSUPPORTED": "आपकी .{{format}} छवि का इस ब्राउज़र में पूर्वावलोकन नहीं हो सकता।",
+            "PREVIEW_UNAVAILABLE": "इस छवि का इस ब्राउज़र में पूर्वावलोकन नहीं हो सकता।",
+            "ORIGINAL_KEPT": "हम आपकी मूल फ़ाइल सुरक्षित रखते हैं, देखने के लिए कृपया डाउनलोड करें"
         }
     }
 }

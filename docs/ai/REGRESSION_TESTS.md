@@ -12,7 +12,7 @@ Currently, 5 spec files exist in the repository:
 | :--- | :--- | :--- | :--- |
 | `src/app/module/business/game/phaser/claim-queue.spec.ts` | **EXISTING (2 FAILED, 3 PASSED)** | Sequential claim animation queue & timing targets | Verifies sequential execution, backlog acceleration (<120ms), and queue coalescing.<br>**Observed Failures**: (1) Expects `CLAIM_DISCARD_FLIGHT_MS` = 220ms (received 320ms, total 980ms > 900ms threshold). (2) Sequential timer test advances timers by 220ms instead of 320ms, leaving 100ms on the timer and failing deep equality on processed events.<br>**Status**: Unresolved whether the test is stale or the implementation change in `const.ts` violated an intended 900ms presentation contract. |
 | `src/app/app.spec.ts` | **EXISTING (PASSED)** | `AppComponent` bootstrap | Minimal Angular root component smoke test. |
-| `src/app/base/form-fields/flag/service.spec.ts` | **EXISTING (PASSED)** | Country flag form field service | Validates flag asset path resolution. |
+| `src/app/base/ui-input/flag/service.spec.ts` | **EXISTING (PASSED)** | Country flag form field service | Validates flag asset path resolution. |
 | `libs/src/browser-cache-storage/service.spec.ts` | **EXISTING (PASSED)** | Browser Cache Storage lib | Verifies cache put, get, and delete operations. |
 | `libs/src/signal-state/local.db.spec.ts` | **EXISTING (PASSED)** | SignalState Local DB persistence | Validates SQLite/storage persistence adapter. |
 
@@ -23,12 +23,12 @@ Currently, 5 spec files exist in the repository:
 | Invariant / Feature ID | Rule / Feature Summary | Existing Test | Recommended New Test Specification |
 | :--- | :--- | :--- | :--- |
 | **INV-001** | Server-Authoritative State | None | `game-state-authority.spec.ts`: Mock WS inputs and assert signals update only after payload delivery. |
-| **INV-004** | Component Scoping of `GameState` | None | `game-provider-scoping.spec.ts`: Verify consecutive `GameComponent` creations yield fresh instances. |
+| **INV-004** | Component Scoping of `BMGameState` | None | `game-provider-scoping.spec.ts`: Verify consecutive `BMGameComponent` creations yield fresh instances. |
 | **INV-005** | Area Route Wildcard Catch-All | None | `area-route-fallback.spec.ts`: Assert navigation to arbitrary path redirects strictly to `/404`. |
 | **INV-006** | Tile Sorting (Suit vs Rank) | None | `tile-sorting.spec.ts`: Feed 14 mixed tiles and assert output matches NMJL ordering. |
 | **INV-007** | Sequential Claim Animation Queue | `claim-queue.spec.ts` (2 failing) | Reconcile test expectations with design: either update test delays to 320ms or restore 220/380/240ms in `const.ts`. |
 | **INV-008** | Call Reversal Subsystem | None | `call-reversal.spec.ts`: Verify `publishReverseCallTile` emits only when zero rack tiles are committed. |
-| **INV-010** | Tile Atlas Texture Resolution | None | `tile-texture-resolution.spec.ts`: Test `GameService.assetBaseName` and `resolve` for all 152 tile variants. |
+| **INV-010** | Tile Atlas Texture Resolution | None | `tile-texture-resolution.spec.ts`: Test `BMGameService.assetBaseName` and `resolve` for all 152 tile variants. |
 | **INV-011** | Sound Announcer Throttling | None | `sound-throttling.spec.ts`: Assert rapid discard sound requests throttle by >= 80ms. |
 | **INV-012** | Safe-Area Responsive Calculation | None | `layout-responsive.spec.ts`: Test `PhaserLayoutGame.compute` across phone, tablet, and desktop viewports. |
 | **INV-013** | Teardown and Cleanup | None | `phaser-lifecycle-teardown.spec.ts` [PROPOSED]: Assert `destroyRef.onDestroy` tears down Phaser, observers, and sound. |
@@ -51,7 +51,7 @@ Currently, 5 spec files exist in the repository:
 
 ---
 
-### TEST-SUITE-2: `tile-texture-resolution.spec.ts` [PROPOSED] (Target: `INV-010`, `GameService`)
+### TEST-SUITE-2: `tile-texture-resolution.spec.ts` [PROPOSED] (Target: `INV-010`, `BMGameService`)
 - **Objective**: Verify that every tile category, type, and rank maps to an existing atlas frame without throwing errors or returning empty strings.
 - **Test Cases**:
   1. Suits (Bam 1-9, Crack 1-9, Dot 1-9) -> `bam_1.png` to `bam_9.png`, `char_1.png` to `char_9.png`, `dot_1.png` to `dot_9.png`.

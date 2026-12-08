@@ -2,9 +2,9 @@
 import { Component } from '@angular/core';
 
 @Component({
-    selector: 'rule-book-component',
+    selector: 'bm-rule-book-component',
     standalone: true,
     templateUrl: './template.html',
     styleUrl: './style.scss',
 })
-export class RuleBookComponent {}
+export class BMRuleBookComponent {}

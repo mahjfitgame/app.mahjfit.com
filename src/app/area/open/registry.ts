@@ -5,12 +5,16 @@ import { FoundationAreaBuilder } from '@libs/foundation/area/builder';
 import { FoundationModuleRouteNavType } from '@libs/foundation/module/type';
 import { FoundationAreaBuildType, FoundationAreaRegistryType } from '@libs/foundation/area/type';
 import { OpenAreaRoute } from '@area/open/route';
-import { HomeRoute } from '@module/business/home/route';
+import { BMHomeRoute } from '@module/business/home/route';
 import { HttpStatusNotFoundRoute } from '@module/shared/http-status/not-found/route';
 import { HttpStatusServiceUnavailableRoute } from '@module/shared/http-status/service-unavailable/route';
-import { GameInstanceRoute, GameRoute } from 'src/app/module/business/game/route';
+import { BMGameInstanceRoute, BMGameRoute } from 'src/app/module/business/game/route';
 import { HttpStatusForbiddenRoute } from '@module/shared/http-status/forbidden/route';
-import { NewGameRoute } from '@module/business/new-game/route'; // NEWCODE
+import { BMNewGameRoute } from '@module/business/new-game/route'; // NEWCODE
+import { BMPremiumPlanRoute } from '@module/business/premium-plan/route';
+import { BMHowToPlayRoute } from '@module/business/how-to-play/route';
+import { BMFaqRoute } from '@module/business/faq/route';
+import { BMContactUsRoute } from '@module/business/contact-us/route';
 
 
 export class OpenAreaRegistry {
@@ -30,10 +34,14 @@ export class OpenAreaRegistry {
         [OpenAreaRoute.registryKey]: OpenAreaRoute,
 
         // BUSINESS MODULES
-        [HomeRoute.registryKey]: HomeRoute,
-        [GameRoute.registryKey]: GameRoute,
-        [GameInstanceRoute.registryKey]: GameInstanceRoute,
-        [NewGameRoute.registryKey]: NewGameRoute,
+        [BMHomeRoute.registryKey]: BMHomeRoute,
+        [BMGameRoute.registryKey]: BMGameRoute,
+        [BMGameInstanceRoute.registryKey]: BMGameInstanceRoute,
+        [BMNewGameRoute.registryKey]: BMNewGameRoute,
+        [BMPremiumPlanRoute.registryKey]: BMPremiumPlanRoute,
+        [BMHowToPlayRoute.registryKey]: BMHowToPlayRoute,
+        [BMFaqRoute.registryKey]: BMFaqRoute,
+        [BMContactUsRoute.registryKey]: BMContactUsRoute,
 
         // SHARED MODULES
         [HttpStatusServiceUnavailableRoute.registryKey]: HttpStatusServiceUnavailableRoute,

@@ -1,0 +1,271 @@
+<!-- file: src/app/module/business/profile/account/template.html -->
+@if (service.state.urlIsUpdate()) {
+  <!-- ████ UPDATE -->
+  @if (!service.state.record() || service.state.formHasNoRecord()) {
+    <ng-container *ngTemplateOutlet="loading" />
+  } @else {
+    <form (submit)="$event.preventDefault(); service.save()" novalidate class="tw:flex tw:flex-col tw:gap-4">
+      <div class="{{ service.ui.card }}">
+        <div class="{{ service.ui.head }}">
+          <mat-icon class="{{ service.ui.headIcon }}">badge</mat-icon>
+          <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.ACCOUNT.CARD.BASIC_DETAILS' | transloco }}</h3>
+        </div>
+        <div class="{{ service.ui.body }}">
+          <ui-input-form-component [withForm]="false" [uiInputObj]="service.state.BASIC_DETAILS_FIELD_OBJ" [formState]="service.state.form" />
+        </div>
+      </div>
+
+      <div class="{{ service.ui.card }}">
+        <div class="{{ service.ui.head }}">
+          <mat-icon class="{{ service.ui.headIcon }}">mail</mat-icon>
+          <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.ACCOUNT.CARD.EMAIL' | transloco }}</h3>
+        </div>
+        <div class="{{ service.ui.body }}">
+          <ui-input-form-component [withForm]="false" [uiInputObj]="service.state.EMAIL_FIELD_OBJ" [formState]="service.state.form" />
+        </div>
+      </div>
+
+      <div class="{{ service.ui.card }}">
+        <div class="{{ service.ui.head }}">
+          <mat-icon class="{{ service.ui.headIcon }}">call</mat-icon>
+          <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.ACCOUNT.CARD.PHONE' | transloco }}</h3>
+        </div>
+        <div class="{{ service.ui.body }}">
+          <ui-input-form-component [withForm]="false" [uiInputObj]="service.state.PHONE_FIELD_OBJ" [formState]="service.state.form" />
+        </div>
+      </div>
+
+      <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-end tw:gap-3">
+        <a mat-button [routerLink]="service.state.formCloseActionPath">{{ 'GL.COMMON.CANCEL' | transloco }}</a>
+        <button mat-stroked-button type="button" (click)="service.reset()" [disabled]="service.state.formIsSaving()">
+          {{ 'GL.COMMON.RESET' | transloco }}
+        </button>
+        <button mat-flat-button type="submit" [disabled]="service.state.form().invalid() || service.state.formIsSaving()">
+          <mat-icon class="material-symbols-rounded">save</mat-icon>
+          {{ 'GL.COMMON.SAVE' | transloco }}
+        </button>
+      </div>
+    </form>
+  }
+} @else if (service.state.urlIsUpload()) {
+  <!-- ████ UPLOAD -->
+  @if (!service.state.record() || service.state.formHasNoRecord()) {
+    <ng-container *ngTemplateOutlet="loading" />
+  } @else {
+    <div class="tw:flex tw:flex-col tw:gap-4">
+      <div class="{{ service.ui.card }}">
+        <div class="{{ service.ui.head }}">
+          <mat-icon class="{{ service.ui.headIcon }}">account_circle</mat-icon>
+          <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.ACCOUNT.CARD.PHOTO' | transloco }}</h3>
+        </div>
+        <div class="{{ service.ui.body }}">
+          <ui-input-form-component
+            [withForm]="false"
+            [uiInputObj]="service.state.PHOTO_FIELD_OBJ"
+            [formState]="service.state.uploadForm"
+            [uploadRecord]="service.state.record()"
+            [canDeleteExisting]="service.state.uploadCanDelete()"
+            (uploadDelete)="service.uploadDelete('file_profile_photo')"
+          />
+        </div>
+      </div>
+
+      <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-end tw:gap-3">
+        <a mat-button [routerLink]="service.state.formCloseActionPath">{{ 'GL.COMMON.CANCEL' | transloco }}</a>
+        <button mat-flat-button type="button" [disabled]="!service.state.uploadCanSave('file_profile_photo')" (click)="service.upload('file_profile_photo')">
+          <mat-icon class="material-symbols-rounded">upload</mat-icon>
+          {{ 'GL.COMMON.SAVE' | transloco }}
+        </button>
+      </div>
+    </div>
+  }
+} @else {
+  <!-- ████ VIEW -->
+  @let record = service.state.record();
+  @let updatePath = service.state.viewUpdateActionPath();
+  @let uploadPath = service.state.viewUploadActionPath();
+
+  <div class="tw:flex tw:flex-col tw:gap-4">
+    @if (service.state.viewIsEmailPending()) {
+      <ng-container *ngTemplateOutlet="pendingBanner; context: { $implicit: 'BM_PROFILE.ACCOUNT.BANNER.PENDING_EMAIL' | transloco: { email: record?.primary_email } }" />
+    }
+    @if (service.state.viewIsMobilePending()) {
+      <ng-container *ngTemplateOutlet="pendingBanner; context: { $implicit: 'BM_PROFILE.ACCOUNT.BANNER.PENDING_MOBILE' | transloco: { mobile: service.state.viewPrimaryMobile()?.text } }" />
+    }
+
+    <!-- Photo -->
+    <div class="{{ service.ui.card }}">
+      <div class="{{ service.ui.head }}">
+        <mat-icon class="{{ service.ui.headIcon }}">photo_camera</mat-icon>
+        <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.ACCOUNT.CARD.PHOTO' | transloco }}</h3>
+        @if (uploadPath) {
+          <a mat-button [routerLink]="uploadPath">{{ 'GL.ACTION.UPLOAD' | transloco }}</a>
+        }
+      </div>
+      <div class="{{ service.ui.body }} tw:flex tw:items-center tw:gap-4">
+        @if (service.state.profile.heroPhotoUrl(); as photo) {
+          <button type="button" (click)="service.profile.slideshow.open({ items: [{ src: service.state.profile.heroPhotoFullUrl() ?? photo }] })" [attr.aria-label]="'GL.SLIDESHOW.OPEN' | transloco" class="tw:block tw:cursor-zoom-in tw:rounded-full tw:border-0 tw:bg-transparent tw:p-0 tw:focus-visible:outline-2 tw:focus-visible:outline-primary">
+            <img [src]="photo" alt="" class="tw:size-20 tw:rounded-full tw:object-cover tw:ring-2 tw:ring-primary/30" />
+          </button>
+        } @else {
+          <span class="tw:grid tw:size-20 tw:place-items-center tw:rounded-full tw:bg-primary tw:text-2xl tw:font-semibold tw:text-on-primary">
+            {{ service.state.profile.heroMonogram() }}
+          </span>
+        }
+        <p class="tw:m-0 tw:text-xs tw:text-on-surface/60">{{ 'BM_PROFILE.ACCOUNT.FIELD.PHOTO_HINT' | transloco }}</p>
+      </div>
+    </div>
+
+    <!-- Basic details -->
+    <div class="{{ service.ui.card }}">
+      <div class="{{ service.ui.head }}">
+        <mat-icon class="{{ service.ui.headIcon }}">badge</mat-icon>
+        <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.ACCOUNT.CARD.BASIC_DETAILS' | transloco }}</h3>
+        @if (updatePath) {
+          <a mat-button [routerLink]="updatePath">{{ 'GL.ACTION.UPDATE' | transloco }}</a>
+        }
+      </div>
+      <dl class="{{ service.ui.body }} tw:m-0 tw:grid tw:grid-cols-1 tw:gap-x-6 tw:gap-y-5 tw:sm:grid-cols-2 tw:lg:grid-cols-3">
+        <div><dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.ACCOUNT.FIELD.FNAME' | transloco }}</dt><dd class="{{ service.ui.dd }}">{{ record?.fname || '—' }}</dd></div>
+        <div><dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.ACCOUNT.FIELD.MNAME' | transloco }}</dt><dd class="{{ service.ui.dd }}">{{ record?.mname || '—' }}</dd></div>
+        <div><dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.ACCOUNT.FIELD.LNAME' | transloco }}</dt><dd class="{{ service.ui.dd }}">{{ record?.lname || '—' }}</dd></div>
+        <div><dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.ACCOUNT.FIELD.USERNAME' | transloco }}</dt><dd class="{{ service.ui.dd }}" dir="ltr">@if (record?.username; as username) {&#64;{{ username }}} @else {—}</dd></div>
+        <div><dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.ACCOUNT.FIELD.URL_SLUG' | transloco }}</dt><dd class="{{ service.ui.dd }}" dir="ltr">{{ record?.url_slug || '—' }}</dd></div>
+        <div>
+          <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.ACCOUNT.FIELD.KEYID' | transloco }}</dt>
+          <dd class="{{ service.ui.dd }} tw:flex tw:items-center tw:gap-1">
+            <span dir="ltr" class="tw:min-w-0 tw:truncate tw:font-mono tw:text-[13px] tw:tracking-tight">{{ record?.keyid || '—' }}</span>
+            @if (record?.keyid; as keyid) {
+              <button mat-icon-button type="button" (click)="service.copyKeyid(keyid)" [matTooltip]="'BM_PROFILE.ACCOUNT.COPY_KEYID' | transloco" [attr.aria-label]="'BM_PROFILE.ACCOUNT.COPY_KEYID' | transloco" class="tw:-my-2 tw:size-8! tw:leading-0!">
+                <mat-icon class="material-symbols-rounded tw:size-4.5! tw:text-[18px]! tw:leading-none!">content_copy</mat-icon>
+              </button>
+            }
+          </dd>
+        </div>
+      </dl>
+    </div>
+
+    <!-- Email -->
+    <div class="{{ service.ui.card }}">
+      <div class="{{ service.ui.head }}">
+        <mat-icon class="{{ service.ui.headIcon }}">mail</mat-icon>
+        <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.ACCOUNT.CARD.EMAIL' | transloco }}</h3>
+        @if (updatePath) {
+          <a mat-button [routerLink]="updatePath">{{ 'GL.ACTION.UPDATE' | transloco }}</a>
+        }
+      </div>
+      <ul class="tw:m-0 tw:list-none tw:divide-y tw:divide-primary/10 tw:p-0">
+        <ng-container *ngTemplateOutlet="contactRow; context: { label: 'BM_PROFILE.ACCOUNT.FIELD.PRIMARY_EMAIL', hint: 'BM_PROFILE.ACCOUNT.FIELD.PRIMARY_EMAIL_HINT', email: record?.primary_email, verified: !!record?.pemail_verified }" />
+        <ng-container *ngTemplateOutlet="contactRow; context: { label: 'BM_PROFILE.ACCOUNT.FIELD.RECOVERY_EMAIL', hint: 'BM_PROFILE.ACCOUNT.FIELD.RECOVERY_EMAIL_HINT', email: record?.recovery_email }" />
+      </ul>
+    </div>
+
+    <!-- Phone -->
+    <div class="{{ service.ui.card }}">
+      <div class="{{ service.ui.head }}">
+        <mat-icon class="{{ service.ui.headIcon }}">call</mat-icon>
+        <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.ACCOUNT.CARD.PHONE' | transloco }}</h3>
+        @if (updatePath) {
+          <a mat-button [routerLink]="updatePath">{{ 'GL.ACTION.UPDATE' | transloco }}</a>
+        }
+      </div>
+      <ul class="tw:m-0 tw:list-none tw:divide-y tw:divide-primary/10 tw:p-0">
+        <ng-container *ngTemplateOutlet="contactRow; context: { label: 'BM_PROFILE.ACCOUNT.FIELD.PRIMARY_MOBILE', hint: 'BM_PROFILE.ACCOUNT.FIELD.PRIMARY_MOBILE_HINT', phone: service.state.viewPrimaryMobile(), verified: !!record?.pmobile_verified }" />
+        <ng-container *ngTemplateOutlet="contactRow; context: { label: 'BM_PROFILE.ACCOUNT.FIELD.WHATSAPP', phone: service.state.viewWhatsapp() }" />
+        <ng-container *ngTemplateOutlet="contactRow; context: { label: 'BM_PROFILE.ACCOUNT.FIELD.RECOVERY_MOBILE', hint: 'BM_PROFILE.ACCOUNT.FIELD.RECOVERY_MOBILE_HINT', phone: service.state.viewRecoveryMobile() }" />
+      </ul>
+    </div>
+
+    <!-- Status -->
+    <div class="{{ service.ui.card }}">
+      <div class="{{ service.ui.head }}">
+        <mat-icon class="{{ service.ui.headIcon }}">verified_user</mat-icon>
+        <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.ACCOUNT.CARD.STATUS' | transloco }}</h3>
+      </div>
+      <dl class="{{ service.ui.body }} tw:m-0 tw:grid tw:grid-cols-1 tw:gap-x-6 tw:gap-y-5 tw:sm:grid-cols-2 tw:lg:grid-cols-3">
+        <div>
+          <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.ACCOUNT.FIELD.STATUS' | transloco }}</dt>
+          <dd class="{{ service.ui.dd }}">
+            @let status = service.ui.status[service.state.viewStatus()];
+            <span class="{{ service.ui.chip }} {{ status.tone }}">
+              <mat-icon class="material-symbols-rounded tw:size-3.5! tw:text-[14px]! tw:leading-none!">{{ status.icon }}</mat-icon>
+              {{ status.label | transloco }}
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.ACCOUNT.FIELD.TWO_FACTOR' | transloco }}</dt>
+          <dd class="{{ service.ui.dd }}">
+            <span class="{{ service.ui.chip }} {{ record?.has_two_factor_auth ? service.ui.ok : service.ui.muted }}">
+              {{ (record?.has_two_factor_auth ? 'GL.COMMON.YES' : 'GL.COMMON.NO') | transloco }}
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.STATUS.VERIFIED' | transloco }}</dt>
+          <dd class="{{ service.ui.dd }}">{{ (record?.verified | date: 'mediumDate') || '—' }}</dd>
+        </div>
+        <div>
+          <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.ACCOUNT.FIELD.MEMBER_SINCE' | transloco }}</dt>
+          <dd class="{{ service.ui.dd }}">{{ (record?.created | date: 'mediumDate') || '—' }}</dd>
+        </div>
+        <div>
+          <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.ACCOUNT.FIELD.LAST_UPDATED' | transloco }}</dt>
+          <dd class="{{ service.ui.dd }}">{{ (record?.updated | date: 'mediumDate') || '—' }}</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+}
+
+<ng-template #loading>
+  <div class="tw:flex tw:items-center tw:justify-center tw:p-12">
+    <mat-icon class="material-symbols-rounded tw:size-8! tw:animate-spin tw:text-[32px]! tw:leading-none! tw:text-primary">progress_activity</mat-icon>
+  </div>
+</ng-template>
+
+<ng-template #pendingBanner let-message>
+  <div role="status" class="tw:flex tw:items-center tw:gap-3 tw:rounded-2xl tw:border tw:border-tertiary tw:bg-tertiary/25 tw:px-4 tw:py-3 tw:text-secondary">
+    <mat-icon class="material-symbols-rounded tw:size-5! tw:shrink-0 tw:text-[20px]! tw:leading-none!">error</mat-icon>
+    <div class="tw:min-w-0 tw:flex-1">
+      <p class="tw:m-0 tw:text-sm tw:font-semibold">{{ 'BM_PROFILE.ACCOUNT.BANNER.PENDING_TITLE' | transloco }}</p>
+      <p class="tw:m-0 tw:mt-0.5 tw:text-sm">{{ message }}</p>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #contactRow let-label="label" let-hint="hint" let-email="email" let-phone="phone" let-verified="verified">
+  <li class="tw:flex tw:items-center tw:gap-3 tw:px-4 tw:py-3.5 tw:sm:px-6">
+    <div class="tw:min-w-0 tw:flex-1">
+      <p class="{{ service.ui.dt }} tw:m-0">{{ label | transloco }}</p>
+      <p class="tw:m-0 tw:mt-1 tw:flex tw:flex-wrap tw:items-center tw:gap-x-2 tw:gap-y-1 tw:text-sm">
+        @if (email || phone) {
+          @if (email) {
+            <span dir="ltr" class="tw:min-w-0 tw:break-all">{{ email }}</span>
+          } @else {
+            <span class="tw:inline-flex tw:min-w-0 tw:items-center tw:gap-1.5">
+              @if (phone.flag) {
+                <span aria-hidden="true" class="tw:text-base tw:leading-none">{{ phone.flag }}</span>
+              }
+              <span dir="ltr" class="tw:break-all tw:tabular-nums">{{ phone.text }}</span>
+            </span>
+            @if (phone.country) {
+              <span class="tw:text-xs tw:text-on-surface/60">{{ phone.country }}</span>
+            }
+          }
+          @if (verified != null) {
+            <span class="{{ service.ui.chip }} {{ verified ? service.ui.ok : service.ui.warn }}">
+              <mat-icon class="material-symbols-rounded tw:size-3.5! tw:text-[14px]! tw:leading-none!">{{ verified ? 'check_circle' : 'error' }}</mat-icon>
+              {{ (verified ? 'BM_PROFILE.STATUS.VERIFIED' : 'BM_PROFILE.ACCOUNT.FIELD.NOT_VERIFIED') | transloco }}
+            </span>
+          }
+        } @else {
+          <span class="tw:text-on-surface/40">{{ 'BM_PROFILE.COMMON.NOT_ADDED' | transloco }}</span>
+        }
+      </p>
+      @if (hint) {
+        <p class="tw:m-0 tw:mt-1! tw:text-xs tw:text-on-surface/60">{{ hint | transloco }}</p>
+      }
+    </div>
+  </li>
+</ng-template>

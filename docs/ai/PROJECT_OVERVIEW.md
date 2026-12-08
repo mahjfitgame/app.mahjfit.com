@@ -122,7 +122,7 @@ The project configures standard path aliases that MUST be used for clean imports
 
 1. **Mahjong Game Engine & Phaser 4 Table (`src/app/module/business/game/`)**
    - High-performance canvas table rendering 4 player seats (Bottom = Human user, Right/Top/Left = Bots or opponents).
-   - Tile texture rendering: 1x (`tiles_1x`) and 2x (`tiles_2x`) assets exist, but `GameService.selectTileAtlas` is currently hardcoded to return the 2x atlas unconditionally.
+   - Tile texture rendering: 1x (`tiles_1x`) and 2x (`tiles_2x`) assets exist, but `BMGameService.selectTileAtlas` is currently hardcoded to return the 2x atlas unconditionally.
    - Smooth tween animations for tile dealing, Charleston passing, discard flight, claim adoption, and Joker replacement.
    - Discard pile with custom viewport clipping and drag/wheel scrolling.
    - Comprehensive tile voice announcer and sound effects via audio sprites (`tiles.json`, `effects.json`), plus standalone audio (`assets/sounds/joker_exchange.mp3`) for Joker swaps.
@@ -134,7 +134,7 @@ The project configures standard path aliases that MUST be used for clean imports
 3. **Four-Area Modular Routing (`src/app/area/`)**
    - Isolated areas (`auth`, `open`, `private`, `protected`) with dedicated layouts and security guards.
    - Guaranteed catch-all route order preventing 404/503 misrouting.
-4. **Reactive State & Realtime Synchronization (`GameState`)**
+4. **Reactive State & Realtime Synchronization (`BMGameState`)**
    - Angular Signals-based state (`_game`, `_play`, `_personal`, `_development`).
    - WebSocket subscriptions (`subscribePlay`, `subscribePersonal`) receiving authoritative game updates from `@bfw/api-sdk`.
 5. **Debug & Development Sidebar**

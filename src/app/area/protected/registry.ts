@@ -6,12 +6,13 @@ import { FoundationModuleRouteNavType } from '@libs/foundation/module/type';
 import { FoundationAreaBuildType, FoundationAreaRegistryType } from '@libs/foundation/area/type';
 import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 import { ProtectedAreaRoute } from '@area/protected/route';
-import { HomeRoute } from '@module/business/home/route';
+import { BMHomeRoute } from '@module/business/home/route';
 import { SignoutRoute } from '@module/shared/onboarding/signout/route';
-import { AccountDashboardRoute } from '@module/business/dashboard/route'; // NEWCODE
-import { AccountOnboardingRoute } from '@module/business/onboarding/route'; // NEWCODE
-import { AccountProfileRoute } from '@module/business/onboarding/profile/route'; // NEWCODE
-import { RuleBookRoute } from '@module/business/rule-book/route'; // NEWCODE
+import { BMDashboardRoute } from '@module/business/dashboard/route'; // NEWCODE
+import { BMProfileRoute } from '@module/business/profile/route'; // NEWCODE
+import { BMRuleBookRoute } from '@module/business/rule-book/route'; // NEWCODE
+import { BMProfileOverviewRoute } from '@module/business/profile/overview/route'; // NEWCODE
+import { BMProfileAccountRoute } from '@module/business/profile/account/route'; // NEWCODE
 
 /**
  * @ProtectedAreaRegistry
@@ -36,11 +37,11 @@ export class ProtectedAreaRegistry {
 
         /**
          * BORROWED — another area owns the route, this area shows a menu entry
-         * ⚠ DERIVED from module.area, never declared. HomeRoute.area is OPEN and
+         * ⚠ DERIVED from module.area, never declared. BMHomeRoute.area is OPEN and
          * SignoutRoute.area is AUTH, so the builder emits nav and NO route for
          * them: there is no /account/home and no /account/signout
          */
-        [HomeRoute.registryKey]: HomeRoute,               // .area = OPEN
+        [BMHomeRoute.registryKey]: BMHomeRoute,               // .area = OPEN
         [SignoutRoute.registryKey]: SignoutRoute,         // .area = AUTH
 
         // SHARED MODULES
@@ -48,11 +49,12 @@ export class ProtectedAreaRegistry {
         //   parent_key: ProtectedAreaRoute.registryKey to get /account/<slug>
 
         // BUSINESS MODULES
-        [AccountDashboardRoute.registryKey]: AccountDashboardRoute, // NEWCODE: renders at /account
+        [BMDashboardRoute.registryKey]: BMDashboardRoute, // NEWCODE: renders at /account
         // NEWCODE
-        [RuleBookRoute.registryKey]: RuleBookRoute,
-        [AccountOnboardingRoute.registryKey]: AccountOnboardingRoute,   // group: no url
-        [AccountProfileRoute.registryKey]: AccountProfileRoute,
+        [BMRuleBookRoute.registryKey]: BMRuleBookRoute,
+        [BMProfileRoute.registryKey]: BMProfileRoute,
+        [BMProfileOverviewRoute.registryKey]: BMProfileOverviewRoute, // NEWCODE
+        [BMProfileAccountRoute.registryKey]: BMProfileAccountRoute, // NEWCODE
     };
 
     // NAVS ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
@@ -71,11 +73,11 @@ export class ProtectedAreaRegistry {
              * own row is hidden:true (it is routed, never listed, in the auth
              * area) and the builder skips a borrowed row that is hidden, so
              * without the override the avatar menu would come out empty.
-             * HomeRoute's row is already visible; it is spelled out there for
+             * BMHomeRoute's row is already visible; it is spelled out there for
              * symmetry, so neither entry has to be read against its source
              */
             {
-                ...HomeRoute.nav(),
+                ...BMHomeRoute.nav(),
                 area_key: this.key,
                 parent_key: ProtectedAreaRoute.registryKey,
                 sort_order: 0,

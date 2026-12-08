@@ -7,13 +7,13 @@ import { FoundationModuleRouteDefinitionType, FoundationModuleRouteNavType } fro
 import { FoundationModuleRoute } from '@libs/foundation/module/route';
 import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 import { UrlService } from '@libs/url/service';
-import { SLUG_ACCOUNT_DASHBOARD } from '@module/business/dashboard/slug';
+import { SLUG_BM_DASHBOARD } from '@module/business/dashboard/slug';
 import { ProtectedAreaRoute } from '@area/protected/route';
 
 @Service({ autoProvided: false })
-export class AccountDashboardRoute extends FoundationModuleRoute {
+export class BMDashboardRoute extends FoundationModuleRoute {
     // CLASS PROPERTIES ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
-    public static override readonly registryKey = 'ACCOUNT_DASHBOARD';
+    public static override readonly registryKey = 'BM_DASHBOARD';
     public static override readonly area = FoundationAreaEnum.PROTECTED;
 
     // DEPENDENCIES ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
@@ -24,7 +24,7 @@ export class AccountDashboardRoute extends FoundationModuleRoute {
     public static override definition(): FoundationModuleRouteDefinitionType {
         return {
             registryKey: this.registryKey,
-            component: () => import('@module/business/dashboard/component').then((c) => c.AccountDashboardComponent),
+            component: () => import('@module/business/dashboard/component').then((c) => c.BMDashboardComponent),
             canMatch: [],
             canActivate: [],
             canActivateChild: [],
@@ -42,7 +42,7 @@ export class AccountDashboardRoute extends FoundationModuleRoute {
             registry_key: this.registryKey,
             area_key: this.area,
             parent_key: ProtectedAreaRoute.registryKey,
-            url_slug: SLUG_ACCOUNT_DASHBOARD,
+            url_slug: SLUG_BM_DASHBOARD,
             label: 'GL.MODULE.DASHBOARD',
             icon: 'dashboard',
             sort_order: 10,

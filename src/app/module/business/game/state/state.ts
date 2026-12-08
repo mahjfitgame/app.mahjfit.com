@@ -8,31 +8,27 @@ OLDCODE */
 import { BotLevelModeEnum, Game, GameAllowJoinEnum, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameCreateInputDto, GameCreateOutputDto, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameService, GameStateGameOutputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto } from "@bfw/api-sdk/graphql/endpoints/business";
 OLDCODE */
 /* NEWCODE */
-import { BotLevelModeEnum, Game, GameAllowJoinEnum, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameCreateInputDto, GameCreateOutputDto, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameHandSuggestionItemOutputDto, GameHandSuggestionsOutputDto, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameService, GameStateGameOutputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto } from "@bfw/api-sdk/graphql/endpoints/business";
+import { BotLevelModeEnum, Game, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameHandSuggestionItemOutputDto, GameHandSuggestionsOutputDto, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameService, GameStateGameOutputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto } from "@bfw/api-sdk/graphql/endpoints/business";
 /* NEWCODE */
 import { ConfService } from "@libs/conf/service";
-/* NEWCODE */
-import { jwtDecode } from "jwt-decode";
 /* NEWCODE */
 import { LogService } from "@libs/log/service";
 import { SignalStateService } from "@libs/signal-state/service";
 import { BfwApiService } from "@libs/third-party-apis/bfw-api/service";
 import { GlobalProgressBarService } from "src/app/base/global-progress-bar/service";
-import { GAME_STATE_STORE_KEY } from "../const";
+import { BM_GAME_STATE_STORE_KEY } from "../const";
 import { ContextProfileService } from "@libs/context-profile/service";
-import { GameStateFieldEnum } from "../enum";
-import { GameStateCreated } from "./type";
+import { BMGameStateFieldEnum } from "../enum";
 import { BfwApiSdkError, BfwApiSdkResponse } from "@bfw/api-sdk/core";
 import { FoundationModuleStateType } from "@libs/foundation/module/type";
 import { Router } from "@angular/router";
 import { environment } from "../../../../../../env/env";
 /* NEWCODE */
-import { HomeRoute } from "@module/business/home/route";
-import { NewGameRoute } from "@module/business/new-game/route";
+import { BMNewGameRoute } from "@module/business/new-game/route";
 /* NEWCODE */
 
 @Service({ autoProvided: false })
-export class GameState extends SignalStateService implements FoundationModuleStateType {
+export class BMGameState extends SignalStateService implements FoundationModuleStateType {
 
     private initializationPromise: Promise<boolean> | null = null;
 
@@ -46,7 +42,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
 
     // ████ CLASS PROPERTIES ████████████████████████████████████████████
-    public override readonly storeKey = GAME_STATE_STORE_KEY;
+    public override readonly storeKey = BM_GAME_STATE_STORE_KEY;
 
     // ████ SIGNAL FORM PROPERTIES ██████████████████████████████████████
     // n/a
@@ -54,7 +50,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     // ████ _urlGkeyid SIGNAL ███████████████████████████████████████████
     private readonly _urlGkeyid = this.cookiePersistSignal<string | null>(
-        GameStateFieldEnum.GAME_KEYID,
+        BMGameStateFieldEnum.GAME_KEYID,
         null,
         {
             debounceMs: 0,
@@ -97,36 +93,6 @@ export class GameState extends SignalStateService implements FoundationModuleSta
         this._urlGkeyid.set(null);
     }
 
-    // ████ _createdGame SIGNAL ███████████████████████████████████████████
-    public readonly createdGame = this.cookiePersistSignal<GameStateCreated | null>(
-        GameStateFieldEnum.CREATED_GAME,
-        null,
-        {
-            debounceMs: 0,
-            crossTab: true,
-            validate: this.validateCreatedGame,
-            deleteOnNull: true,
-            source: {
-                path: '/',
-            }
-        },
-    );
-
-    private validateCreatedGame(value: unknown): value is GameStateCreated | null {
-        return (typeof value === 'object' && (value as any)?.keyid) || value === null;
-    }
-
-    public setCreatedGame(value: GameStateCreated | null | undefined): void {
-        if (value) {
-            this.createdGame.set(value);
-            return;
-        }
-        this.clearCreatedGame();
-    }
-
-    public clearCreatedGame(): void {
-        this.createdGame.set(null);
-    }
 
     // ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬
     // ████ [1] _game SIGNAL ███████████████████████████████████████████
@@ -1555,7 +1521,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
             await this.afterGameStart();
             return true;
         } catch (error) {
-            this.log.error('[GameState] initialization failed', error);
+            this.log.error('[BMGameState] initialization failed', error);
 
             return false;
         } finally {
@@ -1618,123 +1584,9 @@ export class GameState extends SignalStateService implements FoundationModuleSta
         //await this.api.sdk.graphql.ws.gameEngine.leaveSubject(this.personal_seat_u_id());
     }
 
-    public async createGame(): Promise<GameCreateOutputDto | false> {
-        try {
-            /* OLDCODE
-            const gameCreateInput: GameCreateInputDto = {
-                allow_join: GameAllowJoinEnum.PUBLIC,
-                botlvl_id: BotLevelModeEnum.FAST,
-                grule_id: 5,
-                mode: GameModeEnum.FOUR_PLAYERS,
-                owner_u_id: 65,
-                dealer_u_id: 65,
-                current_turn_u_id: 65,
-                tilest_id: 1,
-            }
-            OLDCODE */
-            /* OLDCODE
-            const gameCreateInput: GameCreateInputDto = {
-                allow_join: GameAllowJoinEnum.ONLY_BOT,
-                botlvl_id: BotLevelModeEnum.FAST,
-                grule_id: 5,
-                mode: GameModeEnum.FOUR_PLAYERS,
-                owner_u_id: 65,
-                dealer_u_id: 65,
-                current_turn_u_id: 65,
-                tilest_id: 1,
-                // Passing a timestamp enables backend hand hints for bot games
-                hint: new Date().toISOString() as any,
-            }
-            OLDCODE */
-            /* NEWCODE */
-            // Extract current logged-in user ID
-            let currentUserId = 65;
-            try {
-                if (this.personal_seat_u_id() > 0) {
-                    currentUserId = this.personal_seat_u_id();
-                } else {
-                    const token = this.ctxp.state.statefulToken();
-                    if (token) {
-                        const decoded: any = jwtDecode(token);
-                        const subNum = Number(decoded?.sub);
-                        if (!isNaN(subNum) && subNum > 0) {
-                            currentUserId = subNum;
-                        }
-                    }
-                }
-            } catch (err) {
-                console.warn('[createGame] could not get user id', err);
-            }
-
-            // Backend Hint System requirements:
-            // - allow_join: 1 (ONLY_BOT)
-            // - grule_id: 2026 (NMJL 2026 card rules)
-            // - mode: 1 (FOUR_PLAYERS)
-            // - hint: non-null ISO string timestamp
-            const gameCreateInput: GameCreateInputDto = {
-                allow_join: GameAllowJoinEnum.ONLY_BOT,
-                botlvl_id: BotLevelModeEnum.FAST,
-                grule_id: 5,
-                mode: GameModeEnum.FOUR_PLAYERS,
-                owner_u_id: 65,
-                dealer_u_id: 65,
-                current_turn_u_id: 65,
-                tilest_id: 1,
-                // Passing a timestamp enables backend hand hints for bot games
-                hint: new Date().toISOString() as any,
-            };
-            console.log('[createGame] Creating game with input:', gameCreateInput);
-            /* NEWCODE */
-
-            const http: BfwApiSdkResponse<GameCreateOutputDto[]> = await this.api.sdk.graphql.game.create({
-                selection: {
-                    allow_join: true,
-                    created: true,
-                    current_turn_u_id: true,
-                    dealer_u_id: true,
-                    deleted: true,
-                    id: true,
-                    keyid: true,
-                    hint: true,
-                    mode: true,
-                    owner_u_id: true,
-                    suspended: true,
-                    grule_id: true,
-                    tilest_id: true,
-                    botlvl_id: true,
-                },
-                input: [
-                    gameCreateInput
-                ]
-            });
-
-            if (http.data.length > 0) {
-                const arrResponse = http.data[0];
-                this.setCreatedGame(arrResponse);
-                return arrResponse;
-            }
-        } catch (e: any | BfwApiSdkError) {
-            this.log.error('GAME CREATE ERROR', e);
-        }
-        return false;
-    }
     public async startGame() {
         try {
-            /* OLDCODE
-            const createdGame = this.createdGame();
-
-            if (!createdGame) {
-                //this.log.warn('[GAME STATE] create game is null');
-                return;
-            }
-
-            const gameStartInput: GameStatePublicStartInputDto = ({
-                keyid: createdGame?.keyid,
-            } as unknown) as GameStatePublicStartInputDto;
-            OLDCODE */
-            /* NEWCODE */
-            const createdGame = this.createdGame();
-            const keyid = this.url_gkeyid() || createdGame?.keyid;
+            const keyid = this.url_gkeyid();
 
             if (!keyid) {
                 this.log.warn('[GAME STATE] startGame aborted: keyid is null');
@@ -1745,7 +1597,6 @@ export class GameState extends SignalStateService implements FoundationModuleSta
                 keyid: keyid,
             } as unknown) as GameStatePublicStartInputDto;
             console.log('[startGame] starting with keyid:', keyid);
-            /* NEWCODE */
 
             const startResp: BfwApiSdkResponse<GameStateOutputDto> = await this.api.sdk.graphql.gameEngine.publicStart({
                 selection: this.commonSelectionFields,
@@ -1778,27 +1629,10 @@ export class GameState extends SignalStateService implements FoundationModuleSta
                     err?.message?.includes('No game found.') ||
                     err?.message?.includes('Game start failed')
                 );
-                // OLDCODE
-                // if (isNoGameFound) {
-                //     this.clearCreatedGame();
-                //     /* OLDCODE
-                //     this.router.navigate(['/home']);
-                //     OLDCODE */
-                //     /* NEWCODE */
-                //     // ⚠ home renders at '/' now, there is no /home url (it would fall through to /404)
-                //     this.router.navigate(HomeRoute.absolutePathArr());
-                //     /* NEWCODE */
-                //     return false;
-                // }
-                // OLDCODE
-
-                /* NEWCODE */
                 if (isNoGameFound) {
-                    this.clearCreatedGame();
-                    this.router.navigate(NewGameRoute.absolutePathArr(), { replaceUrl: true });
+                    this.router.navigate(BMNewGameRoute.absolutePathArr(), { replaceUrl: true });
                     return false;
                 }
-                /* NEWCODE */
             }
             /* NEWCODE */
             /* OLDCODE
@@ -1837,25 +1671,9 @@ export class GameState extends SignalStateService implements FoundationModuleSta
                 isNoGameFound = error.message.includes('No game found.') || error.message.includes('Game start failed');
             }
 
-            // OLDCODE
-            // if (isNoGameFound || error?.status === 400) {
-            //     this.clearCreatedGame();
-            //     /* OLDCODE
-            //     this.router.navigate(['/home']);
-            //     OLDCODE */
-            //     /* NEWCODE */
-            //     // ⚠ home renders at '/' now, there is no /home url (it would fall through to /404)
-            //     this.router.navigate(HomeRoute.absolutePathArr());
-            //     /* NEWCODE */
-            // }
-            // OLDCODE
-
-            /* NEWCODE */
             if (isNoGameFound || error?.status === 400) {
-                this.clearCreatedGame();
-                this.router.navigate(NewGameRoute.absolutePathArr(), { replaceUrl: true });
+                this.router.navigate(BMNewGameRoute.absolutePathArr(), { replaceUrl: true });
             }
-            /* NEWCODE */
 
             return false;
         }

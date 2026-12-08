@@ -7,7 +7,7 @@
     <!-- aria-label: NEW, no visual change. two <nav> landmarks need names (private labels its footer nav too) -->
     <nav class="tw:flex tw:flex-col tw:gap-3" aria-label="Game">
       <a [routerLink]="service.state.gameUrl" class="tw:text-sm tw:sm:text-base tw:font-medium tw:text-on-surface/80 tw:hover:text-primary tw:no-underline tw:transition-colors">Play For Free</a>
-      <a href="#" class="tw:text-sm tw:sm:text-base tw:font-medium tw:text-on-surface/80 tw:hover:text-primary tw:no-underline tw:transition-colors">Premium Plan</a>
+      <a [routerLink]="service.state.premiumPlanUrl" class="tw:text-sm tw:sm:text-base tw:font-medium tw:text-on-surface/80 tw:hover:text-primary tw:no-underline tw:transition-colors">Premium Plan</a>
     </nav>
   </div>
 
@@ -15,8 +15,8 @@
   <div class="tw:col-span-1 tw:md:col-span-4 tw:lg:col-span-2 tw:flex tw:flex-col tw:gap-2 tw:sm:gap-4">
     <h4 class="tw:text-lg tw:font-bold tw:uppercase tw:tracking-widest">Support</h4>
     <nav class="tw:flex tw:flex-col tw:gap-3" aria-label="Support">
-      <a href="#" class="tw:text-sm tw:sm:text-base tw:font-medium tw:text-on-surface/80 tw:hover:text-primary tw:no-underline tw:transition-colors">FAQs</a>
-      <a href="#" class="tw:text-sm tw:sm:text-base tw:font-medium tw:text-on-surface/80 tw:hover:text-primary tw:no-underline tw:transition-colors">Contact Us</a>
+      <a [routerLink]="service.state.faqUrl" class="tw:text-sm tw:sm:text-base tw:font-medium tw:text-on-surface/80 tw:hover:text-primary tw:no-underline tw:transition-colors">FAQs</a>
+      <a [routerLink]="service.state.contactUsUrl" class="tw:text-sm tw:sm:text-base tw:font-medium tw:text-on-surface/80 tw:hover:text-primary tw:no-underline tw:transition-colors">Contact Us</a>
       <a href="#" class="tw:text-sm tw:sm:text-base tw:font-medium tw:text-on-surface/80 tw:hover:text-primary tw:no-underline tw:transition-colors">Privacy</a>
       <a href="#" class="tw:text-sm tw:sm:text-base tw:font-medium tw:text-on-surface/80 tw:hover:text-primary tw:no-underline tw:transition-colors">Terms</a>
     </nav>

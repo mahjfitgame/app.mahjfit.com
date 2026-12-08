@@ -45,7 +45,7 @@ This document records confirmed defects, technical risks, fragile code paths, te
 - **Location**:
   - `src/app/module/business/game/state/state.ts` (Lines 1833–1839)
 - **Description**:
-  The UI provides a Dead Hand button in the HUD and a seat selection dialog (`deadHandSelectionState`), but the underlying action dispatcher `GameState.publishDeclareDead` is an unimplemented stub:
+  The UI provides a Dead Hand button in the HUD and a seat selection dialog (`deadHandSelectionState`), but the underlying action dispatcher `BMGameState.publishDeclareDead` is an unimplemented stub:
   ```ts
   public async publishDeclareDead(targetSeatId: number): Promise<void> {
       const game_keyid = this.game_keyid();
@@ -65,7 +65,7 @@ This document records confirmed defects, technical risks, fragile code paths, te
 - **Location**:
   - `src/app/module/business/game/service.ts` (Lines 172–194)
 - **Description**:
-  `GameService.selectTileAtlas` unconditionally returns `{ atlasKey: TILE_ATLAS_2X_KEY, suffix: "@2x" }`. The mobile portrait downsampling branch (`TILE_ATLAS_1X_KEY`) is commented out:
+  `BMGameService.selectTileAtlas` unconditionally returns `{ atlasKey: TILE_ATLAS_2X_KEY, suffix: "@2x" }`. The mobile portrait downsampling branch (`TILE_ATLAS_1X_KEY`) is commented out:
   ```ts
   public selectTileAtlas(tileDisplayWidth = 0): TileAtlasSelection {
       return { atlasKey: TILE_ATLAS_2X_KEY, suffix: "@2x" };
@@ -84,7 +84,7 @@ This document records confirmed defects, technical risks, fragile code paths, te
   - `src/app/module/business/game/state/state.ts` (Lines 1765–1786)
   - `src/app/module/business/game/phaser/component.ts` (Line 838)
 - **Description**:
-  `GameState.publishMoveTilesToExposurePanel(tile_ids: number[], targetRackId: number)` accepts a `targetRackId` parameter, but line 1782 of `state.ts` hardcodes:
+  `BMGameState.publishMoveTilesToExposurePanel(tile_ids: number[], targetRackId: number)` accepts a `targetRackId` parameter, but line 1782 of `state.ts` hardcodes:
   ```ts
   rack_id: this.personal_seat_rack_first_rack_id(),
   ```
@@ -142,12 +142,12 @@ This document records confirmed defects, technical risks, fragile code paths, te
 - **Description**: Only 5 unit test files exist across the entire workspace:
   - `src/app/module/business/game/phaser/claim-queue.spec.ts`
   - `src/app/app.spec.ts`
-  - `src/app/base/form-fields/flag/service.spec.ts`
+  - `src/app/base/ui-input/flag/service.spec.ts`
   - `libs/src/browser-cache-storage/service.spec.ts`
   - `libs/src/signal-state/local.db.spec.ts`
 - **Impact**: Zero automated unit tests exist for:
-  - `GameState` signal derivations (`canDiscard`, `canPickTile`, `charlestonState`).
-  - `GameService.assetBaseName` and `resolveTileSoundKey`.
+  - `BMGameState` signal derivations (`canDiscard`, `canPickTile`, `charlestonState`).
+  - `BMGameService.assetBaseName` and `resolveTileSoundKey`.
   - Tile sorting algorithms (Suit vs Rank NMJL ordering).
   - Responsive layout metric calculations (`PhaserLayoutGame`).
   - Handshake and session expiration recovery.

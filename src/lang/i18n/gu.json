@@ -55,7 +55,15 @@
             "MODULE_ACTIONS": "મોડ્યુલ ક્રિયાઓ",
             "RECORD_KEY": "રેકોર્ડ કી",
             "DATA_LOADING_FAILED": "ડેટા લોડ કરવામાં નિષ્ફળ.",
-            "STEP": "પગલું"
+            "AUTHENTICATION_REQUIRED": "ચાલુ રાખવા માટે કૃપા કરીને સાઇન ઇન કરો.",
+            "AUTHENTICATION_EXPIRED": "તમારું સત્ર સમાપ્ત થઈ ગયું છે. કૃપા કરીને ફરીથી સાઇન ઇન કરો.",
+            "AUTHENTICATION_INTERRUPTED": "તમારું સત્ર વિક્ષેપિત થયું. કૃપા કરીને ફરીથી સાઇન ઇન કરો.",
+            "AUTHORISATION_REQUIRED": "તમને આ ઍક્સેસ કરવાની પરવાનગી નથી.",
+            "STEP": "પગલું",
+            "DOWNLOAD": "ડાઉનલોડ",
+            "NO": "ના",
+            "NO_MATCH": "કોઈ મેળ મળ્યો નથી",
+            "YES": "હા"
         },
         "PAGINATION": {
             "PAGE": "પૃષ્ઠ",
@@ -120,7 +128,11 @@
             "TEXT": "કૃપા કરીને માન્ય ટેક્સ્ટ દાખલ કરો.",
             "EXTENSION": "અમાન્ય ફાઇલ ફોર્મેટ. માન્ય પ્રકારો: {{allowed}}.",
             "OPTION_RANGE": "પસંદ કરેલ મૂલ્ય મર્યાદા બહાર છે.",
-            "FN": "આપેલ મૂલ્ય અમાન્ય છે."
+            "FN": "આપેલ મૂલ્ય અમાન્ય છે.",
+            "FILE_EXTENSION": "અમાન્ય ફાઇલ ફોર્મેટ. માન્ય પ્રકારો: {{allowed}}.",
+            "FILE_SIZE": "ફાઇલનું કદ મહત્તમ મંજૂર મર્યાદા {{max_size}} કરતાં વધારે છે (હાલનું: {{current_size}}).",
+            "MAX_FILES": "તમે વધુમાં વધુ {{max_files}} ફાઇલો પસંદ કરી શકો છો (પસંદ કરેલી: {{current_files}}).",
+            "MEDIA_DIMENSION_UNSUPPORTED": "ફાઇલના પરિમાણો નક્કી કરી શકાયા નથી."
         },
         "FIELD": {
             "COMMON": {
@@ -130,7 +142,12 @@
                 "ALL": "બધા",
                 "DESELECT": "પસંદગી હટાવો",
                 "SELECTED_COUNT": "{{count}} પસંદ કરેલ",
-                "TEMPLATE_MISSING": "ફીલ્ડ ટેમ્પલેટ ઉપલબ્ધ નથી"
+                "TEMPLATE_MISSING": "ફીલ્ડ ટેમ્પલેટ ઉપલબ્ધ નથી",
+                "CUSTOM_GROUP": "કસ્ટમ",
+                "MAX_SELECTED": "વધુમાં વધુ {{max}} મંજૂર",
+                "QUICK_CLOUD_SAVE": "આ મૂલ્ય સાચવો",
+                "SELECT_GROUP": "જૂથ પસંદ કરો",
+                "USE_CUSTOM": "\"{{value}}\" વાપરો"
             },
             "SWITCH": {
                 "ON": "ચાલુ",
@@ -161,6 +178,15 @@
             "DATETIME": {
                 "CLEAR": "તારીખ અને સમય સાફ કરો",
                 "SELECT": "તારીખ અને સમય પસંદ કરો"
+            },
+            "AUTOSUGGEST": {
+                "SEARCH_BASED_GROUP": "જૂથ મળ્યું નથી. ઇચ્છિત જૂથમાં શોધો અને ફરી પ્રયાસ કરો."
+            },
+            "FILE": {
+                "CHOOSE": "ફાઇલ પસંદ કરો"
+            },
+            "PHONE_CODE": {
+                "PLACEHOLDER": "કોડ અથવા દેશ"
             }
         },
         "AREA": {
@@ -187,10 +213,20 @@
             "ONBOARDING": {
                 "SIGNOUT": "સાઇન આઉટ",
                 "MY_ACCOUNT": "મારું ખાતું",
-                "MY_PROFILE": "મારી પ્રોફાઇલ"
+                "MY_PROFILE": "મારી પ્રોફાઇલ",
+                "PROFILE": "પ્રોફાઇલ",
+                "PROFILE_OVERVIEW": "ઝાંખી",
+                "PROFILE_OVERVIEW_HINT": "સારાંશ અને પૂર્ણતા સ્થિતિ",
+                "PROFILE_ACCOUNT": "ખાતું",
+                "PROFILE_ACCOUNT_HINT": "ઓળખપત્ર અને સંપર્ક વિગતો"
             },
             "START_NEW_GAME": "નવી રમત શરૂ કરો",
             "RULE_BOOK": "નિયમ પુસ્તિકા",
+            "PREMIUM_PLAN": "પ્રીમિયમ પ્લાન",
+            "HOW_TO_PLAY": "કેવી રીતે રમવું",
+            "FAQ": "વારંવાર પૂછાતા પ્રશ્નો",
+            "CONTACT_US": "અમારો સંપર્ક કરો",
+            "GAME": "ગેમ",
             "GEO": {
                 "TITLE": "ભૂગોળ",
                 "COUNTRY": "દેશ",
@@ -198,8 +234,41 @@
             },
             "HTTP_STATUS": {
                 "NOT_FOUND": "પૃષ્ઠ મળ્યું નથી",
+                "FORBIDDEN": "પ્રવેશ નકારાયો",
                 "SERVICE_UNAVAILABLE": "જાળવણી ચાલુ છે"
             }
+        },
+        "CRUD": {
+            "MUTATION": {
+                "UPDATE_FAILED": "{{module}} અપડેટ કરી શકાયું નહીં."
+            },
+            "RECORD_NOT_FOUND": "{{module}} મળ્યું નહીં ({{index}}). આ રેકોર્ડ કદાચ ડિલીટ થઈ ગયો હોય.",
+            "UPLOAD": {
+                "SUCCESS": "ફાઇલ સફળતાપૂર્વક અપલોડ થઈ.",
+                "FAILED": "ફાઇલ અપલોડ કરી શકાઈ નહીં.",
+                "KEY_MISSING": "આ ફાઇલ અપલોડ કરવા માટે જરૂરી કી ઉપલબ્ધ નથી.",
+                "SELECT_REQUIRED": "કૃપા કરીને ઓછામાં ઓછા એક ફીલ્ડમાં ફાઇલ પસંદ કરો.",
+                "DELETE_SUCCESS": "ફાઇલ સફળતાપૂર્વક કાઢી નાખવામાં આવી.",
+                "DELETE_FAILED": "ફાઇલ કાઢી શકાઈ નહીં.",
+                "DELETE_ORPHAN": "રેકોર્ડ કાઢી નાખવામાં આવ્યો નથી, કારણ કે તેની સાથે જોડાયેલ ફાઇલ પહેલાં દૂર કરી શકાઈ નથી.",
+                "DELETE_CONFIRM_TITLE": "આ ફાઇલ કાઢી નાખવી છે?",
+                "DELETE_CONFIRM_MESSAGE": "આનાથી અપલોડ કરેલી ફાઇલ કાયમ માટે કાઢી નાખવામાં આવશે. આ ક્રિયા પાછી લઈ શકાતી નથી."
+            }
+        },
+        "SLIDESHOW": {
+            "OPEN": "છબી દર્શક ખોલો",
+            "COUNTER": "{{total}} માંથી સ્લાઇડ {{current}}",
+            "PLAY": "સ્લાઇડશો શરૂ કરો",
+            "PAUSE": "સ્લાઇડશો થોભાવો",
+            "ZOOM_IN": "મોટું કરો",
+            "ZOOM_OUT": "નાનું કરો",
+            "RESIZE": "કદ બદલો",
+            "FULLSCREEN_ENTER": "પૂર્ણ સ્ક્રીન",
+            "FULLSCREEN_EXIT": "પૂર્ણ સ્ક્રીન બંધ કરો",
+            "THUMBNAILS": "થંબનેલ્સ",
+            "FORMAT_UNSUPPORTED": "તમારી .{{format}} છબીનું આ બ્રાઉઝરમાં પૂર્વાવલોકન થઈ શકતું નથી.",
+            "PREVIEW_UNAVAILABLE": "આ છબીનું આ બ્રાઉઝરમાં પૂર્વાવલોકન થઈ શકતું નથી.",
+            "ORIGINAL_KEPT": "અમે તમારી મૂળ ફાઇલ સાચવી રાખીએ છીએ, જોવા માટે કૃપા કરીને ડાઉનલોડ કરો"
         }
     }
 }

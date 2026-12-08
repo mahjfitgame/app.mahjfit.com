@@ -1,0 +1,90 @@
+{
+  "BM_PROFILE": {
+    "NAV": {
+      "LABEL": "Secciones del perfil"
+    },
+    "HERO": {
+      "JOINED": "Miembro desde",
+      "CHANGE_PHOTO": "Cambiar foto",
+      "EDIT_PROFILE": "Editar perfil",
+      "FALLBACK_NAME": "Usuario",
+      "PHOTO_ALT": "Foto de perfil"
+    },
+    "STATUS": {
+      "VERIFIED": "Verificado",
+      "ACTIVE": "Activo",
+      "INACTIVE": "Inactivo",
+      "SUSPENDED": "Suspendido"
+    },
+    "COMMON": {
+      "NOT_ADDED": "No agregado"
+    },
+    "OVERVIEW": {
+      "COMPLETION": {
+        "PERCENT_COMPLETE": "Su perfil está completado al {{percent}}%",
+        "STEPS_DONE": "{{done}} de {{total}} pasos completados. Un perfil completo mantiene su cuenta segura."
+      },
+      "CHECK": {
+        "PHOTO": "Añadir una foto de perfil",
+        "EMAIL": "Verificar su correo electrónico",
+        "MOBILE": "Verificar su número móvil",
+        "RECOVERY_EMAIL": "Añadir un correo de recuperación"
+      }
+    },
+    "ACCOUNT": {
+      "BANNER": {
+        "PENDING_TITLE": "Verificación pendiente",
+        "PENDING_EMAIL": "Su correo {{email}} aún no ha sido verificado.",
+        "PENDING_MOBILE": "Su número {{mobile}} aún no ha sido verificado."
+      },
+      "CARD": {
+        "BASIC_DETAILS": "Detalles básicos",
+        "EMAIL": "Correo electrónico",
+        "PHONE": "Teléfono",
+        "STATUS": "Estado de la cuenta",
+        "PHOTO": "Foto de perfil"
+      },
+      "FIELD": {
+        "FNAME": "Nombre",
+        "FNAME_PH": "Ingrese su nombre",
+        "MNAME": "Segundo nombre",
+        "MNAME_PH": "Ingrese su segundo nombre",
+        "LNAME": "Apellido",
+        "LNAME_PH": "Ingrese su apellido",
+        "USERNAME": "Nombre de usuario",
+        "USERNAME_PH": "Elija un nombre de usuario único",
+        "URL_SLUG": "Identificador de URL",
+        "URL_SLUG_PH": "su-slug",
+        "URL_SLUG_HINT": "Identificador personalizado usado en enlaces",
+        "KEYID": "ID de la cuenta",
+        "PRIMARY_EMAIL": "Correo principal",
+        "PRIMARY_EMAIL_PH": "nombre@ejemplo.com",
+        "PRIMARY_EMAIL_HINT": "Utilizado para iniciar sesión y notificaciones de seguridad",
+        "RECOVERY_EMAIL": "Correo de recuperación",
+        "RECOVERY_EMAIL_PH": "recuperacion@ejemplo.com",
+        "RECOVERY_EMAIL_HINT": "Utilizado para restablecer su contraseña",
+        "PRIMARY_MOBILE": "Móvil principal",
+        "PRIMARY_MOBILE_HINT": "Utilizado para iniciar sesión",
+        "PRIMARY_MOBILE_CC": "Código de país",
+        "WHATSAPP": "WhatsApp",
+        "WHATSAPP_CC": "Código de país",
+        "RECOVERY_MOBILE": "Móvil de recuperación",
+        "RECOVERY_MOBILE_CC": "Código de país",
+        "RECOVERY_MOBILE_HINT": "Utilizado para restablecer su contraseña",
+        "STATUS": "Estado",
+        "MEMBER_SINCE": "Miembro desde",
+        "LAST_UPDATED": "Última actualización",
+        "NOT_VERIFIED": "No verificado",
+        "PHOTO": "Foto de perfil",
+        "PHOTO_HINT": "Una imagen de hasta 5 MB. Una imagen cuadrada se ve mejor.",
+        "TWO_FACTOR": "Autenticación de dos factores"
+      },
+      "COPY_KEYID": "Copiar el ID de la cuenta",
+      "COPIED_TO_CLIPBOARD": "ID copiado al portapapeles",
+      "SAVED_SUCCESS": "Detalles de la cuenta guardados con éxito",
+      "ERROR": {
+        "ANY_ONE_REQUIRED": "Introduce un nombre de usuario, un correo electrónico principal o un número de móvil principal."
+      }
+    }
+  }
+}

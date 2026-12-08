@@ -5,8 +5,8 @@ OLDCODE */
 /* NEWCODE */
 import { computed, inject, Service } from "@angular/core";
 import { SignupRoute } from "@module/shared/preboarding/signup/route";
-// OLDCODE: import { GameRoute } from "@module/business/game/route";
-import { NewGameRoute } from "@module/business/new-game/route"; // NEWCODE
+// OLDCODE: import { BMGameRoute } from "@module/business/game/route";
+import { BMNewGameRoute } from "@module/business/new-game/route"; // NEWCODE
 import { ConfService } from "@libs/conf/service";
 import { LogService } from "@libs/log/service";
 import { SignalStateService } from "@libs/signal-state/service";
@@ -14,10 +14,10 @@ import { GlobalProgressBarService } from "@base/global-progress-bar/service";
 import { ContextProfileService } from "@libs/context-profile/service";
 import { BfwApiService } from "@libs/third-party-apis/bfw-api/service";
 import { FoundationModuleStateType } from "@libs/foundation/module/type";
-import { HOME_STATE_STORE_KEY } from "./const";
+import { BM_HOME_STATE_STORE_KEY } from "./const";
 
 @Service({ autoProvided: false })
-export class HomeState extends SignalStateService implements FoundationModuleStateType {
+export class BMHomeState extends SignalStateService implements FoundationModuleStateType {
 
     // ████ DEPENDENCIES ████████████████████████████████████████████████
 
@@ -30,7 +30,7 @@ export class HomeState extends SignalStateService implements FoundationModuleSta
 
     // ████ CLASS PROPERTIES ████████████████████████████████████████████
 
-    public override readonly storeKey = HOME_STATE_STORE_KEY;
+    public override readonly storeKey = BM_HOME_STATE_STORE_KEY;
 
     /**
      * "Start New Game" CTA link for signed in users.
@@ -49,9 +49,9 @@ export class HomeState extends SignalStateService implements FoundationModuleSta
      */
     public readonly cta = computed<{ label: string; icon: string | null; url: string[] }>(() =>
         this.ctxp.state.authenticated()
-            // OLDCODE: ? { label: 'HOME.CTA.START_NEW_GAME', icon: 'play_arrow', url: GameRoute.absolutePathArr() }
-            ? { label: 'HOME.CTA.START_NEW_GAME', icon: 'play_arrow', url: NewGameRoute.absolutePathArr() } // NEWCODE
-            : { label: 'HOME.CTA.CREATE_ACCOUNT', icon: null, url: SignupRoute.absolutePathArr() }
+            // OLDCODE: ? { label: 'BM_HOME.CTA.START_NEW_GAME', icon: 'play_arrow', url: BMGameRoute.absolutePathArr() }
+            ? { label: 'BM_HOME.CTA.START_NEW_GAME', icon: 'play_arrow', url: BMNewGameRoute.absolutePathArr() } // NEWCODE
+            : { label: 'BM_HOME.CTA.CREATE_ACCOUNT', icon: null, url: SignupRoute.absolutePathArr() }
     );
 
     // ████ STATE DEBUGGER ██████████████████████████████████████████████

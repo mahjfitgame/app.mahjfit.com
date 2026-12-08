@@ -1,0 +1,72 @@
+{
+  "BM_NEW_GAME": {
+    "MODULE": {
+      "TITLE": "Nueva partida",
+      "HINT": "Elige tu carta, ajusta el ritmo y decide quién se une a tu mesa.",
+      "NOTE": "Gratis durante la beta. Todas las funciones incluidas."
+    },
+    "MESSAGE": {
+      "ERROR": "No se pudo iniciar la partida. Inténtalo de nuevo.",
+      "GRULE_ID_LOADING": "Cargando cartas...",
+      "GRULE_ID_EMPTY": "No hay cartas disponibles en este momento.",
+      "GRULE_ID_ERROR": "No se pudieron cargar las cartas."
+    },
+    "CTA": {
+      "START": "Empezar",
+      "STARTING": "Iniciando...",
+      "RETRY": "Reintentar"
+    },
+    "FIELD_LABEL": {
+      "GRULE_ID": "Selecciona la carta",
+      "BOTLVL_ID": "Velocidad de juego",
+      "MODE": "Modo",
+      "ALLOW_JOIN": "Jugar con otros miembros",
+      "HINT": "Sugerencia de mano",
+      "TILEST_ID": "Juego de fichas"
+    },
+    "FIELD_HINT": {
+      "GRULE_ID": "La carta de la que salen tus manos ganadoras.",
+      "BOTLVL_ID": "Qué tan rápido juegan sus turnos los bots.",
+      "MODE": "Siamés: 2 jugadores, dos manos cada uno.",
+      "HINT": "Muestra manos sugeridas mientras juegas."
+    },
+    "OPTION": {
+      "BOTLVL_ID": {
+        "EASY": "Fácil",
+        "NORMAL": "Normal",
+        "FAST": "Rápida"
+      },
+      "MODE": {
+        "FOUR_PLAYERS": "4 jugadores",
+        "SIAMESE": "Siamés"
+      },
+      "ALLOW_JOIN": {
+        "ONLY_BOT": "Solo bots",
+        "ONLY_FRIEND": "Solo amigos",
+        "PUBLIC": "Mesa abierta"
+      }
+    },
+    "OPTION_HINT": {
+      "ALLOW_JOIN": {
+        "ONLY_BOT": "Practica en solitario contra bots.",
+        "ONLY_FRIEND": "Invita a amigos a una mesa privada.",
+        "PUBLIC": "Cualquier miembro de MahjFit puede unirse."
+      }
+    },
+    "AD": {
+      "LABEL": "Publicidad"
+    },
+    "FIELD_PLACEHOLDER": {
+      "GRULE_ID": "Elige una carta"
+    },
+    "VALIDATION": {
+      "GRULE_ID": "Selecciona una carta.",
+      "BOTLVL_ID": "Selecciona una velocidad de juego.",
+      "MODE": "Selecciona un modo.",
+      "ALLOW_JOIN": "Elige quién puede unirse."
+    },
+    "BADGE": {
+      "COMING_SOON": "Próximamente"
+    }
+  }
+}

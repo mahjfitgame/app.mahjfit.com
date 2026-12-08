@@ -5,11 +5,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoModule } from '@jsverse/transloco';
-import { HomeService } from './service';
-import { HOME_PROVIDER } from './provider';
+import { BMHomeService } from './service';
+import { BM_HOME_PROVIDER } from './provider';
 
 @Component({
-    selector: 'home-component',
+    selector: 'bm-home-component',
     standalone: true,
     templateUrl: './template.html',
     styleUrl: './style.scss',
@@ -21,9 +21,9 @@ import { HOME_PROVIDER } from './provider';
         TranslocoModule,
     ],
     providers: [
-        HOME_PROVIDER,
+        BM_HOME_PROVIDER,
     ],
 })
-export class HomeComponent {
-    protected readonly service = inject(HomeService);
+export class BMHomeComponent {
+    protected readonly service = inject(BMHomeService);
 }

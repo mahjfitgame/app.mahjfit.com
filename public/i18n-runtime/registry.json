@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T09:37:10.776Z",
+  "generated_at": "2026-12-08T10:23:25.087Z",
   "items": [
     {
       "key": "global",
@@ -61,6 +61,34 @@
       "key": "app.module.business.home",
       "source": "src/app/module/business/home/i18n",
       "path": "/i18n-runtime/app/module/business/home",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.business.new-game",
+      "source": "src/app/module/business/new-game/i18n",
+      "path": "/i18n-runtime/app/module/business/new-game",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.business.profile",
+      "source": "src/app/module/business/profile/i18n",
+      "path": "/i18n-runtime/app/module/business/profile",
       "langs": [
         "ar",
         "en",

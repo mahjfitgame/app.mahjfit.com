@@ -4,11 +4,11 @@ import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoModule } from '@jsverse/transloco';
-import { AccountDashboardService } from './service';
-import { ACCOUNT_DASHBOARD_PROVIDER } from './provider';
+import { BMDashboardService } from './service';
+import { BM_DASHBOARD_PROVIDER } from './provider';
 
 @Component({
-    selector: 'account-dashboard-component',
+    selector: 'bm-dashboard-component',
     standalone: true,
     templateUrl: './template.html',
     styleUrl: './style.scss',
@@ -19,9 +19,9 @@ import { ACCOUNT_DASHBOARD_PROVIDER } from './provider';
         TranslocoModule,
     ],
     providers: [
-        ACCOUNT_DASHBOARD_PROVIDER,
+        BM_DASHBOARD_PROVIDER,
     ],
 })
-export class AccountDashboardComponent {
-    protected readonly service = inject(AccountDashboardService);
+export class BMDashboardComponent {
+    protected readonly service = inject(BMDashboardService);
 }

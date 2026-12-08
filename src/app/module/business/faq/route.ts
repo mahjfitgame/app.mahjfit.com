@@ -1,0 +1,45 @@
+// file: src/app/module/business/faq/route.ts
+
+import { FoundationAreaEnum } from '@libs/foundation/enum';
+import { FoundationModuleRouteDefinitionType, FoundationModuleRouteNavType } from '@libs/foundation/module/type';
+import { FoundationModuleRoute } from '@libs/foundation/module/route';
+import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
+import { SLUG_BM_FAQ } from '@module/business/faq/slug';
+import { OpenAreaRoute } from '@area/open/route';
+
+/** /faq, public */
+export class BMFaqRoute extends FoundationModuleRoute {
+    // CLASS PROPERTIES ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    public static override readonly registryKey = 'BM_FAQ';
+    public static override readonly area = FoundationAreaEnum.OPEN;
+
+    // DEFINITION ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    public static override definition(): FoundationModuleRouteDefinitionType {
+        return {
+            registryKey: this.registryKey,
+            component: () => import('@module/business/faq/component').then((c) => c.BMFaqComponent),
+            canMatch: [],
+            canActivate: [],
+            canActivateChild: [],
+            canDeactivate: [],
+            resolve: this.resolve(),
+            breadcrumbAlias: 'faq',
+            actions: this.actionPrivilege(),
+        };
+    }
+
+    // NAV ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    public static override nav(): FoundationModuleRouteNavType {
+        return {
+            registry_key: this.registryKey,
+            area_key: this.area,
+            parent_key: OpenAreaRoute.registryKey,
+            url_slug: SLUG_BM_FAQ,
+            label: 'GL.MODULE.FAQ',
+            icon: 'help_outline',
+            sort_order: 60,
+            actions: this.actionPrivilege(),
+            nav_position: [FoundationNavPositionEnum.START],
+        };
+    }
+}

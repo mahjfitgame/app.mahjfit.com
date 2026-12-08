@@ -16,12 +16,12 @@ Mahjfit employs a **Hybrid Web Architecture** uniting three core paradigms:
 │  [AreaRoute / OpenAreaRegistry] ── Routes to /game / /game/:gkeyid          │
 │                                                                             │
 │  ┌───────────────────────────────────────────────────────────────────────┐  │
-│  │                            GameComponent                              │  │
+│  │                            BMGameComponent                              │  │
 │  │                                                                       │  │
-│  │  Providers: [GAME_PROVIDER] (GameState, GameService, GameHeptic)      │  │
+│  │  Providers: [BM_GAME_PROVIDER] (BMGameState, BMGameService, GameHeptic)      │  │
 │  │                                                                       │  │
 │  │  ┌─────────────────────────┐           ┌───────────────────────────┐  │  │
-│  │  │        GameState        │           │     Angular HTML Overlay  │  │  │
+│  │  │        BMGameState        │           │     Angular HTML Overlay  │  │  │
 │  │  │ (SignalStateService)    │           │                           │  │  │
 │  │  │                         │           │ - Instruction Panel       │  │  │
 │  │  │ * _game, _play,         │           │ - Claim/Pass Buttons      │  │  │
@@ -69,9 +69,9 @@ The application partitions its routes into four distinct top-level **Areas** def
 2. **`PrivateAreaRegistry` (`@area/private`)**: Houses backoffice administration tools and operator dashboards.
 3. **`ProtectedAreaRegistry` (`@area/protected`)**: Houses logged-in user profiles, history, and personal settings.
 4. **`OpenAreaRegistry` (`@area/open`)**: The public surface of the application:
-   - `HomeRoute` (`/` only, `SLUG_HOME = ''`, rendered in place with no redirect): Marketing, home screen, game launch entry. There is no `/home` url (updated 2026-12-03; previously `/` redirected to `/home`). `OpenAreaRoute.nav()` therefore has **no** `default_child_key`.
-   - `GameRoute` (`/game`): Game creation redirector.
-   - `GameInstanceRoute` (`/game/:gkeyid`): Active game session with keyid parameter.
+   - `BMHomeRoute` (`/` only, `SLUG_BM_HOME = ''`, rendered in place with no redirect): Marketing, home screen, game launch entry. There is no `/home` url (updated 2026-12-03; previously `/` redirected to `/home`). `OpenAreaRoute.nav()` therefore has **no** `default_child_key`.
+   - `BMGameRoute` (`/game`): Game creation redirector.
+   - `BMGameInstanceRoute` (`/game/:gkeyid`): Active game session with keyid parameter.
    - `HttpStatusForbiddenRoute` (`/403`), `HttpStatusNotFoundRoute` (`/404`) and `HttpStatusServiceUnavailableRoute` (`/503`).
 
 ### Open Area Layout Shell (2026-12-03)
@@ -89,7 +89,7 @@ The application partitions its routes into four distinct top-level **Areas** def
 - **Modules hold body only**: e.g. `src/app/module/business/home/template.html`. Its `:host` is a flex column so its sections lay out exactly as they did inside the trial's `<main>`.
 
 ### Guard Enforcement
-`GameRoute` and `GameInstanceRoute` declare:
+`BMGameRoute` and `BMGameInstanceRoute` declare:
 ```ts
 canMatch: [AreaGuard.CanMatchAuthenticatedOrRedirect]
 ```
@@ -99,19 +99,19 @@ If an unauthenticated user attempts to access `/game/:gkeyid`, `AreaGuard` cache
 
 ## 3. Game Component and Provider Scoping
 
-The game subsystem is strictly scoped to the `GameComponent` lifecycle via `GAME_PROVIDER`:
+The game subsystem is strictly scoped to the `BMGameComponent` lifecycle via `BM_GAME_PROVIDER`:
 ```ts
 // src/app/module/business/game/provider.ts
-export const GAME_PROVIDER: Provider[] = [
-    GameRoute,
-    GameState,
+export const BM_GAME_PROVIDER: Provider[] = [
+    BMGameRoute,
+    BMGameState,
     GameHeptic,
-    GameService,
+    BMGameService,
 ];
 ```
 
 ### Critical Consequence
-`GameState` and `GameService` are **NOT root singletons**. They are instantiated afresh whenever `GameComponent` mounts, and destroyed when `GameComponent` unmounts. Navigating away from the game tears down the state, unbinds WebSocket subscriptions, and ensures no stale session state bleeds across different game instances.
+`BMGameState` and `BMGameService` are **NOT root singletons**. They are instantiated afresh whenever `BMGameComponent` mounts, and destroyed when `BMGameComponent` unmounts. Navigating away from the game tears down the state, unbinds WebSocket subscriptions, and ensures no stale session state bleeds across different game instances.
 
 ---
 
@@ -120,7 +120,7 @@ export const GAME_PROVIDER: Provider[] = [
 ### Single Source of Truth
 The server is the absolute authority on all gameplay state. The client maintains reactive mirrors and derived computations:
 
-1. **Authoritative Raw Signals** in `GameState` (`src/app/module/business/game/state/state.ts`):
+1. **Authoritative Raw Signals** in `BMGameState` (`src/app/module/business/game/state/state.ts`):
    - `_game`: Holds `GameStateGameOutputDto` (game identity, mode, rules, bot profile, `all_tiles` dictionary).
    - `_play`: Holds `GameStatePlayOutputDto` (public game state: phase, turn stage, current seat/rack ID, wall count, discard tiles, active claim offer).
    - `_personal`: Holds `GameStatePersonalOutputDto` (private player state: user's rack hand, secret tiles, pass submissions, personal claim options).
@@ -132,7 +132,7 @@ The server is the absolute authority on all gameplay state. The client maintains
    - `all_seat_exposures`: Computed dictionary of exposed melds for all 4 seats.
    - `all_seat_dead_states`: Computed dictionary of dead-hand statuses for each seat.
 3. **Intent-Driven Actions**:
-   User actions in the UI or Phaser scene **NEVER directly mutate game state**. They emit intent calls to `GameState` WebSocket publishers:
+   User actions in the UI or Phaser scene **NEVER directly mutate game state**. They emit intent calls to `BMGameState` WebSocket publishers:
    - `publishDiscardTile(tileId)`
    - `publishPickTile()`
    - `publishCharlestone(tileIds)`
@@ -147,7 +147,7 @@ The server is the absolute authority on all gameplay state. The client maintains
 
 Real-time communication is handled by `@bfw/api-sdk/graphql/ws` using `Socket.IO`:
 
-1. **Connection & Room Joining (`GameState.afterGameStart`)**:
+1. **Connection & Room Joining (`BMGameState.afterGameStart`)**:
    ```ts
    await this.api.sdk.graphql.ws.connect();
    await this.api.sdk.graphql.ws.gameEngine.joinGroup(this.game_keyid());
@@ -166,13 +166,13 @@ Real-time communication is handled by `@bfw/api-sdk/graphql/ws` using `Socket.IO
 ## 6. Phaser & Angular Integration Lifecycle
 
 ```text
-GameComponent (ngOnInit)
+BMGameComponent (ngOnInit)
   │
-  ├─► GameState.whenReady()
-  ├─► GameState.startGame() (Fetches initial state via GraphQL & joins WS rooms)
+  ├─► BMGameState.whenReady()
+  ├─► BMGameState.startGame() (Fetches initial state via GraphQL & joins WS rooms)
   │
   ▼
-GameComponent (ngAfterViewInit)
+BMGameComponent (ngAfterViewInit)
   │
   └─► Mounts <app-phaser>
         │
@@ -238,7 +238,7 @@ Communication between Phaser and Angular operates across two distinct, non-inter
      - `onWallCountOverlayState` / `onPointsOverlayState`: Positions HUD metric overlays.
      - `onMahjongButtonOverlay`: Positions the Mahjong declare button.
      - `onDeadHandSeatSelection`: Opens the dead hand challenge modal.
-     - `onLocalPlayerDiscard`: Dispatches local discard intents to `GameState`.
+     - `onLocalPlayerDiscard`: Dispatches local discard intents to `BMGameState`.
 
 2. **Phaser Game Event Emitter (`this.game.events`) — Angular to Phaser Gameplay Stream**:
    - `PhaserComponent` listens to reactive Angular Signals and dispatches game events down into Phaser using `this.phaser?.events.emit(...)`.
@@ -287,5 +287,5 @@ Strict resource disposal is enforced to prevent WebGL context leaks, zombie audi
    - Removes all event listeners registered on `this.game.events` (`rack:set`, `table:resize`, `table:phase`, etc.).
    - Calls `soundManager.destroy()` (stopping all audio sprites and releasing Web Audio buffers).
    - Resets claim presentation and closes celebratory popups.
-3. **`GameState.registerAsyncCleanup`**:
+3. **`BMGameState.registerAsyncCleanup`**:
    - Automatically invokes `subscribePlayCleanup()` and `subscribePersonalCleanup()` on deactivation, tearing down Socket.IO listeners.

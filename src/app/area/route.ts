@@ -9,8 +9,8 @@ import { PrivateAreaRegistry } from '@area/private/registry';
 import { ProtectedAreaRegistry } from '@area/protected/registry';
 import { HttpStatusNotFoundRoute } from '@module/shared/http-status/not-found/route';
 /* NEWCODE */
-import { SLUG_GAME } from '@module/business/game/slug';
-import { NewGameRoute } from '@module/business/new-game/route';
+import { SLUG_BM_GAME } from '@module/business/game/slug';
+import { BMNewGameRoute } from '@module/business/new-game/route';
 /* NEWCODE */
 
 export class AreaRoute {
@@ -53,7 +53,7 @@ export class AreaRoute {
                     ...children,
                     /* NEWCODE */
                     // any /game/... url no game route matched (e.g. /game/abc/xyz)
-                    { path: SLUG_GAME, children: [{ path: '**', redirectTo: NewGameRoute.absolutePath() }] },
+                    { path: SLUG_BM_GAME, children: [{ path: '**', redirectTo: BMNewGameRoute.absolutePath() }] },
                     /* NEWCODE */
                     /**
                      * ⚠ OWNED HERE, so no module can ever place a route after it.

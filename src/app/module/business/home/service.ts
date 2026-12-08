@@ -5,11 +5,11 @@ import { LogService } from "@libs/log/service";
 import { I18nService } from "@base/internationalization/service";
 import { FoundationModuleServiceType } from "@libs/foundation/module/type";
 import { SignupRoute } from "@module/shared/preboarding/signup/route";
-import { HOME_I18N_KEY } from "./const";
-import { HomeState } from "./state";
+import { BM_HOME_I18N_KEY } from "./const";
+import { BMHomeState } from "./state";
 
 @Service({ autoProvided: false })
-export class HomeService implements FoundationModuleServiceType {
+export class BMHomeService implements FoundationModuleServiceType {
 
     // ████ DEPENDENCIES ████████████████████████████████████████████████
 
@@ -17,7 +17,7 @@ export class HomeService implements FoundationModuleServiceType {
     public readonly log = inject(LogService);
     public readonly i18n = inject(I18nService);
 
-    public readonly state = inject(HomeState);
+    public readonly state = inject(BMHomeState);
 
     // ████ MODULE PROPERTIES ███████████████████████████████████████████
 
@@ -34,7 +34,7 @@ export class HomeService implements FoundationModuleServiceType {
     // ████ MODULE METHODS ██████████████████████████████████████████████
 
     public initI18n(): void {
-        this.i18n.useModule(HOME_I18N_KEY);
+        this.i18n.useModule(BM_HOME_I18N_KEY);
     }
     public setModuleInfo(): void {
         // the open layout has no module title bar

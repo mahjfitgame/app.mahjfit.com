@@ -1,0 +1,72 @@
+{
+  "BM_NEW_GAME": {
+    "MODULE": {
+      "TITLE": "Start New Game",
+      "HINT": "Pick your card, set the pace and choose who joins your table.",
+      "NOTE": "Free during beta. All features included."
+    },
+    "MESSAGE": {
+      "ERROR": "Could not start the game. Please try again.",
+      "GRULE_ID_LOADING": "Loading cards...",
+      "GRULE_ID_EMPTY": "No cards are available right now.",
+      "GRULE_ID_ERROR": "Could not load the cards."
+    },
+    "CTA": {
+      "START": "Start",
+      "STARTING": "Starting...",
+      "RETRY": "Try again"
+    },
+    "FIELD_LABEL": {
+      "GRULE_ID": "Select Card",
+      "BOTLVL_ID": "Game Speed",
+      "MODE": "Mode",
+      "ALLOW_JOIN": "Playing with Other Members",
+      "HINT": "Hand Suggestion",
+      "TILEST_ID": "Tile Set"
+    },
+    "FIELD_HINT": {
+      "GRULE_ID": "The card your winning hands are played from.",
+      "BOTLVL_ID": "How quickly the bots take their turns.",
+      "MODE": "Siamese: 2 players, two hands each.",
+      "HINT": "Show suggested hands while you play."
+    },
+    "OPTION": {
+      "BOTLVL_ID": {
+        "EASY": "Easy",
+        "NORMAL": "Normal",
+        "FAST": "Fast"
+      },
+      "MODE": {
+        "FOUR_PLAYERS": "4 Players",
+        "SIAMESE": "Siamese"
+      },
+      "ALLOW_JOIN": {
+        "ONLY_BOT": "Bots only",
+        "ONLY_FRIEND": "Friends only",
+        "PUBLIC": "Open table"
+      }
+    },
+    "OPTION_HINT": {
+      "ALLOW_JOIN": {
+        "ONLY_BOT": "Practice solo against bot players.",
+        "ONLY_FRIEND": "Invite friends to a private table.",
+        "PUBLIC": "Any MahjFit member can join."
+      }
+    },
+    "AD": {
+      "LABEL": "Advertisement"
+    },
+    "FIELD_PLACEHOLDER": {
+      "GRULE_ID": "Choose a card"
+    },
+    "VALIDATION": {
+      "GRULE_ID": "Please select a card.",
+      "BOTLVL_ID": "Please select a game speed.",
+      "MODE": "Please select a mode.",
+      "ALLOW_JOIN": "Please choose who can join."
+    },
+    "BADGE": {
+      "COMING_SOON": "Coming soon"
+    }
+  }
+}

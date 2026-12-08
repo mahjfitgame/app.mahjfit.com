@@ -37,9 +37,9 @@ export class ProtectedAreaRoute extends FoundationModuleRoute {
     public static override definition(): FoundationModuleRouteDefinitionType {
         return {
             registryKey: this.registryKey,
-            /* OLDCODE
+            /*
             component: () => import('@area/protected/component').then((c) => c.ProtectedAreaLayoutComponent),
-            OLDCODE */
+            */
             // NEWCODE: reuse the open area layout
             component: () => import('@area/open/component').then((c) => c.OpenAreaLayoutComponent),
             canMatch: [AreaGuard.CanMatchAuthenticatedOrRedirect],

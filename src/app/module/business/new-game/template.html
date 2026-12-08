@@ -1,23 +1,223 @@
 <!-- file: src/app/module/business/new-game/template.html -->
-<section class="tw:w-full tw:max-w-xl tw:mx-auto tw:px-4 tw:sm:px-6 tw:py-6 tw:sm:py-10">
-  <h1 class="tw:text-2xl tw:sm:text-4xl tw:font-semibold tw:tracking-tight tw:text-primary">Start New Game</h1>
-  <p class="tw:mt-2 tw:text-secondary">Game settings are coming soon. Press Start to play.</p>
+@let radioCardClass = 'tw:rounded-[10px] tw:border tw:border-black/10 tw:dark:border-white/15 tw:bg-field-highlight tw:transition-colors tw:hover:border-primary/50 tw:has-checked:border-primary tw:has-checked:ring-1 tw:has-checked:ring-primary tw:[&_.mdc-form-field]:w-full tw:[&_.mdc-form-field]:p-1 tw:[&_.mdc-label]:w-full tw:[&_.mdc-label]:cursor-pointer tw:[&_.mdc-label]:py-2 tw:[&_.mdc-label]:pr-2';
+@let toggleIconClass = 'material-symbols-rounded tw:hidden! tw:sm:inline-block! tw:align-middle tw:mr-1 tw:h-5! tw:w-5! tw:text-xl! tw:leading-none!';
+@let labelClass = 'tw:mb-2 tw:flex tw:items-center tw:gap-2 tw:text-sm tw:font-bold tw:uppercase tw:tracking-wide tw:text-secondary';
+@let labelIconClass = 'material-symbols-rounded tw:text-primary tw:h-5! tw:w-5! tw:text-xl! tw:leading-none!';
+@let hintClass = 'tw:mt-1.5 tw:text-xs tw:text-on-surface/70';
+@let errorClass = 'tw:mt-1.5 tw:flex tw:items-start tw:gap-1 tw:text-xs tw:font-medium tw:text-error';
+@let processing = service.state.mutationFormProcessing();
 
-  <!-- game criteria fields go here -->
-  <form class="tw:mt-6 tw:flex tw:flex-col tw:gap-4" (submit)="$event.preventDefault(); start()">
-    @if (error(); as message) {
-      <p class="tw:m-0 tw:text-sm tw:text-error" role="alert">{{ message }}</p>
-    }
+<section class="tw:w-full tw:px-2 tw:sm:px-4 tw:md:px-6 tw:pt-4 tw:sm:pt-6 tw:pb-6 tw:md:pb-10">
 
-    <button
-      mat-flat-button
-      color="primary"
-      type="submit"
-      [disabled]="creating()"
-      class="tw:w-full tw:sm:w-fit tw:h-auto! tw:py-3! tw:px-7! tw:shadow-lg"
+  <!-- ██ [1] ██ TOP AD: 320x50 mobile, 728x90 tablet and up -->
+  
+  <aside class="tw:md:hidden" [attr.aria-label]="'BM_NEW_GAME.AD.LABEL' | transloco">
+    <ng-container *ngTemplateOutlet="AdSlot; context: { label: '320 × 50', src: '/assets/beach.webp', box: 'tw:max-w-80 tw:aspect-32/5' }" />
+  </aside>
+  <aside class="tw:hidden tw:md:block" [attr.aria-label]="'BM_NEW_GAME.AD.LABEL' | transloco">
+    <ng-container *ngTemplateOutlet="AdSlot; context: { label: '728 × 90', src: '/assets/beach.webp', box: 'tw:max-w-182 tw:aspect-728/90' }" />
+  </aside>
+  
+  <div class="tw:max-w-lg tw:md:max-w-2xl tw:mx-auto tw:mt-4 tw:md:mt-6">
+
+
+    <!-- ██ [2] ██ GAME SETTINGS FORM -->
+    <form
+      class="tw:rounded-3xl tw:md:rounded-4xl tw:border tw:border-primary/20 tw:bg-surface tw:shadow-md tw:p-4 tw:sm:p-8"
+      (submit)="$event.preventDefault(); service.onSubmit()"
+      novalidate
     >
-      <mat-icon class="material-symbols-rounded" aria-hidden="true">play_arrow</mat-icon>
-      <span class="tw:text-base tw:font-semibold tw:normal-case">{{ creating() ? 'Starting...' : 'Start' }}</span>
-    </button>
-  </form>
+      <h1 class="tw:text-3xl tw:md:text-4xl tw:font-bold tw:tracking-tight tw:text-center tw:text-secondary">
+        {{ 'BM_NEW_GAME.MODULE.TITLE' | transloco }}
+      </h1>
+      <p class="tw:mt-1 tw:text-sm tw:md:text-base tw:text-center tw:text-on-surface">{{ 'BM_NEW_GAME.MODULE.HINT' | transloco }}</p>
+
+      <div class="tw:mt-6 tw:flex tw:flex-col tw:gap-6">
+
+        <!-- ─── FIELD: grule_id ─── -->
+        @let fo_gr = service.state.mutationFieldObj().grule_id;
+        @let fs_gr = service.state.mutationForm.grule_id();
+        @let gr_res = service.state.gruleIdOptionResource;
+        @let gr_opt = gr_res.hasValue() ? gr_res.value() : null;
+        <div>
+          <label id="ng-grule-label" for="ng-grule" [class]="labelClass">
+            <mat-icon [class]="labelIconClass" aria-hidden="true">{{ fo_gr.mat_icon_prepend }}</mat-icon>
+            {{ fo_gr.label | transloco }}
+          </label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="tw:[&_.mdc-text-field]:bg-field-highlight! tw:w-full">
+            <mat-select
+              id="ng-grule"
+              aria-labelledby="ng-grule-label"
+              [placeholder]="(gr_res.isLoading() ? 'BM_NEW_GAME.MESSAGE.GRULE_ID_LOADING' : fo_gr.placeholder!) | transloco"
+              [formField]="service.state.mutationForm.grule_id"
+            >
+              @for (opt of (gr_opt | keyvalue: service.keepOrder) ?? []; track opt.key) {
+                <mat-option [value]="opt.key">{{ opt.value }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          @if (gr_res.error()) {
+            <p [class]="errorClass" role="alert">
+              <mat-icon class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-base!" aria-hidden="true">error</mat-icon>
+              <span>{{ 'BM_NEW_GAME.MESSAGE.GRULE_ID_ERROR' | transloco }}</span>
+              <button type="button" class="tw:ml-1 tw:p-0 tw:border-0 tw:bg-transparent tw:font-semibold tw:text-primary tw:underline tw:cursor-pointer" (click)="gr_res.reload()">
+                {{ 'BM_NEW_GAME.CTA.RETRY' | transloco }}
+              </button>
+            </p>
+          } @else if (gr_opt && gr_opt.size === 0) {
+            <p [class]="errorClass" role="alert">{{ 'BM_NEW_GAME.MESSAGE.GRULE_ID_EMPTY' | transloco }}</p>
+          } @else {
+            <ng-container *ngTemplateOutlet="FieldNote; context: { fs: fs_gr, hint: fo_gr.hint }" />
+          }
+        </div>
+
+        <div class="tw:flex tw:flex-col tw:gap-6">
+          <!-- ─── FIELD: botlvl_id ─── -->
+          @let fo_bl = service.state.mutationFieldObj().botlvl_id;
+          @let fs_bl = service.state.mutationForm.botlvl_id();
+          <div>
+            <span id="ng-speed-label" [class]="labelClass">
+              <mat-icon [class]="labelIconClass" aria-hidden="true">{{ fo_bl.mat_icon_prepend }}</mat-icon>
+              {{ fo_bl.label | transloco }}
+            </span>
+            <mat-button-toggle-group
+              class="new-game-toggle tw:flex! tw:w-full"
+              aria-labelledby="ng-speed-label"
+              [hideSingleSelectionIndicator]="true"
+              [formField]="service.state.mutationForm.botlvl_id"
+            >
+              @for (opt of $any(fo_bl.option) | keyvalue: service.keepOrder; track opt.key) {
+                <mat-button-toggle class="tw:flex-1" [value]="opt.key">
+                  <mat-icon [class]="toggleIconClass" aria-hidden="true">{{ opt.value.icon }}</mat-icon>{{ opt.value.label | transloco }}
+                </mat-button-toggle>
+              }
+            </mat-button-toggle-group>
+            <ng-container *ngTemplateOutlet="FieldNote; context: { fs: fs_bl, hint: fo_bl.hint }" />
+          </div>
+
+          <!-- ─── FIELD: mode ─── -->
+          @let fo_md = service.state.mutationFieldObj().mode;
+          @let fs_md = service.state.mutationForm.mode();
+          <div>
+            <span id="ng-mode-label" [class]="labelClass">
+              <mat-icon [class]="labelIconClass" aria-hidden="true">{{ fo_md.mat_icon_prepend }}</mat-icon>
+              {{ fo_md.label | transloco }}
+            </span>
+            <mat-button-toggle-group
+              class="new-game-toggle tw:flex! tw:w-full"
+              aria-labelledby="ng-mode-label"
+              [hideSingleSelectionIndicator]="true"
+              [formField]="service.state.mutationForm.mode"
+            >
+              @for (opt of $any(fo_md.option) | keyvalue: service.keepOrder; track opt.key) {
+                <mat-button-toggle class="tw:flex-1" [value]="opt.key" [disabled]="!!opt.value.disabled">
+                  <mat-icon [class]="toggleIconClass" aria-hidden="true">{{ opt.value.icon }}</mat-icon>{{ opt.value.label | transloco }}
+                  @if (opt.value.badge) {
+                    <span class="tw:ml-1.5 tw:inline-block tw:align-middle tw:rounded-full tw:bg-tertiary/25 tw:px-1.5 tw:py-0.5 tw:text-[10px] tw:font-semibold tw:uppercase tw:leading-none tw:tracking-wide tw:text-secondary">{{ opt.value.badge | transloco }}</span>
+                  }
+                </mat-button-toggle>
+              }
+            </mat-button-toggle-group>
+            <ng-container *ngTemplateOutlet="FieldNote; context: { fs: fs_md, hint: fo_md.hint }" />
+          </div>
+        </div>
+
+        <!-- ─── FIELD: allow_join ─── -->
+        @let fo_aj = service.state.mutationFieldObj().allow_join;
+        @let fs_aj = service.state.mutationForm.allow_join();
+        <div>
+          <span id="ng-join-label" [class]="labelClass">
+            <mat-icon [class]="labelIconClass" aria-hidden="true">{{ fo_aj.mat_icon_prepend }}</mat-icon>
+            {{ fo_aj.label | transloco }}
+          </span>
+          <mat-radio-group
+            class="tw:grid tw:gap-3 tw:sm:grid-cols-3"
+            aria-labelledby="ng-join-label"
+            [formField]="service.state.mutationForm.allow_join"
+          >
+            @for (opt of $any(fo_aj.option) | keyvalue: service.keepOrder; track opt.key) {
+              <mat-radio-button [class]="radioCardClass" [value]="opt.key">
+                <span class="tw:block tw:text-sm tw:font-semibold tw:text-secondary">{{ opt.value.label | transloco }}</span>
+                @if (opt.value.hint) {
+                  <span class="tw:block tw:text-xs tw:text-on-surface/70">{{ opt.value.hint | transloco }}</span>
+                }
+              </mat-radio-button>
+            }
+          </mat-radio-group>
+          <ng-container *ngTemplateOutlet="FieldNote; context: { fs: fs_aj, hint: fo_aj.hint }" />
+        </div>
+
+        <!-- ─── FIELD: hint (flag: on = datetime, off = null) ─── -->
+        @let fo_h = service.state.mutationFieldObj().hint;
+        @let fs_h = service.state.mutationForm.hint();
+        <div class="tw:flex tw:items-center tw:gap-3 tw:rounded-[10px] tw:border tw:border-black/10 tw:dark:border-white/15 tw:bg-field-highlight tw:p-3 tw:sm:p-4">
+          <span class="tw:flex tw:size-10 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:bg-primary/10 tw:text-primary">
+            <mat-icon class="material-symbols-rounded" aria-hidden="true">{{ fo_h.mat_icon_prepend }}</mat-icon>
+          </span>
+          <div class="tw:min-w-0 tw:flex-1">
+            <span id="ng-hint-label" class="tw:block tw:text-sm tw:font-bold tw:uppercase tw:tracking-wide tw:text-secondary">{{ fo_h.label | transloco }}</span>
+            <span id="ng-hint-desc" class="tw:block tw:text-xs tw:text-on-surface/70">{{ fo_h.hint! | transloco }}</span>
+          </div>
+          <mat-slide-toggle
+            class="tw:shrink-0"
+            name="hint"
+            aria-labelledby="ng-hint-label"
+            aria-describedby="ng-hint-desc"
+            [checked]="!!fs_h.value()"
+            [disabled]="processing"
+            (change)="service.onHintChange($event.checked)"
+          ></mat-slide-toggle>
+        </div>
+      </div>
+
+      <!-- ██ ACTIONS -->
+      @if (service.state.error(); as message) {
+        <p class="tw:mt-6 tw:mb-0 tw:text-center tw:text-sm tw:font-medium tw:text-error" role="alert">{{ message }}</p>
+      }
+      <div class="tw:mt-6 tw:pt-6 tw:border-t tw:border-primary/15 tw:flex tw:flex-col tw:items-center tw:gap-3">
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          [disabled]="processing || gr_res.isLoading()"
+          class="tw:w-full tw:sm:w-fit tw:h-auto! tw:py-3.5! tw:px-8! tw:shadow-lg tw:hover:scale-102 tw:active:scale-98 tw:transition-transform"
+        >
+          <mat-icon class="material-symbols-rounded" aria-hidden="true">play_arrow</mat-icon>
+          <span class="tw:text-lg tw:font-semibold tw:normal-case">{{ (processing ? 'BM_NEW_GAME.CTA.STARTING' : 'BM_NEW_GAME.CTA.START') | transloco }}</span>
+        </button>
+        <!--
+        <p class="tw:m-0 tw:text-center tw:text-xs tw:sm:text-sm tw:text-on-surface/70">{{ 'BM_NEW_GAME.MODULE.NOTE' | transloco }}</p>
+        -->
+      </div>
+    </form>
+  </div>
+
+  <!-- ██ [3] ██ BOTTOM AD: 300x250 mobile, 728x90 tablet and up -->
+  <aside class="tw:mt-8 tw:md:hidden" [attr.aria-label]="'BM_NEW_GAME.AD.LABEL' | transloco">
+    <ng-container *ngTemplateOutlet="AdSlot; context: { label: '300 × 250', src: '/assets/home/beta-features-lifestyle-800.webp', box: 'tw:max-w-75 tw:aspect-6/5' }" />
+  </aside>
+  <aside class="tw:hidden tw:md:block tw:mt-10" [attr.aria-label]="'BM_NEW_GAME.AD.LABEL' | transloco">
+    <ng-container *ngTemplateOutlet="AdSlot; context: { label: '728 × 90', src: '/assets/beach.webp', box: 'tw:max-w-182 tw:aspect-728/90' }" />
+  </aside>
 </section>
+
+<!-- field footer: validation error, otherwise the field hint -->
+<ng-template #FieldNote let-fs="fs" let-hint="hint">
+  @if ((fs.touched() || fs.dirty()) && fs.invalid()) {
+    <p [class]="errorClass" role="alert">
+      <mat-icon class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-base!" aria-hidden="true">error</mat-icon>
+      <span>{{ service.fieldErrorMessage(fs) | transloco }}</span>
+    </p>
+  } @else if (hint) {
+    <p [class]="hintClass">{{ hint | transloco }}</p>
+  }
+</ng-template>
+
+<!-- ad placeholder: image stands in for the real ad unit -->
+<ng-template #AdSlot let-label="label" let-src="src" let-box="box">
+  <p class="tw:mb-1.5 tw:text-center tw:text-[10px] tw:font-medium tw:uppercase tw:tracking-widest tw:text-on-surface/60">{{ 'BM_NEW_GAME.AD.LABEL' | transloco }}</p>
+  <div [class]="'tw:relative tw:w-full tw:mx-auto tw:overflow-hidden tw:rounded-xl tw:border tw:border-dashed tw:border-black/20 tw:dark:border-white/20 tw:bg-surface/60 ' + box">
+    <img [src]="src" alt="" loading="lazy" decoding="async" class="tw:size-full tw:object-cover" />
+    <span class="tw:absolute tw:left-2 tw:top-2 tw:rounded tw:bg-black/60 tw:px-1.5 tw:py-0.5 tw:text-[10px] tw:font-medium tw:text-white">AD {{ label }}</span>
+  </div>
+</ng-template>

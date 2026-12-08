@@ -13,7 +13,7 @@ This document defines the verified and inferred system invariants for the Mahjfi
   - `src/app/module/business/game/state/state.ts` (`subscribePlay`, `subscribePersonal`, `publishDiscardTile`, etc.)
   - `src/app/module/business/game/phaser/scenes/scene.ts`
   - `docs/game-architecture-analysis-report.md` (Lines 13, 27)
-- **Evidence**: `GameState` sends intents via WebSocket (`publishActionDiscardTile`, `publishActionClaimTile`) and awaits incoming `subscribePlay`/`subscribePersonal` payloads before updating `_play` and `_personal` signals.
+- **Evidence**: `BMGameState` sends intents via WebSocket (`publishActionDiscardTile`, `publishActionClaimTile`) and awaits incoming `subscribePlay`/`subscribePersonal` payloads before updating `_play` and `_personal` signals.
 - **Verification Method**: Inspect network WebSocket messages. Verify that no local state mutations confirm a discard or claim prior to receiving server confirmation.
 - **Confidence Status**: **VERIFIED**
 
@@ -44,15 +44,15 @@ This document defines the verified and inferred system invariants for the Mahjfi
 
 ---
 
-### INV-004: Component Scoping of `GameState` and `GameService`
-- **Rule**: `GameState`, `GameService`, `GameRoute`, and `GameHeptic` must remain scoped to `GameComponent` via `GAME_PROVIDER` and must never be registered as root singletons (`providedIn: 'root'`).
+### INV-004: Component Scoping of `BMGameState` and `BMGameService`
+- **Rule**: `BMGameState`, `BMGameService`, `BMGameRoute`, and `GameHeptic` must remain scoped to `BMGameComponent` via `BM_GAME_PROVIDER` and must never be registered as root singletons (`providedIn: 'root'`).
 - **Why It Matters**: Guarantees that entering a new game session destroys the previous session, cleans up WebSocket subscriptions, and creates an unpolluted state context.
 - **Relevant Sources**:
-  - `src/app/module/business/game/provider.ts` (`GAME_PROVIDER`)
+  - `src/app/module/business/game/provider.ts` (`BM_GAME_PROVIDER`)
   - `src/app/module/business/game/component.ts` (Line 26)
   - `src/app/module/business/game/state/state.ts` (`@Service({ autoProvided: false })`)
-- **Evidence**: Explicit decorator `@Service({ autoProvided: false })` on `GameState` and `GameService`.
-- **Verification Method**: Unit test verifying that consecutive mountings of `GameComponent` yield distinct instances of `GameState`.
+- **Evidence**: Explicit decorator `@Service({ autoProvided: false })` on `BMGameState` and `BMGameService`.
+- **Verification Method**: Unit test verifying that consecutive mountings of `BMGameComponent` yield distinct instances of `BMGameState`.
 - **Confidence Status**: **VERIFIED**
 
 ---
@@ -79,7 +79,7 @@ This document defines the verified and inferred system invariants for the Mahjfi
   4. Winds: East, South, West, North (or N, S, E, W per NMJL card)
   5. Jokers (`joker_1` to `joker_8`)
 - **Active Runtime Sorting vs. Client Fallback Discrepancy**:
-  - *Active Runtime Ordering (VERIFIED)*: In active gameplay, clicking the HUD Sort button invokes `TableSceneCallbacks.onSortTiles(mode)`, which dispatches `GameState.publishOderPersonalRackTiles(sortBy)`. The backend game engine computes the sorted tile order and pushes `hand_order` over WebSocket. The reactive effect in `PhaserComponent` emits `this.phaser.events.emit("rack:order", order)`, which `PhaserScene` reconciles into `this.rackOrder` and animates via `layoutRackTiles(true)`. The server is the sole authority for active runtime order (`INV-001`).
+  - *Active Runtime Ordering (VERIFIED)*: In active gameplay, clicking the HUD Sort button invokes `TableSceneCallbacks.onSortTiles(mode)`, which dispatches `BMGameState.publishOderPersonalRackTiles(sortBy)`. The backend game engine computes the sorted tile order and pushes `hand_order` over WebSocket. The reactive effect in `PhaserComponent` emits `this.phaser.events.emit("rack:order", order)`, which `PhaserScene` reconciles into `this.rackOrder` and animates via `layoutRackTiles(true)`. The server is the sole authority for active runtime order (`INV-001`).
   - *Client Fallback Methods (INFERRED UNUSED)*: `PhaserComponent.sortRackByRank` and `sortRackBySuit` (lines 255-336) contain client-side sorting logic that explicitly places Jokers at the front/far-left (`if (aType === 'joker') return -1`), directly contradicting `todo/points.txt:209` (Jokers last). However, source search confirms these client methods are only called by `onAutoSortClicked()`, which is unreferenced across all templates, styles, and event bindings. Therefore, this discrepancy does not affect current runtime gameplay, but remains a latent trap if client-side fallback sorting is ever reconnected.
 - **Why It Matters**: Tournament rule compliance and user expectations; prevents suits or dragons from scattering randomly across the rack.
 - **Relevant Sources**:
@@ -112,7 +112,7 @@ This document defines the verified and inferred system invariants for the Mahjfi
   - `src/app/module/business/game/state/state.ts` (`publishReverseCallTile`)
   - `src/app/module/business/game/phaser/scenes/scene.ts`
 - **Evidence**: Client specification in `todo/points.txt`: "If I call for an exposure, I can change my mind as long as I don’t add any of my tiles to the rack. If I change my mind, once I return that tile back to the board, my turn is over and it moves to the next player’s turn."
-- **Verification Method**: Test `publishReverseCallTile` trigger condition in `PhaserScene` and `GameState`.
+- **Verification Method**: Test `publishReverseCallTile` trigger condition in `PhaserScene` and `BMGameState`.
 - **Confidence Status**: **VERIFIED**
 
 ---
@@ -135,7 +135,7 @@ This document defines the verified and inferred system invariants for the Mahjfi
 ### INV-010: Tile Texture Atlas Selection and Aspect Ratio
 - **Rule**: Tiles must preserve the constant aspect ratio of `1.43` (`GAME_TABLE_CONFIG.rack.tileAspect`). Texture atlas loading uses packed spritesheets (`public/assets/game/tiles/`).
 - **Atlas Selection Reality**:
-  - `GameService.selectTileAtlas` dynamically resolves the 1x atlas (`TILE_ATLAS_1X_KEY` = `84x115/tiles_84x115.*`) for mobile devices (both mobile portrait and mobile landscape) to achieve 1:1 pixel rendering without downsampling blur, and the 2x atlas (`TILE_ATLAS_2X_KEY` = `2xnew/tiles_2x.*`) for tablet and desktop viewports.
+  - `BMGameService.selectTileAtlas` dynamically resolves the 1x atlas (`TILE_ATLAS_1X_KEY` = `84x115/tiles_84x115.*`) for mobile devices (both mobile portrait and mobile landscape) to achieve 1:1 pixel rendering without downsampling blur, and the 2x atlas (`TILE_ATLAS_2X_KEY` = `2xnew/tiles_2x.*`) for tablet and desktop viewports.
 - **Why It Matters**: Prevents distorted or stretched tile faces; eliminates blurriness or downsampling aliasing on Retina displays.
 - **Relevant Sources**:
   - `src/app/module/business/game/const.ts` (`TILE_ATLAS_1X_KEY`, `TILE_ATLAS_2X_KEY`)
@@ -207,7 +207,7 @@ This document defines the verified and inferred system invariants for the Mahjfi
   - `src/app/module/business/game/component.ts` (Lines 38, 40, 46)
   - `src/app/module/business/game/template.html` (Lines 18, 207)
   - `src/app/module/business/game/state/state.ts` (Lines 155, 161, 172)
-- **Evidence**: `isDebugEnvironment = environment.DEBUG === true` gating both template rendering and `GameState` payload processing.
+- **Evidence**: `isDebugEnvironment = environment.DEBUG === true` gating both template rendering and `BMGameState` payload processing.
 - **Verification Method**: Build with `npm run build.prod` and verify that the debug toggle button is absent from the DOM.
 - **Confidence Status**: **VERIFIED**
 
@@ -217,17 +217,17 @@ This document defines the verified and inferred system invariants for the Mahjfi
 
 ### INV-016: Exactly One `<router-outlet>` in the Open Layout, Never Inside an `@if`
 - **Rule**: `src/app/area/open/template.html` has exactly one `<router-outlet />`, inside `<main>`, outside every `@if`/`@switch`. Only the header and footer may be conditional (`@if (!noHeaderFooter)`). Pages with `no_header_footer: true` switch `<main>` to `display: contents`, they do not move the outlet.
-- **Why It Matters**: Moving the outlet between branches destroys and re-creates the routed component. For `/game` that means a second `GameState`, a second socket join and a second `Phaser.Game` (INV-004, INV-013).
+- **Why It Matters**: Moving the outlet between branches destroys and re-creates the routed component. For `/game` that means a second `BMGameState`, a second socket join and a second `Phaser.Game` (INV-004, INV-013).
 - **Relevant Sources**: `src/app/area/open/template.html`, `src/app/area/open/state.ts` (`noHeaderFooter`).
-- **Verification Method**: `grep -c "router-outlet" src/app/area/open/template.html` returns 1; navigate `/` → `/game` → `/` and confirm one `GameComponent` per visit.
+- **Verification Method**: `grep -c "router-outlet" src/app/area/open/template.html` returns 1; navigate `/` → `/game` → `/` and confirm one `BMGameComponent` per visit.
 - **Confidence Status**: **VERIFIED** (2026-12-03, template review + headless check of `/`, `/404`, `/auth/signin` redirect from `/game`)
 
 ---
 
 ### INV-017: Home Is `/`. Never Hard-Code `/home`
-- **Rule**: Navigate to Home with `HomeRoute.absolutePathArr()` (gives `['/']`), never `['/home']` or `'/home'`. `/home` is not a route and falls through `**` to `/404`.
+- **Rule**: Navigate to Home with `BMHomeRoute.absolutePathArr()` (gives `['/']`), never `['/home']` or `'/home'`. `/home` is not a route and falls through `**` to `/404`.
 - **Why It Matters**: The game's Exit Game and "game not found" redirects used `['/home']`; after Home moved to `/` they would have landed on `/404`. Fixed 2026-12-03 in `game/component.ts`, `game/state/state.ts` (×2), `game/phaser/component.ts`.
-- **Relevant Sources**: `src/app/module/business/home/slug.ts` (`SLUG_HOME = ''`), the four game call sites (OLDCODE/NEWCODE).
+- **Relevant Sources**: `src/app/module/business/home/slug.ts` (`SLUG_BM_HOME = ''`), the four game call sites (OLDCODE/NEWCODE).
 - **Verification Method**: `grep -rn "'/home'\|\"/home\"" src --include='*.ts'` returns only OLDCODE lines.
 - **Confidence Status**: **VERIFIED** (TypeScript AST check: no live `/home` navigate calls)
 

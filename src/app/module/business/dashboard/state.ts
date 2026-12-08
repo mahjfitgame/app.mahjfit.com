@@ -7,10 +7,10 @@ import { GlobalProgressBarService } from "@base/global-progress-bar/service";
 import { ContextProfileService } from "@libs/context-profile/service";
 import { BfwApiService } from "@libs/third-party-apis/bfw-api/service";
 import { FoundationModuleStateType } from "@libs/foundation/module/type";
-import { ACCOUNT_DASHBOARD_STATE_STORE_KEY } from "./const";
+import { BM_DASHBOARD_STATE_STORE_KEY } from "./const";
 
 @Service({ autoProvided: false })
-export class AccountDashboardState extends SignalStateService implements FoundationModuleStateType {
+export class BMDashboardState extends SignalStateService implements FoundationModuleStateType {
 
     // ████ DEPENDENCIES ████████████████████████████████████████████████
 
@@ -22,7 +22,7 @@ export class AccountDashboardState extends SignalStateService implements Foundat
 
     // ████ CLASS PROPERTIES ████████████████████████████████████████████
 
-    public override readonly storeKey = ACCOUNT_DASHBOARD_STATE_STORE_KEY;
+    public override readonly storeKey = BM_DASHBOARD_STATE_STORE_KEY;
 
     // ████ SIGNAL FORM PROPERTIES ██████████████████████████████████████
     // n/a

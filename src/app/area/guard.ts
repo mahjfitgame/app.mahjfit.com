@@ -4,7 +4,7 @@ import { type CanMatchFn, type CanActivateFn, type CanActivateChildFn, type CanD
 import { SLUG_FOUNDATION_PARAM_PUBLICID } from "@libs/foundation/const";
 import { ContextProfileService } from "@libs/context-profile/service";
 // OLDCODE: import { DashboardRoute } from "@module/shared/dashboard/route";
-import { AccountDashboardRoute } from "@module/business/dashboard/route"; // NEWCODE
+import { BMDashboardRoute } from "@module/business/dashboard/route"; // NEWCODE
 import { SigninRoute } from "@module/shared/preboarding/signin/route";
 import { SLUG_SIGNOUT } from "@module/shared/onboarding/signout/slug";
 
@@ -22,7 +22,7 @@ export class AreaGuard {
             const redirectUrl = 
                 ctxp.state.useRedirectAfterAuth()
                 // OLDCODE: ?? DashboardRoute.absolutePath();
-                ?? AccountDashboardRoute.absolutePath(); // NEWCODE
+                ?? BMDashboardRoute.absolutePath(); // NEWCODE
             
             // do not allow to go back from browser back button as its unexpected
             return new RedirectCommand(

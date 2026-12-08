@@ -1,10 +1,14 @@
 // file: src/app/area/open/nav/state.ts
 import { Service } from '@angular/core';
-import { AccountDashboardRoute } from '@module/business/dashboard/route';
-import { NewGameRoute } from '@module/business/new-game/route';
-import { RuleBookRoute } from '@module/business/rule-book/route';
-import { AccountProfileRoute } from '@module/business/onboarding/profile/route';
+import { BMDashboardRoute } from '@module/business/dashboard/route';
+import { BMNewGameRoute } from '@module/business/new-game/route';
+import { BMRuleBookRoute } from '@module/business/rule-book/route';
+import { BMProfileRoute } from '@module/business/profile/route';
 import { SignoutRoute } from '@module/shared/onboarding/signout/route';
+import { BMPremiumPlanRoute } from '@module/business/premium-plan/route';
+import { BMHowToPlayRoute } from '@module/business/how-to-play/route';
+import { BMFaqRoute } from '@module/business/faq/route';
+import { BMContactUsRoute } from '@module/business/contact-us/route';
 
 /**
  * @OpenNavState
@@ -22,12 +26,18 @@ export class OpenNavState {
 
     // CLASS PROPERTIES ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
     /** "Play For Free", hamburger + footer. ⚠ class field is safe (Rule 7) */
-    public readonly gameUrl = NewGameRoute.absolutePathArr();
+    public readonly gameUrl = BMNewGameRoute.absolutePathArr();
+
+    /** public pages, hamburger + footer */
+    public readonly premiumPlanUrl = BMPremiumPlanRoute.absolutePathArr();
+    public readonly howToPlayUrl = BMHowToPlayRoute.absolutePathArr();
+    public readonly faqUrl = BMFaqRoute.absolutePathArr();
+    public readonly contactUsUrl = BMContactUsRoute.absolutePathArr();
 
     /** avatar menu, signed in only */
-    public readonly dashboardUrl = AccountDashboardRoute.absolutePathArr();
-    public readonly newGameUrl = NewGameRoute.absolutePathArr();
-    public readonly ruleBookUrl = RuleBookRoute.absolutePathArr();
-    public readonly profileUrl = AccountProfileRoute.absolutePathArr();
+    public readonly dashboardUrl = BMDashboardRoute.absolutePathArr();
+    public readonly newGameUrl = BMNewGameRoute.absolutePathArr();
+    public readonly ruleBookUrl = BMRuleBookRoute.absolutePathArr();
+    public readonly profileUrl = BMProfileRoute.absolutePathArr();
     public readonly signoutUrl = SignoutRoute.absolutePathArr();
 }

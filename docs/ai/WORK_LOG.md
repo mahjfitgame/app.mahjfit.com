@@ -4,6 +4,62 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 
 ---
 
+## [2026-12-08] Profile module: Overview + Account
+
+- **Agent**: Claude Code
+- **Change**: `module/business/profile/` built out from the reference `mahjfit.com_github/.../onboarding/profile` (flow, field objects, save/upload), with fields limited to `@bfw/api-sdk` and open-theme Tailwind only.
+  - URLs: `/account/profile` (card + section menu), `/account/profile/overview`, `/account/profile/account` (+ `update/:keyid`, `upload/:keyid`). Both sections added to `ProtectedAreaRegistry`.
+  - Account forms are `UiInputObjType` field objects rendered by `ui-input-form-component`; photo upload uses the Uppy advance control (`UserUploadFileFieldEnum.FILE_PROFILE_PHOTO`).
+  - `module/shared/geo/country-phone-code/{type,utility}.ts` copied from the reference; keyed by the `phone_code` string (the SDK stores `*_cc` as a string) and searched with `countryPhoneCode.find` (no `autoSuggest` in this SDK).
+  - Uppy CSS (`@use` lines + `.uppy-*` overrides) copied from the reference private theme into `src/theme/open/_component.scss`.
+  - `src/app/base/form-fields/` deleted (superseded by `ui-input`; only a `.bkp` file referenced it).
+  - i18n: module `BM_PROFILE` keys (6 langs) + missing `GL.*` keys merged from the reference.
+- **Verification**: `npm run build.debug` succeeds with no warnings. `ng test`: 30 passed, 5 failed (same pre-existing `new-game` ×3 and `claim-queue` ×2). Not checked in a browser; `user.find` / `update` / `upload` permission for the normal user role is unverified.
+
+---
+
+## [2026-12-08] i18n: missing keys added, signin languages synced
+
+- **Agent**: Claude Code
+- **Change** (all 6 langs, translations written by the agent):
+  - `src/lang/i18n`: `GL.MODULE.GAME`, `GL.MODULE.HTTP_STATUS.FORBIDDEN`, `GL.COMMON.AUTHENTICATION_REQUIRED / _EXPIRED / _INTERRUPTED`, `GL.COMMON.AUTHORISATION_REQUIRED` (used by `app.service.ts`).
+  - `signin/i18n`: `VALIDATION.SIGNIN_FAILED` added. ar/es/fr/gu/hi brought in line with en: `STEP.VERIFY` → `STEP.VERIFY_OTP`, `VALIDATION.USER_NOT_FOUND` → `VALIDATION.INVALID_USER` (old keys unused in code), added `STEP.VERIFY_SQ_ANSWER`, `FIELD_LABEL.SQ_ANSWER`, `FIELD_LABEL.MFA_OPTION`, `FIELD_PLACEHOLDER.SQ_ANSWER`, `VALIDATION.INVALID_IDENTIFY`.
+  - `GL.COMMON.DELETE / RESTORE / MOVE_TO_TRASH / CREATE / UPDATE / SEARCH` (previously only in es/fr/gu) added to en/ar/hi.
+- **Verification**: every key referenced in `src/app` / `libs/src` exists in en (excluding unused `base/` CRUD/slideshow keys); global + signin key sets identical across all 6 langs. `sync.i18n` re-run.
+
+---
+
+## [2026-12-08] `BM` prefix for all business modules
+
+- **Agent**: Claude Code
+- **Change**: Every module in `module/business/` renamed to the `BM` convention (see CODING_RULES "Business Module Naming"): e.g. `AccountDashboardComponent` → `BMDashboardComponent`, `ProfileRoute` → `BMProfileRoute`, `GameService` → `BMGameService`, `HOME_PROVIDER` → `BM_HOME_PROVIDER`, `SLUG_NEW_GAME` → `SLUG_BM_NEW_GAME`. Registry keys → `'BM_*'` (`ACCOUNT_DASHBOARD` → `BM_DASHBOARD`), selectors → `bm-*-component` (`app-game` → `bm-game-component`). Url slugs, store key values and i18n key values unchanged. `docs/ai/*` (except this log's history) updated to the new names.
+- **i18n**: module translation top keys renamed too: `ACCOUNT_DASHBOARD` → `BM_DASHBOARD`, `HOME` → `BM_HOME`, `NEW_GAME` → `BM_NEW_GAME` (all 6 langs + every `'X.…'` reference). `sync.i18n` re-run.
+- **Note**: `game/state/state.ts` imports the SDK's own `GameService` from `@bfw/api-sdk`; that import keeps its name.
+- **Verification**: `tsc --noEmit` (app + spec) and `ng build --configuration development` succeed. `ng test`: 36 passed, 5 failed (`new-game/component.spec.ts` ×3, `game/phaser/claim-queue.spec.ts` ×2) — the same 5 fail on a reverse-renamed copy, so they predate this change.
+
+---
+
+## [2026-12-08] Profile module moved to `module/business/profile`
+
+- **Agent**: Claude Code
+- **Change**: `business/onboarding/profile/` moved to `business/profile/`. The url-less group `AccountOnboardingRoute` (`business/onboarding/route.ts`) is removed; profile's `parent_key` is now `ProtectedAreaRoute`. URL stays `/account/profile`, `nav_position` stays `ONBOARDING`. Registry key `ACCOUNT_ONBOARDING_PROFILE` renamed to `ACCOUNT_PROFILE`. `module/shared/onboarding` untouched.
+- **Verification**: `npx tsc --noEmit -p tsconfig.app.json` and `ng build --configuration development` succeed. Avatar menu not checked in a browser.
+
+---
+
+## [2026-12-08] Open area: blank Premium Plan, How to Play, FAQ, Contact Us pages
+
+- **Agent**: Claude Code
+- **Task**: New public modules with empty pages, linked from the open area menus.
+- **Implementation**:
+  - New modules under `src/app/module/business/{premium-plan,how-to-play,faq,contact-us}/` (component, route, slug, style, template; rule-book pattern). Area OPEN, parent `AREA_OPEN`, no guards. Slugs `/premium-plan`, `/how-to-play`, `/faq`, `/contact-us`.
+  - Registered in `area/open/registry.ts`; URLs exposed on `area/open/nav/state.ts`.
+  - Hamburger menu (`area/open/template.html`) and footer (`area/open/nav/template.html`) `href="#"` replaced with `routerLink`. Footer has no How to Play link (not in design).
+  - Labels `GL.MODULE.{PREMIUM_PLAN,HOW_TO_PLAY,FAQ,CONTACT_US}` added to `src/lang/i18n/*.json`.
+- **Verification**: `npx tsc --noEmit -p tsconfig.app.json` and `ng build --configuration development` succeed. Not checked in a browser.
+
+---
+
 ## [2026-12-03] Home CTAs: "Create Your Free Account" (signed out) / "Start New Game" (signed in)
 
 - **Agent**: Claude Code

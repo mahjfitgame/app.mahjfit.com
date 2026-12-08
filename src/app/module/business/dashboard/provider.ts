@@ -1,9 +1,9 @@
 // file: src/app/module/business/dashboard/provider.ts
 import { Provider } from '@angular/core';
-import { AccountDashboardService } from './service';
-import { AccountDashboardState } from './state';
+import { BMDashboardService } from './service';
+import { BMDashboardState } from './state';
 
-export const ACCOUNT_DASHBOARD_PROVIDER: Provider[] = [
-    AccountDashboardState,
-    AccountDashboardService,
+export const BM_DASHBOARD_PROVIDER: Provider[] = [
+    BMDashboardState,
+    BMDashboardService,
 ];

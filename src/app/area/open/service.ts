@@ -6,7 +6,7 @@ import { ContextProfileService } from "@libs/context-profile/service";
 import { UtilityService } from "@libs/utility/service";
 import { FoundationNavPositionEnum } from "@libs/foundation/nav/enum";
 import { OpenAreaLayoutState } from "@area/open/state";
-import { HomeRoute } from "@module/business/home/route";
+import { BMHomeRoute } from "@module/business/home/route";
 import { SigninRoute } from "@module/shared/preboarding/signin/route";
 import { SignupRoute } from "@module/shared/preboarding/signup/route";
 
@@ -26,7 +26,7 @@ export class OpenAreaLayoutService {
      * logo + auth links. menu urls live in nav/state.ts
      * ⚠ class fields are safe (Rule 7): DI builds this after AreaRoute.routes() filled FoundationModulePath
      */
-    public readonly homeUrl = HomeRoute.absolutePathArr();
+    public readonly homeUrl = BMHomeRoute.absolutePathArr();
     public readonly signinUrl = SigninRoute.absolutePathArr();
     public readonly signupUrl = SignupRoute.absolutePathArr();
 

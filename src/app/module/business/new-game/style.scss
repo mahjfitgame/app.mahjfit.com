@@ -1,1 +1,10 @@
 // file: src/app/module/business/new-game/style.scss
+
+// yellow field fill like the signup inputs, brand fuchsia when selected
+.new-game-toggle {
+  --mat-button-toggle-height: 48px;
+  --mat-button-toggle-background-color: var(--bfw-field-highlight);
+  --mat-button-toggle-selected-state-background-color: var(--mat-sys-primary);
+  --mat-button-toggle-selected-state-text-color: var(--mat-sys-on-primary);
+  --mat-button-toggle-disabled-state-background-color: var(--bfw-field-highlight);
+}

@@ -22,7 +22,7 @@ import { OpenAreaRoute } from '@area/open/route';
  *
  * ⚠ TEMPORARY — a throwaway canvas for iterating on HTML/CSS with no CRUD/state
  * behind it. Delete this whole folder, drop it from OpenAreaRegistry.modules,
- * and put OpenAreaRoute.nav().default_child_key back to 'HOME' once the design
+ * and put OpenAreaRoute.nav().default_child_key back to 'BM_HOME' once the design
  * work is done.
  *
  * ⚠ hidden: true below keeps it out of every menu, which is also why its label
@@ -65,7 +65,7 @@ export class DesignHtmlRoute extends FoundationModuleRoute {
             url_slug: '',// design-html
             OLDCODE */
             /* NEWCODE */
-            // ⚠ off '' so HomeRoute can own '/'. reference for the pixel check, deleted in P5
+            // ⚠ off '' so BMHomeRoute can own '/'. reference for the pixel check, deleted in P5
             url_slug: 'design-html',
             /* NEWCODE */
             label: 'Design Html (temp)',

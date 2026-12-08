@@ -1,50 +1,40 @@
 // file: src/app/module/business/new-game/component.ts
-import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { KeyValuePipe, NgTemplateOutlet } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { FormField } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { GAME_PROVIDER } from '@module/business/game/provider';
-import { GameState } from '@module/business/game/state/state';
-import { GameInstanceRoute } from '@module/business/game/route';
+import { MatRadioModule } from '@angular/material/radio';
+import { MatSelectModule } from '@angular/material/select';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { TranslocoModule } from '@jsverse/transloco';
+import { BM_NEW_GAME_PROVIDER } from './provider';
+import { BMNewGameService } from './service';
 
 @Component({
-    selector: 'new-game-component',
+    selector: 'bm-new-game-component',
     standalone: true,
     templateUrl: './template.html',
     styleUrl: './style.scss',
     imports: [
+        NgTemplateOutlet,
+        KeyValuePipe,
+        FormField,
         MatButtonModule,
+        MatButtonToggleModule,
+        MatFormFieldModule,
         MatIconModule,
+        MatRadioModule,
+        MatSelectModule,
+        MatSlideToggleModule,
+        TranslocoModule,
     ],
     providers: [
-        // reuses GameState.createGame()
-        GAME_PROVIDER,
+        BM_NEW_GAME_PROVIDER,
     ],
 })
-export class NewGameComponent {
-    private readonly state = inject(GameState);
-    private readonly router = inject(Router);
-
-    protected readonly creating = signal(false);
-    protected readonly error = signal<string | null>(null);
-
-    protected async start(): Promise<void> {
-        if (this.creating()) return;
-
-        this.creating.set(true);
-        this.error.set(null);
-
-        try {
-            await this.state.whenReady();
-            const game = await this.state.createGame();
-
-            if (game && game.keyid) {
-                await this.router.navigateByUrl(GameInstanceRoute.absolutePath(game.keyid));
-                return;
-            }
-            this.error.set('Could not start the game. Please try again.');
-        } finally {
-            this.creating.set(false);
-        }
-    }
+export class BMNewGameComponent {
+    protected readonly service = inject(BMNewGameService);
 }
