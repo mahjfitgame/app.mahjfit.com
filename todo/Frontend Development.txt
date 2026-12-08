@@ -44,6 +44,7 @@ Need to adjust in database table
 
 
 
+Mobile adjust the buttons Mahjong, Dead Hand, Wall Game.
 The mobile device portrait need to adjust the all buttons because it smaller when call or discarded tile in the center the button size should be same,
 I think we can also reduce discarded/call tile sizewhen tile in center of button.
 

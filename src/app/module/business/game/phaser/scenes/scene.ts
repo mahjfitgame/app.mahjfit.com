@@ -11629,8 +11629,30 @@ export class PhaserScene extends Phaser.Scene {
 
     const naturalClone = this.add.image(oldNaturalPos.x, oldNaturalPos.y, naturalKey, naturalFrame)
       .setScale(oldNaturalPos.scale).setDepth(150);
+    /* OLDCODE
     const jokerClone = this.add.image(oldJokerPos.x, oldJokerPos.y, jokerKey, jokerFrame)
       .setScale(oldJokerPos.scale).setDepth(150);
+    OLDCODE */
+    /* NEWCODE */
+    const jokerClone = this.add.image(oldJokerPos.x, oldJokerPos.y, jokerKey, jokerFrame)
+      .setScale(oldJokerPos.scale).setDepth(150);
+
+    // Match jokerClone start and end scales to the actual tile sizes on screen (works for 1x/2x atlases and all devices)
+    if (jokerClone.width > 0) {
+      if (to_seat === "bottom" && foundJokerInExposure) {
+        const exposureTileWidth = this.calledBottomExposureTileSize().width;
+        jokerClone.setScale(exposureTileWidth / jokerClone.width);
+      }
+      if (from_seat === "bottom") {
+        const rackTileWidth = Math.round(this.layout.bottomTileLayout.width);
+        destJokerPos = {
+          x: destJokerPos.x,
+          y: destJokerPos.y,
+          scale: rackTileWidth / jokerClone.width,
+        };
+      }
+    }
+    /* NEWCODE */
 
     if (naturalTile && naturalTile.image && naturalTile.image.active) naturalTile.image.setAlpha(0);
     if (jokerTile && jokerTile.image && jokerTile.image.active) jokerTile.image.setAlpha(0);

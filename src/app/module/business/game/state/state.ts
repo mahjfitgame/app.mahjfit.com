@@ -1876,6 +1876,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
         isConnectionError?: boolean;
         preservePendingAction?: boolean;
     }): void {
+        /* OLDCODE
         const pending = this.pending_ws_action();
         const actionType = resolveActionTypeFromWsEvent(options.event, options.actionType ?? pending?.type);
         const tileId = options.tileId ?? pending?.tileId;
@@ -1888,6 +1889,27 @@ export class GameState extends SignalStateService implements FoundationModuleSta
             this.clearWsActionWatchdog();
             this.pending_ws_action.set(null);
         }
+        OLDCODE */
+        /* NEWCODE */
+        const pending = this.pending_ws_action();
+        const actionType = resolveActionTypeFromWsEvent(options.event, options.actionType ?? pending?.type);
+        const isSeparateOrderError =
+            actionType === 'order_tiles' &&
+            Boolean(pending) &&
+            pending!.type !== 'order_tiles' &&
+            options.isConnectionError !== true;
+
+        const tileId = options.tileId ?? (isSeparateOrderError ? undefined : pending?.tileId);
+        const tileIds = options.tileIds ?? (isSeparateOrderError ? undefined : pending?.tileIds);
+        const vote = options.vote ?? (isSeparateOrderError ? undefined : pending?.vote);
+        const claimAction = options.claimAction ?? (isSeparateOrderError ? undefined : pending?.claimAction);
+
+        // Keep pending_ws_action and its watchdog intact on ws.busy.* or separate order_tiles errors
+        if (!options.preservePendingAction && !isSeparateOrderError) {
+            this.clearWsActionWatchdog();
+            this.pending_ws_action.set(null);
+        }
+        /* NEWCODE */
 
         const friendlyMessage = formatGameActionErrorMessage(
             actionType,
@@ -2090,8 +2112,37 @@ export class GameState extends SignalStateService implements FoundationModuleSta
             }
         }
 
+        /* NEWCODE */
+        // Sort does not mutate turn state: run it without replacing pending_ws_action or its watchdog
+        if (type === 'order_tiles') {
+            try {
+                await emitter();
+                return true;
+            } catch (err: any) {
+                const errMsg = err?.message || 'Connection error';
+                const isConn = ws.connectionState !== 'connected' || String(errMsg).toLowerCase().includes('not connected');
+                this.emitActionFailure({
+                    event: 'ws.emit_error.order_tiles',
+                    rawMessage: errMsg,
+                    actionType: 'order_tiles',
+                    isConnectionError: isConn,
+                    preservePendingAction: !isConn && this.pending_ws_action() !== null,
+                });
+                if (isConn) {
+                    void this.reconnectWsIfNeeded();
+                }
+                return false;
+            }
+        }
+        /* NEWCODE */
+
         const existingPending = this.pending_ws_action();
+        /* OLDCODE
         if (existingPending && type !== 'order_tiles') {
+        OLDCODE */
+        /* NEWCODE */
+        if (existingPending) {
+        /* NEWCODE */
             /* OLDCODE
             this.emitActionFailure({
                 event: `ws.busy.${type}`,

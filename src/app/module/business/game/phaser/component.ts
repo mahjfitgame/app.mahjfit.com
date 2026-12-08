@@ -1259,8 +1259,13 @@ export class PhaserComponent implements AfterViewInit {
           this.showActionErrorToast(err.message || 'Previous move is still syncing.');
           return;
         }
-        /* NEWCODE */
+        /* OLDCODE
         this.pendingDiscardTileId = null;
+        OLDCODE */
+        if (err.actionType !== 'order_tiles') {
+          this.pendingDiscardTileId = null;
+        }
+        /* NEWCODE */
 
         switch (err.actionType) {
           case 'charleston': {
