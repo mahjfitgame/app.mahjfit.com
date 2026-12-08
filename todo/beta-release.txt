@@ -261,6 +261,12 @@ For the mobile move action button to after the wall tile count.
 52]
 When joker swap with own seat rack in real mobile device the replaced joker tile is showing to big and then it olace to the rack. Need this dynamic.
 
+53]
+Mobile landscap scroll didn't behave properly for the discard area and also for the side exposure tiles.
+
+54]
+Close button icon should be invishible at same time tile move to specific seat. Right now it pass the tiles and closed button are there and aftere few milisecond it invisible.
+
 #]
 DONE - Need to adjust animation for tile discard for current user. It's not shoing at all.
 - SKIP and CALL is not working after hint

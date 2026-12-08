@@ -52,7 +52,19 @@ Do proper analyses first, I think this happening becuase of horizontal space is 
 
 Do not change in the code first do proper analyess
 =================== REPLY ===================
+FOR CLIENT]
+Today, I have started work on run the game on the real iPhone device and test with real device.
+After that I worked on the below points
+- Make shapen and clear close button
+- Overwrites Single-Slot `pending_ws_action` and Cancels Active Watchdog
+- Merge the design part of home page and other pages (developed by Raj) with the existing working code base.
 
+
+I will keep you updated on the progress.
+Thank you!
+
+
+FOR CLIENT]
 Today, I started working on displaying the winner label on the winning seat and completed the following tasks:
 
 Prevented multiple joker exchange calls when a real player swaps a joker using drag and drop.
