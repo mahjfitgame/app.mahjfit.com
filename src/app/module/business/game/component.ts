@@ -15,7 +15,6 @@ OLDCODE */
 import { environment } from "../../../../../env/env";
 import { NotifyService } from "@base/notify/service";
 /* NEWCODE */
-/* NEWCODE */
 import { BMNewGameRoute } from '@module/business/new-game/route';
 /* NEWCODE */
 
@@ -135,6 +134,10 @@ export class BMGameComponent implements OnInit, AfterViewInit {
         this.router.navigateByUrl(redirect);
         return;
       }
+    // invalid or ended game
+    const gameStartedResp = await this.service.state.startGame();
+    if (!gameStartedResp) {
+      this.router.navigate(BMNewGameRoute.absolutePathArr(), { replaceUrl: true });
     }
     OLDCODE */
     /* NEWCODE */
@@ -162,7 +165,8 @@ export class BMGameComponent implements OnInit, AfterViewInit {
       }
 
       if (gameCreatedResp.keyid) {
-        const redirect = GameInstanceRoute.absolutePath(gameCreatedResp.keyid);
+        //const redirect = GameInstanceRoute.absolutePath(gameCreatedResp.keyid);
+        const redirect = BMNewGameRoute.absolutePath();
         this.router.navigateByUrl(redirect);
         return;
       }
