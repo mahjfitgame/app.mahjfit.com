@@ -1937,6 +1937,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
         }
     }
 
+    /* OLDCODE
     public async resyncGameStateFromServer(): Promise<boolean> {
         if (this.isResyncingAfterReconnect) return false;
         const keyid = this.game_keyid() || this.url_gkeyid() || this.createdGame()?.keyid;
@@ -1969,6 +1970,71 @@ export class GameState extends SignalStateService implements FoundationModuleSta
             this.is_ws_resyncing.set(false);
         }
     }
+    OLDCODE */
+    /* NEWCODE */
+    public async resyncGameStateFromServer(): Promise<boolean> {
+        if (this.isResyncingAfterReconnect) return false;
+        const keyid = this.game_keyid() || this.url_gkeyid() || this.createdGame()?.keyid;
+        if (!keyid) return false;
+
+        // Snapshot current game identity and live WS revisions before the HTTP call
+        const baselineGameId = this.game_id();
+        const baselinePlayRev = this._playRevision();
+        const baselinePersonalRev = this._personalRevision();
+
+        this.isResyncingAfterReconnect = true;
+        this.is_ws_resyncing.set(true);
+        try {
+            const resp: BfwApiSdkResponse<GameStateOutputDto> = await this.api.sdk.graphql.gameEngine.publicStart({
+                selection: this.commonSelectionFields,
+                input: { keyid } as unknown as GameStatePublicStartInputDto,
+            });
+            if (resp?.data) {
+                const data = resp.data as GameStateOutputDto & { private?: GameStatePersonalOutputDto; development?: unknown };
+
+                // Abort if the player exited or switched to another game while HTTP was in-flight
+                const activeKeyid = this.game_keyid() || this.url_gkeyid() || this.createdGame()?.keyid;
+                if (activeKeyid && activeKeyid !== keyid) {
+                    return false;
+                }
+                const currentGameId = this.game_id();
+                if (baselineGameId && currentGameId && currentGameId !== baselineGameId) {
+                    return false;
+                }
+                const incomingGameId = (data.game as any)?.id;
+                if (baselineGameId && incomingGameId && incomingGameId !== baselineGameId) {
+                    return false;
+                }
+
+                // Only apply play / personal if live WS did not already deliver newer state during HTTP wait
+                const playRevUnchanged = this._playRevision() === baselinePlayRev;
+                const personalRevUnchanged = this._personalRevision() === baselinePersonalRev;
+
+                if (data.game && (!currentGameId || playRevUnchanged || personalRevUnchanged)) {
+                    this.setGame(data.game as GameStateGameOutputDto);
+                }
+                if (data.play && playRevUnchanged) {
+                    this.setPlay(data.play as GameStatePlayOutputDto);
+                }
+                const personalData = (data.personal ?? data.private) as GameStatePersonalOutputDto;
+                if (personalData && personalRevUnchanged) {
+                    this.setPersonal(personalData);
+                }
+                if (playRevUnchanged || !this._development()) {
+                    this.captureDevelopmentPayload(data);
+                }
+                return true;
+            }
+            return false;
+        } catch (error) {
+            console.warn('[GameState] Failed to resync authoritative state:', error);
+            return false;
+        } finally {
+            this.isResyncingAfterReconnect = false;
+            this.is_ws_resyncing.set(false);
+        }
+    }
+    /* NEWCODE */
 
     private async handleWsReconnected(): Promise<void> {
         try {
