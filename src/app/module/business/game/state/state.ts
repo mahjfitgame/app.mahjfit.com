@@ -1823,6 +1823,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
         }
     }
 
+    /* OLDCODE
     private emitActionFailure(options: {
         event: string;
         rawMessage: string;
@@ -1862,6 +1863,53 @@ export class GameState extends SignalStateService implements FoundationModuleSta
             isConnectionError: options.isConnectionError === true,
         });
     }
+    OLDCODE */
+    /* NEWCODE */
+    private emitActionFailure(options: {
+        event: string;
+        rawMessage: string;
+        actionType?: WsGameActionType;
+        tileId?: number;
+        tileIds?: readonly number[];
+        vote?: boolean;
+        claimAction?: string;
+        isConnectionError?: boolean;
+        preservePendingAction?: boolean;
+    }): void {
+        const pending = this.pending_ws_action();
+        const actionType = resolveActionTypeFromWsEvent(options.event, options.actionType ?? pending?.type);
+        const tileId = options.tileId ?? pending?.tileId;
+        const tileIds = options.tileIds ?? pending?.tileIds;
+        const vote = options.vote ?? pending?.vote;
+        const claimAction = options.claimAction ?? pending?.claimAction;
+
+        // Do not clear pending_ws_action when rejecting a duplicate click (ws.busy.*)
+        if (!options.preservePendingAction) {
+            this.clearWsActionWatchdog();
+            this.pending_ws_action.set(null);
+        }
+
+        const friendlyMessage = formatGameActionErrorMessage(
+            actionType,
+            options.rawMessage,
+            options.isConnectionError === true,
+        );
+
+        this.wsErrorSeq += 1;
+        this.play_action_error.set({
+            id: this.wsErrorSeq,
+            event: options.event,
+            message: friendlyMessage,
+            actionType,
+            tileId,
+            tileIds,
+            vote,
+            claimAction,
+            isConnectionError: options.isConnectionError === true,
+            isBusy: options.preservePendingAction === true,
+        });
+    }
+    /* NEWCODE */
 
     private async joinGameRooms(): Promise<void> {
         const keyid = this.game_keyid();
@@ -1978,6 +2026,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
         const existingPending = this.pending_ws_action();
         if (existingPending && type !== 'order_tiles') {
+            /* OLDCODE
             this.emitActionFailure({
                 event: `ws.busy.${type}`,
                 rawMessage: 'Previous move is still syncing. Please try again.',
@@ -1987,6 +2036,19 @@ export class GameState extends SignalStateService implements FoundationModuleSta
                 vote: meta.vote,
                 claimAction: meta.claimAction,
             });
+            OLDCODE */
+            /* NEWCODE */
+            this.emitActionFailure({
+                event: `ws.busy.${type}`,
+                rawMessage: 'Previous move is still syncing. Please try again.',
+                actionType: type,
+                tileId: meta.tileId,
+                tileIds: meta.tileIds,
+                vote: meta.vote,
+                claimAction: meta.claimAction,
+                preservePendingAction: true,
+            });
+            /* NEWCODE */
             return false;
         }
 

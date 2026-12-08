@@ -42,7 +42,31 @@ Need to adjust in database table
 
 
 
+
+
+The mobile device portrait need to adjust the all buttons because it smaller when call or discarded tile in the center the button size should be same,
+I think we can also reduce discarded/call tile sizewhen tile in center of button.
+
+Do proper analyses first, I think this happening becuase of horizontal space is smaller between the side exposure. 
+
+Do not change in the code first do proper analyess
 =================== REPLY ===================
+
+Today, I started working on displaying the winner label on the winning seat and completed the following tasks:
+
+Prevented multiple joker exchange calls when a real player swaps a joker using drag and drop.
+Added 8 different unique flower tile images from the tile atlas.
+Updated the backend bot claim logic to avoid redundant tile claims.
+Played and tested multiple games to verify the joker exchange logic and prevent duplicate tile claims by bot players.
+Deployed the updates to the demo server and completed testing.
+
+Now, you also can check from your side for the updated features and changes.
+
+I will keep you updated on the progress.
+Thank you!
+
+
+
 FOR CLIENT]
 Today, I started working on the mobile layout setup, configured the action button and hamburger menu, and removed the header.
 

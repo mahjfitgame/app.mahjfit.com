@@ -160,6 +160,10 @@ export interface TableSceneCallbacks {
   /** Positions the native Material Outlined mobile action icon. */
   readonly onMobileActionOverlay?: (state: MobileActionOverlayState) => void;
   /* NEWCODE */
+  /** Positions crisp Material Rounded close buttons on pass/exposure tiles. */
+  readonly onTileCloseButtonsOverlay?: (buttons: readonly TileCloseButtonOverlayState[]) => void;
+  /* NEWCODE */
+  /* NEWCODE */
   readonly onInstructionPanelOverlay: (state: InstructionPanelOverlayState) => void;
   /* NEWCODE */
   /* OLDCODE
@@ -334,6 +338,10 @@ export interface UiLayoutCallbacks {
   /** Positions the native Material Outlined mobile action icon. */
   readonly onMobileActionOverlay?: (state: MobileActionOverlayState) => void;
   /* NEWCODE */
+  /** Positions crisp Material Rounded close buttons on pass/exposure tiles. */
+  readonly onTileCloseButtonsOverlay?: (buttons: readonly TileCloseButtonOverlayState[]) => void;
+  /* NEWCODE */
+  /* NEWCODE */
   /** Positions and fills the native instruction card over the table centre. */
   readonly onInstructionPanelOverlay?: (state: InstructionPanelOverlayState) => void;
   readonly onClaimPanelOverlay?: (state: ClaimPanelOverlayState) => void;
@@ -415,6 +423,16 @@ export interface MobileActionOverlayState {
   readonly y: number;
   readonly fontSize: number;
   readonly color: string;
+}
+/* NEWCODE */
+
+/* NEWCODE */
+export interface TileCloseButtonOverlayState {
+  readonly tileId: number;
+  readonly kind: "pass" | "exposure";
+  readonly x: number;
+  readonly y: number;
+  readonly size: number;
 }
 /* NEWCODE */
 

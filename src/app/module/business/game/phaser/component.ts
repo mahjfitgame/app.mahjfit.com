@@ -59,6 +59,7 @@ import {
   /* NEWCODE */
   HamburgerOverlayState,
   MobileActionOverlayState,
+  TileCloseButtonOverlayState,
   /* NEWCODE */
   PlayerAwayNotice,
   PlayerLabelOverlayKey,
@@ -237,6 +238,9 @@ export class PhaserComponent implements AfterViewInit {
   readonly hamburgerOverlay = signal<HamburgerOverlayState | null>(null);
   /* NEWCODE */
   readonly mobileActionOverlay = signal<MobileActionOverlayState | null>(null);
+  /* NEWCODE */
+  readonly tileCloseButtonsOverlay = signal<readonly TileCloseButtonOverlayState[]>([]);
+  /* NEWCODE */
   /* NEWCODE */
   /* NEWCODE */
 
@@ -1249,6 +1253,13 @@ export class PhaserComponent implements AfterViewInit {
 
       untracked(() => {
         const phaser = this.phaser!;
+        /* NEWCODE */
+        // If rejected locally because another action is already syncing, do not roll back the active move
+        if (err.isBusy) {
+          this.showActionErrorToast(err.message || 'Previous move is still syncing.');
+          return;
+        }
+        /* NEWCODE */
         this.pendingDiscardTileId = null;
 
         switch (err.actionType) {
@@ -2498,6 +2509,7 @@ export class PhaserComponent implements AfterViewInit {
           onMobileHeaderToggleOverlay: (state) => this.setMobileHeaderToggleOverlay(state),
           onHamburgerOverlay: (state) => this.setHamburgerOverlay(state),
           onMobileActionOverlay: (state) => this.setMobileActionOverlay(state),
+          onTileCloseButtonsOverlay: (buttons) => this.tileCloseButtonsOverlay.set(buttons),
           onInstructionPanelOverlay: (state) => this.setInstructionPanelOverlay(state),
           /* NEWCODE */
           onDiscardAreaOverlay: (rect) => this.discardAreaRect.set(rect),
@@ -2948,6 +2960,13 @@ export class PhaserComponent implements AfterViewInit {
     if (!this.phaser) return;
     this.phaser.events.emit("mobile-action:toggle");
   }
+
+  /* NEWCODE */
+  onTileCloseButtonClick(btn: TileCloseButtonOverlayState): void {
+    if (!this.phaser) return;
+    this.phaser.events.emit("tile-close:click", { tileId: btn.tileId, kind: btn.kind });
+  }
+  /* NEWCODE */
   /* NEWCODE */
 
   private setMobileDrawerOverlay(state: MobileDrawerOverlayState): void {

@@ -142,6 +142,44 @@
 }
 
 /* NEWCODE */
+.tile-close-btn {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid #ffffff;
+  border-radius: 9999px;
+  background: #ff1f1f;
+  color: #ffffff;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 45;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+
+  .material-symbols-rounded {
+    font-family: "Material Symbols Rounded", "Material Icons";
+    font-size: inherit;
+    font-weight: 700;
+    font-style: normal;
+    line-height: 1;
+    pointer-events: none;
+  }
+}
+/* NEWCODE */
+
+/* NEWCODE */
 
 .hud-points {
   position: absolute;
@@ -875,7 +913,8 @@ OLDCODE */
 :host(.mobile-drawer-open) .hud-wall-icon,
 :host(.mobile-drawer-open) .hud-points,
 :host(.mobile-drawer-open) .hud-points-icon,
-:host(.mobile-drawer-open) .hud-player-label {
+:host(.mobile-drawer-open) .hud-player-label,
+:host(.mobile-drawer-open) .tile-close-btn {
   display: none !important;
 }
 
@@ -920,7 +959,8 @@ OLDCODE */
 :host(.table-popup-screen) .hud-player-label,
 :host(.table-popup-screen) .hud-logo,
 :host(.table-popup-screen) .hud-hamburger-btn,
-:host(.table-popup-screen) .hud-mobile-action-btn {
+:host(.table-popup-screen) .hud-mobile-action-btn,
+:host(.table-popup-screen) .tile-close-btn {
   display: none !important;
 }
 

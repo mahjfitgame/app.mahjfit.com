@@ -43,6 +43,7 @@ export interface PendingWsAction {
     readonly baselineDiscardCount?: number;
 }
 
+/* OLDCODE
 export interface GameActionErrorPayload {
     readonly id: number;
     readonly event: string;
@@ -54,6 +55,21 @@ export interface GameActionErrorPayload {
     readonly claimAction?: string;
     readonly isConnectionError?: boolean;
 }
+OLDCODE */
+/* NEWCODE */
+export interface GameActionErrorPayload {
+    readonly id: number;
+    readonly event: string;
+    readonly message: string;
+    readonly actionType?: WsGameActionType;
+    readonly tileId?: number;
+    readonly tileIds?: readonly number[];
+    readonly vote?: boolean;
+    readonly claimAction?: string;
+    readonly isConnectionError?: boolean;
+    readonly isBusy?: boolean;
+}
+/* NEWCODE */
 
 const EVENT_TO_ACTION_MAP: ReadonlyArray<readonly [string, WsGameActionType]> = [
     ["action.charlestone", "charleston"],

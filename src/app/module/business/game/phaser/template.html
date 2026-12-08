@@ -47,6 +47,19 @@
 }
 <!-- NEWCODE -->
 
+<!-- NEWCODE -->
+@for (btn of tileCloseButtonsOverlay(); track btn.kind + '-' + btn.tileId) {
+<button type="button" class="tile-close-btn" aria-label="Remove tile"
+  [style.left.px]="btn.x" [style.top.px]="btn.y"
+  [style.width.px]="btn.size" [style.height.px]="btn.size"
+  [style.fontSize.px]="btn.size * 0.72"
+  (pointerdown)="$event.stopPropagation()"
+  (click)="$event.stopPropagation(); onTileCloseButtonClick(btn)">
+  <span class="material-symbols-rounded">close</span>
+</button>
+}
+<!-- NEWCODE -->
+
 @if (pointsState(); as state) {
 @if (state.visible) {
 <div class="hud-points" aria-hidden="false" [style.display]="'block'" [style.left.px]="state.x"
