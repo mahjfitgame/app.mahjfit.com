@@ -1,7 +1,7 @@
 // file: src/app/base/crud/state/search.filter.ts
 
 import { signal } from "@angular/core";
-import { CrudFormFieldInfoType, CrudSearchFilterStateType, CrudStateSearchFilterFieldObjType } from "@base/crud/type";
+import { CrudUiInputInfoType, CrudSearchFilterStateType, CrudStateSearchFilterFieldObjType } from "@base/crud/type";
 import { CrudActionState } from "./action";
 import { CrudRootState } from "./root";
 
@@ -27,7 +27,7 @@ export class CrudSearchFilterState implements CrudSearchFilterStateType {
     }
     public updateSearchFilterFieldObj(
         key: string,
-        updates: Partial<CrudFormFieldInfoType>
+        updates: Partial<CrudUiInputInfoType>
     ): void {
         this._searchFilterFieldObj.update((finfo) => {
             // if the main object is empty, or the specific key is missing, return unchanged state

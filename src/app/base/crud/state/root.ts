@@ -1,7 +1,7 @@
 // file: src/app/base/crud/state/root.ts
 
 import { computed, inject, Injector, linkedSignal, signal } from "@angular/core";
-import { CrudActionRecordIndexType, CrudModuleActionRouteType, CrudRecordTargetType, CrudRecordType, CrudSlotFieldPortalType, CrudSlotFieldsType, CrudUniqueKeyType } from "@base/crud/type";
+import { CrudActionRecordIndexType, CrudModuleActionRouteType, CrudRecordTargetType, CrudRecordType, CrudSlotFieldPortalType, CrudSlotFieldsType, CrudSubModuleScopeType, CrudUniqueKeyType } from "@base/crud/type";
 import { ConfService } from "@libs/conf/service";
 import { LogService } from "@libs/log/service";
 import { SignalStateService } from "@libs/signal-state/service";
@@ -71,6 +71,20 @@ export abstract class CrudRootState extends SignalStateService implements Founda
         }
 
         return moduleRoute;
+    }
+
+    // ███████████████████████████████████████████████████████████████████
+    // ████ subModuleScope ███████████████████████████████████████████████
+    // ███████████████████████████████████████████████████████████████████
+
+    // signal ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    // set once by CrudService.initSubModuleFromRoute(); null on the module's own url
+    private readonly _subModuleScope = signal<CrudSubModuleScopeType | null>(null);
+    public readonly subModuleScope = this._subModuleScope.asReadonly();
+
+    // method ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    public setSubModuleScope(scope: CrudSubModuleScopeType | null): void {
+        this._subModuleScope.set(scope);
     }
 
     // ███████████████████████████████████████████████████████████████████
@@ -291,7 +305,7 @@ export abstract class CrudRootState extends SignalStateService implements Founda
 
         /**
          * ⚠ this check is only meaningful because crudInit() calls this LAST,
-         * after every other column setter (see CrudChildServiceType). By now
+         * after every other column setter (see CrudChildType). By now
          * primaryKey and secondaryKey are set, so a null here genuinely means
          * "this module can address no record at all" rather than "not
          * configured yet".

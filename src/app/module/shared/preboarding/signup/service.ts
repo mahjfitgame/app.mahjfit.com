@@ -18,10 +18,12 @@ import { PREBOARDING_SIGNUP_I18N_KEY } from "./const";
 import { BfwApiSdkError } from "@bfw/api-sdk/core";
 import { SignupRoute } from "./route";
 import { FoundationModuleServiceType } from "@libs/foundation/module/type";
+import { AuthAreaLayoutStateRuntimeEnum } from "@area/auth/enum";
 
 @Service({ autoProvided: false })
 export class SignupService implements FoundationModuleServiceType {
     public readonly SigninRoute = SigninRoute;
+    public readonly AuthAreaLayoutStateRuntimeEnum = AuthAreaLayoutStateRuntimeEnum;
     public readonly AuthorisationRoleMapAddon = AuthorisationRoleMapAddon;
     public readonly DefaultAuthorisationRole = AuthorisationRoleEnumAddon.USER; //USER
 
@@ -56,6 +58,7 @@ export class SignupService implements FoundationModuleServiceType {
         // load api service
         this.api.sdk.graphql.initialize(UserAuthentication);
         this.setDefaultAuthorisationRole();
+        this.setConnectionSource();
     }
     public initI18n(): void {
         this.i18n.useModule(PREBOARDING_SIGNUP_I18N_KEY);
@@ -83,6 +86,13 @@ export class SignupService implements FoundationModuleServiceType {
         this.state.updateMutationFormModel({
             arole_id: this.AuthorisationRoleMapAddon[this.DefaultAuthorisationRole]
         });
+    }
+    // ?src=<n> sets connsrc_id, otherwise keeps default 1
+    public setConnectionSource(): void {
+        const source = Number(this.route.readQueryParamSrc());
+        if (Number.isInteger(source) && source > 0) {
+            this.state.updateMutationFormModel({ connsrc_id: source });
+        }
     }
     public preventClipboardAction(event: Event): void {
         event.preventDefault();
@@ -117,8 +127,12 @@ export class SignupService implements FoundationModuleServiceType {
                 const http = await this.api.sdk.graphql.userAuthentication.signUp({
                     input: {
                         primary_email: mutationForm.primary_email().value(),
-                        primary_mobile: mutationForm.primary_mobile().value(),
-                        primary_mobile_cc: mutationForm.primary_mobile_cc().value(),
+                        // OLDCODE
+                        // primary_mobile: mutationForm.primary_mobile().value(),
+                        // primary_mobile_cc: mutationForm.primary_mobile_cc().value(),
+                        // NEWCODE: omit when empty
+                        primary_mobile: mutationForm.primary_mobile().value() || undefined,
+                        primary_mobile_cc: mutationForm.primary_mobile_cc().value() || undefined,
                         username: username || undefined,
                         arole_id: mutationForm.arole_id().value(),
                         connsrc_id: mutationForm.connsrc_id().value(),
@@ -157,6 +171,7 @@ export class SignupService implements FoundationModuleServiceType {
 
                     // as success need to reset the form
                     this.state.resetMutationForm();
+                    this.setConnectionSource();
                 }
                 this.gpbs.stream = 90;
             } catch (error: unknown) {

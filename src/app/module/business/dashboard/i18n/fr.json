@@ -1,0 +1,12 @@
+{
+  "BM_DASHBOARD": {
+    "MODULE": {
+      "TITLE": "Tableau de bord",
+      "HINT": "Aperçu de votre compte."
+    },
+    "WELCOME": "Bon retour,",
+    "CTA": {
+      "START_NEW_GAME": "Nouvelle partie"
+    }
+  }
+}

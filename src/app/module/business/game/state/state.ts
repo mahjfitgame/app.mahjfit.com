@@ -21,10 +21,9 @@ import { LogService } from "@libs/log/service";
 import { SignalStateService } from "@libs/signal-state/service";
 import { BfwApiService } from "@libs/third-party-apis/bfw-api/service";
 import { GlobalProgressBarService } from "src/app/base/global-progress-bar/service";
-import { GAME_STATE_STORE_KEY } from "../const";
+import { BM_GAME_STATE_STORE_KEY } from "../const";
 import { ContextProfileService } from "@libs/context-profile/service";
-import { GameStateFieldEnum } from "../enum";
-import { GameStateCreated } from "./type";
+import { BMGameStateFieldEnum } from "../enum";
 import { BfwApiSdkError, BfwApiSdkResponse } from "@bfw/api-sdk/core";
 import { FoundationModuleStateType } from "@libs/foundation/module/type";
 import { Router } from "@angular/router";
@@ -43,7 +42,7 @@ import {
 /* NEWCODE */
 
 @Service({ autoProvided: false })
-export class GameState extends SignalStateService implements FoundationModuleStateType {
+export class BMGameState extends SignalStateService implements FoundationModuleStateType {
 
     private initializationPromise: Promise<boolean> | null = null;
 
@@ -57,7 +56,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
 
     // ████ CLASS PROPERTIES ████████████████████████████████████████████
-    public override readonly storeKey = GAME_STATE_STORE_KEY;
+    public override readonly storeKey = BM_GAME_STATE_STORE_KEY;
 
     // ████ SIGNAL FORM PROPERTIES ██████████████████████████████████████
     // n/a
@@ -65,7 +64,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
 
     // ████ _urlGkeyid SIGNAL ███████████████████████████████████████████
     private readonly _urlGkeyid = this.cookiePersistSignal<string | null>(
-        GameStateFieldEnum.GAME_KEYID,
+        BMGameStateFieldEnum.GAME_KEYID,
         null,
         {
             debounceMs: 0,
@@ -118,8 +117,8 @@ export class GameState extends SignalStateService implements FoundationModuleSta
     }
 
     // ████ _createdGame SIGNAL ███████████████████████████████████████████
-    public readonly createdGame = this.cookiePersistSignal<GameStateCreated | null>(
-        GameStateFieldEnum.CREATED_GAME,
+    public readonly createdGame = this.cookiePersistSignal<GameCreateOutputDto | null>(
+        BMGameStateFieldEnum.CREATED_GAME,
         null,
         {
             debounceMs: 0,
@@ -132,11 +131,11 @@ export class GameState extends SignalStateService implements FoundationModuleSta
         },
     );
 
-    private validateCreatedGame(value: unknown): value is GameStateCreated | null {
+    private validateCreatedGame(value: unknown): value is GameCreateOutputDto | null {
         return (typeof value === 'object' && (value as any)?.keyid) || value === null;
     }
 
-    public setCreatedGame(value: GameStateCreated | null | undefined): void {
+    public setCreatedGame(value: GameCreateOutputDto | null | undefined): void {
         if (value) {
             this.createdGame.set(value);
             return;
@@ -2142,7 +2141,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
         OLDCODE */
         /* NEWCODE */
         if (existingPending) {
-        /* NEWCODE */
+            /* NEWCODE */
             /* OLDCODE
             this.emitActionFailure({
                 event: `ws.busy.${type}`,
@@ -2408,7 +2407,7 @@ export class GameState extends SignalStateService implements FoundationModuleSta
             } as unknown) as GameStatePublicStartInputDto;
             console.log('[startGame] starting with keyid:', keyid);
             OLDCODE */
-            /* NEWCODE */
+    /* NEWCODE */
     public async startGame(keyidParam?: string) {
         try {
             const createdGame = this.createdGame();

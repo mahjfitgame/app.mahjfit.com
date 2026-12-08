@@ -10,15 +10,15 @@
 export enum FoundationActionEnum {
     // MODULE ACTION ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
     CREATE            = 'create',
-    IMPORT            = 'import',
-    EXPORT            = 'export',
-    INSIGHT           = 'insight',
+    IMPORT            = 'import', // future
+    EXPORT            = 'export', // future
+    INSIGHT           = 'insight', // future
 
     // RECORD ACTION ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
     SUB_MODULE        = 'sub-module',
     RECORD_POSITION   = 'record-position',
     UPDATE            = 'update',
-    QUICK_UPDATE      = 'quick-update',
+    QUICK_UPDATE      = 'quick-update', // future
     VIEW              = 'view',
     PRINT             = 'print',
     SHARE             = 'share',
@@ -29,6 +29,7 @@ export enum FoundationActionEnum {
     DELETE            = 'delete',
     RESTORE           = 'restore',
     MARK_AS_MAIN      = 'mark-as-main',
+    MULTI_UPLOAD      = 'multi-upload',
     UPLOAD            = 'upload',
     UPLOAD_DELETE     = 'upload-delete',
     FILE_RELOCATION   = 'file-relocation',
@@ -43,7 +44,7 @@ export enum FoundationActionEnum {
     QUICK_SEARCH      = 'quick-search',
     DISPLAY_FIELDS    = 'display-fields',
     SORT_FIELDS       = 'sort-fields',
-    ALPHA_SORT        = 'alpha-sort',
+    ALPHA_SORT        = 'alpha-sort', // future
     ADVANCE_SEARCH    = 'advance-search',
     BULK_ACTION       = 'bulk-action',
 }

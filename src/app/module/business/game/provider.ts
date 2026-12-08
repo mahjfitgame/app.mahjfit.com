@@ -1,14 +1,14 @@
 import { Provider } from '@angular/core';
-import { GameRoute } from './route';
-import { GameService } from './service';
+import { BMGameRoute } from './route';
+import { BMGameService } from './service';
 import { GameHeptic } from './haptics';
-import { GameState } from './state/state';
+import { BMGameState } from './state/state';
 
-export const GAME_PROVIDER: Provider[] = [
-    GameRoute,
-    GameState,
+export const BM_GAME_PROVIDER: Provider[] = [
+    BMGameRoute,
+    BMGameState,
     GameHeptic,
-    GameService,
+    BMGameService,
 ];
 
-export const GAME_ROUTE_PROVIDER: Provider[] = []
+export const BM_GAME_ROUTE_PROVIDER: Provider[] = []

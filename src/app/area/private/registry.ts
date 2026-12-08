@@ -6,7 +6,7 @@ import { FoundationModuleRouteNavType } from '@libs/foundation/module/type';
 import { FoundationAreaBuildType, FoundationAreaRegistryType } from '@libs/foundation/area/type';
 import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 import { PrivateAreaRoute } from '@area/private/route';
-import { HomeRoute } from '@module/business/home/route';
+import { BMHomeRoute } from '@module/business/home/route';
 import { DashboardRoute } from '@module/shared/dashboard/route';
 import { GeoRoute } from '@module/shared/geo/route';
 import { MyProfileRoute } from '@module/shared/onboarding/my-profile/route';
@@ -27,7 +27,7 @@ export class PrivateAreaRegistry {
         [PrivateAreaRoute.registryKey]: PrivateAreaRoute,
 
         // BORROWED — another area owns the route, this area shows a menu entry
-        [HomeRoute.registryKey]: HomeRoute,               // .area = OPEN
+        [BMHomeRoute.registryKey]: BMHomeRoute,               // .area = OPEN
         [SignoutRoute.registryKey]: SignoutRoute,         // .area = AUTH
 
         // SHARED MODULES
@@ -53,7 +53,7 @@ export class PrivateAreaRegistry {
 
             // BORROWED NAV OVERRIDES ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
             {
-                ...HomeRoute.nav(),
+                ...BMHomeRoute.nav(),
                 area_key: this.key,
                 parent_key: PrivateAreaRoute.registryKey,
                 sort_order: 0,

@@ -1,0 +1,72 @@
+{
+  "BM_NEW_GAME": {
+    "MODULE": {
+      "TITLE": "Nouvelle partie",
+      "HINT": "Choisissez votre carte, réglez le rythme et décidez qui rejoint votre table.",
+      "NOTE": "Gratuit pendant la bêta. Toutes les fonctionnalités incluses."
+    },
+    "MESSAGE": {
+      "ERROR": "Impossible de lancer la partie. Veuillez réessayer.",
+      "GRULE_ID_LOADING": "Chargement des cartes...",
+      "GRULE_ID_EMPTY": "Aucune carte disponible pour le moment.",
+      "GRULE_ID_ERROR": "Impossible de charger les cartes."
+    },
+    "CTA": {
+      "START": "Commencer",
+      "STARTING": "Démarrage...",
+      "RETRY": "Réessayer"
+    },
+    "FIELD_LABEL": {
+      "GRULE_ID": "Choisir la carte",
+      "BOTLVL_ID": "Vitesse de jeu",
+      "MODE": "Mode",
+      "ALLOW_JOIN": "Jouer avec d'autres membres",
+      "HINT": "Suggestion de main",
+      "TILEST_ID": "Jeu de tuiles"
+    },
+    "FIELD_HINT": {
+      "GRULE_ID": "La carte d'où viennent vos mains gagnantes.",
+      "BOTLVL_ID": "La rapidité avec laquelle les bots jouent leur tour.",
+      "MODE": "Siamois : 2 joueurs, deux mains chacun.",
+      "HINT": "Affiche des mains suggérées pendant la partie."
+    },
+    "OPTION": {
+      "BOTLVL_ID": {
+        "EASY": "Facile",
+        "NORMAL": "Normale",
+        "FAST": "Rapide"
+      },
+      "MODE": {
+        "FOUR_PLAYERS": "4 joueurs",
+        "SIAMESE": "Siamois"
+      },
+      "ALLOW_JOIN": {
+        "ONLY_BOT": "Bots uniquement",
+        "ONLY_FRIEND": "Amis uniquement",
+        "PUBLIC": "Table ouverte"
+      }
+    },
+    "OPTION_HINT": {
+      "ALLOW_JOIN": {
+        "ONLY_BOT": "Entraînez-vous seul contre des bots.",
+        "ONLY_FRIEND": "Invitez des amis à une table privée.",
+        "PUBLIC": "Tout membre MahjFit peut rejoindre."
+      }
+    },
+    "AD": {
+      "LABEL": "Publicité"
+    },
+    "FIELD_PLACEHOLDER": {
+      "GRULE_ID": "Choisissez une carte"
+    },
+    "VALIDATION": {
+      "GRULE_ID": "Veuillez choisir une carte.",
+      "BOTLVL_ID": "Veuillez choisir une vitesse de jeu.",
+      "MODE": "Veuillez choisir un mode.",
+      "ALLOW_JOIN": "Veuillez choisir qui peut rejoindre."
+    },
+    "BADGE": {
+      "COMING_SOON": "Bientôt"
+    }
+  }
+}

@@ -1,0 +1,939 @@
+<!-- file: src/app/base/ui-input/form/template.html -->
+<!-- field type -> <ng-template> ref map (TemplateRef must come from the template itself) -->
+@let fieldTemplates =
+  {
+    none: UI_INPUT_FT_NONE,
+    hidden: UI_INPUT_FT_HIDDEN,
+    text: UI_INPUT_FT_TEXT,
+    textarea: UI_INPUT_FT_TEXTAREA,
+    select: UI_INPUT_FT_SELECT,
+    multiselect: UI_INPUT_FT_SELECT,
+    button_select: UI_INPUT_FT_BUTTON_SELECT,
+    button_multiselect: UI_INPUT_FT_BUTTON_SELECT,
+    autosuggest: UI_INPUT_FT_AUTOSUGGEST,
+    multiselectautosuggest: UI_INPUT_FT_AUTOSUGGEST,
+    radio: UI_INPUT_FT_RADIO,
+    checkbox: UI_INPUT_FT_CHECKBOX,
+    slider: UI_INPUT_FT_SLIDER,
+    range: UI_INPUT_FT_RANGE,
+    flag: UI_INPUT_FT_FLAG,
+    switch: UI_INPUT_FT_SWITCH,
+    date: UI_INPUT_FT_DATETIME,
+    time: UI_INPUT_FT_DATETIME,
+    datetime: UI_INPUT_FT_DATETIME,
+    datetime_range: UI_INPUT_FT_DATETIME,
+    number: UI_INPUT_FT_NUMBER,
+    password: UI_INPUT_FT_PASSWORD,
+    email: UI_INPUT_FT_EMAIL,
+    url: UI_INPUT_FT_URL,
+    tel: UI_INPUT_FT_TEL,
+    color: UI_INPUT_FT_COLOR,
+    file: UI_INPUT_FT_FILE,
+    html: UI_INPUT_FT_HTML,
+    array: UI_INPUT_FT_ARRAY,
+    json: UI_INPUT_FT_JSON,
+  };
+
+<!-- ████ LOOP THROUGH ALL OBJECTS OF FIELDS -->
+@if (withForm()) {
+  <form
+    [attr.id]="formId() ?? null"
+    [attr.enctype]="formEnctype() ?? null"
+    (submit)="onSubmit($event)"
+    (reset)="onReset($event)"
+    novalidate
+  >
+    <div class="tw:grid tw:grid-cols-1 tw:gap-4 tw:lg:grid-cols-12">
+      @for (obj of uiInputObjList(); track $index) {
+        <ng-container
+          *ngTemplateOutlet="UI_INPUT_FIELDS_OBJ_TEMPLATE; context: { uiInputObj: obj }"
+        >
+        </ng-container>
+      }
+    </div>
+    <ng-content />
+  </form>
+} @else {
+  <div class="tw:grid tw:grid-cols-1 tw:gap-4 tw:lg:grid-cols-12">
+    @for (obj of uiInputObjList(); track $index) {
+      <ng-container
+        *ngTemplateOutlet="UI_INPUT_FIELDS_OBJ_TEMPLATE; context: { uiInputObj: obj }"
+      >
+      </ng-container>
+    }
+  </div>
+  <ng-content />
+}
+
+<!-- ████ Single field object loop through all fields -->
+<ng-template #UI_INPUT_FIELDS_OBJ_TEMPLATE let-uiInputObj="uiInputObj">
+  @for (field of uiInputObj | keyvalue: null; track field.key) {
+    <!-- set required variables -->
+    @let fkey = field.key;
+    @let finfo = $any(field.value);
+    @let ftype = finfo.type;
+    @let fstate = $any(formState())?.[$any(fkey)]?.() ?? null;
+    @let hasError = fstate && (fstate.touched() || fstate.dirty()) && fstate.invalid();
+
+    <!-- check if field has slot (resolver or slot directive) -->
+    @let portalKey =
+      typeof finfo?.slot === 'string' && finfo.slot.length > 0
+        ? finfo.slot
+        : (slotPrefix() ? slotPrefix() + $any(fkey) : $any(fkey));
+    @let customSlotTemplate = getSlotTemplate(portalKey);
+
+    <!-- field-level grid span: NONE (header/divider) always takes the full row -->
+    @let colspan = ftype === service.UiInputTypeEnum.NONE ? 12 : (finfo?.colspan ?? 12);
+    @let showSlot = !!(finfo?.slot && customSlotTemplate);
+    @let showField = !finfo?.skip || finfo?.skip === false;
+
+    @if (showSlot || showField) {
+      <div
+        [class.tw:lg:col-span-1]="colspan === 1"
+        [class.tw:lg:col-span-2]="colspan === 2"
+        [class.tw:lg:col-span-3]="colspan === 3"
+        [class.tw:lg:col-span-4]="colspan === 4"
+        [class.tw:lg:col-span-5]="colspan === 5"
+        [class.tw:lg:col-span-6]="colspan === 6"
+        [class.tw:lg:col-span-7]="colspan === 7"
+        [class.tw:lg:col-span-8]="colspan === 8"
+        [class.tw:lg:col-span-9]="colspan === 9"
+        [class.tw:lg:col-span-10]="colspan === 10"
+        [class.tw:lg:col-span-11]="colspan === 11"
+        [class.tw:lg:col-span-12]="colspan === 12"
+      >
+        <!-- SLOT: custom field template -->
+        @if (showSlot) {
+          <ng-container
+            *ngTemplateOutlet="
+              customSlotTemplate;
+              context: {
+                fkey: fkey,
+                finfo: finfo,
+                fstate: fstate,
+                hasError: hasError,
+                uiInputObj: uiInputObj,
+              }
+            "
+          ></ng-container>
+        }
+        <!-- LOAD form field info type -->
+        @else {
+          <ng-container
+            *ngTemplateOutlet="
+              $any(fieldTemplates)[ftype] ?? DEF_UI_INPUT_FIELD_TEMPLATE_NOT_FOUND;
+              context: {
+                fkey: fkey,
+                finfo: finfo,
+                fstate: fstate,
+                hasError: hasError,
+                uiInputObj: uiInputObj,
+              }
+            "
+          >
+          </ng-container>
+        }
+      </div>
+    }
+  }
+</ng-template>
+
+<!-- ████ DEFAULT UI INPUT FIELD TEMPLATE NOT FOUND -->
+<ng-template
+  #DEF_UI_INPUT_FIELD_TEMPLATE_NOT_FOUND
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+  <div
+    class="tw:flex tw:items-stretch tw:h-12 tw:rounded-xl tw:bg-red-50 tw:border tw:border-red-200 tw:overflow-hidden"
+  >
+    <div class="tw:w-1.5 tw:bg-red-500"></div>
+    <div class="tw:flex tw:items-center tw:gap-3 tw:px-3">
+      <mat-icon class="material-symbols-rounded tw:text-red-500! tw:text-lg"
+        >report_problem</mat-icon
+      >
+      <div class="tw:flex tw:flex-col tw:justify-center">
+        <span
+          class="tw:text-[9px] tw:font-bold tw:text-red-400 tw:uppercase tw:leading-none tw:mb-0.5"
+        >
+          {{ 'GL.FIELD.COMMON.TEMPLATE_MISSING' | transloco }}
+        </span>
+        <p class="tw:text-xs tw:font-mono tw:text-red-900 tw:leading-none">
+          {{ fkey }}
+        </p>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<!-- ████ finfo.type = NONE -->
+<ng-template
+  #UI_INPUT_FT_NONE
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+  @let label = finfo.label | transloco;
+  @let icon = finfo.mat_icon_append ?? 'docs';
+  @if (label) {
+    <header class="tw:flex tw:items-center tw:gap-2 tw:mb-2 tw:text-primary">
+      <span
+        class="tw:grid tw:place-content-center tw:h-8 tw:w-8 tw:shrink-0 tw:rounded-full tw:shadow-sm tw:bg-primary/20"
+      >
+        <mat-icon class="material-symbols-rounded">{{ icon }}</mat-icon>
+      </span>
+      <h2>{{ label }}</h2>
+    </header>
+  } @else {
+    <mat-divider></mat-divider>
+  }
+</ng-template>
+
+<!-- ████ finfo.type = HIDDEN -->
+<ng-template
+  #UI_INPUT_FT_HIDDEN
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+  <span class="tw:hidden">
+    <input type="hidden" [attr.name]="fkey" [attr.id]="fkey" [value]="finfo.value ?? ''" />
+  </span>
+</ng-template>
+
+<!-- ████ finfo.type = TEXT -->
+<ng-template
+  #UI_INPUT_FT_TEXT
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+  @let dependency = finfo.value_dependency?.(uiInputObj);
+
+  <ui-input-text-component
+    [name]="fkey"
+    [inputId]="fkey"
+    [required]="!!finfo.validation?.required"
+    [disabled]="(finfo.disabled ?? false) || (fstate?.disabled?.() ?? false) || (dependency?.disabledByDependency ?? false)"
+    [value]="(fstate ? fstate.value() : finfo.value) ?? finfo.default ?? null"
+    (valueChange)="service.onValueChange(uiInputObj, fkey, finfo, $event, formState())"
+    [dependentFieldValue]="dependency?.dependentFieldValue"
+    [label]="finfo.label | transloco"
+    [placeholder]="(finfo.placeholder | transloco) || ''"
+    [hint]="(finfo.hint | transloco) || ''"
+    [error]="hasError ? (fstate.errors?.()?.[0]?.message | transloco: service.validation.validationMessageParams(finfo, fstate.value())) : ''"
+    [iconPrepend]="finfo.mat_icon_prepend ?? ''"
+    [iconAppend]="finfo.mat_icon_append ?? ''"
+    [minLength]="finfo?.validation?.min_length?.value ?? null"
+    [maxLength]="finfo?.validation?.max_length?.value ?? null"
+  ></ui-input-text-component>
+</ng-template>
+
+<!-- ████ finfo.type = TEXTAREA -->
+<ng-template
+  #UI_INPUT_FT_TEXTAREA
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+  @let dependency = finfo.value_dependency?.(uiInputObj);
+
+  <ui-input-textarea-component
+    [name]="fkey"
+    [inputId]="fkey"
+    [required]="!!finfo.validation?.required"
+    [disabled]="(finfo.disabled ?? false) || (fstate?.disabled?.() ?? false) || (dependency?.disabledByDependency ?? false)"
+    [value]="(fstate ? fstate.value() : finfo.value) ?? finfo.default ?? null"
+    (valueChange)="service.onValueChange(uiInputObj, fkey, finfo, $event, formState())"
+    [dependentFieldValue]="dependency?.dependentFieldValue"
+    [label]="finfo.label | transloco"
+    [placeholder]="(finfo.placeholder | transloco) || ''"
+    [hint]="(finfo.hint | transloco) || ''"
+    [error]="hasError ? (fstate.errors?.()?.[0]?.message | transloco: service.validation.validationMessageParams(finfo, fstate.value())) : ''"
+    [iconPrepend]="finfo.mat_icon_prepend ?? ''"
+    [iconAppend]="finfo.mat_icon_append ?? ''"
+    [minLength]="finfo?.validation?.min_length?.value ?? null"
+    [maxLength]="finfo?.validation?.max_length?.value ?? null"
+    [minRows]="finfo.textarea?.min_rows ?? 3"
+    [maxRows]="finfo.textarea?.max_rows ?? 8"
+  ></ui-input-textarea-component>
+</ng-template>
+
+<!-- ████ finfo.type = SELECT | MULTISELECT -->
+<ng-template
+  #UI_INPUT_FT_SELECT
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+  @let multiselect = service.UiInputTypeEnum.MULTISELECT;
+  @let dependency = finfo.value_dependency?.(uiInputObj);
+
+  <ui-input-select-component
+    [name]="fkey"
+    [inputId]="fkey"
+    [required]="!!finfo.validation?.required"
+    [disabled]="(finfo.disabled ?? false) || (fstate?.disabled?.() ?? false) || (dependency?.disabledByDependency ?? false)"
+    [value]="(fstate ? fstate.value() : finfo.value) ?? finfo.default ?? null"
+    (valueChange)="service.onValueChange(uiInputObj, fkey, finfo, $event, formState())"
+    [dependentFieldValue]="dependency?.dependentFieldValue"
+    [option]="finfo.option ?? null"
+    (optionChange)="finfo.option = $event"
+    [optionLoader]="$any(finfo.option_loader ?? null)"
+    [disabledByDependency]="dependency?.disabledByDependency ?? false"
+    [optionDefault]="finfo.option_default ?? service.emptyOptionBag"
+    [template]="finfo.template ?? null"
+    [label]="finfo.label | transloco"
+    [placeholder]="(finfo.placeholder | transloco) || ''"
+    [hint]="(finfo.hint | transloco) || ''"
+    [error]="hasError ? (fstate.errors?.()?.[0]?.message | transloco: service.validation.validationMessageParams(finfo, fstate.value())) : ''"
+    [iconPrepend]="finfo.mat_icon_prepend ?? ''"
+    [iconAppend]="finfo.mat_icon_append ?? ''"
+    [clearable]="finfo.select?.clearable ?? true"
+    [searchable]="finfo.select?.searchable ?? false"
+    [multiselect]="finfo.type === multiselect"
+    [maxSelection]="finfo.type === multiselect ? (finfo.select?.max_selection ?? 0) : 0"
+    [selectAll]="finfo.type === multiselect ? (finfo.select?.select_all ?? true) : true"
+    [chips]="finfo.type === multiselect ? (finfo.select?.chips ?? false) : false"
+  ></ui-input-select-component>
+</ng-template>
+
+<!-- ████ finfo.type = BUTTON_SELECT | BUTTON_MULTISELECT -->
+<ng-template
+  #UI_INPUT_FT_BUTTON_SELECT
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+  @let multiselect = service.UiInputTypeEnum.BUTTON_MULTISELECT;
+  @let dependency = finfo.value_dependency?.(uiInputObj);
+
+  <ui-input-button-select-component
+    [name]="fkey"
+    [inputId]="fkey"
+    [required]="!!finfo.validation?.required"
+    [disabled]="(finfo.disabled ?? false) || (fstate?.disabled?.() ?? false) || (dependency?.disabledByDependency ?? false)"
+    [value]="(fstate ? fstate.value() : finfo.value) ?? finfo.default ?? null"
+    (valueChange)="service.onValueChange(uiInputObj, fkey, finfo, $event, formState())"
+    [dependentFieldValue]="dependency?.dependentFieldValue"
+    [option]="finfo.option ?? null"
+    (optionChange)="finfo.option = $event"
+    [optionLoader]="$any(finfo.option_loader ?? null)"
+    [disabledByDependency]="dependency?.disabledByDependency ?? false"
+    [optionDefault]="finfo.option_default ?? service.emptyOptionBag"
+    [template]="finfo.template ?? null"
+    [label]="finfo.label | transloco"
+    [hint]="(finfo.hint | transloco) || ''"
+    [error]="hasError ? (fstate.errors?.()?.[0]?.message | transloco: service.validation.validationMessageParams(finfo, fstate.value())) : ''"
+    [iconPrepend]="finfo.mat_icon_prepend ?? ''"
+    [iconAppend]="finfo.mat_icon_append ?? ''"
+    [clearable]="finfo.select?.clearable ?? true"
+    [multiselect]="finfo.type === multiselect"
+    [maxSelection]="finfo.type === multiselect ? (finfo.select?.max_selection ?? 0) : 0"
+    [selectAll]="finfo.type === multiselect ? (finfo.select?.select_all ?? true) : true"
+  ></ui-input-button-select-component>
+</ng-template>
+
+<!-- ████ finfo.type = AUTOSUGGEST | MULTISELECTAUTOSUGGEST -->
+<ng-template
+  #UI_INPUT_FT_AUTOSUGGEST
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+  @let multiselect = service.UiInputTypeEnum.MULTISELECTAUTOSUGGEST;
+  @let dependency = finfo.value_dependency?.(uiInputObj);
+
+  <ui-input-autosuggest-component
+    [name]="fkey"
+    [inputId]="fkey"
+    [required]="!!finfo.validation?.required"
+    [disabled]="(finfo.disabled ?? false) || (fstate?.disabled?.() ?? false) || (dependency?.disabledByDependency ?? false)"
+    [value]="(fstate ? fstate.value() : finfo.value) ?? finfo.default ?? null"
+    (valueChange)="service.onValueChange(uiInputObj, fkey, finfo, $event, formState())"
+    [dependentFieldValue]="dependency?.dependentFieldValue"
+    [template]="finfo.template"
+    [option]="finfo.option ?? service.emptyOptionBag"
+    (optionChange)="finfo.option = $event"
+    [optionDefault]="finfo.option_default ?? service.emptyOptionBag"
+    [label]="finfo.label | transloco"
+    [placeholder]="(finfo.placeholder | transloco) || ''"
+    [hint]="(finfo.hint | transloco) || ''"
+    [error]="hasError ? (fstate.errors?.()?.[0]?.message | transloco: service.validation.validationMessageParams(finfo, fstate.value())) : ''"
+    [iconPrepend]="finfo.mat_icon_prepend ?? ''"
+    [iconAppend]="finfo.mat_icon_append ?? ''"
+    [optionLoader]="$any(finfo.option_loader ?? null)"
+    [valueLoader]="finfo.value_loader ?? null"
+    [minLength]="finfo.autosuggest?.min_length ?? 2"
+    [debounce]="finfo.autosuggest?.debounce ?? 300"
+    [requireSelection]="finfo.autosuggest?.require_selection ?? true"
+    [customValue]="finfo.autosuggest?.custom_value ?? false"
+    (customAdd)="$event.keep(finfo.autosuggest?.on_custom_add?.($event, fkey, finfo))"
+    [multiselect]="finfo.type === multiselect ? true : false"
+    [maxSelection]="finfo.type === multiselect ? (finfo.autosuggest?.max_selection ?? 0) : 1"
+  ></ui-input-autosuggest-component>
+</ng-template>
+
+<!-- ████ finfo.type = RADIO -->
+<ng-template
+  #UI_INPUT_FT_RADIO
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+  @let dependency = finfo.value_dependency?.(uiInputObj);
+
+  <ui-input-radio-component
+    [name]="fkey"
+    [inputId]="fkey"
+    [required]="!!finfo.validation?.required"
+    [disabled]="(finfo.disabled ?? false) || (fstate?.disabled?.() ?? false) || (dependency?.disabledByDependency ?? false)"
+    [value]="(fstate ? fstate.value() : finfo.value) ?? finfo.default ?? null"
+    (valueChange)="service.onValueChange(uiInputObj, fkey, finfo, $event, formState())"
+    [dependentFieldValue]="dependency?.dependentFieldValue"
+    [option]="finfo.option ?? null"
+    (optionChange)="finfo.option = $event"
+    [optionLoader]="$any(finfo.option_loader ?? null)"
+    [disabledByDependency]="dependency?.disabledByDependency ?? false"
+    [optionDefault]="finfo.option_default ?? service.emptyOptionBag"
+    [template]="finfo.template ?? null"
+    [label]="finfo.label | transloco"
+    [hint]="(finfo.hint | transloco) || ''"
+    [error]="hasError ? (fstate.errors?.()?.[0]?.message | transloco: service.validation.validationMessageParams(finfo, fstate.value())) : ''"
+    [iconPrepend]="finfo.mat_icon_prepend ?? ''"
+    [iconAppend]="finfo.mat_icon_append ?? ''"
+    [columns]="finfo.radio?.columns ?? 2"
+    [clearable]="finfo.radio?.clearable ?? false"
+  ></ui-input-radio-component>
+</ng-template>
+
+<!-- ████ finfo.type = CHECKBOX -->
+<ng-template
+  #UI_INPUT_FT_CHECKBOX
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+  @let dependency = finfo.value_dependency?.(uiInputObj);
+
+  <ui-input-checkbox-component
+    [name]="fkey"
+    [inputId]="fkey"
+    [required]="!!finfo.validation?.required"
+    [disabled]="(finfo.disabled ?? false) || (fstate?.disabled?.() ?? false) || (dependency?.disabledByDependency ?? false)"
+    [value]="(fstate ? fstate.value() : finfo.value) ?? finfo.default ?? []"
+    (valueChange)="service.onValueChange(uiInputObj, fkey, finfo, $event, formState())"
+    [dependentFieldValue]="dependency?.dependentFieldValue"
+    [option]="finfo.option ?? null"
+    (optionChange)="finfo.option = $event"
+    [optionLoader]="$any(finfo.option_loader ?? null)"
+    [disabledByDependency]="dependency?.disabledByDependency ?? false"
+    [optionDefault]="finfo.option_default ?? service.emptyOptionBag"
+    [template]="finfo.template ?? null"
+    [label]="finfo.label | transloco"
+    [hint]="(finfo.hint | transloco) || ''"
+    [error]="hasError ? (fstate.errors?.()?.[0]?.message | transloco: service.validation.validationMessageParams(finfo, fstate.value())) : ''"
+    [iconPrepend]="finfo.mat_icon_prepend ?? ''"
+    [iconAppend]="finfo.mat_icon_append ?? ''"
+    [columns]="finfo.checkbox?.columns ?? 2"
+    [selectAll]="finfo.checkbox?.select_all ?? true"
+    [maxSelection]="finfo.checkbox?.max_selection ?? 0"
+  ></ui-input-checkbox-component>
+</ng-template>
+
+<!-- ████ finfo.type = FLAG -->
+<ng-template
+  #UI_INPUT_FT_FLAG
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+  @let dependency = finfo.value_dependency?.(uiInputObj);
+
+  <ui-input-flag-component
+    [name]="fkey"
+    [inputId]="fkey"
+    [required]="!!finfo.validation?.required"
+    [disabled]="(finfo.disabled ?? false) || (fstate?.disabled?.() ?? false) || (dependency?.disabledByDependency ?? false)"
+    [value]="(fstate ? fstate.value() : finfo.value) ?? finfo.default ?? null"
+    (valueChange)="service.onValueChange(uiInputObj, fkey, finfo, $event, formState())"
+    [dependentFieldValue]="dependency?.dependentFieldValue"
+    [flagLabel]="finfo.flag?.label ?? null"
+    [clearable]="finfo.flag?.clearable ?? false"
+    [mode]="finfo.flag?.mode ?? service.UiInputDatetimeModeEnum.DATETIME"
+    [min]="finfo?.validation?.min?.value ?? null"
+    [max]="finfo?.validation?.max?.value ?? null"
+    [label]="finfo.label | transloco"
+    [hint]="(finfo.hint | transloco) || ''"
+    [error]="hasError ? (fstate.errors?.()?.[0]?.message | transloco: service.validation.validationMessageParams(finfo, fstate.value())) : ''"
+    [iconPrepend]="finfo.mat_icon_prepend ?? ''"
+    [iconAppend]="finfo.mat_icon_append ?? ''"
+  ></ui-input-flag-component>
+</ng-template>
+
+<!-- ████ finfo.type = SWITCH -->
+<ng-template
+  #UI_INPUT_FT_SWITCH
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+  @let dependency = finfo.value_dependency?.(uiInputObj);
+
+  <ui-input-switch-component
+    [name]="fkey"
+    [inputId]="fkey"
+    [required]="!!finfo.validation?.required"
+    [disabled]="(finfo.disabled ?? false) || (fstate?.disabled?.() ?? false) || (dependency?.disabledByDependency ?? false)"
+    [value]="(fstate ? fstate.value() : finfo.value) ?? finfo.default ?? null"
+    (valueChange)="service.onValueChange(uiInputObj, fkey, finfo, $event, formState())"
+    [dependentFieldValue]="dependency?.dependentFieldValue"
+    [option]="finfo.option ?? null"
+    [label]="finfo.label | transloco"
+    [hint]="(finfo.hint | transloco) || ''"
+    [error]="hasError ? (fstate.errors?.()?.[0]?.message | transloco: service.validation.validationMessageParams(finfo, fstate.value())) : ''"
+    [iconPrepend]="finfo.mat_icon_prepend ?? ''"
+    [iconAppend]="finfo.mat_icon_append ?? ''"
+  ></ui-input-switch-component>
+</ng-template>
+
+<!-- ████ finfo.type = DATE | TIME | DATETIME | DATETIME_RANGE -->
+<!-- ⚠ a single date reads the FORM's value like every other type; a range still reads finfo.value (two keys).
+     CRUD writes finfo.value and the form together, so it is unchanged -->
+<ng-template
+  #UI_INPUT_FT_DATETIME
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+  @let datetime = finfo.datetime ?? {};
+  @let isRange = finfo.type === service.UiInputTypeEnum.DATETIME_RANGE;
+  @let fromKey = isRange ? finfo.range_field?.from : fkey;
+  @let toKey = isRange ? finfo.range_field?.to : '';
+  @let fromInfo = isRange ? $any(uiInputObj)[fromKey] : finfo;
+  @let toInfo = isRange ? $any(uiInputObj)[toKey] : null;
+  @let dependency = fromInfo?.value_dependency?.(uiInputObj);
+
+  <ui-input-datetime-component
+    [mode]="$any(finfo.type)"
+    [name]="fromKey"
+    [inputId]="fromKey"
+    [required]="!!fromInfo?.validation?.required"
+    [disabled]="(fromInfo?.disabled ?? false) || (fstate?.disabled?.() ?? false) || (dependency?.disabledByDependency ?? false)"
+    [value]="(fstate && !isRange ? fstate.value() : fromInfo?.value) ?? fromInfo?.default ?? null"
+    (valueChange)="service.onValueChange(uiInputObj, fromKey, fromInfo, $event, formState())"
+    [rangeEndValue]="toInfo?.value ?? toInfo?.default ?? null"
+    (rangeEndValueChange)="service.onValueChange(uiInputObj, toKey, toInfo, $event, formState())"
+    [dependentFieldValue]="dependency?.dependentFieldValue"
+    [label]="finfo.label | transloco"
+    [placeholder]="(finfo.placeholder | transloco) || ''"
+    [hint]="(finfo.hint | transloco) || ''"
+    [error]="hasError ? (fstate.errors?.()?.[0]?.message | transloco: service.validation.validationMessageParams(finfo, fstate.value())) : ''"
+    [iconPrepend]="finfo.mat_icon_prepend ?? ''"
+    [iconAppend]="finfo.mat_icon_append ?? ''"
+    [min]="fromInfo?.validation?.min?.value ?? null"
+    [max]="fromInfo?.validation?.max?.value ?? null"
+    [readonlyInput]="datetime.readonly_input ?? true"
+    [clearable]="datetime.clearable ?? true"
+    [rangeSeparator]="datetime.range_separator ?? ' - '"
+    [filter]="datetime.filter ?? null"
+    [pickerMode]="datetime.picker_mode ?? service.UiInputDatetimePickerModeEnum.POPUP"
+    [startView]="datetime.start_view ?? service.UiInputDatetimeStartViewEnum.MONTH"
+    [startAt]="datetime.start_at ?? null"
+    [endAt]="datetime.end_at ?? null"
+    [showCalendarWeeks]="datetime.show_calendar_weeks ?? false"
+    [yearOnly]="datetime.year_only ?? false"
+    [multiyearOnly]="datetime.multiyear_only ?? false"
+    [firstDayOfWeek]="datetime.first_day_of_week ?? 0"
+    [hideOtherMonths]="datetime.hide_other_months ?? false"
+    [hour12Timer]="datetime.hour12_timer ?? true"
+    [showSecondsTimer]="datetime.show_seconds_timer ?? true"
+    [stepHour]="datetime.step_hour ?? 1"
+    [stepMinute]="datetime.step_minute ?? 1"
+    [stepSecond]="datetime.step_second ?? 1"
+    [opened]="datetime.opened ?? false"
+    [backdropClass]="datetime.backdrop_class ?? []"
+    [panelClass]="datetime.panel_class ?? []"
+    [scrollStrategy]="datetime.scroll_strategy"
+    (dateTimeInput)="datetime.on_input?.($event, fromKey, fromInfo)"
+    (beforePickerOpen)="datetime.on_before_open?.(fromKey, fromInfo)"
+    (afterPickerOpen)="datetime.on_after_open?.(fromKey, fromInfo)"
+    (afterPickerClosed)="datetime.on_after_close?.(fromKey, fromInfo)"
+    (yearSelected)="datetime.on_year_selected?.($event, fromKey, fromInfo)"
+    (monthSelected)="datetime.on_month_selected?.($event, fromKey, fromInfo)"
+    (dateSelected)="datetime.on_date_selected?.($event, fromKey, fromInfo)"
+  ></ui-input-datetime-component>
+</ng-template>
+
+<!-- ████ finfo.type = SLIDER -->
+<ng-template
+  #UI_INPUT_FT_SLIDER
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+  @let dependency = finfo.value_dependency?.(uiInputObj);
+
+  <ui-input-slider-component
+    [name]="fkey"
+    [inputId]="fkey"
+    [disabled]="(finfo.disabled ?? false) || (fstate?.disabled?.() ?? false) || (dependency?.disabledByDependency ?? false)"
+    [value]="(fstate ? fstate.value() : finfo.value) ?? finfo.default ?? null"
+    (valueChange)="service.onValueChange(uiInputObj, fkey, finfo, $event, formState())"
+    [dependentFieldValue]="dependency?.dependentFieldValue"
+    [label]="finfo.label | transloco"
+    [hint]="(finfo.hint | transloco) || ''"
+    [error]="hasError ? (fstate.errors?.()?.[0]?.message | transloco: service.validation.validationMessageParams(finfo, fstate.value())) : ''"
+    [iconPrepend]="finfo.mat_icon_prepend ?? ''"
+    [iconAppend]="finfo.mat_icon_append ?? ''"
+    [min]="finfo?.validation?.min?.value ?? 0"
+    [max]="finfo?.validation?.max?.value ?? 100"
+    [step]="finfo.step ?? 1"
+  ></ui-input-slider-component>
+</ng-template>
+
+<!-- ████ finfo.type = RANGE -->
+<ng-template
+  #UI_INPUT_FT_RANGE
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+  @let fromInfo = $any(uiInputObj)[finfo.range_field.from];
+  @let toInfo = $any(uiInputObj)[finfo.range_field.to];
+  @let dependency = finfo.value_dependency?.(uiInputObj);
+
+  <ui-input-range-component
+    [fromName]="finfo.range_field.from"
+    [fromInputId]="finfo.range_field.from"
+    [toName]="finfo.range_field.to"
+    [toInputId]="finfo.range_field.to"
+    [disabled]="(finfo.disabled ?? false) || (fstate?.disabled?.() ?? false) || (dependency?.disabledByDependency ?? false)"
+    [fromValue]="fromInfo?.value ?? fromInfo?.default ?? null"
+    (fromValueChange)="service.onValueChange(uiInputObj, finfo.range_field.from, fromInfo, $event, formState())"
+    [toValue]="toInfo?.value ?? toInfo?.default ?? null"
+    (toValueChange)="service.onValueChange(uiInputObj, finfo.range_field.to, toInfo, $event, formState())"
+    [dependentFieldValue]="dependency?.dependentFieldValue"
+    [label]="finfo.label | transloco"
+    [hint]="(finfo.hint | transloco) || ''"
+    [error]="hasError ? (fstate.errors?.()?.[0]?.message | transloco: service.validation.validationMessageParams(finfo, fstate.value())) : ''"
+    [iconPrepend]="finfo.mat_icon_prepend ?? ''"
+    [iconAppend]="finfo.mat_icon_append ?? ''"
+    [min]="finfo?.validation?.min?.value ?? 0"
+    [max]="finfo?.validation?.max?.value ?? 100"
+    [step]="finfo.step ?? 1"
+  ></ui-input-range-component>
+</ng-template>
+
+<!-- ████ finfo.type = NUMBER -->
+<ng-template
+  #UI_INPUT_FT_NUMBER
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+  @let dependency = finfo.value_dependency?.(uiInputObj);
+
+  <ui-input-number-component
+    [name]="fkey"
+    [inputId]="fkey"
+    [required]="!!finfo.validation?.required"
+    [disabled]="(finfo.disabled ?? false) || (fstate?.disabled?.() ?? false) || (dependency?.disabledByDependency ?? false)"
+    [value]="(fstate ? fstate.value() : finfo.value) ?? finfo.default ?? null"
+    (valueChange)="service.onValueChange(uiInputObj, fkey, finfo, $event, formState())"
+    [dependentFieldValue]="dependency?.dependentFieldValue"
+    [label]="finfo.label | transloco"
+    [placeholder]="(finfo.placeholder | transloco) || ''"
+    [hint]="(finfo.hint | transloco) || ''"
+    [error]="hasError ? (fstate.errors?.()?.[0]?.message | transloco: service.validation.validationMessageParams(finfo, fstate.value())) : ''"
+    [iconPrepend]="finfo.mat_icon_prepend ?? ''"
+    [iconAppend]="finfo.mat_icon_append ?? ''"
+    [min]="finfo?.validation?.min?.value ?? null"
+    [max]="finfo?.validation?.max?.value ?? null"
+    [step]="finfo.step ?? 'any'"
+  ></ui-input-number-component>
+</ng-template>
+
+<!-- ████ finfo.type = PASSWORD -->
+<ng-template
+  #UI_INPUT_FT_PASSWORD
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+  @let dependency = finfo.value_dependency?.(uiInputObj);
+
+  <ui-input-password-component
+    [name]="fkey"
+    [inputId]="fkey"
+    [required]="!!finfo.validation?.required"
+    [disabled]="(finfo.disabled ?? false) || (fstate?.disabled?.() ?? false) || (dependency?.disabledByDependency ?? false)"
+    [value]="(fstate ? fstate.value() : finfo.value) ?? finfo.default ?? null"
+    (valueChange)="service.onValueChange(uiInputObj, fkey, finfo, $event, formState())"
+    [dependentFieldValue]="dependency?.dependentFieldValue"
+    [label]="finfo.label | transloco"
+    [placeholder]="(finfo.placeholder | transloco) || ''"
+    [hint]="(finfo.hint | transloco) || ''"
+    [error]="hasError ? (fstate.errors?.()?.[0]?.message | transloco: service.validation.validationMessageParams(finfo, fstate.value())) : ''"
+    [iconPrepend]="finfo.mat_icon_prepend ?? ''"
+    [iconAppend]="finfo.mat_icon_append ?? ''"
+    [minLength]="finfo?.validation?.min_length?.value ?? null"
+    [maxLength]="finfo?.validation?.max_length?.value ?? null"
+  ></ui-input-password-component>
+</ng-template>
+
+<!-- ████ finfo.type = EMAIL -->
+<ng-template
+  #UI_INPUT_FT_EMAIL
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+  @let dependency = finfo.value_dependency?.(uiInputObj);
+
+  <ui-input-email-component
+    [name]="fkey"
+    [inputId]="fkey"
+    [required]="!!finfo.validation?.required"
+    [disabled]="(finfo.disabled ?? false) || (fstate?.disabled?.() ?? false) || (dependency?.disabledByDependency ?? false)"
+    [value]="(fstate ? fstate.value() : finfo.value) ?? finfo.default ?? null"
+    (valueChange)="service.onValueChange(uiInputObj, fkey, finfo, $event, formState())"
+    [dependentFieldValue]="dependency?.dependentFieldValue"
+    [label]="finfo.label | transloco"
+    [placeholder]="(finfo.placeholder | transloco) || ''"
+    [hint]="(finfo.hint | transloco) || ''"
+    [error]="hasError ? (fstate.errors?.()?.[0]?.message | transloco: service.validation.validationMessageParams(finfo, fstate.value())) : ''"
+    [iconPrepend]="finfo.mat_icon_prepend ?? ''"
+    [iconAppend]="finfo.mat_icon_append ?? ''"
+    [minLength]="finfo?.validation?.min_length?.value ?? null"
+    [maxLength]="finfo?.validation?.max_length?.value ?? null"
+    [pattern]="finfo?.validation?.pattern?.value ?? null"
+  ></ui-input-email-component>
+</ng-template>
+
+<!-- ████ finfo.type = URL -->
+<ng-template
+  #UI_INPUT_FT_URL
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+  @let dependency = finfo.value_dependency?.(uiInputObj);
+
+  <ui-input-url-component
+    [name]="fkey"
+    [inputId]="fkey"
+    [required]="!!finfo.validation?.required"
+    [disabled]="(finfo.disabled ?? false) || (fstate?.disabled?.() ?? false) || (dependency?.disabledByDependency ?? false)"
+    [value]="(fstate ? fstate.value() : finfo.value) ?? finfo.default ?? null"
+    (valueChange)="service.onValueChange(uiInputObj, fkey, finfo, $event, formState())"
+    [dependentFieldValue]="dependency?.dependentFieldValue"
+    [label]="finfo.label | transloco"
+    [placeholder]="(finfo.placeholder | transloco) || ''"
+    [hint]="(finfo.hint | transloco) || ''"
+    [error]="hasError ? (fstate.errors?.()?.[0]?.message | transloco: service.validation.validationMessageParams(finfo, fstate.value())) : ''"
+    [iconPrepend]="finfo.mat_icon_prepend ?? ''"
+    [iconAppend]="finfo.mat_icon_append ?? ''"
+    [minLength]="finfo?.validation?.min_length?.value ?? null"
+    [maxLength]="finfo?.validation?.max_length?.value ?? null"
+    [pattern]="finfo?.validation?.pattern?.value ?? null"
+  ></ui-input-url-component>
+</ng-template>
+
+<!-- ████ finfo.type = TEL -->
+<ng-template
+  #UI_INPUT_FT_TEL
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+  @let dependency = finfo.value_dependency?.(uiInputObj);
+
+  <ui-input-tel-component
+    [name]="fkey"
+    [inputId]="fkey"
+    [required]="!!finfo.validation?.required"
+    [disabled]="(finfo.disabled ?? false) || (fstate?.disabled?.() ?? false) || (dependency?.disabledByDependency ?? false)"
+    [value]="(fstate ? fstate.value() : finfo.value) ?? finfo.default ?? null"
+    (valueChange)="service.onValueChange(uiInputObj, fkey, finfo, $event, formState())"
+    [dependentFieldValue]="dependency?.dependentFieldValue"
+    [label]="finfo.label | transloco"
+    [placeholder]="(finfo.placeholder | transloco) || ''"
+    [hint]="(finfo.hint | transloco) || ''"
+    [error]="hasError ? (fstate.errors?.()?.[0]?.message | transloco: service.validation.validationMessageParams(finfo, fstate.value())) : ''"
+    [iconPrepend]="finfo.mat_icon_prepend ?? ''"
+    [iconAppend]="finfo.mat_icon_append ?? ''"
+    [minLength]="finfo?.validation?.min_length?.value ?? null"
+    [maxLength]="finfo?.validation?.max_length?.value ?? null"
+    [pattern]="finfo?.validation?.pattern?.value ?? null"
+  ></ui-input-tel-component>
+</ng-template>
+
+<!-- ████ finfo.type = COLOR -->
+<ng-template
+  #UI_INPUT_FT_COLOR
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+  @let dependency = finfo.value_dependency?.(uiInputObj);
+
+  <ui-input-color-component
+    [name]="fkey"
+    [inputId]="fkey"
+    [required]="!!finfo.validation?.required"
+    [disabled]="(finfo.disabled ?? false) || (fstate?.disabled?.() ?? false) || (dependency?.disabledByDependency ?? false)"
+    [value]="(fstate ? fstate.value() : finfo.value) ?? finfo.default ?? null"
+    (valueChange)="service.onValueChange(uiInputObj, fkey, finfo, $event, formState())"
+    [dependentFieldValue]="dependency?.dependentFieldValue"
+    [label]="finfo.label | transloco"
+    [placeholder]="(finfo.placeholder | transloco) || ''"
+    [hint]="(finfo.hint | transloco) || ''"
+    [error]="hasError ? (fstate.errors?.()?.[0]?.message | transloco: service.validation.validationMessageParams(finfo, fstate.value())) : ''"
+    [iconPrepend]="finfo.mat_icon_prepend ?? ''"
+    [iconAppend]="finfo.mat_icon_append ?? ''"
+  ></ui-input-color-component>
+</ng-template>
+
+<!-- ████ finfo.type = FILE -->
+<!-- ⚠ reads the FORM's value like every other type; CRUD writes finfo.value and the form together -->
+<ng-template
+  #UI_INPUT_FT_FILE
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+  @let dependency = finfo.value_dependency?.(uiInputObj);
+  @let advance = finfo.file?.advance;
+
+  <!-- file.advance = the Uppy picker; same bindings as regular plus [config], no [clearable] (per-file remove) -->
+  @if (advance) {
+    @defer (on idle) {
+      <ui-input-file-advance-component
+        [name]="fkey"
+        [inputId]="fkey"
+        [required]="!!finfo.validation?.required"
+        [disabled]="(finfo.disabled ?? false) || (fstate?.disabled?.() ?? false) || (dependency?.disabledByDependency ?? false)"
+        [value]="(fstate ? fstate.value() : finfo.value) ?? finfo.default ?? null"
+        (valueChange)="service.onValueChange(uiInputObj, fkey, finfo, $event, formState())"
+        [dependentFieldValue]="dependency?.dependentFieldValue"
+        [multiple]="finfo.file?.multiple ?? false"
+        [config]="advance"
+        [label]="finfo.label | transloco"
+        [hint]="(finfo.hint | transloco) || ''"
+        [error]="hasError ? (fstate.errors?.()?.[0]?.message | transloco: service.validation.validationMessageParams(finfo, fstate.value())) : ''"
+        [isImage]="finfo.file?.is_image ?? false"
+        [slideshow]="finfo.slideshow ?? null"
+        [fileValue]="finfo.fr_field ? $any(service.utility.getByPath(uploadRecord(), finfo.fr_field)) : null"
+        [canDeleteExisting]="canDeleteExisting()"
+        (uploadDelete)="onUploadDelete(fkey)"
+      ></ui-input-file-advance-component>
+    } @placeholder (minimum 200ms) {
+      <!-- h-8 + mb-2 = the label row, h-80 = the 320px default height, so the swap does not jump -->
+      <div class="tw:animate-pulse">
+        <div class="tw:mb-2 tw:h-8 tw:w-1/3 tw:rounded tw:bg-primary/15"></div>
+        <div class="tw:h-80 tw:rounded-lg tw:bg-primary/15"></div>
+      </div>
+    }
+  } @else {
+    <ui-input-file-regular-component
+      [name]="fkey"
+      [inputId]="fkey"
+      [required]="!!finfo.validation?.required"
+      [disabled]="(finfo.disabled ?? false) || (fstate?.disabled?.() ?? false) || (dependency?.disabledByDependency ?? false)"
+      [value]="(fstate ? fstate.value() : finfo.value) ?? finfo.default ?? null"
+      (valueChange)="service.onValueChange(uiInputObj, fkey, finfo, $event, formState())"
+      [dependentFieldValue]="dependency?.dependentFieldValue"
+      [multiple]="finfo.file?.multiple ?? false"
+      [label]="finfo.label | transloco"
+      [hint]="(finfo.hint | transloco) || ''"
+      [error]="hasError ? (fstate.errors?.()?.[0]?.message | transloco: service.validation.validationMessageParams(finfo, fstate.value())) : ''"
+      [isImage]="finfo.file?.is_image ?? false"
+      [slideshow]="finfo.slideshow ?? null"
+      [fileValue]="finfo.fr_field ? $any(service.utility.getByPath(uploadRecord(), finfo.fr_field)) : null"
+      [canDeleteExisting]="canDeleteExisting()"
+      (uploadDelete)="onUploadDelete(fkey)"
+    ></ui-input-file-regular-component>
+  }
+</ng-template>
+
+<!-- ████ finfo.type = HTML -->
+<!-- TODO: Need rich text editor GrapesJS https://github.com/GrapesJS/grapesjs()-->
+<ng-template
+  #UI_INPUT_FT_HTML
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+</ng-template>
+
+<!-- ████ finfo.type = ARRAY -->
+<!-- TODO: we need to integrate Monaco Editor (https://github.com/microsoft/monaco-editor) (ready to go: npm monaco-editor ngx-monaco-editor-v2) -->
+<ng-template
+  #UI_INPUT_FT_ARRAY
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+</ng-template>
+
+<!-- ████ finfo.type = JSON -->
+<!-- TODO: we need to integrate Monaco Editor (https://github.com/microsoft/monaco-editor) (ready to go: npm monaco-editor ngx-monaco-editor-v2) -->
+<ng-template
+  #UI_INPUT_FT_JSON
+  let-fkey="fkey"
+  let-finfo="finfo"
+  let-fstate="fstate"
+  let-hasError="hasError"
+  let-uiInputObj="uiInputObj"
+>
+</ng-template>

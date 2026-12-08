@@ -91,14 +91,8 @@
                                 (component/listing/template.html), sized for a
                                 record panel.
 
-                                BOTH halves read the DIRECT variant, so the url
-                                resolves ONCE here: this panel has room for the
-                                real picture, unlike the listing's 40px avatar
-                                which takes the thumb. No thumb fallback either -
-                                the monogram below is this half's fallback, and
-                                getForeignRelationSelection() selects all three
-                                variants anyway, so `direct` is present whenever
-                                `thumb` is.
+                                The picture draws the THUMB (a 128px box needs no
+                                original); the click and the file link use DIRECT.
                                 -->
                                 @let fileUrl = service.utility.getFileFieldUrl(record, field, 'direct');
                                 @let empty = field.default ?? '—';
@@ -106,7 +100,8 @@
                                 @if (field.file?.is_image) {
                                     @let monogram = service.utility.getFileFieldMonogram(record, field);
                                     @let imgClass = 'tw:size-32 tw:rounded-xl tw:border tw:border-outline/20 tw:object-cover tw:shadow-md';
-                                    @if (fileUrl) {
+                                    @let previewUrl = service.utility.getFileFieldUrl(record, field, 'thumb') ?? fileUrl;
+                                    @if (previewUrl) {
                                         <!--
                                         ⚠ no loading="lazy" here, unlike the
                                         listing cell. This is the only <img>
@@ -141,10 +136,10 @@
                                                 matTooltipPosition="below"
                                                 (click)="service.view.openImageFileFieldSlideshow(record, field)"
                                             >
-                                                <img [src]="fileUrl" [alt]="field.label | transloco" [class]="imgClass" />
+                                                <img [src]="previewUrl" [alt]="field.label | transloco" [class]="imgClass" />
                                             </button>
                                         } @else {
-                                            <img [src]="fileUrl" [alt]="field.label | transloco" [class]="imgClass" />
+                                            <img [src]="previewUrl" [alt]="field.label | transloco" [class]="imgClass" />
                                         }
                                     } @else if (monogram) {
                                         <span class="tw:flex tw:size-32 tw:items-center tw:justify-center tw:rounded-xl tw:bg-primary tw:text-on-primary tw:text-3xl tw:font-semibold">{{ monogram }}</span>

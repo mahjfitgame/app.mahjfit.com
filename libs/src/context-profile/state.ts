@@ -365,6 +365,13 @@ export class ContextProfileState extends SignalStateService {
     }
 
     // user
+    public get user_id(): number | null {
+        const user = this.statefulInfo()?.user;
+        return user?.id ?? null;
+    }
+    public get user_keyid(): string | null {
+        return this.statefulInfo()?.user?.keyid ?? null;
+    }
     public get user_fullname(): string | null {
         const user = this.statefulInfo()?.user;
 

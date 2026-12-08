@@ -61,7 +61,8 @@
     "VALIDATION": {
       "INVALID_USER": "Sorry, user not found.",
       "INVALID_IDENTIFY": "Sorry, password is incorrect.",
-      "ALREADY_SIGNED_IN": "You are already signed in."
+      "ALREADY_SIGNED_IN": "You are already signed in.",
+      "SIGNIN_FAILED": "Sign in failed. Please try again."
     }
   }
 }

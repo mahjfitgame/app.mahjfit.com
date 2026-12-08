@@ -1,0 +1,128 @@
+<!-- file: src/app/module/business/profile/template.html -->
+@let open = service.state.profileNavIsActive();
+@let ui = service.ui;
+<section class="tw:w-full tw:max-w-7xl tw:mx-auto tw:px-4 tw:sm:px-6 tw:py-6 tw:sm:py-10">
+  <!-- ████ TITLE: back arrow on phone while a section is open -->
+  <div class="tw:mb-6 tw:flex tw:items-center tw:gap-2">
+    @if (open) {
+      <a mat-icon-button [routerLink]="service.state.profilePath" class="tw:md:hidden! tw:leading-0!" [attr.aria-label]="'GL.COMMON.BACK' | transloco">
+        <mat-icon class="material-symbols-rounded tw:rtl:-scale-x-100">arrow_back</mat-icon>
+      </a>
+    }
+    <h1 class="tw:text-3xl tw:md:text-4xl tw:font-bold tw:tracking-tight tw:text-secondary">
+      {{ (service.state.profileNavActive()?.label ?? 'GL.MODULE.ONBOARDING.MY_PROFILE') | transloco }}
+    </h1>
+  </div>
+
+  <!-- ████ CARD: hidden on phone once a section is open -->
+  <div [class.tw:hidden]="open" class="tw:md:block">
+    @let uploadPath = service.state.heroUploadActionPath();
+    <div class="{{ ui.card }}">
+      <!-- brand strip in place of a banner: decorative, never clickable -->
+      <div class="bfw-brand-gradient-bar tw:h-20 tw:md:h-28" aria-hidden="true"></div>
+      <div class="tw:px-4 tw:pb-6 tw:sm:px-8">
+        <div class="tw:flex tw:flex-col tw:items-center tw:gap-4 tw:text-center tw:sm:flex-row tw:sm:items-end tw:sm:text-start">
+          <div class="tw:relative tw:-mt-10 tw:size-20 tw:shrink-0 tw:rounded-full tw:shadow-md tw:ring-4 tw:ring-surface tw:md:-mt-14 tw:md:size-28">
+            @if (service.state.heroPhotoUrl(); as photo) {
+              <button type="button" (click)="service.slideshow.open({ items: [{ src: service.state.heroPhotoFullUrl() ?? photo }] })" [attr.aria-label]="'GL.SLIDESHOW.OPEN' | transloco" class="tw:block tw:size-full tw:cursor-pointer tw:rounded-full tw:border-0 tw:bg-transparent tw:p-0 tw:focus-visible:outline-2 tw:focus-visible:outline-primary">
+                <img [src]="photo" [alt]="'BM_PROFILE.HERO.PHOTO_ALT' | transloco" class="tw:size-full tw:rounded-full tw:object-cover" />
+              </button>
+            } @else {
+              <span class="tw:flex tw:size-full tw:items-center tw:justify-center tw:rounded-full tw:bg-primary tw:text-on-primary tw:text-3xl tw:font-bold tw:md:text-4xl">
+                {{ service.state.heroMonogram() }}
+              </span>
+            }
+            @if (uploadPath) {
+              <a [routerLink]="uploadPath" class="tw:absolute tw:bottom-0 tw:inset-e-0 tw:grid tw:size-9 tw:place-items-center tw:rounded-full tw:bg-primary tw:text-on-primary tw:shadow-md tw:ring-2 tw:ring-surface" [matTooltip]="'BM_PROFILE.HERO.CHANGE_PHOTO' | transloco" [attr.aria-label]="'BM_PROFILE.HERO.CHANGE_PHOTO' | transloco">
+                <mat-icon class="material-symbols-rounded tw:size-5! tw:text-xl! tw:leading-none!">photo_camera</mat-icon>
+              </a>
+            }
+          </div>
+
+          <div class="tw:min-w-0 tw:flex-1">
+            <div class="tw:flex tw:items-center tw:justify-center tw:gap-1.5 tw:sm:justify-start">
+              <h2 class="tw:truncate tw:text-2xl tw:font-semibold tw:text-secondary">
+                {{ service.state.heroName() ?? ('BM_PROFILE.HERO.FALLBACK_NAME' | transloco) }}
+              </h2>
+              @if (service.state.heroIsVerified()) {
+                <mat-icon class="material-symbols-rounded tw:size-5! tw:text-xl! tw:leading-none! tw:text-primary">verified</mat-icon>
+              }
+            </div>
+            @if (service.state.heroUsername(); as username) {
+              <p class="tw:mt-1 tw:text-sm tw:text-on-surface/70" dir="ltr">&#64;{{ username }}</p>
+            }
+            <ul class="tw:mt-3 tw:hidden tw:flex-wrap tw:gap-x-5 tw:gap-y-1.5 tw:text-sm tw:text-on-surface/80 tw:sm:flex">
+              @if (service.state.heroEmail(); as email) {
+                <li class="tw:inline-flex tw:min-w-0 tw:items-center tw:gap-1.5">
+                  <mat-icon class="{{ ui.icon }} tw:text-primary">mail</mat-icon>
+                  <span dir="ltr">{{ email }}</span>
+                </li>
+              }
+              @if (service.state.heroMobile(); as mobile) {
+                <li class="tw:inline-flex tw:items-center tw:gap-1.5" [matTooltip]="mobile.country ?? ''">
+                  <mat-icon class="{{ ui.icon }} tw:text-primary">call</mat-icon>
+                  @if (mobile.flag) {
+                    <span aria-hidden="true" class="tw:text-base tw:leading-none">{{ mobile.flag }}</span>
+                  }
+                  <span dir="ltr">{{ mobile.text }}</span>
+                </li>
+              }
+              @if (service.state.heroJoinedDate(); as joined) {
+                <li class="tw:inline-flex tw:items-center tw:gap-1.5">
+                  <mat-icon class="{{ ui.icon }} tw:text-primary">calendar_month</mat-icon>
+                  {{ 'BM_PROFILE.HERO.JOINED' | transloco }} {{ joined | date: 'mediumDate' }}
+                </li>
+              }
+            </ul>
+          </div>
+
+          @if (service.state.heroEditActionPath(); as editPath) {
+            <a mat-flat-button color="primary" [routerLink]="editPath" class="tw:w-full tw:sm:w-fit tw:h-auto! tw:py-3! tw:px-6! tw:shadow-lg">
+              <mat-icon class="material-symbols-rounded" aria-hidden="true">edit</mat-icon>
+              <span class="tw:text-base tw:font-semibold tw:normal-case">{{ 'BM_PROFILE.HERO.EDIT_PROFILE' | transloco }}</span>
+            </a>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ████ MENU + SECTION: phone shows one of them, md+ shows both -->
+  <div class="tw:mt-6 tw:flex tw:flex-col tw:gap-6 tw:md:flex-row tw:md:items-start">
+    <aside [class.tw:hidden]="open" class="tw:md:block tw:md:w-64 tw:md:shrink-0">
+      <nav [attr.aria-label]="'BM_PROFILE.NAV.LABEL' | transloco" class="{{ ui.card }} tw:p-2">
+        <ul class="tw:m-0 tw:flex tw:list-none tw:flex-col tw:gap-1 tw:p-0">
+          @for (it of service.state.profileNav; track it.registry_key) {
+            @let isCurrent = service.state.profileNavHighlightedKey() === it.registry_key;
+            <li>
+              <a
+                [routerLink]="it.url"
+                [attr.aria-current]="isCurrent ? 'page' : null"
+                class="tw:group tw:flex tw:min-h-14 tw:items-center tw:gap-3 tw:rounded-2xl tw:px-3 tw:text-secondary tw:no-underline tw:transition-colors tw:hover:bg-primary-container/60 tw:focus-visible:outline-2 tw:focus-visible:outline-primary tw:aria-[current=page]:bg-primary-container tw:aria-[current=page]:text-primary"
+              >
+                <mat-icon class="material-symbols-rounded tw:shrink-0 tw:text-primary">{{ it.icon }}</mat-icon>
+                <span class="tw:min-w-0 tw:flex-1">
+                  <span class="tw:block tw:truncate tw:text-base tw:font-semibold">{{ it.label | transloco }}</span>
+                  @if (it.hint) {
+                    <span class="tw:block tw:truncate tw:text-xs tw:font-medium tw:text-on-surface/70">{{ it.hint | transloco }}</span>
+                  }
+                </span>
+                <mat-icon class="material-symbols-rounded tw:text-on-surface/40 tw:rtl:-scale-x-100 tw:md:hidden!">chevron_right</mat-icon>
+              </a>
+            </li>
+          }
+        </ul>
+      </nav>
+    </aside>
+
+    <div [class.tw:hidden]="!open" class="tw:min-w-0 tw:md:block tw:md:flex-1">
+      <div class="tw:flex tw:flex-col tw:gap-4">
+        <router-outlet />
+        @if (!open) {
+          <!-- desktop bare /profile: the first section (Overview), inline -->
+          <ng-container *ngComponentOutlet="service.state.profileNavDefaultComponent()" />
+        }
+      </div>
+    </div>
+  </div>
+</section>

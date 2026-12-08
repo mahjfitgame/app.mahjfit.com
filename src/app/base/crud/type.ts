@@ -1,33 +1,66 @@
 // file: src/app/base/crud/type.ts
 import { Signal, WritableSignal } from "@angular/core";
-import { FileAccessUrlType, FileMediaDimensionResultType, FileSlideshowType } from '@base/form-fields/file/type';
+import { FileAccessUrlType, FileAdvanceType, FileMediaDimensionResultType, FileSlideshowType } from '@base/ui-input/file/type';
 import type { ScrollStrategy } from "@angular/cdk/overlay";
 import { CrudDataLoadTypeEnum, CrudFieldUiTypeEnum, CrudFieldValidationEnum, CrudListOperationFieldsEnum, CrudViewOptionFieldsEnum, CrudFieldNormalizeModeEnum } from "@base/crud/enum";
 import { Portal } from "@angular/cdk/portal";
 import { FieldTree, SchemaPathTree } from "@angular/forms/signals";
-import {
-    FormFieldAutosuggestCustomAddType,
-    FormFieldAutosuggestOptionGroupItemType,
-    FormFieldAutosuggestOptionGroupType,
-    FormFieldAutosuggestOptionItemType,
-    FormFieldAutosuggestOptionRecordType,
-    FormFieldAutosuggestResultType,
-} from "@base/form-fields/autosuggest/type";
 import type {
-    FormFieldDatetimeEventType,
-    FormFieldDatetimeFilterType,
-    FormFieldDatetimeValueType,
-} from "@base/form-fields/datetime/type";
+    UiInputBaseInfoType,
+    UiInputInfoType,
+    UiInputObjType,
+    UiInputObjInputType,
+    UiInputOnChangeContextType,
+    UiInputValueDependencyResultType,
+    UiInputValueDependencyType,
+    UiInputValidationType,
+    UiInputValidationResultType,
+    UiInputValidationInfoType,
+    UiInputSelectType,
+    UiInputRadioType,
+    UiInputTextareaType,
+    UiInputCheckboxType,
+    UiInputAutosuggestType,
+    UiInputFileType,
+    UiInputSlideshowType,
+    UiInputAdvanceType,
+    UiInputRangeType,
+    UiInputDatetimeType,
+    UiInputFlagType,
+    UiInputFlagLabelType,
+    UiInputSliderType,
+    UiInputNumType,
+    UiInputColorType,
+    UiInputPasswordType,
+    UiInputValueLoaderResultType,
+    UiInputValueLoaderType,
+    UiInputOptionSourceType,
+    UiInputOptionType,
+} from '@base/ui-input/form/type';
 import {
-    FormFieldDatetimePickerModeEnum,
-    FormFieldDatetimeStartViewEnum,
-} from "@base/form-fields/datetime/enum";
-import type { FormFieldFlagModeType } from "@base/form-fields/flag/type";
-import type { FormFieldOptionLoaderType } from "@base/form-fields/type";
+    UiInputAutosuggestCustomAddType,
+    UiInputAutosuggestOptionGroupItemType,
+    UiInputAutosuggestOptionGroupType,
+    UiInputAutosuggestOptionItemType,
+    UiInputAutosuggestOptionRecordType,
+    UiInputAutosuggestResultType,
+} from "@base/ui-input/autosuggest/type";
+import type {
+    UiInputDatetimeEventType,
+    UiInputDatetimeFilterType,
+    UiInputDatetimeValueType,
+} from "@base/ui-input/datetime/type";
+import {
+    UiInputDatetimePickerModeEnum,
+    UiInputDatetimeStartViewEnum,
+} from "@base/ui-input/datetime/enum";
+import type { UiInputFlagModeType } from "@base/ui-input/flag/type";
+import type { UiInputOptionLoaderType } from "@base/ui-input/type";
 import type { FoundationModuleRouteType } from "@libs/foundation/module/type";
 import { FoundationActionEnum } from "@libs/foundation/action/enum";
+import type { UrlTree } from "@angular/router";
 
-export type CrudStateFormFieldUpdaterType = (key: string, patch: Partial<CrudFormFieldInfoType>) => void;
+export type CrudStateUiInputUpdaterType = (key: string, patch: Partial<CrudUiInputInfoType>) => void;
 
 export type CrudFieldValueFormatterType = (
     v: any,
@@ -38,22 +71,22 @@ export type CrudFieldValueFormatterLookUpType = Record<
     CrudFieldUiTypeEnum, 
     CrudFieldValueFormatterType
 >;
-export type CrudFormFieldValueNormalizerLookUpType = Record<
+export type CrudUiInputValueNormalizerLookUpType = Record<
     CrudFieldUiTypeEnum, 
-    (v: any, fi: CrudFormFieldInfoType, r: Record<string, any>, mode: CrudFieldNormalizeModeEnum) => any
+    (v: any, fi: CrudUiInputInfoType, r: Record<string, any>, mode: CrudFieldNormalizeModeEnum) => any
 >;
-export type CrudFormFieldValueValidatorLookUpType = Record<
+export type CrudUiInputValueValidatorLookUpType = Record<
     CrudFieldValidationEnum, 
-    (v: any, finfo: CrudFormFieldInfoType, r?: Record<string, any>) => any
+    (v: any, finfo: CrudUiInputInfoType, r?: Record<string, any>) => any
 >;
-export type CrudFormFieldValueAngularValidatorLookUpType = Record<
+export type CrudUiInputValueAngularValidatorLookUpType = Record<
     CrudFieldValidationEnum, 
     <T>(
         sp: SchemaPathTree<T>,
         f: string,
         validationType: CrudFieldValidationEnum,
         rule: CrudFieldValidationInfoType,
-        fi: CrudFormFieldInfoType
+        fi: CrudUiInputInfoType
     ) => any
 >;
 
@@ -94,50 +127,16 @@ export type CrudFieldOptionGroupType = Record<string, CrudFieldOptionGroupItemTy
  * form below, because CrudUtility.resolveOption() unwraps it at the entry of
  * every helper that consumes it.
  */
-export type CrudFieldOptionSourceType =
-    | Array<string | number | boolean>
-    | CrudFieldOptionRecordType
-    | CrudFieldOptionGroupType
-    | null
-    | undefined;
-
-/**
- * What a field DECLARES in [option]: the data, or a SIGNAL holding it.
- *
- * ⚠ Signal<T>, deliberately, and NOT `() => T`. The two are the same shape to
- * typescript, so the name is the whole contract: reading this must be a
- * MEMOISED READ and never i/o. Every reader below calls it - option_range on
- * each keystroke, the listing formatter once per cell - so a function that
- * fetched would place a request per read. A signal cannot: its value is already
- * there, and reading it a thousand times costs one lookup each.
- *
- * The signal form is for options a field cannot know when it is declared. A
- * resource()'s .value is exactly this type:
- *
- *     option: this.optionCountry.value       // the signal, NOT called
- *
- * ⚠ NOT called. A resource loads from an effect, so at declaration time its
- * value is still the defaultValue - `option: r.value()` would freeze that empty
- * bag forever. Handing the signal over instead lets each reader take the value
- * when IT runs, and repaint when the load lands.
- *
- * ⚠ Every ui type takes the signal form EXCEPT SWITCH, which is data only. Its
- * [option] is a two-key { on, off } literal with no version worth loading, and
- * CrudUtility.isSwitchOptionType() is a TYPE PREDICATE whose callers read
- * .on / .off straight off the value - so it cannot resolve without lying about
- * what it narrowed. A signal there is simply not classified as a switch.
- */
-export type CrudFieldOptionType =
-    | CrudFieldOptionSourceType
-    | Signal<CrudFieldOptionSourceType>;
+export type CrudFieldOptionSourceType = UiInputOptionSourceType;
+export type CrudFieldOptionType = UiInputOptionType;
 
 /** Every result shape accepted from the universal option loader. */
 export type CrudFieldOptionLoaderResultType =
     | CrudFieldOptionSourceType
-    | FormFieldAutosuggestResultType;
+    | UiInputAutosuggestResultType;
 
 /** CRUD name for the loader contract shared by every option-based control. */
-export type CrudFieldOptionLoaderType = FormFieldOptionLoaderType<CrudFieldOptionLoaderResultType>;
+export type CrudFieldOptionLoaderType = UiInputOptionLoaderType<CrudFieldOptionLoaderResultType>;
 
 export interface CrudFieldSwitchOptionType extends Record<string, string | number | boolean> {
     // need to match CrudFieldOptionSourceType
@@ -153,14 +152,14 @@ export interface CrudFieldSwitchOptionType extends Record<string, string | numbe
  * about it.
  *
  * The row form is for AUTOSUGGEST, which names its values itself: answer with the item
- * and <form-field-autosuggest-component> also files it in its panel cache, so a value the
+ * and <ui-input-autosuggest-component> also files it in its panel cache, so a value the
  * form opened on becomes a real suggestion again the moment it is deselected - with no
  * second request. Only that form can, because template.option() draws the row and a
  * bare label is not a row.
  */
 export type CrudFieldValueLoaderResultType = Record<
     string | number,
-    string | number | boolean | FormFieldAutosuggestOptionItemType
+    string | number | boolean | UiInputAutosuggestOptionItemType
 >;
 
 /**
@@ -185,46 +184,15 @@ export type CrudFieldValueLoaderType = (
     value: any[],
 ) => CrudFieldValueLoaderResultType | Promise<CrudFieldValueLoaderResultType>;
 
-/**
- * The stable result every field dependency resolver returns.
- *
- * [dependentFieldValue] is context for the rendered control, never that control's own
- * [value]. [disabledByDependency] is kept separate from the field's explicit [disabled]
- * flag so the CRUD renderer can combine both without overwriting either declaration.
- */
-export interface CrudFieldValueDependencyResultType<TValue = unknown> {
-    dependentFieldValue: TValue;
-    disabledByDependency?: boolean;
-}
+export type CrudUiInputValueDependencyResultType<TValue = unknown> = UiInputValueDependencyResultType<TValue>;
+export type CrudFieldValueDependencyResultType<TValue = unknown> = UiInputValueDependencyResultType<TValue>;
 
-/**
- * A field owns the shape of its dependency logic. CRUD supplies the complete sibling
- * field object and consumes only the standard result above.
- */
 export type CrudFieldValueDependencyType<TValue = unknown> = (
-    ffObj: CrudFieldObj,
+    uiInputObj: CrudFieldObj,
 ) => CrudFieldValueDependencyResultType<TValue>;
 
-export interface CrudFieldOnChangeContextType {
-    value: any;
-    previousValue: any;
-    fkey: string;
-    finfo: CrudFormFieldInfoType;
-    ffObj: CrudFieldObj;
-
-    /** Set one dependent field's value. Its on_change is opt-in to prevent cycles. */
-    setDependentFieldValue: (
-        targetField: string,
-        value: any,
-        options?: { emitChange?: boolean },
-    ) => void;
-
-    /** Patch any declaration on a dependent field, not only its value. */
-    patchDependentFieldInfo: (
-        targetField: string,
-        changes: Partial<CrudFormFieldInfoType>,
-    ) => void;
-}
+export type CrudUiInputOnChangeContextType = UiInputOnChangeContextType;
+export type CrudFieldOnChangeContextType = UiInputOnChangeContextType;
 
 /**
  * █████████████████████████████████████████████████████████████████████
@@ -234,126 +202,21 @@ export interface CrudFieldOnChangeContextType {
  * AUTOSUGGEST the options ARE held by the field, in [option] - everything below is only
  * about selection behaviour.
  *
- * CRUD does not draw this control either: <form-field-select-component> does, and it is
+ * CRUD does not draw this control either: <ui-input-select-component> does, and it is
  * standalone. Every key here is optional and every default matches the control's own,
  * so a field that declares no `select:` bag at all behaves exactly as it did before.
  */
-export interface CrudFieldSelectType {
-    /** clearable: boolean (default true). Show a clear action when the field has a value. */
-    clearable?: boolean;
+export type CrudUiInputSelectType = UiInputSelectType;
+export type CrudFieldSelectType = CrudUiInputSelectType;
 
-    /**
-     * max_selection: number (default 0)
-     * How many keys the field may hold, 0 meaning no limit.
-     *
-     * MULTISELECT only - a plain SELECT holds one key and the form field template pins
-     * it there. Setting one also removes the All row, because "take everything" and "at
-     * most n" cannot both hold.
-     */
-    max_selection?: number;
+export type CrudUiInputRadioType = UiInputRadioType;
+export type CrudFieldRadioType = CrudUiInputRadioType;
 
-    /**
-     * select_all: boolean (default true)
-     * The All / Deselect row at the top of a MULTISELECT panel, with its (n/total) count.
-     */
-    select_all?: boolean;
+export type CrudUiInputTextareaType = UiInputTextareaType;
+export type CrudFieldTextareaType = CrudUiInputTextareaType;
 
-    /**
-     * chips: boolean (default false)
-     * MULTISELECT trigger: removable chips instead of a "n selected" count.
-     */
-    chips?: boolean;
-
-    /**
-     * searchable: boolean (default false)
-     * A filter box pinned at the top of the open panel. For a long static [option] bag -
-     * a field whose options are not static at all wants AUTOSUGGEST instead.
-     */
-    searchable?: boolean;
-
-    /**
-     * ⚠ There is deliberately NO `multiselect` flag here, for the reason
-     * CrudFieldAutosuggestType gives below: one key or many is the field's TYPE, because
-     * that is what the value normalizer, the URL round trip and the listing formatter all
-     * switch on. A flag buried in this bag could disagree with any of them; a type cannot.
-     */
-}
-
-/**
- * █████████████████████████████████████████████████████████████████████
- * █ RADIO ██████████████████████████████████████████████████████████████
- * █████████████████████████████████████████████████████████████████████
- * Used when [type = RADIO]. The options live in [option] as they always have; everything
- * below is only about how the group is laid out.
- *
- * CRUD does not draw this control either: <form-field-radio-component> does, and it is
- * standalone. Every key here is optional and every default matches the control's own, so
- * a field declaring no `radio:` bag at all behaves exactly as it did before.
- */
-export interface CrudFieldRadioType {
-    /**
-     * columns: number (default 2)
-     * How many rows sit side by side. 1 stacks them, which suits long labels.
-     */
-    columns?: number;
-
-    /**
-     * clearable: boolean (default false)
-     * A × in the header row that unpicks the field. Off by default: an `option_default`
-     * 'Any' row is the usual way to say "no choice", and both at once reads as noise.
-     */
-    clearable?: boolean;
-
-    /**
-     * ⚠ There is deliberately NO `multiselect` flag here, for the same reason SELECT's
-     * bag gives above: many keys is CHECKBOX, and that is the field's TYPE, because that
-     * is what the normalizer, the URL round trip and the listing formatter switch on.
-     */
-}
-
-/**
- * █████████████████████████████████████████████████████████████████████
- * █ TEXTAREA ██████████████████████████████████████████████████████████
- * █████████████████████████████████████████████████████████████████████
- * Used when [type = TEXTAREA]. CRUD does not draw this control either:
- * <form-field-textarea-component> does, and it is standalone. Every key is optional and
- * matches the control's own default, so a field declaring no `textarea:` bag behaves
- * exactly as CRUD's old inline block did - three rows, growing to eight.
- */
-export interface CrudFieldTextareaType {
-    /** min_rows: number (default 3) */
-    min_rows?: number;
-
-    /** max_rows: number (default 8) */
-    max_rows?: number;
-}
-
-/**
- * █████████████████████████████████████████████████████████████████████
- * █ CHECKBOX ██████████████████████████████████████████████████████████
- * █████████████████████████████████████████████████████████████████████
- * Used when [type = CHECKBOX]. CRUD does not draw this control either:
- * <form-field-checkbox-component> does, and it is standalone. The options live in [option]
- * as they always have; everything below is only about the All row and the selection
- * cap - both new, the old inline block had neither.
- */
-export interface CrudFieldCheckboxType {
-    /** columns: number (default 2). How many rows sit side by side */
-    columns?: number;
-
-    /**
-     * select_all: boolean (default true)
-     * The All / Deselect row at the top of the grid, with its (n/total) count.
-     */
-    select_all?: boolean;
-
-    /**
-     * max_selection: number (default 0, no limit)
-     * How many keys the field may hold. Setting one also removes the All row, because
-     * "take everything" and "at most n" cannot both hold.
-     */
-    max_selection?: number;
-}
+export type CrudUiInputCheckboxType = UiInputCheckboxType;
+export type CrudFieldCheckboxType = CrudUiInputCheckboxType;
 
 /**
  * █████████████████████████████████████████████████████████████████████
@@ -362,23 +225,23 @@ export interface CrudFieldCheckboxType {
  * Used only when [type = AUTOSUGGEST]. The options are NOT held by the field:
  * they are fetched while the user types.
  *
- * CRUD does not draw this control - <form-field-autosuggest-component> does, and it is
+ * CRUD does not draw this control - <ui-input-autosuggest-component> does, and it is
  * standalone: usable with no CRUD anywhere. So the shapes below are ALIASES of its
  * own, not copies. One definition, and a loader written for a hand-built form drops
  * into a CRUD field object unchanged.
  */
 
 /** ONE option row: { label, …anything else template.option() wants } */
-export type CrudFieldAutosuggestOptionItemType = FormFieldAutosuggestOptionItemType;
+export type CrudFieldAutosuggestOptionItemType = UiInputAutosuggestOptionItemType;
 
 /** MANY option rows: option key => item. This is what a flat loader returns */
-export type CrudFieldAutosuggestOptionRecordType = FormFieldAutosuggestOptionRecordType;
+export type CrudFieldAutosuggestOptionRecordType = UiInputAutosuggestOptionRecordType;
 
 /** ONE group: its own heading data, plus the rows underneath it */
-export type CrudFieldAutosuggestOptionGroupItemType = FormFieldAutosuggestOptionGroupItemType;
+export type CrudFieldAutosuggestOptionGroupItemType = UiInputAutosuggestOptionGroupItemType;
 
 /** MANY groups: group key => group. This is what a grouped loader returns */
-export type CrudFieldAutosuggestOptionGroupType = FormFieldAutosuggestOptionGroupType;
+export type CrudFieldAutosuggestOptionGroupType = UiInputAutosuggestOptionGroupType;
 
 /**
  * what a loader resolves to.
@@ -387,10 +250,10 @@ export type CrudFieldAutosuggestOptionGroupType = FormFieldAutosuggestOptionGrou
  * ASCENDING, so { 42:…, 7:… } comes back 7, 42 and a ranked search result loses
  * its ranking. Return a Map whenever the keys are numeric AND order carries meaning.
  */
-export type CrudFieldAutosuggestResultType = FormFieldAutosuggestResultType;
+export type CrudFieldAutosuggestResultType = UiInputAutosuggestResultType;
 
-/** @see FormFieldAutosuggestCustomAddType */
-export type CrudFieldAutosuggestCustomAddType = FormFieldAutosuggestCustomAddType;
+/** @see UiInputAutosuggestCustomAddType */
+export type CrudFieldAutosuggestCustomAddType = UiInputAutosuggestCustomAddType;
 
 /**
  * on_custom_add: (event, fkey, finfo) => nothing, or a value_loader answer
@@ -400,69 +263,13 @@ export type CrudFieldAutosuggestCustomAddType = FormFieldAutosuggestCustomAddTyp
 export type CrudFieldAutosuggestOnCustomAddType = (
     event: CrudFieldAutosuggestCustomAddType,
     fkey: string,
-    finfo: CrudFormFieldInfoType,
+    finfo: CrudUiInputInfoType,
 ) => void
     | CrudFieldValueLoaderResultType
     | Promise<void | CrudFieldValueLoaderResultType>;
 
-export interface CrudFieldAutosuggestType {
-    /** shorter than this and nothing is fetched. Default 2 */
-    min_length?: number;
-
-    /** quiet time in ms before a search goes out. Default 300 */
-    debounce?: number;
-
-    /**
-     * require_selection: boolean (default true)
-     * true  -> only a picked option can become the value ([requireSelection])
-     * false -> free text is committed as the value when nothing is picked
-     */
-    require_selection?: boolean;
-
-    /**
-     * max_selection: number (default 0)
-     * How many chips the field may hold, 0 meaning no limit.
-     *
-     * MULTIAUTOSUGGEST only. A plain AUTOSUGGEST holds one key and the form field
-     * template pins it there, so this is not read for that type.
-     *
-     * At the limit the input stops accepting text and says why; the chips stay
-     * removable, which is the way back.
-     */
-    max_selection?: number;
-
-    /**
-     * custom_value: boolean (default false)
-     * true -> the user's own text can be picked as a value, from a 'Use "…"' row at
-     * the bottom of the panel. Its key IS that text, so the field's value can hold
-     * server ids and free strings side by side - only turn it on where the api and
-     * the [value_loader] behind it accept both.
-     */
-    custom_value?: boolean;
-
-    /**
-     * on_custom_add: (event, fkey, finfo) => nothing, or a value_loader answer
-     *
-     * Fired by the trailing icon on a row the user typed themselves - the module's
-     * chance to SAVE that value: create the record and RETURN it, in the same shape
-     * [value_loader] answers in (a promise is fine).
-     *
-     * What comes back is filed in the panel, the typed placeholder is dropped, and the
-     * field's VALUE swaps the text for the real key - so from that point the field
-     * submits an id like any other pick. Return nothing and the typed row is left alone.
-     *
-     * Read at event time, exactly like [on_change], so [finfo] is the field object as it
-     * stands now and not one captured when the control was drawn.
-     */
-    on_custom_add?: CrudFieldAutosuggestOnCustomAddType;
-
-    /**
-     * ⚠ There is deliberately NO `multiselect` flag here. One key or many is the
-     * field's TYPE - AUTOSUGGEST or MULTIAUTOSUGGEST - because that is what the value
-     * normalizer, the URL round trip and the listing formatter all switch on. A flag
-     * buried in this bag could disagree with any of them; a type cannot.
-     */
-}
+export type CrudUiInputAutosuggestType = UiInputAutosuggestType;
+export type CrudFieldAutosuggestType = CrudUiInputAutosuggestType;
 
 /**
  * Markup builders for a field's option list. Both members return a real HTML
@@ -476,227 +283,52 @@ export interface CrudFieldAutosuggestType {
  */
 export interface CrudFieldTemplateType {
     /**
-     * option: (item, key, finfo) => string
+     * option: (item, key, finfo?) => string
      * One option row.
      *  - AUTOSUGGEST : item is CrudFieldAutosuggestOptionItemType, key is the result key
      *  - SELECT / MULTISELECT (option as Record) : item is the label, key is the option key
      *  - SELECT / MULTISELECT (option as Array)  : item is the entry, key is its index
      */
-    option: (item: any, key: any, finfo: any) => string;
+    option: (item: any, key: any, finfo?: any) => string;
 
     /**
-     * group: (group, key, finfo) => string
+     * group: (group, key, finfo?) => string
      * One group heading, receiving CrudFieldAutosuggestOptionGroupItemType. Its
      * PRESENCE is what declares the result grouped - nothing sniffs the payload
      * shape. Set it only when the loader returns group key => group.
      */
-    group?: (group: any, key: any, finfo: any) => string;
+    group?: (group: any, key: any, finfo?: any) => string;
 }
-export interface CrudFieldValidationResultType {
-    /**
-     * valid: boolean;
-     * Validation result
-     */
-    valid: boolean;
-
-    /**
-     * value: any;
-     * Field value
-     */
-    value: any;
-
-    /**
-     * errors: string[];
-     * Validation errors
-     */
-    errors: string[];
-}
-export interface CrudFieldValidationInfoType {
-    /**
-     * message: string;
-     * Validation error message to show when validation fails 
-     */
-    message: string;
-
-    /**
-     * value: any;
-     * 
-     * If no appropriate value found then must set to null.
-     * 
-     * Value for validation, this is used to validate field value against it.
-     * For example, if type is min_length and value is 5, then field value length should be at least 5 to pass validation. 
-     * This value can be in array or object format depending on validation type, for example for type in [in, not_in] value should be an array of possible values, for type in [regex] value should be a string of regex pattern, for type in [custom_function] value should be a function that takes field value as argument and returns boolean.
-     * 
-     * If (type = fn) then value should be a function that takes field value as argument and returns boolean and this function will be used to validate field value.
-     * value: (value, finfo, record) => boolean
-     * If function is not supplied then field value will not be validated and will be considered as valid.
-     * - fn((value: any, finfo: CrudFormFieldInfoType, record: any) => CrudFieldValidationResultType)
-     * 
-     * If (type=match) then value should be a string name of field that need to look up for value as argument
-     * value: id (field name)
-     *
-     * If (type=media_dimension) then value is an object describing the allowed pixel size
-     * of an image or video: { width?, height?, width_from?, width_to?, height_from?, height_to? }
-     * Per axis (width/height): set the plain field for an exact size, set `*_from`/`*_to`
-     * for a range (either one alone is a min-only / max-only bound), or omit the axis
-     * entirely to leave it unchecked. Whether a picked file is an image or a video is
-     * determined independently from this.conf.fileFormatImage / this.conf.fileFormatVideo,
-     * not from this field's own file_extension rule.
-     *
-     * If (type=max_files) then value is a positive whole number - the max count of files
-     * picked at once. Meaningful only with file.multiple; a single value always counts as 1.
-     */
-    value: any | ((value: any, finfo: CrudFormFieldInfoType, record: any) => CrudFieldValidationResultType);
-}
-export type CrudFieldValidationType = Partial<Record<CrudFieldValidationEnum, CrudFieldValidationInfoType>>;
-
-/**
- * Outcome of decoding one file for the MEDIA_DIMENSION rule:
- * - 'unsupported': the file's extension isn't in this.conf.fileFormatImage or this.conf.fileFormatVideo
- * - 'undecodable': it looked like an image/video but the browser couldn't read its dimensions
- * - 'ok': dimensions were read successfully
- */
+export type CrudUiInputValidationResultType = UiInputValidationResultType;
+export type CrudFieldValidationResultType = UiInputValidationResultType;
+export type CrudUiInputValidationInfoType = UiInputValidationInfoType;
+export type CrudFieldValidationInfoType = UiInputValidationInfoType;
+export type CrudUiInputValidationType = UiInputValidationType;
+export type CrudFieldValidationType = UiInputValidationType;
 export type CrudMediaDimensionValidationResult = FileMediaDimensionResultType;
 
-export interface CrudFieldFlagLabelType {
-    /**
-     * null: string;
-     * Value to show when field value is null 
-     */
-    is_null: string;
+export type CrudFieldFlagLabelType = UiInputFlagLabelType;
+export type CrudUiInputFlagType = UiInputFlagType;
+export type CrudFieldFlagType = UiInputFlagType;
 
-    /**
-     * datetime: string;
-     * Value to show when field value is not null
-     */
-    is_datetime: string;
-}
-
-/** FLAG display metadata plus options used by editable FLAG controls. */
-export interface CrudFieldFlagType {
-    /** Translation keys used only to display the null and date-time states. */
-    label?: CrudFieldFlagLabelType;
-
-    /** Allow a selected date-time to become an on-but-empty value (`''`). */
-    clearable?: boolean;
-
-    /** Picker and configured value format used while the flag is switched on. */
-    mode?: FormFieldFlagModeType;
-}
-
-/**
- * Shape of the access-url object a FILE field's [fr_field] points at.
- * Each member is the key INSIDE that object holding one url variant, and the
- * only instance is CRUD_FIELD_FILE_SHAPE - what every @bfw/api-sdk
- * UploadFileAccessUrlDto returns. An api that spells its variants differently
- * is a framework edit (that const), not a per-field option.
- */
 export type CrudFieldFileShapeType = FileAccessUrlType;
+export type CrudUiInputFileType = UiInputFileType;
+export type CrudFieldFileType = UiInputFileType;
+export type CrudUiInputSlideshowType = UiInputSlideshowType;
+export type CrudFieldSlideshowType = UiInputSlideshowType;
+export type CrudUiInputAdvanceType = UiInputAdvanceType;
+export type CrudFieldAdvanceType = UiInputAdvanceType;
 
-/** FILE display metadata - how a file column resolves its url and what it draws. */
-export interface CrudFieldFileType {
-    /**
-     * is_image: boolean
-     * true  - the cell draws the THUMB variant as a round image, falling back
-     *         to the [monogram_field] initials when the row has no thumb.
-     * false - DEFAULT. The cell draws a download link on the DIRECT variant:
-     *         the file name from the field's own column value, middle
-     *         truncated, plus a download icon.
-     */
-    is_image?: boolean;
+export type CrudUiInputRangeType = UiInputRangeType;
+export type CrudFieldRangeType = UiInputRangeType;
 
-    /**
-     * monogram_field: string
-     * Row field whose value seeds the initials drawn when the file has no
-     * thumb (e.g. 'username'). Dot paths are walked, same as fr_field.
-     * Unset = no fallback, the cell stays empty.
-     *
-     * ⚠ read only when [is_image] is true - a download cell has a file name to
-     * show and no use for initials.
-     */
-    monogram_field?: string;
+export type CrudUiInputDatetimeType = UiInputDatetimeType;
+export type CrudFieldDatetimeType = UiInputDatetimeType;
 
-    /**
-     * multiple: boolean (default false)
-     * OPT-IN, same stance as [is_image] and the field's own
-     * [CrudFieldInfoType.slideshow]. true adds the `multiple` attribute to the
-     * underlying <input type="file"> once the form-fields FILE control exists
-     * (Phase 2) - the value carried by this field then becomes File[] instead
-     * of File.
-     */
-    multiple?: boolean;
-}
-
-/**
- * SLIDESHOW options for a FILE image field - listing cell and upload-form
- * preview alike. The object's PRESENCE is the opt-in, see
- * [CrudFieldInfoType.slideshow].
- *
- * Aliases the canonical shape from @base/form-fields/file, which sits below both
- * form-fields and crud - exactly as CrudFieldFileShapeType does above. The FILE
- * form control takes this object DIRECTLY and opens the viewer itself, so a
- * second declaration here would be a copy both layers then had to keep in step.
- */
-export type CrudFieldSlideshowType = FileSlideshowType;
-
-export interface CrudFieldRangeType {
-    /**
-     * from: string;
-     * Field key holding the lower value
-     */
-    from: string;
-
-    /**
-     * to: string;
-     * Field key holding the upper value
-     */
-    to: string;
-}
-
-/**
- * Owl v22 options shared by DATE, TIME, DATETIME and DATETIME_RANGE fields.
- * pickerType and selectMode are deliberately absent: the field type fixes both.
- */
-export interface CrudFieldDatetimeType {
-    readonly_input?: boolean;
-    clearable?: boolean;
-    range_separator?: string;
-    filter?: FormFieldDatetimeFilterType;
-
-    picker_mode?: FormFieldDatetimePickerModeEnum;
-    start_view?: FormFieldDatetimeStartViewEnum;
-    start_at?: FormFieldDatetimeValueType;
-    end_at?: FormFieldDatetimeValueType;
-
-    show_calendar_weeks?: boolean;
-    year_only?: boolean;
-    multiyear_only?: boolean;
-    first_day_of_week?: number;
-    hide_other_months?: boolean;
-
-    hour12_timer?: boolean;
-    show_seconds_timer?: boolean;
-    step_hour?: number;
-    step_minute?: number;
-    step_second?: number;
-
-    opened?: boolean;
-    backdrop_class?: string | string[];
-    panel_class?: string | string[];
-    scroll_strategy?: ScrollStrategy;
-
-    on_input?: (
-        event: FormFieldDatetimeEventType,
-        fkey: string,
-        finfo: CrudFormFieldInfoType,
-    ) => void;
-    on_before_open?: (fkey: string, finfo: CrudFormFieldInfoType) => void;
-    on_after_open?: (fkey: string, finfo: CrudFormFieldInfoType) => void;
-    on_after_close?: (fkey: string, finfo: CrudFormFieldInfoType) => void;
-    on_year_selected?: (value: Date, fkey: string, finfo: CrudFormFieldInfoType) => void;
-    on_month_selected?: (value: Date, fkey: string, finfo: CrudFormFieldInfoType) => void;
-    on_date_selected?: (value: Date, fkey: string, finfo: CrudFormFieldInfoType) => void;
-}
+export type CrudUiInputSliderType = UiInputSliderType;
+export type CrudUiInputNumType = UiInputNumType;
+export type CrudUiInputColorType = UiInputColorType;
+export type CrudUiInputPasswordType = UiInputPasswordType;
 
 export interface CrudFieldInfoType {
     /**
@@ -831,7 +463,7 @@ export interface CrudFieldInfoType {
      * listing at all (shouldLoadListingOnRouteEnter() is false), so the group
      * would be permanently empty on exactly the layout with the largest picture.
      * @see CrudListingService.openImageFileFieldSlideshow
-     * @see FormFieldFileRegularService.openSlideshow
+     * @see UiInputFileRegularService.openSlideshow
      * @see CrudViewService.openImageFileFieldSlideshow
      */
     slideshow?: CrudFieldSlideshowType;
@@ -884,171 +516,9 @@ export interface CrudListingFieldInfoType extends CrudFieldInfoType {
      */
     sub?: Record<string, Omit<CrudListingFieldInfoType, 'sub'>>;    
 }
-export interface CrudFormFieldInfoType extends CrudFieldInfoType {
-    /**
-     * matrix_param_name: string
-     * This is used to show value in URL for this field.
-     * Field name can be long so this matrix param is used to show in URL which is short and readable.
-     * If [type != NONE], then this field is required and if not set then URL based state sync will be ignored for this field.
-     * If value is set to null then also URL based state sync will be ignored for this field.
-     */
-    url_matrix_param: string | null;
-
-    /**
-     * url_matrix_param_silent: boolean
-     * When true, a change to this field patches the browser URL directly
-     * (Location.replaceState) instead of going through router.navigate().
-     * Use it for fields whose URL sync is pure persistence (e.g. survive a
-     * reload) and must not behave like a real page transition — a normal
-     * matrix-param navigation re-runs route resolvers, shows the global
-     * progress bar, and resets scroll position, none of which make sense for
-     * a field like listing_selected_rows that does not change what is
-     * displayed. Ignored if url_matrix_param is not set.
-     */
-    url_matrix_param_silent?: boolean;
-
-    /**
-     * placeholder: string;
-     * Field placeholder to show in UI 
-     */
-    placeholder?: string;
-
-    /**
-     * hint: string;
-     * Field hint to show in UI 
-     */
-    hint?: string;
-
-    /**
-     * disabled: boolean;
-     * Prevents user interaction with the rendered form control.
-     */
-    disabled?: boolean;
-
-    /**
-     * value: any
-     * Value for field, this is used to show value in html element when value is available
-     */
-    value?: any;
-
-    /**
-     * value_loader: CrudFieldValueLoaderType
-     * Names a [value] the field cannot name on its own - typically one restored
-     * from a URL matrix param, where the key travels without its label.
-     *
-     * Not tied to any one ui type: anything that reads [option] - SELECT,
-     * MULTISELECT, BUTTON_SELECT, BUTTON_MULTISELECT, RADIO, CHECKBOX,
-     * AUTOSUGGEST - is named by the same hook.
-     * CRUD calls it during URL restore, only when the key is not already known,
-     * and merges the result into [option].
-     */
-    value_loader?: CrudFieldValueLoaderType;
-
-    /**
-     * Universal option callback for SELECT, MULTISELECT, BUTTON_SELECT,
-     * BUTTON_MULTISELECT, RADIO, CHECKBOX and AUTOSUGGEST. Collection controls load
-     * once on creation; AUTOSUGGEST supplies [query] and retains its own minimum length,
-     * debounce and cache behavior.
-     *
-     * If [value_dependency] exists, its value is supplied in the callback context and
-     * scopes/retriggers loading as appropriate for the rendered control.
-     */
-    option_loader?: CrudFieldOptionLoaderType;
-
-    /** Optional developer-defined context supplied to any rendered form-field control. */
-    value_dependency?: CrudFieldValueDependencyType;
-
-    /**
-     * on_change: (context) => void
-     *
-     * Fired when the USER changes this field's value - a pick, a chip removed, the
-     * clear button. [value] is the whole value as the field now holds it: the array of
-     * keys for MULTISELECTAUTOSUGGEST, the single key for AUTOSUGGEST.
-     *
-     * Not fired for a value the CODE set - a URL restore, a record loading into the
-     * form - because those go through the state updater rather than through the
-     * control's own output. This is "the user changed it", not "it changed".
-     *
-     * Wired for every field type that can be typed in or picked from. Not wired where
-     * there is nothing to fire: NONE and HIDDEN take no input, FILE / HTML / ARRAY /
-     * JSON are still empty blocks.
-     *
-     * RANGE fires on its two SUB-fields ([range_field].from / .to), each with its own
-     * key, because that is where a range keeps its values.
-     */
-    on_change?: (context: CrudFieldOnChangeContextType) => void | Promise<void>;
-
-    /**
-     * option_default: Record<string | number, string>;
-     * if [type = select], then this filed is required to show default value of that select option. 
-     * This option is not availabe in [option] key
-     */
-    option_default?: [] | Record<string, string | number | boolean> | null;
-
-    /**
-     * step: number
-     * Increment between allowed values.
-     * Used when [type = NUMBER | SLIDER | RANGE].
-     * NUMBER falls back to 'any' when not set, SLIDER and RANGE fall back to 1.
-     */
-    step?: number;
-
-    /**
-     * validation: CrudFieldValidationType
-     * Validation to apply on field value, this is used in mutation form to validate field value before submit.
-     */
-    validation?: CrudFieldValidationType;
-
-    /**
-     * normalize_val: (v: any, fi: CrudFormFieldInfoType, r: Record<string, any>, mode: CrudFieldNormalizeModeEnum) => any;
-     * If set by passing call back function then this filed will be normalized using set algorithm after all default process before it is sent to UI or server as per set mode.
-     */
-    normalize_val?: (v: any, fi: CrudFormFieldInfoType, r: Record<string, any>, mode: CrudFieldNormalizeModeEnum) => any;
-
-    // FIELD SPECIFIC OPTIONS ----------
-
-    /**
-     * autosuggest: CrudFieldAutosuggestType
-     * Everything [type = AUTOSUGGEST] needs beyond the keys every field already has.
-     * The API callback lives in the field's top-level [option_loader]. Debounce,
-     * minimum length, caching and cancellation remain internal to AUTOSUGGEST.
-     *
-     * [template.option] is REQUIRED alongside it: the control has no built-in row
-     * rendering at all. [value_loader] is not autosuggest-specific but matters most
-     * here, since a saved key arrives with no label and no [option] bag to find one in.
-     */
-    autosuggest?: CrudFieldAutosuggestType;
-
-    /**
-     * select: CrudFieldSelectType
-     * Everything [type = SELECT | MULTISELECT | BUTTON_SELECT | BUTTON_MULTISELECT]
-     * needs beyond the keys every field already has. Entirely optional: the options
-     * themselves live in [option] as they always have.
-     */
-    select?: CrudFieldSelectType;
-
-    /**
-     * radio: CrudFieldRadioType
-     * Everything [type = RADIO] needs beyond the keys every field already has.
-     */
-    radio?: CrudFieldRadioType;
-
-    /**
-     * textarea: CrudFieldTextareaType
-     * Everything [type = TEXTAREA] needs beyond the keys every field already has.
-     */
-    textarea?: CrudFieldTextareaType;
-
-    /**
-     * checkbox: CrudFieldCheckboxType
-     * Everything [type = CHECKBOX] needs beyond the keys every field already has.
-     */
-    checkbox?: CrudFieldCheckboxType;
-
-    /** Owl picker options for DATE, TIME, DATETIME and DATETIME_RANGE. */
-    datetime?: CrudFieldDatetimeType;
-
-    
+export interface CrudUiInputInfoType extends UiInputInfoType, CrudFieldInfoType {
+    format_val?: CrudFieldValueFormatterType;
+    template?: CrudFieldTemplateType;
 }
 
 export interface CrudStateListingFieldObjType {
@@ -1060,20 +530,21 @@ export interface CrudListingFormattedFieldObjType {
     sortable: Record<string, string> // field_key => label (only if sort: true and type != none)
     columns: Record<string, string>; // field_key => column name in schema (only first level of fields are considered as column, nested fields are ignored)
 }
-export interface CrudStateFormFieldObjType {
-    [key: string]: CrudFormFieldInfoType;
+export interface CrudStateUiInputObjType {
+    [key: string]: CrudUiInputInfoType;
 }
 /** Fields required to read and render one record without form-only metadata. */
 export type CrudStateRecordFieldObjType = Record<string, CrudFieldInfoType>;
 export type CrudStateViewFieldObjType = CrudStateRecordFieldObjType;
-export type CrudStateSearchFilterFieldObjType = CrudStateFormFieldObjType;
-export interface CrudStateMutationFieldObjType extends CrudStateFormFieldObjType {
+export type CrudStateSearchFilterFieldObjType = CrudStateUiInputObjType;
+export interface CrudStateMutationUiInputObjType extends CrudStateUiInputObjType {
 }
-export type CrudStateViewOptionFieldObjType = Partial<Record<CrudViewOptionFieldsEnum, CrudFormFieldInfoType>> & {
-    view_option: CrudFormFieldInfoType; // this is just a label field
+export type CrudStateMutationFieldObjType = CrudStateMutationUiInputObjType;
+export type CrudStateViewOptionFieldObjType = Partial<Record<CrudViewOptionFieldsEnum, CrudUiInputInfoType>> & {
+    view_option: CrudUiInputInfoType; // this is just a label field
 };
-export type CrudStateListOperationFieldObjType = Record<CrudListOperationFieldsEnum, CrudFormFieldInfoType>;
-export type CrudStateListingSearchFieldObjType = CrudStateFormFieldObjType;
+export type CrudStateListOperationFieldObjType = Record<CrudListOperationFieldsEnum, CrudUiInputInfoType>;
+export type CrudStateListingSearchFieldObjType = CrudStateUiInputObjType;
 
 /**
  * Options bag for {@link CrudService.setFieldObj}. Every key is optional so a
@@ -1086,6 +557,7 @@ export interface CrudSetFieldObjType {
     searchFilter?: CrudStateSearchFilterFieldObjType;
     mutation?: CrudStateMutationFieldObjType;
     upload?: CrudStateMutationFieldObjType;
+    multiUpload?: CrudStateMutationFieldObjType;
     view?: CrudStateViewFieldObjType;
     listOperation?: CrudStateListOperationFieldObjType;
     viewOption?: CrudStateViewOptionFieldObjType;
@@ -1143,6 +615,28 @@ export type CrudSlotFieldsType = Record<string, CrudSlotFieldPortalType>;
  */
 export type CrudActionRecordIndexType = string | number | string[] | number[] | null;
 
+/** a module opened as a sub-module: :frk, the FK field it maps to, and the decoded :frv */
+export interface CrudSubModuleScopeType {
+    frk: string;
+    field: string;
+    frv: string;
+    // where ✕ goes: the parent url it was opened from, null = the module's own listing
+    returnUrl: UrlTree | null;
+}
+
+/** parent side: a child module the ⋮ opens, scoped to the row's primary key */
+export interface CrudSubModuleType {
+    route: FoundationModuleRouteType;   // the child *Route class
+    frk: string;                        // a key of the child's subModule()
+    label?: string;                     // default: child nav().label
+    icon?: string;                      // default: child nav().icon
+}
+
+/** router state the parent ⋮ sends, so the child's ✕ can come back */
+export interface CrudSubModuleNavigationStateType {
+    subModuleReturnUrl: string;         // own key, never crudReturnUrl
+}
+
 /**
  * The explicit route API every CRUD child supplies.
  *
@@ -1153,16 +647,19 @@ export type CrudActionRecordIndexType = string | number | string[] | number[] | 
 export interface CrudModuleActionRouteType extends FoundationModuleRouteType {
     absolutePathCreate(): string;
     absolutePathCreateArr(): string[];
-    absolutePathUpdate(keyid: string | number): string;
-    absolutePathUpdateArr(keyid: string | number): string[];
-    absolutePathDuplicate(keyid: string | number): string;
-    absolutePathDuplicateArr(keyid: string | number): string[];
-    absolutePathView(keyid: string | number): string;
-    absolutePathViewArr(keyid: string | number): string[];
-    absolutePathPrint(keyid: string | number): string;
-    absolutePathPrintArr(keyid: string | number): string[];
-    absolutePathUpload(keyid: string | number): string;
-    absolutePathUploadArr(keyid: string | number): string[];
+    // params: optional, fills a future parent placeholder in the module path
+    absolutePathMultiUpload(params?: Record<string, string | number>): string;
+    absolutePathMultiUploadArr(params?: Record<string, string | number>): string[];
+    absolutePathUpdate(index: string | number): string;
+    absolutePathUpdateArr(index: string | number): string[];
+    absolutePathDuplicate(index: string | number): string;
+    absolutePathDuplicateArr(index: string | number): string[];
+    absolutePathView(index: string | number): string;
+    absolutePathViewArr(index: string | number): string[];
+    absolutePathPrint(index: string | number): string;
+    absolutePathPrintArr(index: string | number): string[];
+    absolutePathUpload(index: string | number): string;
+    absolutePathUploadArr(index: string | number): string[];
 }
 export type CrudEndDrawerOnCloseType = Record<string, (() => void) | null> | null;
 
@@ -1248,6 +745,29 @@ export type CrudUploadDeleteHandlerType = (
     targets: CrudRecordTargetInputType,
     fkey: string,
 ) => Promise<CrudMutationResultType>;
+
+/**
+ * Same shape as CrudUploadHandlerType — the child reads whatever it needs out
+ * of `input`, so it alone decides which sdk relocation mode to use.
+ *
+ * ⚠ NOT a record action. No menu, no url, no confirmation. Today the owning
+ * child calls it from its own update() when the column naming the storage
+ * folder changes.
+ */
+export type CrudFileRelocationHandlerType = (
+    target: CrudRecordTargetType,
+    input: CrudMutationInputType,
+) => Promise<CrudMutationResultType>;
+
+/** MULTI_UPLOAD answer: the new rows, ready to prepend. */
+export interface CrudMultiUploadResultType extends CrudMutationResultType {
+    rows?: CrudRecordType[];
+}
+
+/** Module action, so no target - the parent travels inside `input`. */
+export type CrudMultiUploadHandlerType = (
+    input: CrudMutationInputType,
+) => Promise<CrudMultiUploadResultType>;
 
 export type CrudRecordKeyType = string | number;
 
@@ -1344,6 +864,16 @@ export type CrudMarkAsMainHandlerType = (
     refGroupRelationFieldValue: string | null,
 ) => Promise<CrudMutationResultType>;
 
+/**
+ * SINGLE pair: move `from` onto `to`'s slot. The api keys on the PRIMARY key
+ * plus both rows' current position, read off target.record.
+ */
+export type CrudRecordPositionHandlerType = (
+    from: CrudRecordTargetType,
+    to: CrudRecordTargetType,
+    recordPositionField: string,
+) => Promise<CrudMutationResultType>;
+
 export type CrudSoftDeleteHandlerType = (
     targets: CrudRecordTargetInputType,
 ) => Promise<CrudMutationResultType>;
@@ -1371,6 +901,11 @@ export type CrudDeleteHandlerType = (
 export type CrudDeleteFrRelationHandlerType = (
     targets: CrudRecordTargetInputType,
 ) => Promise<CrudMutationResultType>;
+
+export type CrudUiInputObj = Record<string, CrudUiInputInfoType>;
+export type CrudUiInputObjType = CrudUiInputObj;
+export type CrudUiInputObjInput = CrudUiInputObj | CrudUiInputObj[] | null | undefined;
+export type CrudUiInputObjInputType = CrudUiInputObjInput;
 
 export type CrudFieldObj = Record<string, any>;
 export type CrudFieldObjInput = CrudFieldObj | CrudFieldObj[] | null | undefined;
@@ -1492,7 +1027,7 @@ export interface CrudSearchFilterStateType {
     setSearchFilterFieldObj(fieldObj: CrudStateSearchFilterFieldObjType): void;
     updateSearchFilterFieldObj(
         key: string,
-        updates: Partial<CrudFormFieldInfoType>,
+        updates: Partial<CrudUiInputInfoType>,
     ): void;
 }
 

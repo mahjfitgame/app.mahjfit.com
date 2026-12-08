@@ -3,7 +3,7 @@ import { computed, effect, inject, Service, signal } from "@angular/core";
 import { ConfService } from "@libs/conf/service";
 import { LogService } from "@libs/log/service";
 import { SignalStateService } from "@libs/signal-state/service";
-import { SigninMutationFormModelType, SigninStepResponseType, SigninMutationFieldObjType, SigninStepSequenceType, SigninAvailableMultiFactorAuthenticationType, SigninMutationFormErrorType } from "@module/shared/preboarding/signin/type";
+import { SigninMutationFormModelType, SigninStepResponseType, SigninMutationUiInputObjType, SigninStepSequenceType, SigninAvailableMultiFactorAuthenticationType, SigninMutationFormErrorType } from "@module/shared/preboarding/signin/type";
 import { SigninStepEnum, UserMultiFactorAuthenticationTypeEnum, UserMultiFactorAuthenticationTypeEnumAddon } from "@bfw/api-sdk/graphql/endpoints/shared";
 import { CrudFieldUiTypeEnum } from "@base/crud/enum";
 import { disabled, form, hidden, minLength, required, validate } from "@angular/forms/signals";
@@ -33,7 +33,7 @@ export class SigninState extends SignalStateService implements FoundationModuleS
 
     // ████ CRUD OBJECTS ████████████████████████████████████████████
     // set mutation field obj
-    public readonly MUTATION_FIELD_OBJ: SigninMutationFieldObjType = {
+    public readonly MUTATION_FIELD_OBJ: SigninMutationUiInputObjType = {
         un_pe_pm: {
             type: CrudFieldUiTypeEnum.TEXT,
             label: 'PREBOARDING_SIGNIN.FIELD_LABEL.USERNAME',
@@ -115,7 +115,7 @@ export class SigninState extends SignalStateService implements FoundationModuleS
 
     // ████ SIGNAL FORM PROPERTIES ██████████████████████████████████████
 
-    public readonly _mutationFieldObj = signal<SigninMutationFieldObjType>(this.MUTATION_FIELD_OBJ);
+    public readonly _mutationFieldObj = signal<SigninMutationUiInputObjType>(this.MUTATION_FIELD_OBJ);
     public readonly mutationFieldObj = this._mutationFieldObj.asReadonly();
 
     public readonly _mutationFormError = signal<SigninMutationFormErrorType>({
@@ -166,12 +166,12 @@ export class SigninState extends SignalStateService implements FoundationModuleS
             const mfError = this.mutationFormError().un_pe_pm;
             const invalidUserValue = this.invalidUser();
 
-            if (this.ctxp.state.authenticated()) {
+            if(this.ctxp.state.authenticated()) {
                 // this is important, if user is already signed in then do not allow to sign in again in same device
                 return { kind: 'authenticated', message: 'PREBOARDING_SIGNIN.VALIDATION.ALREADY_SIGNED_IN' };
-            } else if (invalidUserValue && invalidUserValue.includes(ctx.value())) {
+            } else if(invalidUserValue && invalidUserValue.includes(ctx.value())) {
                 return { kind: 'not_found', message: 'PREBOARDING_SIGNIN.VALIDATION.INVALID_USER' };
-            } else if (mfError) {
+            } else if(mfError) {
                 return { kind: 'mf_error', message: mfError };
             }
             return null;
@@ -184,9 +184,9 @@ export class SigninState extends SignalStateService implements FoundationModuleS
             const mfError = this.mutationFormError().identify;
             const invalidIdentifyValue = this.invalidIdentify();
 
-            if (invalidIdentifyValue && invalidIdentifyValue.includes(ctx.value())) {
+            if(invalidIdentifyValue && invalidIdentifyValue.includes(ctx.value())) {
                 return { kind: 'not_found', message: 'PREBOARDING_SIGNIN.VALIDATION.INVALID_IDENTIFY' };
-            } else if (mfError) {
+            } else if(mfError) {
                 return { kind: 'mf_error', message: mfError };
             }
             return null;
@@ -300,13 +300,13 @@ export class SigninState extends SignalStateService implements FoundationModuleS
 
     // ████ SIGNAL FORM METHODS ██████████████████████████████████████████████
 
-    public setMutationFieldObj(mutationFieldObj: SigninMutationFieldObjType): void {
+    public setMutationFieldObj(mutationFieldObj: SigninMutationUiInputObjType): void {
         this._mutationFieldObj.set(mutationFieldObj);
     }
     public computedMutationFieldObjMfaVi(): void {
         const fieldObject = this.mutationFieldObj();
 
-        if (this.selected_mfao() === UserMultiFactorAuthenticationTypeEnum.MULTIFAT_SECURITY_QUE) {
+        if(this.selected_mfao() === UserMultiFactorAuthenticationTypeEnum.MULTIFAT_SECURITY_QUE) {
             fieldObject.mfa_vi.label = 'PREBOARDING_SIGNIN.FIELD_LABEL.SQ_ANSWER';
             fieldObject.mfa_vi.placeholder = 'PREBOARDING_SIGNIN.FIELD_PLACEHOLDER.SQ_ANSWER';
         } else {
@@ -400,7 +400,7 @@ export class SigninState extends SignalStateService implements FoundationModuleS
                 this.setSubHeading('PREBOARDING_SIGNIN.STEP.MFA_OPTION.SUBHEADING');
                 break;
             case SigninStepEnum.VERIFY:
-                if (this.selected_mfao() === UserMultiFactorAuthenticationTypeEnum.MULTIFAT_SECURITY_QUE) {
+                if(this.selected_mfao() === UserMultiFactorAuthenticationTypeEnum.MULTIFAT_SECURITY_QUE) {
                     this.setHeading('PREBOARDING_SIGNIN.STEP.VERIFY_SQ_ANSWER.HEADING');
                     this.setSubHeading('PREBOARDING_SIGNIN.STEP.VERIFY_SQ_ANSWER.SUBHEADING');
                 } else {
@@ -499,7 +499,7 @@ export class SigninState extends SignalStateService implements FoundationModuleS
     }
     public computedDisableResendOtp(): boolean {
         // if its pocessing then do not allow to send otp
-        if (this.gpbs.processing)
+        if(this.gpbs.processing)
             return true;
 
         return this._disable_resend_otp();

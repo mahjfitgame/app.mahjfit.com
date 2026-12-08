@@ -42,6 +42,17 @@
                 </a>
             }
 
+            @if (service.state.action.hasMultiUpload()) {
+                <a
+                    mat-menu-item
+                    [routerLink]="service.url.getMultiUploadActionUrl()"
+                    [state]="service.url.getCrudActionNavigationState()"
+                >
+                    <mat-icon class="material-symbols-rounded tw:lg:text-lg! tw:lg:h-6! tw:lg:w-6! tw:lg:flex! tw:lg:items-center! tw:lg:justify-center!">upload_file</mat-icon>
+                    <span>{{ 'GL.ACTION.MULTI_UPLOAD' | transloco }}</span>
+                </a>
+            }
+
             @if (service.state.action.hasImport()) {
                 <button mat-menu-item>
                     <mat-icon class="material-symbols-rounded tw:lg:text-lg! tw:lg:h-6! tw:lg:w-6! tw:lg:flex! tw:lg:items-center! tw:lg:justify-center!">cloud_upload</mat-icon>

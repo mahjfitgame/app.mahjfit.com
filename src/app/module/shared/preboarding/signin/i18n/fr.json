@@ -17,9 +17,13 @@
         "HEADING": "Vérification 2FA", 
         "SUBHEADING": "Sélectionnez une méthode de vérification." 
       },
-      "VERIFY": { 
+      "VERIFY_OTP": { 
         "HEADING": "Vérifier votre accès", 
         "SUBHEADING": "Saisissez votre code de vérification de sécurité." 
+      },
+      "VERIFY_SQ_ANSWER": { 
+        "HEADING": "Vérifier votre accès", 
+        "SUBHEADING": "Saisissez la réponse à votre question de sécurité."
       },
       "FINISH": { 
         "HEADING": "Bienvenue à bord", 
@@ -30,13 +34,16 @@
       "USERNAME": "Identifiant, e-mail ou mobile",
       "PASSWORD": "Mot de passe",
       "OTP": "OTP",
+      "SQ_ANSWER": "Réponse",
       "KEEP_SIGNED_IN": "Rester connecté",
-      "RESEND_OTP": "Renvoyer l'OTP"
+      "RESEND_OTP": "Renvoyer l'OTP",
+      "MFA_OPTION": "Option d'authentification multifacteur"
     },
     "FIELD_PLACEHOLDER": {
       "USERNAME": "Saisissez votre identifiant, e-mail ou mobile",
       "PASSWORD": "Saisissez votre mot de passe",
-      "OTP": "Saisissez votre code de vérification"
+      "OTP": "Saisissez votre code de vérification",
+      "SQ_ANSWER": "Saisissez votre réponse de sécurité"
     },
     "MFA": {
       "APP": { 
@@ -52,8 +59,10 @@
       "CONTINUE_WITH": "Ou continuer avec"
     },
     "VALIDATION": {
-      "USER_NOT_FOUND": "Désolé, utilisateur introuvable.",
-      "ALREADY_SIGNED_IN": "Vous êtes déjà connecté(e)."
+      "INVALID_USER": "Désolé, utilisateur introuvable.",
+      "INVALID_IDENTIFY": "Désolé, le mot de passe est incorrect.",
+      "ALREADY_SIGNED_IN": "Vous êtes déjà connecté(e).",
+      "SIGNIN_FAILED": "La connexion a échoué. Veuillez réessayer."
     }
   }
 }

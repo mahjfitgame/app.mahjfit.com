@@ -2,11 +2,11 @@
 
 import { Router, Routes } from '@angular/router';
 import { UrlService } from '@libs/url/service';
-import { SLUG_GAME, SLUG_GAME_KEYID, SLUG_GAME_PARAM_GKEYID } from './slug';
+import { SLUG_BM_GAME, SLUG_BM_GAME_KEYID, SLUG_BM_GAME_PARAM_GKEYID } from './slug';
 import { SLUG_OPEN_AREA } from 'src/app/area/open/slug';
 import { inject, Service } from '@angular/core';
-import { GameGuard } from './gaurd';
-import { GameState } from './state/state';
+import { BMGameGuard } from './gaurd';
+import { BMGameState } from './state/state';
 import { FoundationAreaEnum } from '@libs/foundation/enum';
 import { FoundationActionEnum } from '@libs/foundation/action/enum';
 import { FoundationModuleRouteDefinitionType, FoundationModuleRouteNavType } from '@libs/foundation/module/type';
@@ -17,10 +17,10 @@ import { AreaGuard } from 'src/app/area/guard';
 import { FoundationModuleRoute } from '@libs/foundation/module/route';
 
 @Service({ autoProvided: false })
-export class GameRoute extends FoundationModuleRoute {
+export class BMGameRoute extends FoundationModuleRoute {
     // CLASS PROPERTIES ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
     /** = mod_regisyry_index. ⚠ a db value, renaming it is a migration */
-    public static override readonly registryKey = 'GAME';
+    public static override readonly registryKey = 'BM_GAME';
     public static override readonly area = FoundationAreaEnum.OPEN;
 
     // DEPENDENCIES ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
@@ -58,7 +58,7 @@ export class GameRoute extends FoundationModuleRoute {
     public static override definition(): FoundationModuleRouteDefinitionType {
         return {
             registryKey: this.registryKey,
-            component: () => import('./component').then((c) => c.GameComponent),
+            component: () => import('./component').then((c) => c.BMGameComponent),
             canMatch: [AreaGuard.CanMatchAuthenticatedOrRedirect],
             canActivate: [],
             canActivateChild: [],
@@ -75,11 +75,12 @@ export class GameRoute extends FoundationModuleRoute {
             registry_key: this.registryKey,
             area_key: this.area,
             parent_key: OpenAreaRoute.registryKey,
-            url_slug: SLUG_GAME,
+            url_slug: SLUG_BM_GAME,
             label: 'GL.MODULE.GAME',
             icon: 'globe',
             sort_order: 10,
             actions: this.actionPrivilege(),
+            no_header_footer: true,
             nav_position: [FoundationNavPositionEnum.START],
         };
     }
@@ -98,17 +99,17 @@ export class GameRoute extends FoundationModuleRoute {
 }
 
 @Service({ autoProvided: false })
-export class GameInstanceRoute extends FoundationModuleRoute {
+export class BMGameInstanceRoute extends FoundationModuleRoute {
     // CLASS PROPERTIES ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
     /** = mod_regisyry_index. ⚠ a db value, renaming it is a migration */
-    public static override readonly registryKey = 'GAME_INSTANCE';
+    public static override readonly registryKey = 'BM_GAME_INSTANCE';
     public static override readonly area = FoundationAreaEnum.OPEN;
 
     // DEFINITION ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
     public static override definition(): FoundationModuleRouteDefinitionType {
         return {
             registryKey: this.registryKey,
-            component: () => import('./component').then((c) => c.GameComponent),
+            component: () => import('./component').then((c) => c.BMGameComponent),
             canMatch: [AreaGuard.CanMatchAuthenticatedOrRedirect],
             actions: this.actionPrivilege(),
         };
@@ -120,8 +121,9 @@ export class GameInstanceRoute extends FoundationModuleRoute {
             registry_key: this.registryKey,
             area_key: this.area,
             parent_key: OpenAreaRoute.registryKey,
-            url_slug: SLUG_GAME_KEYID,
+            url_slug: SLUG_BM_GAME_KEYID,
             hidden: true,
+            no_header_footer: true,
             label: 'GL.MODULE.GAME',
             icon: 'globe',
             sort_order: 10,
@@ -134,19 +136,19 @@ export class GameInstanceRoute extends FoundationModuleRoute {
     // PATHS ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
     public static override absolutePathArr(gkeyid = ''): string[] {
         return this.absolutePathArrWithParams({ 
-            [`:${SLUG_GAME_PARAM_GKEYID}`]: gkeyid 
+            [`:${SLUG_BM_GAME_PARAM_GKEYID}`]: gkeyid 
         });
     }
     public static override absolutePath(gkeyid = ''): string {
         return this.absolutePathWithParams({ 
-            [`:${SLUG_GAME_PARAM_GKEYID}`]: gkeyid 
+            [`:${SLUG_BM_GAME_PARAM_GKEYID}`]: gkeyid 
         });
     }
 }
 
 export class GameRouteOLD {
-    public static readonly moduleLevel = [SLUG_OPEN_AREA, SLUG_GAME];
-    public static readonly moduleLevelWithGame = [SLUG_OPEN_AREA, SLUG_GAME_KEYID];
+    public static readonly moduleLevel = [SLUG_OPEN_AREA, SLUG_BM_GAME];
+    public static readonly moduleLevelWithGame = [SLUG_OPEN_AREA, SLUG_BM_GAME_KEYID];
 
     // ROUTES ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
     /**
@@ -157,23 +159,21 @@ export class GameRouteOLD {
 
         const routes: Routes = [
             {
-                path: SLUG_GAME,
+                path: SLUG_BM_GAME,
                 pathMatch: 'full',
                 providers: [],
-                canActivate: [
-                    //GameGuard.CanMatchCreateNewAndRedirect
-                ],
+                canActivate: [],
                 // redirectTo: HttpStatusNotFoundRoute.absolutePath(),
-                loadComponent: () => import('./component').then((c) => c.GameComponent),
+                loadComponent: () => import('./component').then((c) => c.BMGameComponent),
             },
             {
-                path: SLUG_GAME_KEYID,
+                path: SLUG_BM_GAME_KEYID,
                 providers: [],
                 canActivate: [
-                    //GameGuard.CanMatchVerifyStartGame
+                    //BMGameGuard.CanMatchVerifyStartGame
                 ],
                 title: 'Mahjfit Online - Play with your Mah Jongg Card',
-                loadComponent: () => import('./component').then((c) => c.GameComponent),
+                loadComponent: () => import('./component').then((c) => c.BMGameComponent),
             }
         ];
 
@@ -186,7 +186,7 @@ export class GameRouteOLD {
         let params = {};
         if (gkeyid) {
             moduleLevel = this.moduleLevelWithGame;
-            params = { [`:${SLUG_GAME_PARAM_GKEYID}`]: gkeyid };
+            params = { [`:${SLUG_BM_GAME_PARAM_GKEYID}`]: gkeyid };
         }
 
         return UrlService.getAbsolutePathArr(this.moduleLevel, params);
@@ -196,7 +196,7 @@ export class GameRouteOLD {
         let params = {};
         if (gkeyid) {
             moduleLevel = this.moduleLevelWithGame;
-            params = { [`:${SLUG_GAME_PARAM_GKEYID}`]: gkeyid };
+            params = { [`:${SLUG_BM_GAME_PARAM_GKEYID}`]: gkeyid };
         }
 
         return UrlService.getAbsolutePath(moduleLevel, params);

@@ -1,7 +1,7 @@
 // file: src/app/module/business/game/const.ts
 
-export const GAME_STATE_STORE_KEY = 'gm' as const;
-export const GAME_I18N_KEY = 'app.module.business.game' as const;
+export const BM_GAME_STATE_STORE_KEY = 'gm' as const;
+export const BM_GAME_I18N_KEY = 'app.module.business.game' as const;
 
 
 

@@ -1,0 +1,107 @@
+<!-- file: src/app/base/ui-input/file/regular/template.html -->
+<mat-form-field appearance="outline" subscriptSizing="dynamic" class="tw:w-full">
+    <mat-label>{{ label() }}</mat-label>
+
+    <input
+        matInput
+        readonly
+        [errorStateMatcher]="errorMatcher"
+        [ngModel]="service.state.fileNamesLabel()"
+        [ngModelOptions]="{ standalone: true }"
+        [attr.name]="name()"
+        [attr.id]="inputId() || name()"
+        [required]="required()"
+        [disabled]="disabled()"
+        (click)="!disabled() && fileInput.click()"
+    >
+    <input
+        #fileInput
+        type="file"
+        class="tw:hidden"
+        [multiple]="multiple()"
+        [disabled]="disabled()"
+        (change)="service.onFileChange($event, multiple())"
+    >
+
+    <div matSuffix class="tw:flex tw:items-center tw:gap-1">
+        @if (clearable() && !disabled() && service.state.hasValue()) {
+            <button mat-icon-button type="button"
+                [attr.aria-label]="'GL.FIELD.COMMON.CLEAR' | transloco"
+                (click)="service.onClear($event)">
+                <mat-icon class="material-symbols-rounded">close</mat-icon>
+            </button>
+        }
+        <button mat-icon-button type="button"
+            [disabled]="disabled()"
+            [attr.aria-label]="'GL.FIELD.FILE.CHOOSE' | transloco"
+            (click)="fileInput.click()">
+            <mat-icon class="material-symbols-rounded">upload</mat-icon>
+        </button>
+    </div>
+
+    @if (error()) {
+        <mat-error class="tw:flex! tw:items-center tw:gap-1">
+            <mat-icon class="material-symbols-rounded tw:text-xs! tw:h-4! tw:w-4! tw:shrink-0">error</mat-icon>
+            <span>{{ error() }}</span>
+        </mat-error>
+    } @else if (hint()) {
+        <mat-hint class="tw:flex tw:items-start tw:gap-1">
+            <mat-icon class="material-symbols-rounded tw:text-xs! tw:h-4! tw:w-4! tw:shrink-0">info</mat-icon>
+            <span>{{ hint() }}</span>
+        </mat-hint>
+    }
+</mat-form-field>
+@if (!service.state.hasValue() && value() && (fileValue()?.direct || fileValue()?.thumb)) {
+    @if (isImage()) {
+        <!-- thumb for the 128px box; the slideshow click opens direct -->
+        @let previewSrc = fileValue()!.thumb || fileValue()!.direct;
+        @let previewClass = 'tw:size-32 tw:rounded-xl tw:border tw:border-outline/20 tw:object-cover tw:shadow-md';
+        <div class="tw:relative tw:my-2 tw:inline-block">
+            @if (slideshow()) {
+                <!-- [slideshow] opt-in by PRESENCE: a real <button>, so
+                     Enter/Space and the focus ring come for free - an
+                     <img tabindex> would give neither, the same reason the crud
+                     listing cell is a button. tw:block because an inline button
+                     would add a baseline gap under the 128px preview that the
+                     bare <img> never had. -->
+                <button
+                    type="button"
+                    class="tw:block tw:cursor-zoom-in tw:rounded-xl tw:border-0 tw:bg-transparent tw:p-0 tw:focus-visible:outline-2 tw:focus-visible:outline-primary"
+                    [attr.aria-label]="'GL.SLIDESHOW.OPEN' | transloco"
+                    (click)="onSlideshowOpenClick($event)"
+                >
+                    <img [class]="previewClass" [src]="previewSrc" alt="">
+                </button>
+            } @else {
+                <img [class]="previewClass" [src]="previewSrc" alt="">
+            }
+            @if (canDeleteExisting() && !disabled()) {
+                <button mat-icon-button
+                    type="button"
+                    class="tw:absolute! tw:-top-2 tw:-right-2 tw:flex! tw:items-center! tw:justify-center! tw:size-6! tw:p-0! tw:bg-error! tw:text-on-error!"
+                    [attr.aria-label]="'GL.ACTION.UPLOAD_DELETE' | transloco"
+                    (click)="onUploadDeleteClick($event)">
+                    <mat-icon class="material-symbols-rounded tw:text-sm! tw:size-auto! tw:leading-none">delete</mat-icon>
+                </button>
+            }
+        </div>
+    } @else {
+        <div class="tw:mb-2 tw:flex tw:items-center tw:gap-3 tw:rounded-xl tw:border tw:border-outline/30 tw:bg-surface-container/50 tw:p-2">
+            <!-- middle ellipsis: head truncates, last 8 chars always visible -->
+            @let fileName = value()!;
+            <a class="tw:min-w-0 tw:flex-1 tw:flex tw:text-sm" [href]="fileValue()!.direct" [download]="fileName" [title]="fileName" target="_blank" rel="noopener">
+                <span class="tw:truncate">{{ fileName.slice(0, -10) }}</span>
+                <span class="tw:shrink-0">{{ fileName.slice(-10) }}</span>
+            </a>
+            @if (canDeleteExisting() && !disabled()) {
+                <button mat-icon-button
+                    type="button"
+                    class="tw:leading-0 tw:text-error!"
+                    [attr.aria-label]="'GL.ACTION.UPLOAD_DELETE' | transloco"
+                    (click)="onUploadDeleteClick($event)">
+                    <mat-icon class="material-symbols-rounded">delete</mat-icon>
+                </button>
+            }
+        </div>
+    }
+}

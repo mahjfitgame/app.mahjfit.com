@@ -1,27 +1,27 @@
 [
-    {
-        "context": [
-            "/graphql",
-            "/rest"
-        ],
-        "target": "https://api-mahjfit-com.thatsend.dev",
-        "secure": false,
-        "changeOrigin": true,
-        "xfwd": true,
-        "logLevel": "debug"
-    },
-    {
-        "context": [
-            "/socket.io"
-        ],
-        "target": "https://ws-mahjfit-com.thatsend.dev",
-        "secure": false,
-        "changeOrigin": true,
-        "ws": true,
-        "headers": {
-            "Origin": "https://mahjfit-com.thatsend.dev"
+        {
+                "context": [
+                        "/graphql",
+                        "/rest"
+                ],
+                "target": "https://api-mahjfit-com.thatsend.dev",
+                "secure": false,
+                "changeOrigin": true,
+                "xfwd": true,
+                "logLevel": "debug"
         },
-        "xfwd": true,
-        "logLevel": "debug"
-    }
+        {
+                "context": [
+                        "/socket.io"
+                ],
+                "target": "https://ws-mahjfit-com.thatsend.dev",
+                "secure": false,
+                "changeOrigin": true,
+                "ws": true,
+                "headers": {
+                        "Origin": "https://mahjfit-com.thatsend.dev"
+                },
+                "xfwd": true,
+                "logLevel": "debug"
+        }
 ]

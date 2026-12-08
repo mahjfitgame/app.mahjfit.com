@@ -48,6 +48,8 @@ need to define css variable not SCSS variable and use in this file
 
   --color-error: var(--mat-sys-error);
   --color-on-error: var(--mat-sys-on-error);
+
+  --color-field-highlight: var(--bfw-field-highlight);
 }
 @utility bfw-bg-gradient-a {
   background-image: var(--bfw-body-gradient);

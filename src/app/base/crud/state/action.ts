@@ -3,6 +3,7 @@
 import { computed, signal } from "@angular/core";
 import { FoundationActionEnum } from "@libs/foundation/action/enum";
 import { FOUNDATION_MODULE_ACTION, FOUNDATION_RECORD_ACTION } from "@libs/foundation/action/const";
+import { CrudSubModuleType } from "@base/crud/type";
 import { CrudRootState } from "./root";
 
 /** Action availability for one feature-scoped CRUD module. */
@@ -54,6 +55,7 @@ export class CrudActionState {
     public readonly hasImport = computed(() => this.hasPermittedAction(FoundationActionEnum.IMPORT));
     public readonly hasExport = computed(() => this.hasPermittedAction(FoundationActionEnum.EXPORT));
     public readonly hasInsight = computed(() => this.hasPermittedAction(FoundationActionEnum.INSIGHT));
+    public readonly hasMultiUpload = computed(() => this.hasPermittedAction(FoundationActionEnum.MULTI_UPLOAD));
 
     // RECORD ACTION ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
     public readonly hasRecordPosition = computed(() => this.hasPermittedAction(FoundationActionEnum.RECORD_POSITION));
@@ -73,6 +75,50 @@ export class CrudActionState {
     public readonly hasUploadDelete = computed(() => this.hasPermittedAction(FoundationActionEnum.UPLOAD_DELETE));
     public readonly hasFileRelocation = computed(() => this.hasPermittedAction(FoundationActionEnum.FILE_RELOCATION));
     public readonly hasSubModule = computed(() => this.hasPermittedAction(FoundationActionEnum.SUB_MODULE));
+
+    // parent side: child modules this module's rows open. [] = none
+    private readonly _subModule = signal<CrudSubModuleType[]>([]);
+
+    // ⋮ items: this module permits SUB_MODULE and the child permits LISTING
+    public readonly permittedSubModule = computed<Required<CrudSubModuleType>[]>(() => {
+        const result: Required<CrudSubModuleType>[] = [];
+
+        if (!this.hasSubModule()) {
+            return result;
+        }
+
+        for (const sm of this._subModule()) {
+            if (!sm.route.hasPermittedAction(FoundationActionEnum.LISTING)) {
+                continue;
+            }
+
+            const nav = sm.route.nav();
+            result.push({
+                route: sm.route,
+                frk: sm.frk,
+                label: sm.label ?? nav.label,
+                icon: sm.icon ?? nav.icon,
+            });
+        }
+
+        return result;
+    });
+
+    public setSubModule(list: CrudSubModuleType[]): void {
+        const valid: CrudSubModuleType[] = [];
+
+        for (const sm of list) {
+            // an frk the child never declared would only ever 404 - skip it loudly
+            if (!Object.hasOwn(sm.route.subModule(), sm.frk)) {
+                this.root.log.error(`[crud] sub-module: "${sm.frk}" is not in ${sm.route.registryKey}.subModule()`);
+                continue;
+            }
+
+            valid.push(sm);
+        }
+
+        this._subModule.set(valid);
+    }
     public readonly hasSoftRemove = computed(() => this.hasPermittedAction(FoundationActionEnum.SOFT_REMOVE));
     public readonly hasRemove = computed(() => this.hasPermittedAction(FoundationActionEnum.REMOVE));
     public readonly hasRecover = computed(() => this.hasPermittedAction(FoundationActionEnum.RECOVER));
@@ -108,6 +154,12 @@ export class CrudActionState {
                 )
             )
         )
+    );
+
+    // permitted AND a column is marked: the listing is ordered by it, and only by it
+    public readonly hasRecordPositionAction = computed(() =>
+        Boolean(this.root.recordPositionField())
+        && this.hasRecordPosition()
     );
 
     public readonly hasRecordAction = computed(() =>

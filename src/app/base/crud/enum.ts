@@ -1,5 +1,6 @@
 // file: src/app/base/crud/type.ts
-import { FormFieldDatetimeModeEnum } from '@base/form-fields/datetime/enum';
+import { UiInputDatetimeModeEnum } from '@base/ui-input/datetime/enum';
+import { UiInputTypeEnum, UiInputValidationEnum } from '@base/ui-input/form/enum';
 
 export enum CrudListOperationFieldsEnum {
     QUICK_SEARCH = 'quick_search',
@@ -15,44 +16,19 @@ export enum CrudViewOptionFieldsEnum {
     SORT_DIRECTION = 'sort_direction',
 }
 
-export enum CrudFieldSlotPortalKeyPrefixEnum {
+export enum CrudUiInputSlotPortalKeyPrefixEnum {
     LISTING = 'listing.',
     MUTATION = 'mutation.',
     FILTER = 'filter.',
 }
+export { CrudUiInputSlotPortalKeyPrefixEnum as CrudFieldSlotPortalKeyPrefixEnum };
 
-export enum CrudFieldUiTypeEnum {
-    NONE = 'none',
-    HIDDEN = 'hidden',
-    TEXT = 'text',
-    TEXTAREA = 'textarea', // text with multiple line
-    SELECT = 'select', // used when field holds id of another data
-    MULTISELECT = 'multiselect', // used when field holds id of another data
-    BUTTON_SELECT = 'button_select',
-    BUTTON_MULTISELECT = 'button_multiselect',
-    AUTOSUGGEST = 'autosuggest', // select whose options come from a resource() the module owns
-    MULTISELECTAUTOSUGGEST = 'multiselectautosuggest', // autosuggest holding MANY keys - value is an array
-    RADIO = 'radio', // used when field holds id of another data
-    CHECKBOX = 'checkbox', // used when field holds multiple value of another data
-    NUMBER = 'number',
-    FLAG = 'flag', // used when field holds 2 types of values: null or date time
-    SWITCH = 'switch',
-    DATE = FormFieldDatetimeModeEnum.DATE,
-    TIME = FormFieldDatetimeModeEnum.TIME,
-    DATETIME = FormFieldDatetimeModeEnum.DATETIME,
-    DATETIME_RANGE = FormFieldDatetimeModeEnum.DATETIME_RANGE, // two datetimes (from / to) in one picker, stored in two fields
-    PASSWORD = 'password', // text with password
-    EMAIL = 'email', // text with email format
-    URL = 'url', // text with http:// or https://
-    TEL = 'tel', // numeric phone number
-    SLIDER = 'slider', // number from given min to max range
-    RANGE = 'range', // two numbers (from / to) on one slider, stored in two fields
-    FILE = 'file',
-    COLOR = 'color', // value is a 7-character string representing a lowercase 6-digit hexadecimal color value
-    HTML = 'html',
-    ARRAY = 'array',
-    JSON = 'json',   
-}
+export {
+    UiInputTypeEnum as CrudUiInputTypeEnum,
+    UiInputTypeEnum as CrudFieldUiTypeEnum,
+    UiInputValidationEnum as CrudUiInputValidationEnum,
+    UiInputValidationEnum as CrudFieldValidationEnum,
+};
 
 export enum CrudUrlFieldFlagValueEnum {
     NULL = 'false',
@@ -62,31 +38,7 @@ export enum CrudUrlFieldFlagValueEnum {
 export enum CrudListingAdditionalColumnsEnum {
     RECORD_SELECT = 'rs',
     RECORD_ACTION = 'ra',
-}
-
-export enum CrudFieldValidationEnum {
-    REQUIRED = 'required',
-    MIN_LENGTH = 'min_length',
-    MAX_LENGTH = 'max_length',
-    MIN = 'min',
-    MAX = 'max',
-    PATTERN = 'pattern',
-    EMAIL = 'email',
-    DATE = 'date',
-    TIME = 'time',
-    DATETIME = 'datetime',
-    URL = 'url',
-    MATCH_FIELD = 'match_field',
-    COLOR = 'color',
-    DIGIT = 'digit', // whole numbers only
-    DECIMAL = 'decimal', // allows floating point
-    TEXT = 'text', 
-    FILE_EXTENSION = 'file_extension', // for file type, validate file extension
-    FILE_SIZE = 'file_size', // for file type, validate max file size in bytes
-    MEDIA_DIMENSION = 'media_dimension', // for file type, validate an image/video's pixel width/height
-    MAX_FILES = 'max_files', // for file type with file.multiple, validate max number of picked files
-    OPTION_RANGE = 'option_range', // validate if value is in range of options. [option] attribute should have possible values for this validation type. Required to be array or object
-    FN = 'fn', // custom function validation
+    RECORD_POSITION = 'rp', // render-only drag handle, never stored in `lcp`
 }
 
 export enum CrudListingItemPerPageOptionEnum {

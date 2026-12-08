@@ -3,8 +3,9 @@
 import { computed, Injector, linkedSignal, Signal, signal } from "@angular/core";
 import { FieldTree, form, validate } from "@angular/forms/signals";
 import { SelectionModel } from "@angular/cdk/collections";
+import { moveItemInArray } from "@angular/cdk/drag-drop";
 import { MatTableDataSource } from "@angular/material/table";
-import { CrudFieldOptionType, CrudFormFieldInfoType, CrudListingFormattedFieldObjType, CrudListingStateType, CrudListingViewOptionResultType, CrudModuleContextType, CrudRecordType, CrudReloadListingAfterActionType, CrudStateFormFieldObjType, CrudStateListingDataType, CrudStateListingFieldObjType, CrudStateListingSearchFieldObjType, CrudStateListOperationFieldObjType, CrudStateViewOptionFieldObjType, CrudViewOptionInputType } from "@base/crud/type";
+import { CrudFieldOptionType, CrudUiInputInfoType, CrudListingFormattedFieldObjType, CrudListingStateType, CrudListingViewOptionResultType, CrudModuleContextType, CrudRecordType, CrudReloadListingAfterActionType, CrudStateUiInputObjType, CrudStateListingDataType, CrudStateListingFieldObjType, CrudStateListingSearchFieldObjType, CrudStateListOperationFieldObjType, CrudStateViewOptionFieldObjType, CrudViewOptionInputType } from "@base/crud/type";
 import { CrudFieldNormalizeModeEnum, CrudFieldUiTypeEnum, CrudListingAdditionalColumnsEnum, CrudListingItemPerPageOptionEnum, CrudListingSearchFormGroupKeyEnum, CrudListOperationFieldsEnum, CrudViewOptionFieldsEnum } from "@base/crud/enum";
 import { FoundationActionEnum } from "@libs/foundation/action/enum";
 import { CRUD_RECORD_SORT_DIRECTION_OPTION } from "@base/crud/const";
@@ -92,7 +93,7 @@ export class CrudListingState implements CrudListingStateType {
              * Line comments, not a block comment — the body contains its own
              * block comments, so a wrapping block comment would close early.
              */
-            // normalize_val: (v: any, fi: CrudFormFieldInfoType, r: Record<string, any>, mode: CrudFieldNormalizeModeEnum) => {
+            // normalize_val: (v: any, fi: CrudUiInputInfoType, r: Record<string, any>, mode: CrudFieldNormalizeModeEnum) => {
             //     const toArray = (value: any): any[] => {
             //         /**
             //          * Because the default ARRAY normalizer runs before normalize_val,
@@ -211,7 +212,7 @@ export class CrudListingState implements CrudListingStateType {
              * parked one above; the only difference is which key identifies a
              * row, and that no alias round trip is involved any more.
              */
-            normalize_val: (v: any, fi: CrudFormFieldInfoType, r: Record<string, any>, mode: CrudFieldNormalizeModeEnum) => {
+            normalize_val: (v: any, fi: CrudUiInputInfoType, r: Record<string, any>, mode: CrudFieldNormalizeModeEnum) => {
                 const toArray = (value: any): any[] => {
                     /**
                      * Because the default ARRAY normalizer runs before normalize_val,
@@ -361,7 +362,7 @@ export class CrudListingState implements CrudListingStateType {
                     value: null
                 }
             },
-            normalize_val: (v: any, fi: CrudFormFieldInfoType, r: Record<string, any>, mode: CrudFieldNormalizeModeEnum) => {
+            normalize_val: (v: any, fi: CrudUiInputInfoType, r: Record<string, any>, mode: CrudFieldNormalizeModeEnum) => {
                 const selectColumn = CrudListingAdditionalColumnsEnum.RECORD_SELECT;
                 const actionColumn = CrudListingAdditionalColumnsEnum.RECORD_ACTION;
 
@@ -511,6 +512,10 @@ export class CrudListingState implements CrudListingStateType {
     private readonly _reloadListingAfterAction = signal<CrudReloadListingAfterActionType>({});
     public readonly reloadListingAfterAction = this._reloadListingAfterAction.asReadonly();
 
+    // one move at a time: a 2nd drop before the 1st answers would roll back onto stale rows
+    private readonly _recordPositionProcessing = signal<boolean>(false);
+    public readonly recordPositionProcessing = this._recordPositionProcessing.asReadonly();
+
     // Using a computed or linkedSignal if the fields ever change dynamically
     public formattedListingFields = linkedSignal(() => this.formatListingFieldObj(this.listingFieldObj() ?? {}));
 
@@ -593,6 +598,9 @@ export class CrudListingState implements CrudListingStateType {
     }
     public removeReloadListingAfterAction(action: FoundationActionEnum): void {
         this._reloadListingAfterAction.update((current) => ({ ...current, [action]: undefined }));
+    }
+    public setRecordPositionProcessing(processing: boolean): void {
+        this._recordPositionProcessing.set(processing);
     }
     public shouldReloadListingAfterAction(action: FoundationActionEnum): boolean {
         return this._reloadListingAfterAction()[action] ?? false;
@@ -752,6 +760,59 @@ export class CrudListingState implements CrudListingStateType {
         return true;
     }
 
+    /**
+     * Same arithmetic as the api: every row between the two positions (deleted
+     * ones too) shifts one step toward the gap, the moved row takes toRow's position.
+     */
+    public moveListingRecordPosition(
+        fromRow: CrudRecordType,
+        toRow: CrudRecordType,
+        field: string,
+    ): boolean {
+        const data = this._listingDataSource().data;
+        const fromAt = data.indexOf(fromRow);
+        const toAt = data.indexOf(toRow);
+
+        if (fromAt < 0 || toAt < 0 || fromAt === toAt) {
+            return false;
+        }
+
+        const fromPosition = Number(fromRow[field]);
+        const toPosition = Number(toRow[field]);
+        const low = Math.min(fromPosition, toPosition);
+        const high = Math.max(fromPosition, toPosition);
+        const shift = fromPosition < toPosition ? -1 : 1;
+
+        const rows = data.map((row) => {
+            const position = Number(row[field]);
+
+            if (row === fromRow) return { ...row, [field]: toPosition };
+            if (position >= low && position <= high) return { ...row, [field]: position + shift };
+
+            return row;
+        });
+
+        moveItemInArray(rows, fromAt, toAt);
+        this.updateListingData(rows);
+
+        return true;
+    }
+
+    /**
+     * Puts back the rows captured before an optimistic patch - only while the
+     * patched rows are still showing. A page change or search meanwhile already
+     * loaded fresh rows, and those must not be overwritten.
+     */
+    public restoreListingData(rows: CrudRecordType[], patchedRows: CrudRecordType[]): boolean {
+        if (this._listingDataSource().data !== patchedRows) {
+            return false;
+        }
+
+        this.updateListingData(rows);
+
+        return true;
+    }
+
     /** Inserts a newly created row at the front, for CREATE/DUPLICATE's local patch. */
     public prependListingData(row: Record<string, unknown>): void {
         // only the child's create selection can fix this, but it must not be
@@ -884,6 +945,15 @@ export class CrudListingState implements CrudListingStateType {
     private readonly _listOperationFieldObj = signal<CrudStateListOperationFieldObjType>({} as any);
     public readonly listOperationFieldObj = this._listOperationFieldObj.asReadonly();
 
+    // the handle column is added at render time only - `lcp` never sees it
+    public readonly listingRenderColumns = computed(() => {
+        const columns = this.getListingColumnPositionValue() ?? [];
+
+        return this.action.hasRecordPositionAction()
+            ? [CrudListingAdditionalColumnsEnum.RECORD_POSITION, ...columns]
+            : columns;
+    });
+
     // method ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
     public setListOperationFieldObj(finfo: CrudStateListOperationFieldObjType): void {
         this._listOperationFieldObj.set(finfo);
@@ -917,7 +987,7 @@ export class CrudListingState implements CrudListingStateType {
 
     public updateListOperationFieldObj(
         key: CrudListOperationFieldsEnum,
-        updates: Partial<CrudFormFieldInfoType>
+        updates: Partial<CrudUiInputInfoType>
     ): void {
         this._listOperationFieldObj.update((finfo) => {
             // if the main object is empty, or the specific key is missing, return unchanged state
@@ -988,7 +1058,7 @@ export class CrudListingState implements CrudListingStateType {
     }
     public getUrlMatrixParam(): string | null {
         const finfo = this.listOperationFieldObj();
-        return finfo.quick_search?.url_matrix_param;
+        return finfo.quick_search?.url_matrix_param ?? null;
     }
     public getQuickSearchValue(): string | null {
         const finfo = this.listOperationFieldObj();
@@ -1048,7 +1118,7 @@ export class CrudListingState implements CrudListingStateType {
     }
     public getListingColumnPositionUrlMatrixParam(): string | null {
         const finfo = this.listOperationFieldObj();
-        return finfo.listing_column_position?.url_matrix_param;
+        return finfo.listing_column_position?.url_matrix_param ?? null;
     }
     /**
      * field_key => column name in schema - the same Record that
@@ -1202,12 +1272,18 @@ export class CrudListingState implements CrudListingStateType {
             this.setSortFieldsOption();
             this.setSortFieldsDefault();
             this.setSortFieldsValue(this.getSortFieldsDefault());
+
+            // hand-set order reads top-down: position 1 first
+            if (this.action.hasRecordPositionAction()) {
+                this.setSortDirectionDefault(RecordSortDirectionEnum.ASC);
+            }
+
             this.setSortDirectionValue(this.getSortDirectionDefault());
         }
     }
     public updateViewOptionFieldObj(
         key: CrudViewOptionFieldsEnum,
-        updates: Partial<CrudFormFieldInfoType>
+        updates: Partial<CrudUiInputInfoType>
     ): void {
         this._viewOptionFieldObj.update((finfo) => {
             // if the main object is empty, or the specific key is missing, return unchanged state
@@ -1269,7 +1345,12 @@ export class CrudListingState implements CrudListingStateType {
     // SORT_FIELDS
     public setSortFieldsOption(option?: CrudFieldOptionType): void {
         if(!option) {
-            option = this.formattedListingFields().sortable;
+            // a position-ordered module offers no other sort field
+            const lockedField = this.getRecordPositionSortField();
+
+            option = lockedField
+                ? { [lockedField]: this.formattedListingFields().labels[lockedField] ?? 'GL.ACTION.RECORD_POSITION' }
+                : this.formattedListingFields().sortable;
         }
         this.updateViewOptionFieldObj(CrudViewOptionFieldsEnum.SORT_FIELDS, {
             option: option
@@ -1278,7 +1359,8 @@ export class CrudListingState implements CrudListingStateType {
     public setSortFieldsDefault(def?: string | null): void {
         if(!def) {
             const field = Object.keys(this.formattedListingFields().sortable);
-            def = field.includes('created') ? 'created' : (field[0] ?? null);
+            def = this.getRecordPositionSortField()
+                ?? (field.includes('created') ? 'created' : (field[0] ?? null));
         }
         this.updateViewOptionFieldObj(CrudViewOptionFieldsEnum.SORT_FIELDS, {
             default: def
@@ -1305,8 +1387,19 @@ export class CrudListingState implements CrudListingStateType {
         const finfo = this.viewOptionFieldObj();
         return finfo.sort_fields?.value;
     }
+    // a position-ordered module is sorted by its position field and nothing else
+    private getRecordPositionSortField(): string | null {
+        return this.action.hasRecordPositionAction()
+            ? this.root.recordPositionField()
+            : null;
+    }
 
     // SORT_DIRECTION
+    public setSortDirectionDefault(def: RecordSortDirectionEnum): void {
+        this.updateViewOptionFieldObj(CrudViewOptionFieldsEnum.SORT_DIRECTION, {
+            default: def
+        });
+    }
     public setSortDirectionValue(value: RecordSortDirectionEnum): void {
         this.updateViewOptionFieldObj(CrudViewOptionFieldsEnum.SORT_DIRECTION, {
             value: value
@@ -1346,10 +1439,10 @@ export class CrudListingState implements CrudListingStateType {
     /**
      * The complete search form: viewOptionFieldObj() + searchFilterFieldObj()
      * merged into one field obj. Default order is view option first, a child
-     * flips it with setSearchFormFieldObj() when it wants search filter first.
+     * flips it with setListingSearchFormLayoutOrder() when it wants search filter first.
      */
-    public readonly listingSearchFormLayout = computed<CrudStateFormFieldObjType[]>(() => {
-        const groups: Record<CrudListingSearchFormGroupKeyEnum, CrudStateFormFieldObjType> = {
+    public readonly listingSearchFormLayout = computed<CrudStateUiInputObjType[]>(() => {
+        const groups: Record<CrudListingSearchFormGroupKeyEnum, CrudStateUiInputObjType> = {
             view_option: this.viewOptionFieldObj(),
             search_filter: this.searchFilter.searchFilterFieldObj(),
         };
@@ -1473,7 +1566,7 @@ export class CrudListingState implements CrudListingStateType {
     }
     public updateListingSearchFieldObj(
         key: any,
-        updates: Partial<CrudFormFieldInfoType>
+        updates: Partial<CrudUiInputInfoType>
     ): void {
         this._listingSearchFieldObj.update((finfo) => {
             // if the main object is empty, or the specific key is missing, return unchanged state
@@ -1522,9 +1615,11 @@ export class CrudListingState implements CrudListingStateType {
             ? sortFieldOption as Record<string, unknown>
             : {};
         const requestedSortField = String(voIn.sort_fields ?? '');
-        const sortField = requestedSortField in availableSortFields
-            ? requestedSortField
-            : defaultSortField;
+        const recordPositionField = this.getRecordPositionSortField();
+
+        // position-ordered: the child's default (or a missing sort_fields field) must not unlock it
+        const sortField = recordPositionField
+            ?? (requestedSortField in availableSortFields ? requestedSortField : defaultSortField);
 
         const displayFieldOption = listingSearchObj[CrudViewOptionFieldsEnum.DISPLAY_FIELDS]?.option;
         const availableColumns = Object.keys(
@@ -1633,6 +1728,17 @@ export class CrudListingState implements CrudListingStateType {
             dynamicColumns[fkey] = typeof current === 'object' && typeof fvalue === 'object'
                 ? { ...current, ...fvalue }
                 : fvalue;
+        }
+
+        // the drag reads both off the row - selected even when Display Fields hides them
+        if (recordPositionField) {
+            dynamicColumns[recordPositionField] = true;
+
+            // no handle on a soft-deleted row (template) - needs the deleted value too
+            const deletedField = this.root.deletedField();
+            if (deletedField) {
+                dynamicColumns[deletedField] = true;
+            }
         }
 
         const direction = voIn.sort_direction === RecordSortDirectionEnum.ASC

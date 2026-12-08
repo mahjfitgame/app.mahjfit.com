@@ -18,8 +18,8 @@ const debugEnvironment: any = {
     APP_HOST_REST_DOMAIN: 'http://0.0.0.0:20152',
     APP_HOST_WEB_DOMAIN: 'http://0.0.0.0:20153',
     APP_HOST_AI_DOMAIN: 'http://0.0.0.0:20156',
-    APP_HOST_WEBSITE_DOMAIN: 'https://0.0.0.0:20154', // Frontend Website
-    APP_HOST_BACKOFFICE_WEB_DOMAIN: 'https://0.0.0.0:20155', // Frontend BACKOFFICE
+    APP_HOST_WEBSITE_DOMAIN: 'https://192.168.0.230:20180', // Frontend Website
+    APP_HOST_BACKOFFICE_WEB_DOMAIN: 'https://192.168.0.230:20181', // Frontend BACKOFFICE
 
     APP_LISTEN_HOST: '0.0.0.0',
 
@@ -38,12 +38,17 @@ const debugEnvironment: any = {
     //BFW_API_SDK_WS_URL: 'https://192.168.0.200:20179',
 
     // via ng serve proxy (proxy.conf.json forwards to 192.168.0.200), same-site so Safari keeps cookies
-    BFW_API_SDK_GRAPHQL_URL: 'https://192.168.0.231:20180/graphql',
+    /*BFW_API_SDK_GRAPHQL_URL: 'https://192.168.0.231:20180/graphql',
     BFW_API_SDK_REST_URL: 'https://192.168.0.231:20180/rest',
-    BFW_API_SDK_WS_URL: 'https://192.168.0.231:20180',
+    BFW_API_SDK_WS_URL: 'https://192.168.0.231:20180',*/
 
-    /* BFW_API_SDK_GRAPHQL_URL: 'https://api-mahjfit-com.thatsend.dev/graphql',
+    // via ng serve proxy (proxy.conf.json forwards to 192.168.0.230), same-site so Safari keeps cookies
+    BFW_API_SDK_GRAPHQL_URL: 'https://192.168.0.230:20180/graphql',
+    BFW_API_SDK_REST_URL: 'https://192.168.0.230:20180/rest',
+    BFW_API_SDK_WS_URL: 'https://192.168.0.230:20180',
+
+    /*BFW_API_SDK_GRAPHQL_URL: 'https://api-mahjfit-com.thatsend.dev/graphql',
     BFW_API_SDK_REST_URL: 'https://api-mahjfit-com.thatsend.dev/rest',
-    BFW_API_SDK_WS_URL: 'https://ws-mahjfit-com.thatsend.dev', */
+    BFW_API_SDK_WS_URL: 'https://ws-mahjfit-com.thatsend.dev',*/
 };
 export const environment: any = { ...defaultEnvironment, ...debugEnvironment };

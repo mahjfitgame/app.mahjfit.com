@@ -1,0 +1,90 @@
+{
+  "BM_PROFILE": {
+    "NAV": {
+      "LABEL": "प्रोफ़ाइल अनुभाग"
+    },
+    "HERO": {
+      "JOINED": "सदस्यता तिथि",
+      "CHANGE_PHOTO": "फ़ोटो बदलें",
+      "EDIT_PROFILE": "प्रोफ़ाइल संपादित करें",
+      "FALLBACK_NAME": "उपयोगकर्ता",
+      "PHOTO_ALT": "प्रोफ़ाइल फ़ोटो"
+    },
+    "STATUS": {
+      "VERIFIED": "सत्यापित",
+      "ACTIVE": "सक्रिय",
+      "INACTIVE": "निष्क्रिय",
+      "SUSPENDED": "निलंबित"
+    },
+    "COMMON": {
+      "NOT_ADDED": "जोड़ा नहीं गया"
+    },
+    "OVERVIEW": {
+      "COMPLETION": {
+        "PERCENT_COMPLETE": "आपकी प्रोफ़ाइल {{percent}}% पूर्ण है",
+        "STEPS_DONE": "{{total}} में से {{done}} चरण पूरे हुए। पूर्ण प्रोफ़ाइल आपके खाते को पुनर्प्राप्त करने में मदद करती है।"
+      },
+      "CHECK": {
+        "PHOTO": "प्रोफ़ाइल फ़ोटो जोड़ें",
+        "EMAIL": "अपना ईमेल सत्यापित करें",
+        "MOBILE": "अपना मोबाइल नंबर सत्यापित करें",
+        "RECOVERY_EMAIL": "पुनर्प्राप्ति ईमेल जोड़ें"
+      }
+    },
+    "ACCOUNT": {
+      "BANNER": {
+        "PENDING_TITLE": "सत्यापन लंबित है",
+        "PENDING_EMAIL": "आपका ईमेल {{email}} अभी सत्यापित नहीं हुआ है।",
+        "PENDING_MOBILE": "आपका मोबाइल नंबर {{mobile}} अभी सत्यापित नहीं हुआ है।"
+      },
+      "CARD": {
+        "BASIC_DETAILS": "बुनियादी विवरण",
+        "EMAIL": "ईमेल",
+        "PHONE": "फ़ोन",
+        "STATUS": "खाता स्थिति",
+        "PHOTO": "प्रोफ़ाइल फ़ोटो"
+      },
+      "FIELD": {
+        "FNAME": "पहला नाम",
+        "FNAME_PH": "अपना पहला नाम दर्ज करें",
+        "MNAME": "मध्य नाम",
+        "MNAME_PH": "अपना मध्य नाम दर्ज करें",
+        "LNAME": "अंतिम नाम",
+        "LNAME_PH": "अपना अंतिम नाम दर्ज करें",
+        "USERNAME": "उपयोगकर्ता नाम",
+        "USERNAME_PH": "एक अद्वितीय उपयोगकर्ता नाम चुनें",
+        "URL_SLUG": "प्रोफ़ाइल URL",
+        "URL_SLUG_PH": "आपका-स्लग",
+        "URL_SLUG_HINT": "प्रोफ़ाइल लिंक के लिए कस्टम हैंडल",
+        "KEYID": "खाता ID",
+        "PRIMARY_EMAIL": "प्राथमिक ईमेल",
+        "PRIMARY_EMAIL_PH": "name@example.com",
+        "PRIMARY_EMAIL_HINT": "साइन-इन और सुरक्षा सूचनाओं के लिए उपयोग किया जाता है",
+        "RECOVERY_EMAIL": "पुनर्प्राप्ति ईमेल",
+        "RECOVERY_EMAIL_PH": "recovery@example.com",
+        "RECOVERY_EMAIL_HINT": "पासवर्ड रीसेट करने के लिए उपयोग किया जाता है",
+        "PRIMARY_MOBILE": "प्राथमिक मोबाइल",
+        "PRIMARY_MOBILE_HINT": "साइन-इन करने के लिए उपयोग किया जाता है",
+        "PRIMARY_MOBILE_CC": "देश कोड",
+        "WHATSAPP": "व्हाट्सएप",
+        "WHATSAPP_CC": "देश कोड",
+        "RECOVERY_MOBILE": "पुनर्प्राप्ति मोबाइल",
+        "RECOVERY_MOBILE_CC": "देश कोड",
+        "RECOVERY_MOBILE_HINT": "पासवर्ड रीसेट करने के लिए उपयोग किया जाता है",
+        "STATUS": "स्थिति",
+        "MEMBER_SINCE": "सदस्यता तिथि",
+        "LAST_UPDATED": "अंतिम अपडेट",
+        "NOT_VERIFIED": "सत्यापित नहीं",
+        "PHOTO": "प्रोफ़ाइल फ़ोटो",
+        "PHOTO_HINT": "5 MB तक की इमेज। चौकोर तस्वीर सबसे अच्छी लगती है।",
+        "TWO_FACTOR": "दो-चरणीय प्रमाणीकरण"
+      },
+      "COPY_KEYID": "खाता ID कॉपी करें",
+      "COPIED_TO_CLIPBOARD": "खाता ID क्लिपबोर्ड पर कॉपी किया गया",
+      "SAVED_SUCCESS": "खाते का विवरण सफलतापूर्वक सहेजा गया",
+      "ERROR": {
+        "ANY_ONE_REQUIRED": "उपयोगकर्ता नाम, प्राथमिक ईमेल या प्राथमिक मोबाइल नंबर दर्ज करें।"
+      }
+    }
+  }
+}

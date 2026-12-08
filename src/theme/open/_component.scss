@@ -11,6 +11,14 @@ to be loaded here or every toast and date picker in the app renders unstyled.
 */
 @use 'ngx-toastr/toastr';
 @use '@danielmoncada/angular-datetime-picker/assets/style/picker.min.css';
+// NEWCODE: uppy (advance file field), copied from the reference private theme
+@use '@uppy/core/css/style.min.css' as uppy-core;
+@use '@uppy/dashboard/css/style.min.css' as uppy-dashboard;
+@use '@uppy/image-editor/css/style.min.css' as uppy-image-editor;
+@use '@uppy/webcam/css/style.min.css' as uppy-webcam;
+@use '@uppy/audio/css/style.min.css' as uppy-audio;
+@use '@uppy/screen-capture/css/style.min.css' as uppy-screen-capture;
+@use '@uppy/drop-target/css/style.min.css' as uppy-drop-target;
 
 // ███ mat-button [brand guide p5-p6] ███████████████████████████████████████
 .mat-mdc-button-base {
@@ -433,3 +441,13 @@ image-slideshow-component .bfw-image-slideshow-ring::before {
     box-shadow: inset 0 0 1px color-mix(in srgb, var(--mat-sys-on-surface) 20%, transparent);
     border-radius: 10px;
 }
+
+// NEWCODE: ███ uppy [src/app/base/ui-input/file/advance] ███████████████
+.uppy-Root .uppy-u-reset { color-scheme: inherit; }
+.uppy-Dashboard .uppy-Dashboard-inner { background-color: var(--mat-sys-surface-container-low); border-color: var(--mat-sys-outline-variant); }
+.uppy-Dashboard .uppy-Dashboard-AddFiles { border-color: var(--mat-sys-outline-variant); }
+.uppy-Dashboard .uppy-Dashboard-AddFiles-title,
+.uppy-Dashboard .uppy-Dashboard-Item-name { color: var(--mat-sys-on-surface); }
+.uppy-Dashboard .uppy-Dashboard-note,
+.uppy-Dashboard .uppy-DashboardTab-btn { color: var(--mat-sys-on-surface-variant); }
+.uppy-Dashboard .uppy-Dashboard-browse { color: var(--mat-sys-primary); }

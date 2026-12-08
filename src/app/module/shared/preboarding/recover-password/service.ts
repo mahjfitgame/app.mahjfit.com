@@ -14,10 +14,12 @@ import { HttpStatusNotFoundRoute } from '@module/shared/http-status/not-found/ro
 import { PREBOARDING_RECOVERPASSWORD_I18N_KEY } from './const';
 import { RecoverPasswordState } from './state';
 import { RecoverPasswordRoute } from './route';
+import { AuthAreaLayoutStateRuntimeEnum } from '@area/auth/enum';
 
 @Service({ autoProvided: false })
 export class RecoverPasswordService implements FoundationModuleServiceType {
     public readonly SigninRoute = SigninRoute;
+    public readonly AuthAreaLayoutStateRuntimeEnum = AuthAreaLayoutStateRuntimeEnum;
 
     public readonly route = inject(RecoverPasswordRoute);
     public readonly state = inject(RecoverPasswordState);

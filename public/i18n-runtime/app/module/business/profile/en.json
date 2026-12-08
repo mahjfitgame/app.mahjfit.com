@@ -1,0 +1,90 @@
+{
+  "BM_PROFILE": {
+    "NAV": {
+      "LABEL": "Profile sections"
+    },
+    "HERO": {
+      "JOINED": "Joined",
+      "CHANGE_PHOTO": "Change photo",
+      "EDIT_PROFILE": "Edit profile",
+      "FALLBACK_NAME": "User",
+      "PHOTO_ALT": "Profile photo"
+    },
+    "STATUS": {
+      "VERIFIED": "Verified",
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "SUSPENDED": "Suspended"
+    },
+    "COMMON": {
+      "NOT_ADDED": "Not added"
+    },
+    "OVERVIEW": {
+      "COMPLETION": {
+        "PERCENT_COMPLETE": "Your profile is {{percent}}% complete",
+        "STEPS_DONE": "{{done}} of {{total}} steps done. A complete profile keeps your account recoverable and helps your team reach you."
+      },
+      "CHECK": {
+        "PHOTO": "Add a profile photo",
+        "EMAIL": "Verify your email address",
+        "MOBILE": "Verify your mobile number",
+        "RECOVERY_EMAIL": "Add a recovery email"
+      }
+    },
+    "ACCOUNT": {
+      "BANNER": {
+        "PENDING_TITLE": "Verification pending",
+        "PENDING_EMAIL": "Your email {{email}} isn’t verified yet.",
+        "PENDING_MOBILE": "Your mobile number {{mobile}} isn’t verified yet."
+      },
+      "CARD": {
+        "BASIC_DETAILS": "Basic details",
+        "EMAIL": "Email",
+        "PHONE": "Phone",
+        "STATUS": "Account status",
+        "PHOTO": "Profile photo"
+      },
+      "FIELD": {
+        "FNAME": "First name",
+        "FNAME_PH": "Enter your first name",
+        "MNAME": "Middle name",
+        "MNAME_PH": "Enter your middle name",
+        "LNAME": "Last name",
+        "LNAME_PH": "Enter your last name",
+        "USERNAME": "Username",
+        "USERNAME_PH": "Choose a unique username",
+        "URL_SLUG": "Profile URL",
+        "URL_SLUG_PH": "your-slug",
+        "URL_SLUG_HINT": "Custom handle used in profile links",
+        "KEYID": "Account ID",
+        "PRIMARY_EMAIL": "Primary email",
+        "PRIMARY_EMAIL_PH": "name@example.com",
+        "PRIMARY_EMAIL_HINT": "Used to sign in and for account notifications",
+        "RECOVERY_EMAIL": "Recovery email",
+        "RECOVERY_EMAIL_PH": "recovery@example.com",
+        "RECOVERY_EMAIL_HINT": "Used to reset your password",
+        "PRIMARY_MOBILE": "Primary mobile",
+        "PRIMARY_MOBILE_HINT": "Used to sign in",
+        "PRIMARY_MOBILE_CC": "Country code",
+        "WHATSAPP": "WhatsApp",
+        "WHATSAPP_CC": "Country code",
+        "RECOVERY_MOBILE": "Recovery mobile",
+        "RECOVERY_MOBILE_CC": "Country code",
+        "RECOVERY_MOBILE_HINT": "Used to reset your password",
+        "STATUS": "Status",
+        "MEMBER_SINCE": "Member since",
+        "LAST_UPDATED": "Last updated",
+        "NOT_VERIFIED": "Not verified",
+        "PHOTO": "Profile photo",
+        "PHOTO_HINT": "An image up to 5 MB. A square picture looks best.",
+        "TWO_FACTOR": "Two-factor authentication"
+      },
+      "COPY_KEYID": "Copy account ID",
+      "COPIED_TO_CLIPBOARD": "Account ID copied to clipboard",
+      "SAVED_SUCCESS": "Account details updated successfully",
+      "ERROR": {
+        "ANY_ONE_REQUIRED": "Enter a username, a primary email or a primary mobile number."
+      }
+    }
+  }
+}

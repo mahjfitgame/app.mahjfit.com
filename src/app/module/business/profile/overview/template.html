@@ -1,0 +1,33 @@
+<!-- file: src/app/module/business/profile/overview/template.html -->
+<div class="{{ state.ui.card }}">
+  <!-- ████ COMPLETION RING -->
+  <div class="{{ state.ui.body }} tw:flex tw:items-center tw:gap-5">
+    <div class="tw:relative tw:size-20 tw:shrink-0 tw:sm:size-24">
+      <div class="tw:absolute tw:inset-0 tw:rounded-full tw:bg-conic tw:from-primary tw:from-(percentage:--profile-ring-value) tw:to-primary-container tw:to-(percentage:--profile-ring-value)" [style.--profile-ring-value]="state.checkPercentage() + '%'"></div>
+      <div class="tw:absolute tw:inset-2 tw:grid tw:place-items-center tw:rounded-full tw:bg-surface tw:text-lg tw:font-bold tw:tabular-nums tw:text-secondary tw:sm:text-xl">{{ state.checkPercentage() }}%</div>
+    </div>
+    <div class="tw:min-w-0 tw:flex-1">
+      <h3 class="tw:m-0 tw:text-lg tw:font-semibold tw:text-secondary">
+        {{ 'BM_PROFILE.OVERVIEW.COMPLETION.PERCENT_COMPLETE' | transloco: { percent: state.checkPercentage() } }}
+      </h3>
+      <p class="tw:m-0 tw:mt-1 tw:text-sm tw:text-on-surface/70">
+        {{ 'BM_PROFILE.OVERVIEW.COMPLETION.STEPS_DONE' | transloco: { done: state.checkDoneCount(), total: state.checkTotalCount() } }}
+      </p>
+    </div>
+  </div>
+
+  <!-- ████ CHECKLIST -->
+  <ul class="tw:m-0 tw:grid tw:list-none tw:grid-cols-1 tw:gap-1 tw:border-t tw:border-primary/10 tw:p-2 tw:sm:grid-cols-2 tw:sm:px-4 tw:sm:py-3">
+    @for (c of state.checkList(); track c.key) {
+      <li>
+        <a [routerLink]="c.url" class="tw:flex tw:min-h-11 tw:items-center tw:gap-3 tw:rounded-2xl tw:px-3 tw:py-2 tw:text-sm tw:no-underline tw:transition-colors tw:hover:bg-primary-container/60" [class.tw:text-on-surface/60]="c.done" [class.tw:font-medium]="!c.done" [class.tw:text-secondary]="!c.done">
+          <mat-icon class="{{ state.ui.icon }}" [class.tw:text-green-700]="c.done" [class.tw:dark:text-green-300]="c.done" [class.tw:text-outline]="!c.done">{{ c.done ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+          <span class="tw:min-w-0 tw:flex-1 tw:truncate">{{ c.label | transloco }}</span>
+          @if (!c.done) {
+            <mat-icon class="{{ state.ui.icon }} tw:text-primary tw:rtl:-scale-x-100">chevron_right</mat-icon>
+          }
+        </a>
+      </li>
+    }
+  </ul>
+</div>

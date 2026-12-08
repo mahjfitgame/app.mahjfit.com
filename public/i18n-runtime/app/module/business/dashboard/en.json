@@ -1,0 +1,12 @@
+{
+  "BM_DASHBOARD": {
+    "MODULE": {
+      "TITLE": "Dashboard",
+      "HINT": "Your account overview."
+    },
+    "WELCOME": "Welcome back,",
+    "CTA": {
+      "START_NEW_GAME": "Start New Game"
+    }
+  }
+}

@@ -1,9 +1,31 @@
 <!-- file: src/app/base/crud/component/upload/form/template.html -->
+<ui-input-form-component
+   [withForm]="true"
+   formId="crudUploadForm"
+   formEnctype="multipart/form-data"
+   (formSubmit)="$event.preventDefault(); service.upload.submitUploadForm()"
+   [uiInputObj]="[service.upload.activeUploadState().uploadFieldObj()]"
+   [formState]="service.upload.activeUploadState().uploadForm"
+   [slotPrefix]="service.CrudFieldSlotPortalKeyPrefixEnum.MUTATION"
+   [slotResolver]="service.slotResolver"
+   [uploadRecord]="service.state.upload.uploadRecord()"
+   [canDeleteExisting]="service.state.action.hasUploadDelete()"
+   (uploadDelete)="service.upload.uploadDelete($event)"
+>
+</ui-input-form-component>
+
+<!-- Existing code with external <form> wrapper:
 <form id="crudUploadForm" enctype="multipart/form-data" (submit)="$event.preventDefault(); service.upload.submitUploadForm()" novalidate>
-      <crud-form-field-component
-         [formFieldObj]="[service.state.upload.uploadFieldObj()]"
-         [formState]="service.state.upload.uploadForm"
+      <ui-input-form-component
+         [withForm]="false"
+         [uiInputObj]="[service.upload.activeUploadState().uploadFieldObj()]"
+         [formState]="service.upload.activeUploadState().uploadForm"
          [slotPrefix]="service.CrudFieldSlotPortalKeyPrefixEnum.MUTATION"
+         [slotResolver]="service.slotResolver"
+         [uploadRecord]="service.state.upload.uploadRecord()"
+         [canDeleteExisting]="service.state.action.hasUploadDelete()"
+         (uploadDelete)="service.upload.uploadDelete($event)"
       >
-      </crud-form-field-component>
+      </ui-input-form-component>
 </form>
+-->

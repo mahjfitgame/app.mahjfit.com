@@ -1,0 +1,17 @@
+<!-- file: src/app/module/business/dashboard/template.html -->
+<section class="tw:w-full tw:max-w-7xl tw:mx-auto tw:px-4 tw:sm:px-6 tw:py-6 tw:sm:py-10">
+  <h1 class="tw:text-2xl tw:sm:text-4xl tw:font-semibold tw:tracking-tight">
+    <span class="tw:block tw:text-secondary">{{ 'BM_DASHBOARD.WELCOME' | transloco }}</span>
+    <span class="tw:block tw:text-primary">{{ service.ctxp.state.user_fullname }}</span>
+  </h1>
+
+  <a
+    mat-flat-button
+    color="primary"
+    [routerLink]="service.gameUrl"
+    class="tw:mt-6 tw:w-full tw:sm:w-fit tw:h-auto! tw:py-3! tw:px-7! tw:shadow-lg"
+  >
+    <mat-icon class="material-symbols-rounded" aria-hidden="true">play_arrow</mat-icon>
+    <span class="tw:text-base tw:font-semibold tw:normal-case">{{ 'BM_DASHBOARD.CTA.START_NEW_GAME' | transloco }}</span>
+  </a>
+</section>

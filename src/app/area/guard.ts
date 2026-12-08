@@ -3,7 +3,8 @@ import { inject } from "@angular/core";
 import { type CanMatchFn, type CanActivateFn, type CanActivateChildFn, type CanDeactivateFn, type Route, type UrlSegment, type PartialMatchRouteSnapshot, type GuardResult, Router, RedirectCommand } from "@angular/router";
 import { SLUG_FOUNDATION_PARAM_PUBLICID } from "@libs/foundation/const";
 import { ContextProfileService } from "@libs/context-profile/service";
-import { DashboardRoute } from "src/app/module/shared/dashboard/route";
+// OLDCODE: import { DashboardRoute } from "@module/shared/dashboard/route";
+import { BMDashboardRoute } from "@module/business/dashboard/route"; // NEWCODE
 import { SigninRoute } from "@module/shared/preboarding/signin/route";
 import { SLUG_SIGNOUT } from "@module/shared/onboarding/signout/slug";
 
@@ -20,7 +21,8 @@ export class AreaGuard {
         if (ctxp.state.authenticated()) {
             const redirectUrl = 
                 ctxp.state.useRedirectAfterAuth()
-                ?? DashboardRoute.absolutePath();
+                // OLDCODE: ?? DashboardRoute.absolutePath();
+                ?? BMDashboardRoute.absolutePath(); // NEWCODE
             
             // do not allow to go back from browser back button as its unexpected
             return new RedirectCommand(

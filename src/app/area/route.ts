@@ -8,6 +8,10 @@ import { OpenAreaRegistry } from '@area/open/registry';
 import { PrivateAreaRegistry } from '@area/private/registry';
 import { ProtectedAreaRegistry } from '@area/protected/registry';
 import { HttpStatusNotFoundRoute } from '@module/shared/http-status/not-found/route';
+/* NEWCODE */
+import { SLUG_BM_GAME } from '@module/business/game/slug';
+import { BMNewGameRoute } from '@module/business/new-game/route';
+/* NEWCODE */
 
 export class AreaRoute {
     // ROUTES ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
@@ -47,6 +51,10 @@ export class AreaRoute {
                 path: SLUG_AREA, // app base, '' for this project but can be like "admin" for a mounted app
                 children: [
                     ...children,
+                    /* NEWCODE */
+                    // any /game/... url no game route matched (e.g. /game/abc/xyz)
+                    { path: SLUG_BM_GAME, children: [{ path: '**', redirectTo: BMNewGameRoute.absolutePath() }] },
+                    /* NEWCODE */
                     /**
                      * ⚠ OWNED HERE, so no module can ever place a route after it.
                      * a module contributing '**' mid array is what made /503

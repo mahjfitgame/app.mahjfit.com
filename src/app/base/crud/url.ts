@@ -6,10 +6,18 @@ import { CrudFieldNormalizeModeEnum, CrudFieldUiTypeEnum, CrudUrlFieldFlagValueE
 import { LogService } from "@libs/log/service";
 import { FoundationActionEnum } from "@libs/foundation/action/enum";
 import { CrudState } from "src/app/base/crud/state/entry";
-import { CrudStateFormFieldUpdaterType, CrudStateFormFieldObjType, CrudActionRecordIndexType, CrudFormFieldInfoType } from "@base/crud/type";
+import {
+    CrudStateUiInputUpdaterType,
+    CrudStateUiInputObjType,
+    CrudActionRecordIndexType,
+    CrudUiInputInfoType,
+    CrudRecordType,
+    CrudSubModuleNavigationStateType,
+    CrudSubModuleType,
+} from "@base/crud/type";
 import { CrudUtility } from "@base/crud/utility";
 import { CrudValidation } from "@base/crud/validation";
-import { NavigationEnd, Router } from "@angular/router";
+import { NavigationEnd, Router, UrlTree } from "@angular/router";
 import { Location } from '@angular/common';
 import { catchError, filter, firstValueFrom, map, of, take, timeout } from "rxjs";
 import { CrudRoute } from "@base/crud/route";
@@ -176,8 +184,8 @@ export class CrudUrl {
      */
     private syncCrudFieldObjGroupFromUrlState(
         sourceMatrixParams: UrlParamsType,
-        fieldObj: CrudStateFormFieldObjType,
-        updateField: CrudStateFormFieldUpdaterType,
+        fieldObj: CrudStateUiInputObjType,
+        updateField: CrudStateUiInputUpdaterType,
     ): void {
         const keys = Object.keys(fieldObj);
 
@@ -210,7 +218,7 @@ export class CrudUrl {
                 continue;
             }
 
-            const result = this.validation.normalizeAndValidateCrudFormFieldValue(
+            const result = this.validation.normalizeAndValidateCrudUiInputValue(
                 this.decodeFlagUrlValue(sourceMatrixParams[matrixParamName], fieldInfo),
                 fieldInfo,
                 undefined,
@@ -262,9 +270,10 @@ export class CrudUrl {
      * CHECKBOX, AUTOSUGGEST - is served by this one pass, and none of them need to know
      * it happened.
      */
-    private async loadValueLabelFromUrlState(
+    // public: also fed the sub-module :frv, which is URL state too
+    public async loadValueLabelFromUrlState(
         restored: Array<{ fieldKey: string; fieldInfo: any; value: any }>,
-        updateField: CrudStateFormFieldUpdaterType,
+        updateField: CrudStateUiInputUpdaterType,
     ): Promise<void> {
         for (let i = 0; i < restored.length; i++) {
             const { fieldKey, fieldInfo, value } = restored[i];
@@ -279,7 +288,7 @@ export class CrudUrl {
              * AUTOSUGGEST and MULTIAUTOSUGGEST name their own values, so asking here is
              * the same request twice.
              *
-             * <form-field-autosuggest-component> is handed this very value_loader through
+             * <ui-input-autosuggest-component> is handed this very value_loader through
              * [valueLoader] and asks for whatever it cannot name, ONCE PER KEY, from
              * its own mount. It is also the more complete of the two: this pass only
              * ever sees values that arrived in the URL, while the control equally
@@ -455,7 +464,7 @@ export class CrudUrl {
 
     /**
      * @returns Set of url_matrix_param names whose field is marked
-     * url_matrix_param_silent: true. See CrudFormFieldInfoType for semantics.
+     * url_matrix_param_silent: true. See CrudUiInputInfoType for semantics.
      */
     public getSilentMatrixParamNames(): Set<string> {
         const names = new Set<string>();
@@ -519,7 +528,7 @@ export class CrudUrl {
     }
 
     private getCrudFieldGroupMatrixParamsFromState(
-        fieldObj: CrudStateFormFieldObjType,
+        fieldObj: CrudStateUiInputObjType,
     ): UrlParamsType {
         const params: UrlParamsType = {};
 
@@ -541,7 +550,7 @@ export class CrudUrl {
                 continue;
             }
 
-            const result = this.validation.normalizeAndValidateCrudFormFieldValue(
+            const result = this.validation.normalizeAndValidateCrudUiInputValue(
                 sourceValue,
                 fieldInfo,
                 undefined,
@@ -599,7 +608,7 @@ export class CrudUrl {
      */
     private getCrudFieldGroupMatrixParamsFromUrlState(
         sourceMatrixParams: UrlParamsType,
-        fieldObj: CrudStateFormFieldObjType,
+        fieldObj: CrudStateUiInputObjType,
     ): UrlParamsType {
         const params: UrlParamsType = {};
         const keys = Object.keys(fieldObj);
@@ -618,7 +627,7 @@ export class CrudUrl {
                 continue;
             }
 
-            const result = this.validation.normalizeAndValidateCrudFormFieldValue(
+            const result = this.validation.normalizeAndValidateCrudUiInputValue(
                 this.decodeFlagUrlValue(sourceMatrixParams[matrixParamName], fieldInfo),
                 fieldInfo,
                 undefined,
@@ -680,7 +689,7 @@ export class CrudUrl {
      * This is small but important helper method.
      * Returns order in this array changes the order of matrix params position in URL 
      */
-    public getCrudStateFieldGroupsWithOrder(): CrudStateFormFieldObjType[] {
+    public getCrudStateFieldGroupsWithOrder(): CrudStateUiInputObjType[] {
         return [
             this.state.searchFilter.searchFilterFieldObj(),
             this.state.listing.listOperationFieldObj(),
@@ -694,11 +703,58 @@ export class CrudUrl {
             crudReturnUrl: this.router.url,
         };
     }
-    public getCrudBaseUrl(): string {
+
+    // …/<child>/sub/:frk/<token> for this row, null when the row has no primary key
+    public getSubModuleActionUrl(sm: CrudSubModuleType, row: CrudRecordType): string | null {
+        const frv = this.state.getRecordPrimaryKeyValue(row);
+
+        if (frv === null) {
+            return null;
+        }
+
+        return sm.route.absolutePathSubModule(sm.frk, frv);
+    }
+
+    // [state] of the parent ⋮ item
+    public getSubModuleNavigationState(): CrudSubModuleNavigationStateType {
+        return {
+            subModuleReturnUrl: this.router.url,
+        };
+    }
+
+    // read once at init: later navigation inside the child replaces history.state
+    public readSubModuleReturnUrl(): UrlTree | null {
+        // history.state is untyped and may hold anything - read it through the same type
+        const state = history.state as Partial<CrudSubModuleNavigationStateType> | null;
+        const url = state?.subModuleReturnUrl;
+
+        // only an in-app path is accepted
+        if (typeof url !== 'string' || !url.startsWith('/')) {
+            return null;
+        }
+
+        return this.router.parseUrl(url);
+    }
+
+    // ✕ target: the parent url, or this module's own listing
+    public getSubModuleExitUrl(): UrlTree | string {
+        const returnUrl = this.state.subModuleScope()?.returnUrl;
+
+        if (returnUrl) {
+            return returnUrl;
+        }
+
         return this.state.getModuleRoute().absolutePath();
     }
+    public getCrudBaseUrl(): string {
+        return this.getModuleRouteWithSubModuleScope(this.state.getModuleRoute().absolutePath());
+    }
     public getCreateActionUrl(): string {
-        return this.state.getModuleRoute().absolutePathCreate();
+        return this.getModuleRouteWithSubModuleScope(this.state.getModuleRoute().absolutePathCreate());
+    }
+    // params: a parent placeholder in the module path, if any
+    public getMultiUploadActionUrl(params: Record<string, string | number> = {}): string {
+        return this.getModuleRouteWithSubModuleScope(this.state.getModuleRoute().absolutePathMultiUpload(params));
     }
     /**
      * Record-addressed read-only url — fills :index with this module's index.
@@ -710,29 +766,37 @@ export class CrudUrl {
      * actively misleading. The pk half also had no call site anywhere.
      */
     public getViewActionUrl(index: CrudActionRecordIndexType): string {
-        return this.state.getModuleRoute().absolutePathView(this.getActionRouteIndex(index));
+        return this.getModuleRouteWithSubModuleScope(this.state.getModuleRoute().absolutePathView(this.getActionRouteIndex(index)));
     }
     /** Record-addressed print url — see getViewActionUrl(). */
     public getPrintActionUrl(index: CrudActionRecordIndexType): string {
-        return this.state.getModuleRoute().absolutePathPrint(this.getActionRouteIndex(index));
+        return this.getModuleRouteWithSubModuleScope(this.state.getModuleRoute().absolutePathPrint(this.getActionRouteIndex(index)));
     }
     /** Record-addressed update url — see getViewActionUrl(). */
     public getUpdateActionUrl(index: CrudActionRecordIndexType): string {
-        return this.state.getModuleRoute().absolutePathUpdate(this.getActionRouteIndex(index));
+        return this.getModuleRouteWithSubModuleScope(this.state.getModuleRoute().absolutePathUpdate(this.getActionRouteIndex(index)));
     }
     /** Record-addressed upload url — see getViewActionUrl(). */
     public getUploadActionUrl(index: CrudActionRecordIndexType): string {
-        return this.state.getModuleRoute().absolutePathUpload(this.getActionRouteIndex(index));
+        return this.getModuleRouteWithSubModuleScope(this.state.getModuleRoute().absolutePathUpload(this.getActionRouteIndex(index)));
     }
     /** Record-addressed duplicate url — see getViewActionUrl(). */
     public getDuplicateActionUrl(index: CrudActionRecordIndexType): string {
-        return this.state.getModuleRoute().absolutePathDuplicate(this.getActionRouteIndex(index));
+        return this.getModuleRouteWithSubModuleScope(this.state.getModuleRoute().absolutePathDuplicate(this.getActionRouteIndex(index)));
     }
 
     private getActionRouteIndex(
         index: CrudActionRecordIndexType,
     ): string | number {
         return Array.isArray(index) ? index.join(',') : index ?? '';
+    }
+    // opened as a sub-module: swap the module base for the sub base, so the action stays scoped
+    private getModuleRouteWithSubModuleScope(path: string): string {
+        const scope = this.state.subModuleScope();
+        if (!scope) return path;
+
+        const moduleRoute = this.state.getModuleRoute();
+        return moduleRoute.absolutePathSubModule(scope.frk, scope.frv) + path.slice(moduleRoute.absolutePath().length);
     }
     public async navigateAwayFromCrudAction(): Promise<boolean> {
         const returnUrl = history.state?.crudReturnUrl;
@@ -766,14 +830,14 @@ export class CrudUrl {
 
     // █████ SMALL VALUE HELPERS ████████████████████████████████████████████
 
-    private isClearableFlag(fieldInfo: CrudFormFieldInfoType): boolean {
+    private isClearableFlag(fieldInfo: CrudUiInputInfoType): boolean {
         return fieldInfo.type === CrudFieldUiTypeEnum.FLAG
             && fieldInfo.flag?.clearable === true;
     }
 
     private encodeFlagUrlValue(
         value: unknown,
-        fieldInfo: CrudFormFieldInfoType,
+        fieldInfo: CrudUiInputInfoType,
     ): any {
         if (!this.isClearableFlag(fieldInfo)) return value;
         if (value === null || value === undefined) return CrudUrlFieldFlagValueEnum.NULL;
@@ -784,7 +848,7 @@ export class CrudUrl {
 
     private decodeFlagUrlValue(
         value: unknown,
-        fieldInfo: CrudFormFieldInfoType,
+        fieldInfo: CrudUiInputInfoType,
     ): any {
         if (!this.isClearableFlag(fieldInfo)) return value;
         if (value === CrudUrlFieldFlagValueEnum.NULL) {

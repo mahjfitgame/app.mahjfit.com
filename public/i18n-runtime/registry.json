@@ -44,9 +44,51 @@
       "global": false
     },
     {
+      "key": "app.module.business.dashboard",
+      "source": "src/app/module/business/dashboard/i18n",
+      "path": "/i18n-runtime/app/module/business/dashboard",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
       "key": "app.module.business.home",
       "source": "src/app/module/business/home/i18n",
       "path": "/i18n-runtime/app/module/business/home",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.business.new-game",
+      "source": "src/app/module/business/new-game/i18n",
+      "path": "/i18n-runtime/app/module/business/new-game",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.business.profile",
+      "source": "src/app/module/business/profile/i18n",
+      "path": "/i18n-runtime/app/module/business/profile",
       "langs": [
         "ar",
         "en",

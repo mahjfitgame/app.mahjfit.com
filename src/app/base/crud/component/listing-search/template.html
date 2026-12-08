@@ -19,12 +19,14 @@
     <div class="bfw-safe-area-pe">
         <div class="tw:flex tw:flex-col tw:min-w-0 tw:gap-4 tw:p-3">
             <form id="crudListingSearchForm" (submit)="$event.preventDefault(); service.listing.submitListingSearchForm()" novalidate>
-                <crud-form-field-component 
-                    [formFieldObj]="service.state.listing.listingSearchFormLayout()"
+                <ui-input-form-component 
+                    [withForm]="false"
+                    [uiInputObj]="service.state.listing.listingSearchFormLayout()"
                     [formState]="service.state.listing.listingSearchForm"
                     [slotPrefix]="service.CrudFieldSlotPortalKeyPrefixEnum.FILTER"
+                    [slotResolver]="service.slotResolver"
                 >
-                </crud-form-field-component>
+                </ui-input-form-component>
             </form>
         </div>
     </div>

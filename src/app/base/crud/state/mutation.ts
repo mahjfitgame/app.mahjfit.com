@@ -4,7 +4,7 @@ import { Injector, signal, Type } from "@angular/core";
 import { disabled, FieldTree, form, validate } from "@angular/forms/signals";
 import {
     CrudEndDrawerOnCloseType,
-    CrudFormFieldInfoType,
+    CrudUiInputInfoType,
     CrudMutationFormErrorType,
     CrudMutationStateType,
     CrudStateMutationFieldObjType,
@@ -122,7 +122,7 @@ export class CrudMutationState implements CrudMutationStateType {
     }
     public updateMutationFieldObj(
         key: any,
-        updates: Partial<CrudFormFieldInfoType>
+        updates: Partial<CrudUiInputInfoType>
     ): void {
         this._mutationFieldObj.update((finfo) => {
             // if the main object is empty, or the specific key is missing, return unchanged state
@@ -205,7 +205,7 @@ export class CrudMutationState implements CrudMutationStateType {
         this.mutationFormResetModel = { ...model };
         this.setMutationFormModel(model);
 
-        const formFieldObj = Object.fromEntries(
+        const uiInputObj = Object.fromEntries(
             Object.keys(model).map((key) => [key, this.mutationFieldObj()[key]]),
         ) as CrudStateMutationFieldObjType;
 
@@ -216,7 +216,7 @@ export class CrudMutationState implements CrudMutationStateType {
             // schema
             (sp) => {
                 disabled(sp, { when: () => this.mutationFormProcessing() });
-                this.validation.setCrudSignalFormValidation(sp, formFieldObj);
+                this.validation.setCrudSignalFormValidation(sp, uiInputObj);
 
                 // Optional developer-controlled errors. Submission errors
                 // returned by create/update remain a separate Angular feature.

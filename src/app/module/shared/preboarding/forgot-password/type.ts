@@ -1,12 +1,13 @@
 // file: src/app/module/shared/preboarding/forgot-password/type.ts
 import { AuthorisationRoleEnum } from "@bfw/api-sdk/graphql/endpoints/shared";
-import { CrudFormFieldInfoType, CrudStateMutationFieldObjType } from "@base/crud/type";
+import { CrudUiInputInfoType, CrudStateMutationUiInputObjType } from "@base/crud/type";
 
-export interface ForgotPasswordMutationFieldObjType extends CrudStateMutationFieldObjType {
-    un_pe_pm: CrudFormFieldInfoType,
-    arole_id: CrudFormFieldInfoType,
-    pass_recover_url: CrudFormFieldInfoType,
+export interface ForgotPasswordMutationUiInputObjType extends CrudStateMutationUiInputObjType {
+    un_pe_pm: CrudUiInputInfoType,
+    arole_id: CrudUiInputInfoType,
+    pass_recover_url: CrudUiInputInfoType,
 }
+export type ForgotPasswordMutationFieldObjType = ForgotPasswordMutationUiInputObjType;
 export interface ForgotPasswordMutationFormModelType {
     un_pe_pm: string,
     arole_id: AuthorisationRoleEnum,

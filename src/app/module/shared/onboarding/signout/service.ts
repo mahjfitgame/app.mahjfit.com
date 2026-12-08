@@ -11,7 +11,7 @@ import { ContextProfileService } from "@libs/context-profile/service";
 import { SignoutState } from "./state";
 import { ONBOARDING_SIGNOUT_I18N_KEY } from "./const";
 import { SigninRoute } from "@module/shared/preboarding/signin/route";
-import { OpenAreaRoute } from "src/app/area/open/route";
+import { OpenAreaRoute } from "@area/open/route";
 import { SignoutRoute } from "./route";
 import { FoundationModuleServiceType } from "@libs/foundation/module/type";
 import { BfwApiService } from "@libs/third-party-apis/bfw-api/service";

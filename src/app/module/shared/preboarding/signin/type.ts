@@ -1,14 +1,15 @@
 // file: src/app/module/shared/preboarding/signin/type.ts
 import { SigninStepEnum, UserMultiFactorAuthenticationTypeEnumAddon } from "@bfw/api-sdk/graphql/endpoints/shared";
-import { CrudFormFieldInfoType, CrudStateMutationFieldObjType } from "@base/crud/type";
+import { CrudUiInputInfoType, CrudStateMutationUiInputObjType } from "@base/crud/type";
 
-export interface SigninMutationFieldObjType extends CrudStateMutationFieldObjType {
-  un_pe_pm: CrudFormFieldInfoType,
-  identify: CrudFormFieldInfoType,
-  keep_logged: CrudFormFieldInfoType,
-  mfa_option: CrudFormFieldInfoType,
-  mfa_vi: CrudFormFieldInfoType,
+export interface SigninMutationUiInputObjType extends CrudStateMutationUiInputObjType {
+  un_pe_pm: CrudUiInputInfoType,
+  identify: CrudUiInputInfoType,
+  keep_logged: CrudUiInputInfoType,
+  mfa_option: CrudUiInputInfoType,
+  mfa_vi: CrudUiInputInfoType,
 }
+export type SigninMutationFieldObjType = SigninMutationUiInputObjType;
 export interface SigninMutationFormModelType {
   un_pe_pm: string,
   identify: string,

@@ -361,6 +361,17 @@ export class CrudListingService {
             ...draggableColumns,
         ]);
     }
+    public dragAndDropRecord(event: CdkDragDrop<unknown>): void {
+        if (event.previousIndex === event.currentIndex) return;
+
+        // the row list holds only row handles; DOM order is unchanged at drop time
+        const fromRow = event.item.data;
+        const toRow = event.container.getSortedItems()[event.currentIndex]?.data;
+
+        if (!fromRow || !toRow) return;
+
+        void this.action.runRecordPosition(fromRow, toRow);
+    }
     public applyQuickSearch(): void {
         if (!this.root.state.action.hasQuickSearch()) return;
 
@@ -486,7 +497,7 @@ export class CrudListingService {
 
     /** Current view-option values, including defaults required by listing calls. */
     public viewOptionInputValues(): CrudViewOptionInputType {
-        return this.root.formFieldInputValues(
+        return this.root.uiInputValues(
             this.root.state.listing.viewOptionFieldObj(),
             false,
         ) as CrudViewOptionInputType;

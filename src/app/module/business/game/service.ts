@@ -4,23 +4,23 @@ import { BotLevelModeEnum, Game, GameAllowJoinEnum, GameCreateInputDto, GameCrea
 import { BfwApiSdkError, BfwApiSdkResponse } from "@bfw/api-sdk/core";
 import { ContextProfileService } from "@libs/context-profile/service";
 import { TileSoundKey, TileSuit, TileTextureRef } from "./type";
-import { GameRoute } from "./route";
+import { BMGameRoute } from "./route";
 import { ConfService } from "@libs/conf/service";
 import { LogService } from "@libs/log/service";
 import { I18nService } from "src/app/base/internationalization/service";
-import { GameState } from "./state/state";
-import { GAME_I18N_KEY, TILE_ATLAS_1X_KEY, TILE_ATLAS_2X_KEY } from "./const";
+import { BMGameState } from "./state/state";
+import { BM_GAME_I18N_KEY, TILE_ATLAS_1X_KEY, TILE_ATLAS_2X_KEY } from "./const";
 import { TileAtlasSelection } from "./type";
 import { FoundationModuleServiceType } from "@libs/foundation/module/type";
 
 @Service({ autoProvided: false })
-export class GameService implements FoundationModuleServiceType {
+export class BMGameService implements FoundationModuleServiceType {
     public readonly api = inject(BfwApiService);
     public readonly ctxp = inject(ContextProfileService);
 
 
-    public readonly route = inject(GameRoute);
-    public readonly state = inject(GameState);
+    public readonly route = inject(BMGameRoute);
+    public readonly state = inject(BMGameState);
 
     public readonly conf = inject(ConfService);
     public readonly log = inject(LogService);
@@ -39,7 +39,7 @@ export class GameService implements FoundationModuleServiceType {
     */
 
     public initI18n(): void {
-        this.i18n.useModule(GAME_I18N_KEY);
+        this.i18n.useModule(BM_GAME_I18N_KEY);
     }
     public setModuleInfo(): void {
 

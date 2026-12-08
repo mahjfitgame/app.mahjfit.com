@@ -1,46 +1,29 @@
 // file: src/app/module/business/home/component.ts
-import { JsonPipe } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import { RouterModule } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
-
-import { ContextProfileService } from '@libs/context-profile/service';
-import { SignoutRoute } from '@module/shared/onboarding/signout/route';
-import { HomeService } from './service';
-import { HOME_PROVIDER } from './provider';
+import { BMHomeService } from './service';
+import { BM_HOME_PROVIDER } from './provider';
 
 @Component({
-    selector: 'home-component',
+    selector: 'bm-home-component',
     standalone: true,
     templateUrl: './template.html',
     styleUrl: './style.scss',
     imports: [
-        //JsonPipe,
-
-        RouterModule,
-        TranslocoModule,
-
+        NgTemplateOutlet,
+        RouterLink,
         MatButtonModule,
         MatIconModule,
+        TranslocoModule,
     ],
     providers: [
-        HOME_PROVIDER,
+        BM_HOME_PROVIDER,
     ],
 })
-export class HomeComponent implements OnInit {
-    protected readonly service = inject(HomeService);
-
-    public readonly ctxp = inject(ContextProfileService);
-
-    // template facing aliases, the values themselves live in the module state and service
-    protected readonly dbVersion = this.service.state.dbVersion;
-    protected readonly brandLogoSrc = this.service.brandLogoSrc;
-    protected readonly navigationActions = this.service.genNavigationActions();
-    protected readonly SignoutRoute = SignoutRoute;
-
-    public async ngOnInit(): Promise<void> {
-        await this.service.loadDbVersion();
-    }
+export class BMHomeComponent {
+    protected readonly service = inject(BMHomeService);
 }

@@ -3,7 +3,7 @@
 import { inject, Service } from '@angular/core';
 import { I18nService } from '@base/internationalization/service';
 import { FoundationModuleServiceType } from '@libs/foundation/module/type';
-import { OpenAreaRoute } from 'src/app/area/open/route';
+import { OpenAreaRoute } from '@area/open/route';
 import { HTTP_STATUS_FORBIDDEN_I18N_KEY } from './const';
 import { HttpStatusForbiddenState } from './state';
 import { HttpStatusForbiddenRoute } from './route';

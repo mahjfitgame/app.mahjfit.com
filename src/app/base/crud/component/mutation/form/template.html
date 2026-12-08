@@ -1,9 +1,24 @@
-<!-- file: src/app/base/crud/default/mutation/form/template.html -->
+<!-- file: src/app/base/crud/component/mutation/form/template.html -->
+<ui-input-form-component 
+   [withForm]="true"
+   formId="crudMutationForm"
+   (formSubmit)="$event.preventDefault(); service.mutation.submitMutationForm()"
+   [uiInputObj]="[service.state.mutation.mutationFieldObj()]"
+   [formState]="service.state.mutation.mutationForm"
+   [slotPrefix]="service.CrudFieldSlotPortalKeyPrefixEnum.MUTATION"
+   [slotResolver]="service.slotResolver"
+>
+</ui-input-form-component>
+
+<!-- Existing code with external <form> wrapper:
 <form id="crudMutationForm" (submit)="$event.preventDefault(); service.mutation.submitMutationForm()" novalidate>
-      <crud-form-field-component 
-         [formFieldObj]="[service.state.mutation.mutationFieldObj()]"
+      <ui-input-form-component 
+         [withForm]="false"
+         [uiInputObj]="[service.state.mutation.mutationFieldObj()]"
          [formState]="service.state.mutation.mutationForm"
          [slotPrefix]="service.CrudFieldSlotPortalKeyPrefixEnum.MUTATION"
+         [slotResolver]="service.slotResolver"
       >
-      </crud-form-field-component>
+      </ui-input-form-component>
 </form>
+-->

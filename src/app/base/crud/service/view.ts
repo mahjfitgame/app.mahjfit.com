@@ -188,6 +188,9 @@ export class CrudViewService {
             this.activeViewBottomSheetRef = this.viewBottomSheet.open(
                 CrudViewBottomSheetComponent,
                 {
+                    // panelClass lands on the overlay pane, so it targets the sheet inside it. Material sets only a
+                    // min / max-width per breakpoint; w-screen lets that max-width win instead of the content's width
+                    panelClass: 'tw:[&_.mat-bottom-sheet-container]:w-screen',
                     injector: this.root.getComponentInjector(),
                     disableClose: true,
                 },

@@ -6,10 +6,10 @@ import { CrudFieldUiTypeEnum } from '@base/crud/enum';
 import { FoundationModuleStateType } from '@libs/foundation/module/type';
 import { SignalStateService } from '@libs/signal-state/service';
 import {
-    RecoverPasswordMutationFieldObjType,
+    RecoverPasswordMutationUiInputObjType,
     RecoverPasswordMutationFormErrorType,
     RecoverPasswordMutationFormModelType,
-} from 'src/app/module/shared/preboarding/recover-password/type';
+} from '@module/shared/preboarding/recover-password/type';
 import { ConfService } from '@libs/conf/service';
 import { LogService } from '@libs/log/service';
 import { GlobalProgressBarService } from '@base/global-progress-bar/service';
@@ -35,7 +35,7 @@ export class RecoverPasswordState extends SignalStateService implements Foundati
 
     // ████ CRUD OBJECTS ████████████████████████████████████████████
     // set mutation field obj
-    public readonly MUTATION_FIELD_OBJ: RecoverPasswordMutationFieldObjType = {
+    public readonly MUTATION_FIELD_OBJ: RecoverPasswordMutationUiInputObjType = {
         un_pe_pm: {
             type: CrudFieldUiTypeEnum.TEXT,
             label: 'PREBOARDING_RECOVERPASSWORD.FIELD_LABEL.USERNAME',
@@ -119,7 +119,7 @@ export class RecoverPasswordState extends SignalStateService implements Foundati
     };
 
     // ████ SIGNAL FORM PROPERTIES ██████████████████████████████████████
-    public readonly _mutationFieldObj = signal<RecoverPasswordMutationFieldObjType>(this.MUTATION_FIELD_OBJ);
+    public readonly _mutationFieldObj = signal<RecoverPasswordMutationUiInputObjType>(this.MUTATION_FIELD_OBJ);
     public readonly mutationFieldObj = this._mutationFieldObj.asReadonly();
 
     public readonly _mutationFormError = signal<RecoverPasswordMutationFormErrorType>({
@@ -218,7 +218,7 @@ export class RecoverPasswordState extends SignalStateService implements Foundati
     public override onDeactivate(): void {}
 
     // ████ SIGNAL FORM METHODS ██████████████████████████████████████████████
-    public setMutationFieldObj(mutationFieldObj: RecoverPasswordMutationFieldObjType): void {
+    public setMutationFieldObj(mutationFieldObj: RecoverPasswordMutationUiInputObjType): void {
         this._mutationFieldObj.set(mutationFieldObj);
     }
 
