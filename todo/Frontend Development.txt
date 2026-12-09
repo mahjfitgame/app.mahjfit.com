@@ -53,6 +53,18 @@ Do proper analyses first, I think this happening becuase of horizontal space is 
 
 Do not change in the code first do proper analyess
 =================== REPLY ===================
+
+FOR CLIENT]
+Today, I started by testing the merged design and current code. I also played a few games to test the features.
+
+After that, I started and completed the following tasks:
+- Removed the close buttons from the pass tiles.
+- Made the confetti cover the full window when Mahjong is completed.
+- Solved the scroll issue in the discarded area and side exposure in mobile device.
+
+I will keep you updated on the progress.
+Thank you!
+
 FOR CLIENT]
 Today, I have started work on run the game on the real iPhone device and test with real device.
 After that I worked on the below points

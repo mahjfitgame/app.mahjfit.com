@@ -82,12 +82,6 @@
   transform: translate(-50%, -50%);
   color: #264089;
   font-family: "Material Symbols Rounded", "Material Icons";
-  /* OLDCODE
-  font-size: 30px;
-  OLDCODE */
-  /* OLDCODE
-  font-size: 26px;
-  OLDCODE */
   /* NEWCODE */
   font-size: 30px;
   /* NEWCODE */
@@ -519,7 +513,7 @@
        */
 
 /* NEWCODE */
-.mahjong-win-overlay {
+/*.mahjong-win-overlay {
   position: absolute;
   inset: 0;
   z-index: 1000;
@@ -567,7 +561,7 @@
   flex-direction: column;
   align-items: center;
 }
-
+*/
 .mahjong-win-title {
   font-size: clamp(36px, 7vw, 64px);
   font-weight: 900;

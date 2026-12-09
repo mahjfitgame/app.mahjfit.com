@@ -219,7 +219,7 @@ DONE - Add logo as water marked in center of discard area.
 DONE - 40]
 When wall game its play the CALL sound and then play the wall game sound, why its like that?
 
-41]
+DONE - 41]
 Confetti, want multiple confetti play when mahjong means for few seconds it should be shown and right now it is start inside the mahjong popup but need this in whole game table.
 
 DONE - 42]
