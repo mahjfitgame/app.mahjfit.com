@@ -2323,3 +2323,118 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 
 
 
+
+---
+
+## [2026-12-09] Refactor: Remove Duplicate createGame from Game State
+
+- **Agent**: Claude Code
+- **Problem**: Game creation existed in two places: `BMGameState.createGame()` and `BMNewGameState.createGame()`.
+- **Root Cause**: Game creation moved to the New Game page, but the old method was left behind. Its only caller in `BMGameComponent.ngOnInit()` was unreachable (empty `gkeyid` already redirects to `/new-game`). The old method also sent the fixed user id `65` as owner, dealer and current turn.
+- **Solution**:
+  1. Commented out the unreachable `else` branch in `game/component.ts`.
+  2. Commented out `BMGameState.createGame()` (line by line with `//`, because it contains inner `/* */` comments) and its unused imports (`GameAllowJoinEnum`, `GameCreateInputDto`, `jwtDecode`).
+  3. Updated FEAT-001 in `FEATURE_MAP.md`.
+- **Plan**: `todo/phase-1-after-before-plan-remove-duplicate-create-game.md`. Follow-up: `todo/phase-2-after-before-plan-retire-created-game-cookie.md`.
+- **Invariants Upheld**:
+  - All modified code preserved with `OLDCODE` / `NEWCODE` markers.
+  - `todo/Frontend Development.txt` strictly excluded.
+
+---
+
+## [2026-12-09] Refactor: Retire createdGame Cookie (Part A)
+
+- **Agent**: Claude Code
+- **Problem**: `BMGameState.createdGame` (cookie `cre_game`) is no longer written after `createGame()` moved to `new-game/state.ts`, but 3 places still read it as a backup game key. Old cookies in users' browsers could point to an old game.
+- **Solution**:
+  1. Removed the `createdGame()?.keyid` backup from `startGame()` and from both key reads in `resyncGameStateFromServer()`. The game key now comes from `game_keyid()` / the URL only.
+  2. `onActivate()` deletes the old cookie once with `clearCreatedGame()`, after `whenReady()`. Calling it directly in `onActivate()` does nothing, because `onActivate()` runs before persisted signals are loaded.
+- **Plan**: `todo/phase-2-after-before-plan-retire-created-game-cookie.md`. Part B (remove the signal, enum value and `clearCreatedGame()` calls) is planned for a later release.
+- **Invariants Upheld**:
+  - All modified code preserved with `OLDCODE` / `NEWCODE` markers.
+  - `todo/Frontend Development.txt` strictly excluded.
+
+---
+
+## [2026-12-09] Fix: Game Errors Redirect to /404 Instead of Home
+
+- **Agent**: Claude Code
+- **Problem**: When a game could not start (e.g. WebSocket connect failed), the player landed on `/404`.
+- **Root Cause**: `navigate(['/home'])` was hard-coded, but home renders at `/` (`SLUG_BM_HOME = ''`). There is no `/home` url, so the `**` route sent the player to `/404`.
+- **Solution**: Replaced `['/home']` with `BMHomeRoute.absolutePathArr()` in:
+  1. `game/component.ts` → `ngOnInit()` start-failed branch.
+  2. `game/state/state.ts` → `startGame()` "No game found" response check and the `catch` block.
+  - `game/phaser/component.ts` → `onExitGame()` already used `BMHomeRoute.absolutePathArr()`.
+- **Invariants Upheld**:
+  - All modified code preserved with `OLDCODE` / `NEWCODE` markers.
+  - `todo/Frontend Development.txt` strictly excluded.
+  - Validated with `npx tsc --noEmit -p tsconfig.app.json` (clean 0 exit code).
+
+---
+
+## [2026-12-09] Refactor: Retire createdGame Cookie (Part B)
+
+- **Agent**: Claude Code
+- **Problem**: After Part A, the `createdGame` signal (cookie `cre_game`) was no longer read anywhere. It only existed to be cleared.
+- **Solution**:
+  1. Commented out the `createdGame` signal, `validateCreatedGame()`, `setCreatedGame()` and `clearCreatedGame()` in `game/state/state.ts`.
+  2. Commented out the one-time cookie cleanup in `onActivate()` (added in Part A).
+  3. Commented out both `clearCreatedGame()` calls in `startGame()`.
+  4. Removed `GameCreateOutputDto` from the import.
+  5. Commented out `CREATED_GAME` in `game/enum.ts`.
+  6. Removed `createdGame` from FEAT-001 state dependencies in `FEATURE_MAP.md`.
+- **Note**: Part B was done in the same release as Part A (user decision). Old `cre_game` cookies already in users' browsers are no longer deleted by the app; they are unused and harmless.
+- **Plan**: `todo/phase-2-after-before-plan-retire-created-game-cookie.md`.
+- **Invariants Upheld**:
+  - All modified code preserved with `OLDCODE` / `NEWCODE` markers.
+  - `todo/Frontend Development.txt` strictly excluded.
+  - Validated with `npx tsc --noEmit -p tsconfig.app.json` (clean 0 exit code).
+
+---
+
+## [2026-12-09] Fix: Pass Close Buttons Linger After Charleston Pass
+
+- **Agent**: Claude Code
+- **Problem**: After clicking PASS in Charleston, the red × close buttons stayed in the pass waiting area for ~0.7–1.3 s while the tiles moved to the target rack.
+- **Root Cause**:
+  1. The visible × is the HTML overlay (`tile-close-btn` in `phaser/template.html`), fed by `publishTileCloseButtonsOverlay()`. The Phaser buttons are only alpha 0.001 position trackers.
+  2. `submitPassWaitingTiles()` destroyed the Phaser buttons but did not call `publishTileCloseButtonsOverlay()`, so Angular kept the old overlay list.
+  3. The overlay was only cleared later by `applyPassWaitingResult()` → `resize()` → `updateExposureCloseButtonsState()`, after the pass animation or the safety timer.
+  4. The `onCloseButtonRemoved` callback (which publishes the overlay) is never called by `flow.ts` `applyPassWaitingResult()`.
+- **Solution**: Call `publishTileCloseButtonsOverlay()` in `submitPassWaitingTiles()` right after the close buttons are destroyed (`phaser/scenes/scene.ts`).
+- **Invariants Upheld**:
+  - All modified code preserved with `OLDCODE` / `NEWCODE` markers.
+  - `todo/Frontend Development.txt` strictly excluded.
+  - Validated with `npx tsc --noEmit -p tsconfig.app.json` (clean 0 exit code).
+
+---
+
+## [2026-12-09] Fix: Discard & Exposure Scroll Works Only Outside the Panel
+
+- **Agent**: Claude Code
+- **Problem**: On mobile / Retina screens, scrolling on the discard area or an exposure panel did nothing; scrolling outside the panel (top-left side) scrolled it.
+- **Root Cause**: The camera is zoomed by the device pixel ratio and layout rects are in CSS pixels, but the scroll handlers used `pointer.x / pointer.y` (canvas pixels = CSS × dpr). On dpr 3 a touch was tested at 3× its position. Drag scroll also moved dpr× faster than the finger.
+- **Solution**: Added `toWorldPoint()` (`cameras.main.getWorldPoint`) in `scene.ts` `create()` and used CSS-pixel `point.x / point.y` in the `wheel`, `pointerdown` and `pointermove` scroll handlers. Old handlers commented out line by line with `//` (they contain inner `/* */` comments).
+- **Plan**: `todo/phase-play-after-before-plan-scroll-hit-area-device-pixel-ratio-fix.md`.
+- **Invariants Upheld**:
+  - All modified code preserved with `OLDCODE` / `NEWCODE` markers.
+  - `todo/Frontend Development.txt` strictly excluded.
+  - Validated with `npx tsc --noEmit -p tsconfig.app.json` (clean 0 exit code).
+
+---
+
+## [2026-12-09] Feature: Mah Jongg Confetti on Whole Table, in Waves, From Top or Bottom
+
+- **Agent**: Claude Code
+- **Problem**: Confetti only showed inside the Mah Jongg result card (clipped by `overflow: hidden`, positions based on the window) and played one short burst. Hiding/showing the summary replayed it, and the list was never cleared.
+- **Solution**:
+  1. Moved confetti from `.discard-area-result-card` to a new full-table layer `.table-confetti-layer` (`pointer-events: none`, z-index 1100) in `phaser/template.html`.
+  2. `setMahjongWinPopup()` now calls `playMahjongConfetti()`: `MAHJONG_CONFETTI_WAVES` waves, `MAHJONG_CONFETTI_WAVE_GAP_MS` apart, sized from the game table (host element).
+  3. New const `MAHJONG_CONFETTI_ORIGIN` in `phaser/const.ts`: `'top'` (default) = rain; `'bottom'` = rain + side bursts from bottom corners (new `mahjongConfettiBurst` keyframes in `style.scss`).
+  4. New `MahjongConfettiPiece` type in `scenes/type.ts`.
+  5. Confetti list is cleared after the last wave (`mahjongConfettiTimer`), on a new win / popup close, and on destroy. One wave only with "reduce motion".
+- **Plan**: `todo/phase-play-after-before-plan-mahjong-confetti-full-table-waves.md`.
+- **Invariants Upheld**:
+  - All modified code preserved with `OLDCODE` / `NEWCODE` markers.
+  - `todo/Frontend Development.txt` strictly excluded.
+  - Validated with `npx tsc --noEmit -p tsconfig.app.json` and `ng build --configuration development` (both clean).

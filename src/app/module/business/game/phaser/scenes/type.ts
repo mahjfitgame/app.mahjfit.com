@@ -38,6 +38,28 @@ export interface MahjongWinCelebration {
   readonly opponentHands?: Record<string, number[]>;
 }
 
+/* NEWCODE */
+// one confetti piece on the game table, all values are css strings
+export interface MahjongConfettiPiece {
+  readonly kind: 'rain' | 'burst';
+  readonly left: string;
+  readonly top: string;
+  readonly width: string;
+  readonly height: string;
+  readonly background: string;
+  readonly fallDuration: string;
+  readonly fallDelay: string;
+  readonly startRotate: string;
+  readonly endRotate: string;
+  // rain only: how far the piece falls
+  readonly fallDistance: string;
+  // burst only: how far the piece flies sideways, up, and then drops
+  readonly burstX: string;
+  readonly burstY: string;
+  readonly burstDrop: string;
+}
+/* NEWCODE */
+
 /** A resolved server claim that needs a short, frontend-only discard presentation. */
 /* OLDCODE
 export interface ResolvedClaimPresentation {

@@ -567,48 +567,198 @@ export class PhaserScene extends Phaser.Scene {
     this.input.dragDistanceThreshold = 35; // Increased to prevent slight finger rolls from breaking double-taps
     this.input.dragTimeThreshold = 60;
 
-    const isPointerInDiscardArea = (pointer: Phaser.Input.Pointer): boolean => {
+    // OLDCODE: scroll handlers used pointer.x / pointer.y (canvas pixels) against css pixel rects
+    // const isPointerInDiscardArea = (pointer: Phaser.Input.Pointer): boolean => {
+    //   if (!this.layout || !this.layout.discardArea) return false;
+    //   const area = this.layout.discardArea;
+    //   return (
+    //     pointer.x >= area.x &&
+    //     pointer.x <= area.x + area.width &&
+    //     pointer.y >= area.y &&
+    //     pointer.y <= area.y + area.height
+    //   );
+    // };
+    //
+    // this.input.on('wheel', (pointer: Phaser.Input.Pointer, gameObjects: any[], deltaX: number, deltaY: number, deltaZ: number) => {
+    //   if (this.tablePhase === GamePhaseEnum.LOBBY || this.tableOverlayBlockLevel !== "none") return;
+    //   /* OLDCODE
+    //   if (isPointerInDiscardArea(pointer)) {
+    //     this.discardScrollY = Phaser.Math.Clamp(this.discardScrollY + deltaY, 0, Math.max(0, this.discardMaxScroll));
+    //     this.updateDiscardTilePositions();
+    //   }
+    //   OLDCODE */
+    //   /* NEWCODE */
+    //   // Smooth mouse wheel: update target position and let update loop smoothly glide to it
+    //   if (isPointerInDiscardArea(pointer)) {
+    //     const maxScroll = Math.max(0, this.discardMaxScroll);
+    //     this.discardTargetScrollY = Phaser.Math.Clamp(this.discardTargetScrollY + deltaY * 0.8, 0, maxScroll);
+    //     this.discardVelocityY = 0;
+    //   }
+    //   /* NEWCODE */
+    //   // NEWCODE
+    //   else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.leftExposure, pointer.x, pointer.y)) {
+    //     this.leftExposureScrollY = Phaser.Math.Clamp(this.leftExposureScrollY + deltaY, 0, this.maxLeftExposureScroll());
+    //     this.layoutCalledOpponentExposureTiles("left");
+    //   }
+    //   else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.rightExposure, pointer.x, pointer.y)) {
+    //     this.rightExposureScrollY = Phaser.Math.Clamp(this.rightExposureScrollY + deltaY, 0, this.maxRightExposureScroll());
+    //     this.layoutCalledOpponentExposureTiles("right");
+    //   }
+    //   else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.topExposure, pointer.x, pointer.y)) {
+    //     const delta = Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : deltaY;
+    //     this.topExposureScrollX = Phaser.Math.Clamp(this.topExposureScrollX + delta, 0, this.maxTopExposureScroll());
+    //     this.layoutCalledOpponentExposureTiles("top");
+    //   }
+    //   else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.bottomExposure, pointer.x, pointer.y)) {
+    //     const delta = Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : deltaY;
+    //     this.bottomExposureScrollX = Phaser.Math.Clamp(this.bottomExposureScrollX + delta, 0, this.maxBottomExposureScroll());
+    //     this.layoutCalledBottomExposureTiles();
+    //   }
+    // });
+    //
+    // this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+    //   if (this.tablePhase === GamePhaseEnum.LOBBY || this.tableOverlayBlockLevel !== "none") return;
+    //   /* OLDCODE
+    //   if (isPointerInDiscardArea(pointer)) {
+    //     this.isScrollingDiscard = true;
+    //     this.discardScrollStartY = pointer.y;
+    //     this.discardScrollStartOffsetY = this.discardScrollY;
+    //   }
+    //   OLDCODE */
+    //   /* NEWCODE */
+    //   // Start drag: stop existing velocity and record starting points
+    //   if (isPointerInDiscardArea(pointer)) {
+    //     this.isScrollingDiscard = true;
+    //     this.discardVelocityY = 0;
+    //     this.discardScrollStartY = pointer.y;
+    //     this.discardScrollStartOffsetY = this.discardScrollY;
+    //     this.discardLastPointerY = pointer.y;
+    //     this.discardLastPointerTime = this.time.now;
+    //   }
+    //   /* NEWCODE */
+    //   // NEWCODE
+    //   else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.leftExposure, pointer.x, pointer.y)) {
+    //     this.isScrollingExposure = "left";
+    //     this.exposureScrollStartVal = pointer.y;
+    //     this.exposureScrollStartOffset = this.leftExposureScrollY;
+    //   }
+    //   else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.rightExposure, pointer.x, pointer.y)) {
+    //     this.isScrollingExposure = "right";
+    //     this.exposureScrollStartVal = pointer.y;
+    //     this.exposureScrollStartOffset = this.rightExposureScrollY;
+    //   }
+    //   else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.topExposure, pointer.x, pointer.y)) {
+    //     this.isScrollingExposure = "top";
+    //     this.exposureScrollStartVal = pointer.x;
+    //     this.exposureScrollStartOffset = this.topExposureScrollX;
+    //   }
+    //   else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.bottomExposure, pointer.x, pointer.y)) {
+    //     this.isScrollingExposure = "bottom";
+    //     this.exposureScrollStartVal = pointer.x;
+    //     this.exposureScrollStartOffset = this.bottomExposureScrollX;
+    //   }
+    // });
+    //
+    // this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
+    //   /* OLDCODE
+    //   if (this.isScrollingDiscard && pointer.isDown) {
+    //     const deltaY = this.discardScrollStartY - pointer.y;
+    //     this.discardScrollY = Phaser.Math.Clamp(this.discardScrollStartOffsetY + deltaY, 0, Math.max(0, this.discardMaxScroll));
+    //     this.updateDiscardTilePositions();
+    //   }
+    //   OLDCODE */
+    //   /* NEWCODE */
+    //   // While dragging: track movement speed (velocity) for momentum release
+    //   if (this.isScrollingDiscard && pointer.isDown) {
+    //     const deltaY = this.discardScrollStartY - pointer.y;
+    //     const maxScroll = Math.max(0, this.discardMaxScroll);
+    //
+    //     // Apply slight resistance when pulling past edges (rubber-band feel)
+    //     let newScrollY = this.discardScrollStartOffsetY + deltaY;
+    //     if (newScrollY < 0) {
+    //       newScrollY = newScrollY * 0.35;
+    //     } else if (newScrollY > maxScroll) {
+    //       newScrollY = maxScroll + (newScrollY - maxScroll) * 0.35;
+    //     }
+    //     this.discardScrollY = newScrollY;
+    //     this.discardTargetScrollY = Phaser.Math.Clamp(newScrollY, 0, maxScroll);
+    //
+    //     // Calculate drag speed for fling effect
+    //     const timeDiff = Math.max(1, this.time.now - this.discardLastPointerTime);
+    //     const distanceDiff = this.discardLastPointerY - pointer.y;
+    //     this.discardVelocityY = (distanceDiff / timeDiff) * 16; // speed per frame
+    //
+    //     this.discardLastPointerY = pointer.y;
+    //     this.discardLastPointerTime = this.time.now;
+    //     this.updateDiscardTilePositions();
+    //   }
+    //   /* NEWCODE */
+    //   // NEWCODE
+    //   else if (this.isScrollingExposure !== "none" && pointer.isDown) {
+    //     if (this.isScrollingExposure === "left") {
+    //       const delta = this.exposureScrollStartVal - pointer.y;
+    //       this.leftExposureScrollY = Phaser.Math.Clamp(this.exposureScrollStartOffset + delta, 0, this.maxLeftExposureScroll());
+    //       this.layoutCalledOpponentExposureTiles("left");
+    //     } else if (this.isScrollingExposure === "right") {
+    //       const delta = this.exposureScrollStartVal - pointer.y;
+    //       this.rightExposureScrollY = Phaser.Math.Clamp(this.exposureScrollStartOffset + delta, 0, this.maxRightExposureScroll());
+    //       this.layoutCalledOpponentExposureTiles("right");
+    //     } else if (this.isScrollingExposure === "top") {
+    //       const delta = this.exposureScrollStartVal - pointer.x;
+    //       this.topExposureScrollX = Phaser.Math.Clamp(this.exposureScrollStartOffset + delta, 0, this.maxTopExposureScroll());
+    //       this.layoutCalledOpponentExposureTiles("top");
+    //     } else if (this.isScrollingExposure === "bottom") {
+    //       const delta = this.exposureScrollStartVal - pointer.x;
+    //       this.bottomExposureScrollX = Phaser.Math.Clamp(this.exposureScrollStartOffset + delta, 0, this.maxBottomExposureScroll());
+    //       this.layoutCalledBottomExposureTiles();
+    //     }
+    //   }
+    // });
+    // OLDCODE end
+
+    /* NEWCODE */
+    // touch position in css pixels, same units as the layout rects
+    // pointer.x / pointer.y are canvas pixels (css pixels x device pixel ratio)
+    const toWorldPoint = (pointer: Phaser.Input.Pointer): Phaser.Math.Vector2 => {
+      return this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+    };
+
+    // x and y must be css pixels, use toWorldPoint() first
+    const isPointInDiscardArea = (x: number, y: number): boolean => {
       if (!this.layout || !this.layout.discardArea) return false;
       const area = this.layout.discardArea;
       return (
-        pointer.x >= area.x &&
-        pointer.x <= area.x + area.width &&
-        pointer.y >= area.y &&
-        pointer.y <= area.y + area.height
+        x >= area.x &&
+        x <= area.x + area.width &&
+        y >= area.y &&
+        y <= area.y + area.height
       );
     };
 
     this.input.on('wheel', (pointer: Phaser.Input.Pointer, gameObjects: any[], deltaX: number, deltaY: number, deltaZ: number) => {
       if (this.tablePhase === GamePhaseEnum.LOBBY || this.tableOverlayBlockLevel !== "none") return;
-      /* OLDCODE
-      if (isPointerInDiscardArea(pointer)) {
-        this.discardScrollY = Phaser.Math.Clamp(this.discardScrollY + deltaY, 0, Math.max(0, this.discardMaxScroll));
-        this.updateDiscardTilePositions();
-      }
-      OLDCODE */
-      /* NEWCODE */
-      // Smooth mouse wheel: update target position and let update loop smoothly glide to it
-      if (isPointerInDiscardArea(pointer)) {
+      const point = toWorldPoint(pointer);
+
+      // smooth mouse wheel: set the target, the update loop glides to it
+      if (isPointInDiscardArea(point.x, point.y)) {
         const maxScroll = Math.max(0, this.discardMaxScroll);
         this.discardTargetScrollY = Phaser.Math.Clamp(this.discardTargetScrollY + deltaY * 0.8, 0, maxScroll);
         this.discardVelocityY = 0;
       }
-      /* NEWCODE */
-      // NEWCODE
-      else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.leftExposure, pointer.x, pointer.y)) {
+      else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.leftExposure, point.x, point.y)) {
         this.leftExposureScrollY = Phaser.Math.Clamp(this.leftExposureScrollY + deltaY, 0, this.maxLeftExposureScroll());
         this.layoutCalledOpponentExposureTiles("left");
       }
-      else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.rightExposure, pointer.x, pointer.y)) {
+      else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.rightExposure, point.x, point.y)) {
         this.rightExposureScrollY = Phaser.Math.Clamp(this.rightExposureScrollY + deltaY, 0, this.maxRightExposureScroll());
         this.layoutCalledOpponentExposureTiles("right");
       }
-      else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.topExposure, pointer.x, pointer.y)) {
+      else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.topExposure, point.x, point.y)) {
         const delta = Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : deltaY;
         this.topExposureScrollX = Phaser.Math.Clamp(this.topExposureScrollX + delta, 0, this.maxTopExposureScroll());
         this.layoutCalledOpponentExposureTiles("top");
       }
-      else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.bottomExposure, pointer.x, pointer.y)) {
+      else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.bottomExposure, point.x, point.y)) {
         const delta = Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : deltaY;
         this.bottomExposureScrollX = Phaser.Math.Clamp(this.bottomExposureScrollX + delta, 0, this.maxBottomExposureScroll());
         this.layoutCalledBottomExposureTiles();
@@ -617,62 +767,50 @@ export class PhaserScene extends Phaser.Scene {
 
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       if (this.tablePhase === GamePhaseEnum.LOBBY || this.tableOverlayBlockLevel !== "none") return;
-      /* OLDCODE
-      if (isPointerInDiscardArea(pointer)) {
-        this.isScrollingDiscard = true;
-        this.discardScrollStartY = pointer.y;
-        this.discardScrollStartOffsetY = this.discardScrollY;
-      }
-      OLDCODE */
-      /* NEWCODE */
-      // Start drag: stop existing velocity and record starting points
-      if (isPointerInDiscardArea(pointer)) {
+      const point = toWorldPoint(pointer);
+
+      // start drag: stop old speed and save the start point
+      if (isPointInDiscardArea(point.x, point.y)) {
         this.isScrollingDiscard = true;
         this.discardVelocityY = 0;
-        this.discardScrollStartY = pointer.y;
+        this.discardScrollStartY = point.y;
         this.discardScrollStartOffsetY = this.discardScrollY;
-        this.discardLastPointerY = pointer.y;
+        this.discardLastPointerY = point.y;
         this.discardLastPointerTime = this.time.now;
       }
-      /* NEWCODE */
-      // NEWCODE
-      else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.leftExposure, pointer.x, pointer.y)) {
+      else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.leftExposure, point.x, point.y)) {
         this.isScrollingExposure = "left";
-        this.exposureScrollStartVal = pointer.y;
+        this.exposureScrollStartVal = point.y;
         this.exposureScrollStartOffset = this.leftExposureScrollY;
       }
-      else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.rightExposure, pointer.x, pointer.y)) {
+      else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.rightExposure, point.x, point.y)) {
         this.isScrollingExposure = "right";
-        this.exposureScrollStartVal = pointer.y;
+        this.exposureScrollStartVal = point.y;
         this.exposureScrollStartOffset = this.rightExposureScrollY;
       }
-      else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.topExposure, pointer.x, pointer.y)) {
+      else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.topExposure, point.x, point.y)) {
         this.isScrollingExposure = "top";
-        this.exposureScrollStartVal = pointer.x;
+        this.exposureScrollStartVal = point.x;
         this.exposureScrollStartOffset = this.topExposureScrollX;
       }
-      else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.bottomExposure, pointer.x, pointer.y)) {
+      else if (this.layout && this.tileInteractionManager.isPointInsideRect(this.layout.bottomExposure, point.x, point.y)) {
         this.isScrollingExposure = "bottom";
-        this.exposureScrollStartVal = pointer.x;
+        this.exposureScrollStartVal = point.x;
         this.exposureScrollStartOffset = this.bottomExposureScrollX;
       }
     });
 
     this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
-      /* OLDCODE
-      if (this.isScrollingDiscard && pointer.isDown) {
-        const deltaY = this.discardScrollStartY - pointer.y;
-        this.discardScrollY = Phaser.Math.Clamp(this.discardScrollStartOffsetY + deltaY, 0, Math.max(0, this.discardMaxScroll));
-        this.updateDiscardTilePositions();
-      }
-      OLDCODE */
-      /* NEWCODE */
-      // While dragging: track movement speed (velocity) for momentum release
-      if (this.isScrollingDiscard && pointer.isDown) {
-        const deltaY = this.discardScrollStartY - pointer.y;
+      // only scroll while the finger / mouse button is down
+      if (!pointer.isDown) return;
+      const point = toWorldPoint(pointer);
+
+      // drag the discard area, keep the speed for the fling after release
+      if (this.isScrollingDiscard) {
+        const deltaY = this.discardScrollStartY - point.y;
         const maxScroll = Math.max(0, this.discardMaxScroll);
 
-        // Apply slight resistance when pulling past edges (rubber-band feel)
+        // small resistance when pulling past the top or bottom edge
         let newScrollY = this.discardScrollStartOffsetY + deltaY;
         if (newScrollY < 0) {
           newScrollY = newScrollY * 0.35;
@@ -682,37 +820,37 @@ export class PhaserScene extends Phaser.Scene {
         this.discardScrollY = newScrollY;
         this.discardTargetScrollY = Phaser.Math.Clamp(newScrollY, 0, maxScroll);
 
-        // Calculate drag speed for fling effect
+        // drag speed for the fling effect
         const timeDiff = Math.max(1, this.time.now - this.discardLastPointerTime);
-        const distanceDiff = this.discardLastPointerY - pointer.y;
+        const distanceDiff = this.discardLastPointerY - point.y;
         this.discardVelocityY = (distanceDiff / timeDiff) * 16; // speed per frame
 
-        this.discardLastPointerY = pointer.y;
+        this.discardLastPointerY = point.y;
         this.discardLastPointerTime = this.time.now;
         this.updateDiscardTilePositions();
       }
-      /* NEWCODE */
-      // NEWCODE
-      else if (this.isScrollingExposure !== "none" && pointer.isDown) {
+      // drag an exposure panel
+      else if (this.isScrollingExposure !== "none") {
         if (this.isScrollingExposure === "left") {
-          const delta = this.exposureScrollStartVal - pointer.y;
+          const delta = this.exposureScrollStartVal - point.y;
           this.leftExposureScrollY = Phaser.Math.Clamp(this.exposureScrollStartOffset + delta, 0, this.maxLeftExposureScroll());
           this.layoutCalledOpponentExposureTiles("left");
         } else if (this.isScrollingExposure === "right") {
-          const delta = this.exposureScrollStartVal - pointer.y;
+          const delta = this.exposureScrollStartVal - point.y;
           this.rightExposureScrollY = Phaser.Math.Clamp(this.exposureScrollStartOffset + delta, 0, this.maxRightExposureScroll());
           this.layoutCalledOpponentExposureTiles("right");
         } else if (this.isScrollingExposure === "top") {
-          const delta = this.exposureScrollStartVal - pointer.x;
+          const delta = this.exposureScrollStartVal - point.x;
           this.topExposureScrollX = Phaser.Math.Clamp(this.exposureScrollStartOffset + delta, 0, this.maxTopExposureScroll());
           this.layoutCalledOpponentExposureTiles("top");
         } else if (this.isScrollingExposure === "bottom") {
-          const delta = this.exposureScrollStartVal - pointer.x;
+          const delta = this.exposureScrollStartVal - point.x;
           this.bottomExposureScrollX = Phaser.Math.Clamp(this.exposureScrollStartOffset + delta, 0, this.maxBottomExposureScroll());
           this.layoutCalledBottomExposureTiles();
         }
       }
     });
+    /* NEWCODE */
 
     /* OLDCODE
         this.input.on('pointerup', () => {
@@ -14532,6 +14670,11 @@ export class PhaserScene extends Phaser.Scene {
       }
       /* NEWCODE */
     });
+
+    /* NEWCODE */
+    // hide the html close buttons now, tiles are leaving the pass area
+    this.publishTileCloseButtonsOverlay();
+    /* NEWCODE */
 
     this.passFlowManager.requestSubmissionUiUpdate();
     this.playSfx("pass");

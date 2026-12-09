@@ -17,6 +17,9 @@ import { NotifyService } from "@base/notify/service";
 /* NEWCODE */
 import { BMNewGameRoute } from '@module/business/new-game/route';
 /* NEWCODE */
+/* NEWCODE */
+import { BMHomeRoute } from '@module/business/home/route';
+/* NEWCODE */
 
 
 @Component({
@@ -140,7 +143,7 @@ export class BMGameComponent implements OnInit, AfterViewInit {
       this.router.navigate(BMNewGameRoute.absolutePathArr(), { replaceUrl: true });
     }
     OLDCODE */
-    /* NEWCODE */
+    /* OLDCODE
     const gkeyid = this.gkeyid();
     if (gkeyid) {
       this.loadingMessage.set('Joining game session...');
@@ -171,6 +174,28 @@ export class BMGameComponent implements OnInit, AfterViewInit {
         return;
       }
     }
+    OLDCODE */
+    /* NEWCODE */
+    // game key is always set here, empty key already went to /new-game above
+    const gkeyid = this.gkeyid();
+    this.loadingMessage.set('Joining game session...');
+    this.service.state.setUrlGkeyid(gkeyid);
+    const gameStartedResp = await this.service.state.startGame(gkeyid);
+
+    // game could not start (ended or wrong key), show error and go home
+    if (!gameStartedResp) {
+      this.notify.error('Unable to start game. The session may have expired.', 'Game Error');
+      /* OLDCODE
+      this.router.navigate(['/home']);
+      OLDCODE */
+      /* NEWCODE */
+      // home is at '/', there is no /home url
+      this.router.navigate(BMHomeRoute.absolutePathArr());
+      /* NEWCODE */
+      return;
+    }
+    this.isLoading.set(false);
+    this.boardVisible.set(true);
     /* NEWCODE */
   }
 

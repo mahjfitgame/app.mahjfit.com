@@ -55,6 +55,9 @@ import {
   JoinTableRequestDecision,
   MahjongButtonOverlayState,
   MahjongWinCelebration,
+  /* NEWCODE */
+  MahjongConfettiPiece,
+  /* NEWCODE */
   MobileDrawerOverlayState,
   MobileHeaderToggleOverlayState,
   /* NEWCODE */
@@ -76,6 +79,9 @@ import {
 } from "./scenes/type";
 
 import { COLOR_BLUE, COLOR_FUSHIA, COLOR_GRAY } from "./const";
+/* NEWCODE */
+import { MAHJONG_CONFETTI_ORIGIN, MAHJONG_CONFETTI_WAVES, MAHJONG_CONFETTI_WAVE_GAP_MS } from "./const";
+/* NEWCODE */
 /* NEWCODE */
 import { environment } from "../../../../../../env/env";
 /* NEWCODE */
@@ -209,6 +215,10 @@ export class PhaserComponent implements AfterViewInit {
   private debugViewportRefreshTimer?: number;
   private joinTablePopupTimer?: number;
   private mahjongWinPopupTimer?: number;
+  /* NEWCODE */
+  // removes the confetti pieces after the last wave
+  private mahjongConfettiTimer?: number;
+  /* NEWCODE */
 
   private lastWallCount: number = -1;
   private lastDiscardCount: number = -1;
@@ -2765,6 +2775,9 @@ export class PhaserComponent implements AfterViewInit {
       this.clearJoinTablePopupTimer();
       this.clearMahjongWinPopupTimer();
       /* NEWCODE */
+      this.clearMahjongConfetti();
+      /* NEWCODE */
+      /* NEWCODE */
       this.clearMahjongCheckTimer();
       this.clearMahjongShakeTimer();
       /* OLDCODE
@@ -3900,11 +3913,20 @@ export class PhaserComponent implements AfterViewInit {
   }
   /* NEWCODE */
 
+  /* OLDCODE
   readonly mahjongConfetti = signal<any[]>([]);
+  OLDCODE */
+  /* NEWCODE */
+  readonly mahjongConfetti = signal<MahjongConfettiPiece[]>([]);
+  /* NEWCODE */
 
   private setMahjongWinPopup(result: MahjongWinCelebration | null): void {
     this.mahjongWinResult.set(result);
     this.clearMahjongWinPopupTimer();
+    /* NEWCODE */
+    // stop old confetti, a new win starts it again below
+    this.clearMahjongConfetti();
+    /* NEWCODE */
     /* NEWCODE */
     if (result) {
       this.clearMahjongCheckTimer();
@@ -3933,6 +3955,7 @@ export class PhaserComponent implements AfterViewInit {
     this.phaser?.events.emit("mahjong:win", result);
     void this.haptics.play("pass-submit" as any);
 
+    /* OLDCODE
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const particleCount = Math.max(36, Math.min(88, Math.round(vw / 13)));
@@ -3963,7 +3986,118 @@ export class PhaserComponent implements AfterViewInit {
     }
 
     this.mahjongConfetti.set(confettiList);
+    OLDCODE */
+    /* NEWCODE */
+    this.playMahjongConfetti();
+    /* NEWCODE */
   }
+
+  /* NEWCODE */
+  private readonly confettiColors = ["#f6c542", "#B92A90", "#60a5fa", "#34d399", "#ffffff"];
+
+  // confetti on the whole game table, in waves
+  private playMahjongConfetti(): void {
+    const host = this.hostRef.nativeElement;
+    const tableWidth = Math.max(1, host.clientWidth);
+    const tableHeight = Math.max(1, host.clientHeight);
+
+    // "reduce motion" on the device: play only one wave
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const waves = reduceMotion ? 1 : MAHJONG_CONFETTI_WAVES;
+
+    const pieces: MahjongConfettiPiece[] = [];
+    for (let wave = 0; wave < waves; wave++) {
+      const waveDelay = wave * MAHJONG_CONFETTI_WAVE_GAP_MS;
+
+      pieces.push(...this.buildRainConfetti(tableWidth, tableHeight, waveDelay));
+
+      if (MAHJONG_CONFETTI_ORIGIN === "bottom") {
+        pieces.push(...this.buildBurstConfetti("left", tableWidth, tableHeight, waveDelay));
+        pieces.push(...this.buildBurstConfetti("right", tableWidth, tableHeight, waveDelay));
+      }
+    }
+    this.mahjongConfetti.set(pieces);
+
+    // remove the pieces from the page after the last wave is done
+    // (longest piece: 2400ms fall + 450ms delay, plus a small margin)
+    const lastWaveStart = (waves - 1) * MAHJONG_CONFETTI_WAVE_GAP_MS;
+    this.mahjongConfettiTimer = window.setTimeout(() => {
+      this.mahjongConfettiTimer = undefined;
+      this.mahjongConfetti.set([]);
+    }, lastWaveStart + 3100);
+  }
+
+  // rain: pieces start above the table and fall to the bottom
+  private buildRainConfetti(tableWidth: number, tableHeight: number, waveDelay: number): MahjongConfettiPiece[] {
+    const count = Math.max(30, Math.min(60, Math.round(tableWidth / 15)));
+    const pieces: MahjongConfettiPiece[] = [];
+
+    for (let i = 0; i < count; i++) {
+      const size = 5 + Math.random() * 5;
+      const startY = -(Math.random() * tableHeight * 0.25);
+      const startRotate = (Math.random() - 0.5) * 80;
+
+      pieces.push({
+        kind: "rain",
+        left: `${Math.random() * tableWidth}px`,
+        top: `${startY}px`,
+        width: `${size}px`,
+        height: `${Math.round(size * 0.55)}px`,
+        background: this.confettiColors[i % this.confettiColors.length],
+        fallDuration: `${Math.round(1300 + Math.random() * 1100)}ms`,
+        fallDelay: `${Math.round(waveDelay + Math.random() * 450)}ms`,
+        startRotate: `${startRotate}deg`,
+        endRotate: `${startRotate + 240 + Math.random() * 300}deg`,
+        fallDistance: `${tableHeight + 24 - startY}px`,
+        burstX: "0px",
+        burstY: "0px",
+        burstDrop: "0px",
+      });
+    }
+    return pieces;
+  }
+
+  // side burst: pieces start below a bottom corner, shoot up and inward, then drop and fade
+  private buildBurstConfetti(side: "left" | "right", tableWidth: number, tableHeight: number, waveDelay: number): MahjongConfettiPiece[] {
+    const count = Math.max(12, Math.min(24, Math.round(tableWidth / 40)));
+    const direction = side === "left" ? 1 : -1;
+    const pieces: MahjongConfettiPiece[] = [];
+
+    for (let i = 0; i < count; i++) {
+      const size = 5 + Math.random() * 5;
+      const cornerOffset = Math.random() * tableWidth * 0.05;
+      const startX = side === "left" ? cornerOffset : tableWidth - cornerOffset;
+      const startRotate = (Math.random() - 0.5) * 80;
+
+      pieces.push({
+        kind: "burst",
+        left: `${startX}px`,
+        top: `${tableHeight + 10}px`,
+        width: `${size}px`,
+        height: `${Math.round(size * 0.55)}px`,
+        background: this.confettiColors[i % this.confettiColors.length],
+        fallDuration: `${Math.round(1400 + Math.random() * 800)}ms`,
+        fallDelay: `${Math.round(waveDelay + Math.random() * 200)}ms`,
+        startRotate: `${startRotate}deg`,
+        endRotate: `${startRotate + 360 + Math.random() * 360}deg`,
+        fallDistance: "0px",
+        // sideways toward the middle, up 45%–85% of the table, then drop a little
+        burstX: `${direction * (0.15 + Math.random() * 0.4) * tableWidth}px`,
+        burstY: `${-(0.45 + Math.random() * 0.4) * tableHeight}px`,
+        burstDrop: `${(0.15 + Math.random() * 0.15) * tableHeight}px`,
+      });
+    }
+    return pieces;
+  }
+
+  private clearMahjongConfetti(): void {
+    if (this.mahjongConfettiTimer !== undefined) {
+      window.clearTimeout(this.mahjongConfettiTimer);
+      this.mahjongConfettiTimer = undefined;
+    }
+    this.mahjongConfetti.set([]);
+  }
+  /* NEWCODE */
 
   /* NEWCODE */
   private buildWinningOverlayData(result: MahjongWinCelebration): WinningOverlayData {

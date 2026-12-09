@@ -20,10 +20,11 @@ Are you sure you would like to leave this game?
 
 Confetti, want multiple confetti play when mahjong means for few seconds it should be shown and right now it is start inside the mahjong popup but need this in whole game table.
 
-Dead hand (when game end, only one real player and if that real player hand is dead), I checked the last state of game play and play_seats have all seats data with the all tiles in rack hand. But it still not reveal the all tiles to the exposed section. 
+Dead hand (when game end, only one real player and if that real player hand is dead), 
+Not reveal the apponent seat rack tile to the exposure when end game.
+Fixed this
 
-DONE - As we changed the game board design now need to adjust the header part as well, adjust header same as the mobile design for all devices.
-Make the header common across all device, want same header like mobile, default invisible and when click on arrow down it visible the header and when click arrow up 
+DONE - Adjust the header part, make the common header UI across all the devices.
 
 39]
 Auto pick 

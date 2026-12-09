@@ -101,3 +101,14 @@ export const ZERO_SAFE_AREA: SafeAreaInsets = {
     left: 0,
 };
 
+/* NEWCODE */
+// where the mahjong confetti comes from
+// 'top'    = rain from the top
+// 'bottom' = rain from the top + side bursts from the bottom-left and bottom-right corners
+export const MAHJONG_CONFETTI_ORIGIN: 'top' | 'bottom' = 'bottom';
+
+// how many confetti waves play, and the time between two waves
+export const MAHJONG_CONFETTI_WAVES = 4;
+export const MAHJONG_CONFETTI_WAVE_GAP_MS = 700;
+/* NEWCODE */
+

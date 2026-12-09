@@ -4,7 +4,7 @@
                         "/graphql",
                         "/rest"
                 ],
-                "target": "https://api-mahjfit-com.thatsend.dev",
+                "target": "https://localhost:20178",
                 "secure": false,
                 "changeOrigin": true,
                 "xfwd": true,
@@ -14,12 +14,12 @@
                 "context": [
                         "/socket.io"
                 ],
-                "target": "https://ws-mahjfit-com.thatsend.dev",
+                "target": "https://localhost:20179",
                 "secure": false,
                 "changeOrigin": true,
                 "ws": true,
                 "headers": {
-                        "Origin": "https://mahjfit-com.thatsend.dev"
+                        "Origin": "https://localhost:20180"
                 },
                 "xfwd": true,
                 "logLevel": "debug"

@@ -238,7 +238,7 @@ On reload why everythig is getting blank, it working properly before.
 DONE - 46]
 In iPad and Desktop device, add small table border.
 
-47]
+DONE - 47]
 Cross check the Flowers tiles image, might be atlast have multiple 8 flowers and we need to load that all right now might be it load two type of flowers. 
 Need to adjust in database table
 
@@ -259,12 +259,17 @@ Move the main heade hamburger menu direct at arrow up and arrow down button and 
 For the mobile move action button to after the wall tile count.
 
 52]
-When joker swap with own seat rack in real mobile device the replaced joker tile is showing to big and then it olace to the rack. Need this dynamic.
+Joker swap with own seat exposure.
+Mobile device UI is not behaving proper.
+When swap joker with own seat exposure and rack, the joker tile image get bigger and then it placed to the rack. 
+It should be nicely replace the joker. Also should be work properly in the responsive mode, work properly with the all devices.
+When joker swap with own seat rack in real mobile device the replaced joker tile is showing to big and then it place to the rack.
 
-53]
+
+DONE -  53]
 Mobile landscap scroll didn't behave properly for the discard area and also for the side exposure tiles.
 
-54]
+DONE - 54]
 Close button icon should be invishible at same time tile move to specific seat. Right now it pass the tiles and closed button are there and aftere few milisecond it invisible.
 
 #]

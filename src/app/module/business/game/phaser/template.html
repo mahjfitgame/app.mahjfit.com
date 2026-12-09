@@ -456,6 +456,24 @@ OLDCODE -->
 OLDCODE -->
 
 <!-- NEWCODE -->
+<!-- MAH JONGG CONFETTI (whole game table, never blocks clicks) -->
+@if (mahjongConfetti().length > 0) {
+<div class="table-confetti-layer" aria-hidden="true">
+  @for (confetti of mahjongConfetti(); track $index) {
+  <div class="mahjong-win-popup__confetti" [class.mahjong-win-popup__confetti--burst]="confetti.kind === 'burst'"
+    [style.left]="confetti.left" [style.top]="confetti.top"
+    [style.width]="confetti.width" [style.height]="confetti.height" [style.background]="confetti.background"
+    [style.--fall-duration]="confetti.fallDuration" [style.--fall-delay]="confetti.fallDelay"
+    [style.--start-rotate]="confetti.startRotate" [style.--end-rotate]="confetti.endRotate"
+    [style.--fall-distance]="confetti.fallDistance"
+    [style.--burst-x]="confetti.burstX" [style.--burst-y]="confetti.burstY"
+    [style.--burst-drop]="confetti.burstDrop"></div>
+  }
+</div>
+}
+<!-- NEWCODE -->
+
+<!-- NEWCODE -->
 <!-- MAH JONGG WIN POPUP (Scoped to Discard Area) -->
 @if (mahjongWinResult(); as result) {
 @if (discardAreaRect(); as discardArea) {
@@ -474,7 +492,8 @@ OLDCODE -->
 <div class="discard-area-result-card" [style.left.px]="discardArea.x" [style.top.px]="discardArea.y"
   [style.width.px]="discardArea.width" [style.height.px]="discardArea.height">
 
-  <!-- Confetti within discard area -->
+  <!-- OLDCODE
+  Confetti within discard area
   @for (confetti of mahjongConfetti(); track $index) {
   <div class="mahjong-win-popup__confetti" [style.left]="confetti.left" [style.top]="confetti.top"
     [style.width]="confetti.width" [style.height]="confetti.height" [style.background]="confetti.background"
@@ -482,6 +501,8 @@ OLDCODE -->
     [style.--start-rotate]="confetti.startRotate" [style.--end-rotate]="confetti.endRotate"
     [style.--fall-distance]="confetti.fallDistance"></div>
   }
+  OLDCODE -->
+  <!-- NEWCODE: confetti moved to the full-table layer "table-confetti-layer" -->
 
   <!-- Eye toggle button in top-right corner to hide -->
   <button type="button" class="result-card-eye-btn" (click)="isResultPopupHidden.set(true)" title="Hide Summary">

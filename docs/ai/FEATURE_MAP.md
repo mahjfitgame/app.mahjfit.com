@@ -40,12 +40,12 @@ This document provides a comprehensive inventory of all major features implement
   - `src/app/module/business/game/component.ts` (`BMGameComponent.ngOnInit`, `restartGame`, `quitGame`)
 - **Key Symbols**:
   - `BMGameComponent.gkeyid`: Input signal containing URL route param.
-  - `BMGameState.createGame()`: GraphQL mutation creating game instance.
+  - `BMNewGameState.createGame(input)` (`new-game/state.ts`): GraphQL mutation creating game instance from the New Game form.
   - `BMGameState.startGame()`: GraphQL mutation retrieving initial game payload.
   - `BMGameState.afterGameStart()`: Connects Socket.IO, joins game group, joins personal subject.
-- **State Dependencies**: `_urlGkeyid`, `createdGame`, `_game`, `_play`, `_personal`.
+- **State Dependencies**: `_urlGkeyid`, `_game`, `_play`, `_personal`.
 - **Existing Behavior to Preserve**:
-  - Accessing `/game` without key creates a game and redirects to `/game/:gkeyid`.
+  - Accessing `/game` without key redirects to `/new-game`. The New Game form creates the game and redirects to `/game/:gkeyid`.
   - Restarting game destroys Phaser canvas and sleeps 100ms before re-initializing to avoid WebGL context collision.
 - **Test Coverage**: No existing automated spec. (Risk: HIGH).
 

@@ -10,13 +10,20 @@ OLDCODE */
 /* OLDCODE
 import { BotLevelModeEnum, Game, GameAllowJoinEnum, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameCreateInputDto, GameCreateOutputDto, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameHandSuggestionItemOutputDto, GameHandSuggestionsOutputDto, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameService, GameStateGameOutputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto } from "@bfw/api-sdk/graphql/endpoints/business";
 OLDCODE */
-/* NEWCODE */
+/* OLDCODE
 import { BotLevelModeEnum, Game, GameAllowJoinEnum, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameCreateInputDto, GameCreateOutputDto, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameHandSuggestionItemOutputDto, GameHandSuggestionSegmentOutputDto, GameHandSuggestionsOutputDto, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameService, GameStateGameOutputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto } from "@bfw/api-sdk/graphql/endpoints/business";
+OLDCODE */
+/* OLDCODE
+import { BotLevelModeEnum, Game, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameCreateOutputDto, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameHandSuggestionItemOutputDto, GameHandSuggestionSegmentOutputDto, GameHandSuggestionsOutputDto, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameService, GameStateGameOutputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto } from "@bfw/api-sdk/graphql/endpoints/business";
+OLDCODE */
+/* NEWCODE */
+// GameCreateOutputDto removed, createdGame cookie is no longer used
+import { BotLevelModeEnum, Game, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameHandSuggestionItemOutputDto, GameHandSuggestionSegmentOutputDto, GameHandSuggestionsOutputDto, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameService, GameStateGameOutputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto } from "@bfw/api-sdk/graphql/endpoints/business";
 /* NEWCODE */
 import { ConfService } from "@libs/conf/service";
-/* NEWCODE */
+/* OLDCODE
 import { jwtDecode } from "jwt-decode";
-/* NEWCODE */
+OLDCODE */
 import { LogService } from "@libs/log/service";
 import { SignalStateService } from "@libs/signal-state/service";
 import { BfwApiService } from "@libs/third-party-apis/bfw-api/service";
@@ -40,6 +47,9 @@ import {
     WsGameActionType,
 } from "./ws-action-coordinator";
 import { BMNewGameRoute } from "@module/business/new-game/route";
+/* NEWCODE */
+/* NEWCODE */
+import { BMHomeRoute } from "@module/business/home/route";
 /* NEWCODE */
 
 @Service({ autoProvided: false })
@@ -117,6 +127,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         this._urlGkeyid.set(null);
     }
 
+    /* OLDCODE
     // ████ _createdGame SIGNAL ███████████████████████████████████████████
 
     // ████ _createdGame SIGNAL ███████████████████████████████████████████
@@ -149,6 +160,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     public clearCreatedGame(): void {
         this.createdGame.set(null);
     }
+    OLDCODE */
 
     // ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬
     // ████ [1] _game SIGNAL ███████████████████████████████████████████
@@ -1695,6 +1707,16 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
 
         this.registerDeactivationCleanup(() => registerEffect.destroy());
 
+        /* OLDCODE
+        // delete the old saved game cookie, it is not used any more
+        // wait for saved values to load first, or the old value comes back
+        void this.whenReady()
+            .then(() => this.clearCreatedGame())
+            .catch(() => {
+                // page closed before load, nothing to clear
+            });
+        OLDCODE */
+
         // the context authenticated resource resyncs itself, its params track ready() and authenticated()
     }
     public override onDeactivate(): void {
@@ -1998,7 +2020,12 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     /* NEWCODE */
     public async resyncGameStateFromServer(): Promise<boolean> {
         if (this.isResyncingAfterReconnect) return false;
+        /* OLDCODE
         const keyid = this.game_keyid() || this.url_gkeyid() || this.createdGame()?.keyid;
+        OLDCODE */
+        /* NEWCODE */
+        const keyid = this.game_keyid() || this.url_gkeyid();
+        /* NEWCODE */
         if (!keyid) return false;
 
         // Snapshot current game identity and live WS revisions before the HTTP call
@@ -2017,7 +2044,12 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
                 const data = resp.data as GameStateOutputDto & { private?: GameStatePersonalOutputDto; development?: unknown };
 
                 // Abort if the player exited or switched to another game while HTTP was in-flight
+                /* OLDCODE
                 const activeKeyid = this.game_keyid() || this.url_gkeyid() || this.createdGame()?.keyid;
+                OLDCODE */
+                /* NEWCODE */
+                const activeKeyid = this.game_keyid() || this.url_gkeyid();
+                /* NEWCODE */
                 if (activeKeyid && activeKeyid !== keyid) {
                     return false;
                 }
@@ -2294,106 +2326,108 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     }
     /* NEWCODE */
 
-    public async createGame(): Promise<GameCreateOutputDto | false> {
-        try {
-            /* OLDCODE
-            const gameCreateInput: GameCreateInputDto = {
-                allow_join: GameAllowJoinEnum.PUBLIC,
-                botlvl_id: BotLevelModeEnum.FAST,
-                grule_id: 5,
-                mode: GameModeEnum.FOUR_PLAYERS,
-                owner_u_id: 65,
-                dealer_u_id: 65,
-                current_turn_u_id: 65,
-                tilest_id: 1,
-            }
-            OLDCODE */
-            /* OLDCODE
-            const gameCreateInput: GameCreateInputDto = {
-                allow_join: GameAllowJoinEnum.ONLY_BOT,
-                botlvl_id: BotLevelModeEnum.FAST,
-                grule_id: 5,
-                mode: GameModeEnum.FOUR_PLAYERS,
-                owner_u_id: 65,
-                dealer_u_id: 65,
-                current_turn_u_id: 65,
-                tilest_id: 1,
-                // Passing a timestamp enables backend hand hints for bot games
-                hint: new Date().toISOString() as any,
-            }
-            OLDCODE */
-            /* NEWCODE */
-            // Extract current logged-in user ID
-            let currentUserId = 65;
-            try {
-                if (this.personal_seat_u_id() > 0) {
-                    currentUserId = this.personal_seat_u_id();
-                } else {
-                    const token = this.ctxp.state.statefulToken();
-                    if (token) {
-                        const decoded: any = jwtDecode(token);
-                        const subNum = Number(decoded?.sub);
-                        if (!isNaN(subNum) && subNum > 0) {
-                            currentUserId = subNum;
-                        }
-                    }
-                }
-            } catch (err) {
-                console.warn('[createGame] could not get user id', err);
-            }
-
-            // Backend Hint System requirements:
-            // - allow_join: 1 (ONLY_BOT)
-            // - grule_id: 2026 (NMJL 2026 card rules)
-            // - mode: 1 (FOUR_PLAYERS)
-            // - hint: non-null ISO string timestamp
-            const gameCreateInput: GameCreateInputDto = {
-                allow_join: GameAllowJoinEnum.ONLY_BOT,
-                botlvl_id: BotLevelModeEnum.FAST,
-                grule_id: 5,
-                mode: GameModeEnum.FOUR_PLAYERS,
-                owner_u_id: 65,
-                dealer_u_id: 65,
-                current_turn_u_id: 65,
-                tilest_id: 1,
-                // Passing a timestamp enables backend hand hints for bot games
-                hint: new Date().toISOString() as any,
-            };
-            console.log('[createGame] Creating game with input:', gameCreateInput);
-            /* NEWCODE */
-
-            const http: BfwApiSdkResponse<GameCreateOutputDto[]> = await this.api.sdk.graphql.game.create({
-                selection: {
-                    allow_join: true,
-                    created: true,
-                    current_turn_u_id: true,
-                    dealer_u_id: true,
-                    deleted: true,
-                    id: true,
-                    keyid: true,
-                    hint: true,
-                    mode: true,
-                    owner_u_id: true,
-                    suspended: true,
-                    grule_id: true,
-                    tilest_id: true,
-                    botlvl_id: true,
-                },
-                input: [
-                    gameCreateInput
-                ]
-            });
-
-            if (http.data.length > 0) {
-                const arrResponse = http.data[0];
-                this.setCreatedGame(arrResponse);
-                return arrResponse;
-            }
-        } catch (e: any | BfwApiSdkError) {
-            this.log.error('GAME CREATE ERROR', e);
-        }
-        return false;
-    }
+    // OLDCODE: createGame moved to new-game/state.ts (BMNewGameState.createGame)
+    // public async createGame(): Promise<GameCreateOutputDto | false> {
+    //     try {
+    //         /* OLDCODE
+    //         const gameCreateInput: GameCreateInputDto = {
+    //             allow_join: GameAllowJoinEnum.PUBLIC,
+    //             botlvl_id: BotLevelModeEnum.FAST,
+    //             grule_id: 5,
+    //             mode: GameModeEnum.FOUR_PLAYERS,
+    //             owner_u_id: 65,
+    //             dealer_u_id: 65,
+    //             current_turn_u_id: 65,
+    //             tilest_id: 1,
+    //         }
+    //         OLDCODE */
+    //         /* OLDCODE
+    //         const gameCreateInput: GameCreateInputDto = {
+    //             allow_join: GameAllowJoinEnum.ONLY_BOT,
+    //             botlvl_id: BotLevelModeEnum.FAST,
+    //             grule_id: 5,
+    //             mode: GameModeEnum.FOUR_PLAYERS,
+    //             owner_u_id: 65,
+    //             dealer_u_id: 65,
+    //             current_turn_u_id: 65,
+    //             tilest_id: 1,
+    //             // Passing a timestamp enables backend hand hints for bot games
+    //             hint: new Date().toISOString() as any,
+    //         }
+    //         OLDCODE */
+    //         /* NEWCODE */
+    //         // Extract current logged-in user ID
+    //         let currentUserId = 65;
+    //         try {
+    //             if (this.personal_seat_u_id() > 0) {
+    //                 currentUserId = this.personal_seat_u_id();
+    //             } else {
+    //                 const token = this.ctxp.state.statefulToken();
+    //                 if (token) {
+    //                     const decoded: any = jwtDecode(token);
+    //                     const subNum = Number(decoded?.sub);
+    //                     if (!isNaN(subNum) && subNum > 0) {
+    //                         currentUserId = subNum;
+    //                     }
+    //                 }
+    //             }
+    //         } catch (err) {
+    //             console.warn('[createGame] could not get user id', err);
+    //         }
+    //
+    //         // Backend Hint System requirements:
+    //         // - allow_join: 1 (ONLY_BOT)
+    //         // - grule_id: 2026 (NMJL 2026 card rules)
+    //         // - mode: 1 (FOUR_PLAYERS)
+    //         // - hint: non-null ISO string timestamp
+    //         const gameCreateInput: GameCreateInputDto = {
+    //             allow_join: GameAllowJoinEnum.ONLY_BOT,
+    //             botlvl_id: BotLevelModeEnum.FAST,
+    //             grule_id: 5,
+    //             mode: GameModeEnum.FOUR_PLAYERS,
+    //             owner_u_id: 65,
+    //             dealer_u_id: 65,
+    //             current_turn_u_id: 65,
+    //             tilest_id: 1,
+    //             // Passing a timestamp enables backend hand hints for bot games
+    //             hint: new Date().toISOString() as any,
+    //         };
+    //         console.log('[createGame] Creating game with input:', gameCreateInput);
+    //         /* NEWCODE */
+    //
+    //         const http: BfwApiSdkResponse<GameCreateOutputDto[]> = await this.api.sdk.graphql.game.create({
+    //             selection: {
+    //                 allow_join: true,
+    //                 created: true,
+    //                 current_turn_u_id: true,
+    //                 dealer_u_id: true,
+    //                 deleted: true,
+    //                 id: true,
+    //                 keyid: true,
+    //                 hint: true,
+    //                 mode: true,
+    //                 owner_u_id: true,
+    //                 suspended: true,
+    //                 grule_id: true,
+    //                 tilest_id: true,
+    //                 botlvl_id: true,
+    //             },
+    //             input: [
+    //                 gameCreateInput
+    //             ]
+    //         });
+    //
+    //         if (http.data.length > 0) {
+    //             const arrResponse = http.data[0];
+    //             this.setCreatedGame(arrResponse);
+    //             return arrResponse;
+    //         }
+    //     } catch (e: any | BfwApiSdkError) {
+    //         this.log.error('GAME CREATE ERROR', e);
+    //     }
+    //     return false;
+    // }
+    // OLDCODE end
     /* OLDCODE
     public async startGame() {
         try {
@@ -2413,8 +2447,14 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     /* NEWCODE */
     public async startGame(keyidParam?: string) {
         try {
+            /* OLDCODE
             const createdGame = this.createdGame();
             const keyid = keyidParam || this.url_gkeyid() || createdGame?.keyid;
+            OLDCODE */
+            /* NEWCODE */
+            // game key comes from the url only
+            const keyid = keyidParam || this.url_gkeyid();
+            /* NEWCODE */
 
             if (!keyid) {
                 this.log.warn('[GAME STATE] startGame aborted: keyid is null');
@@ -2463,8 +2503,16 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
                     err?.message?.includes('Game start failed')
                 );
                 if (isNoGameFound) {
+                    /* OLDCODE
                     this.clearCreatedGame();
+                    OLDCODE */
+                    /* OLDCODE
                     this.router.navigate(['/home']);
+                    OLDCODE */
+                    /* NEWCODE */
+                    // home is at '/', there is no /home url
+                    this.router.navigate(BMHomeRoute.absolutePathArr());
+                    /* NEWCODE */
                     return false;
                 }
             }
@@ -2506,8 +2554,16 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
             }
 
             if (isNoGameFound || error?.status === 400) {
+                /* OLDCODE
                 this.clearCreatedGame();
+                OLDCODE */
+                /* OLDCODE
                 this.router.navigate(['/home']);
+                OLDCODE */
+                /* NEWCODE */
+                // home is at '/', there is no /home url
+                this.router.navigate(BMHomeRoute.absolutePathArr());
+                /* NEWCODE */
             }
 
             return false;
