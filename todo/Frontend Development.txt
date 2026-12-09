@@ -17,35 +17,45 @@ On reload why everythig is getting blank, it working properly before.
 On quitt game, open confirmation dialog with below text and Yes No buttons.
 Are you sure you would like to leave this game?
 
-
+6]
 Confetti, want multiple confetti play when mahjong means for few seconds it should be shown and right now it is start inside the mahjong popup but need this in whole game table.
-
+7]
 Dead hand (when game end, only one real player and if that real player hand is dead), 
 Not reveal the apponent seat rack tile to the exposure when end game.
 Fixed this
+8]
+Adjust the header part, make the common header UI across all the devices.
 
-DONE - Adjust the header part, make the common header UI across all the devices.
+9]
+Add logo as water marked in center of discard area.
 
-39]
-Auto pick 
-DONE - Add logo as water marked in center of discard area.
-
-- Cross check the Flowers tiles image, might be atlast have multiple 8 flowers and we need to load that all right now might be it load two type of flowers. 
+10
+Cross check the Flowers tiles image, might be atlast have multiple 8 flowers and we need to load that all right now might be it load two type of flowers. 
 Need to adjust in database table
 
+11]
+Some after blind pass if I pass withouth tile it still allow me pass the real time. This is sometime issue. Pass dialough also apper again, kind of blink.
 
-- Some after blind pass if I pass withouth tile it still allow me pass the real time. This is sometime issue. Pass dialough also apper again, kind of blink.
+12]
+Changed pass tile close button to clearly visible in all devices
 
-- Tour functionlity in user account and game board so users lern how to wrok within it.
-
-
-
-
-
-
+13]
+Fixed the scroll issue in exposure tiles and discarded area in mobile device
 
 
-Mobile adjust the buttons Mahjong, Dead Hand, Wall Game.
+
+REMAIN POINTS
+- Auto pick 
+- Tour functionlity in user account and game board so users lern how to wrok within it. 
+- Mobile adjust the buttons Pick, Call, Skip and Mahjong, we can adjust the discarded tile position at right side of the buttons same as desktop device. 
+
+
+
+
+
+
+
+
 The mobile device portrait need to adjust the all buttons because it smaller when call or discarded tile in the center the button size should be same,
 I think we can also reduce discarded/call tile sizewhen tile in center of button.
 
