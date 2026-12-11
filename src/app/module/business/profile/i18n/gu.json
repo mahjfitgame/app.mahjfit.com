@@ -90,15 +90,21 @@
     },
     "GAME_PREFERENCE": {
       "CARD": {
-        "PREFERENCE": "રમત પસંદગીઓ"
+        "PREFERENCE": "રમત પસંદગીઓ",
+        "GENERAL": "સામાન્ય",
+        "RULE_CARD": "નિયમ કાર્ડ"
       },
       "FIELD": {
         "TILEST_ID": "ટાઇલ શૈલી",
         "TILEST_ID_PH": "ટાઇલ શૈલી પસંદ કરો",
         "AUTO_PICK": "ઓટો પિક",
-        "SOUND_OFF": "અવાજ બંધ કરો"
+        "SOUND_OFF": "અવાજ બંધ કરો",
+        "RULE_CARD_A": "નિયમ કાર્ડ A",
+        "RULE_CARD_B": "નિયમ કાર્ડ B",
+        "RULE_CARD_C": "નિયમ કાર્ડ C"
       },
-      "SAVED_SUCCESS": "રમત પસંદગીઓ સફળતાપૂર્વક સાચવી લેવામાં આવી છે"
+      "SAVED_SUCCESS": "રમત પસંદગીઓ સફળતાપૂર્વક સાચવી લેવામાં આવી છે",
+      "UPLOAD_UNAVAILABLE": "નિયમ કાર્ડ અપલોડ હજુ ઉપલબ્ધ નથી."
     }
   }
 }

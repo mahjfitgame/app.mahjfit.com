@@ -15,9 +15,12 @@ export class BMProfileGamePreferenceRoute extends FoundationModuleRoute {
     public static override readonly registryKey: string = BM_PROFILE_SECTION_KEY.GAME_PREFERENCE;
     public static override readonly area = FoundationAreaEnum.PROTECTED;
 
+    /** ⚠ order is load-bearing, see FoundationActionRoute.routesFor() */
     public static override actionPrivilege(): FoundationActionEnum[] {
         return [
             FoundationActionEnum.UPDATE,          // -> game-preference/update/:index
+            FoundationActionEnum.UPLOAD,          // -> game-preference/upload/:index
+            FoundationActionEnum.UPLOAD_DELETE,   // permission for 🗑, no route
         ];
     }
 
@@ -52,5 +55,9 @@ export class BMProfileGamePreferenceRoute extends FoundationModuleRoute {
 
     public static absolutePathUpdate(index: string | number): string {
         return this.absolutePathActionIndex(FoundationActionEnum.UPDATE, index);
+    }
+
+    public static absolutePathUpload(index: string | number): string {
+        return this.absolutePathActionIndex(FoundationActionEnum.UPLOAD, index);
     }
 }

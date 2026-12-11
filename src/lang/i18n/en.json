@@ -219,11 +219,10 @@
                 "PROFILE_OVERVIEW_HINT": "Summary and completion status",
                 "PROFILE_ACCOUNT": "Account",
                 "PROFILE_ACCOUNT_HINT": "User credentials and contact details",
-                "PROFILE_GAME_PREFERENCE": "Game preferences",
+                "PROFILE_GAME_PREFERENCE": "Game Preferences",
                 "PROFILE_GAME_PREFERENCE_HINT": "Tile style, auto pick and sound"
             },
             "START_NEW_GAME": "Start New Game",
-            "RULE_CARD": "Rule Card",
             "FRIENDS": "Friends",
             "PROGRESS_CARD": "Progress Card",
             "PREMIUM_PLAN": "Premium Plan",

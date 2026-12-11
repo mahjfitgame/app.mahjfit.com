@@ -90,15 +90,21 @@
     },
     "GAME_PREFERENCE": {
       "CARD": {
-        "PREFERENCE": "Preferencias de juego"
+        "PREFERENCE": "Preferencias de juego",
+        "GENERAL": "General",
+        "RULE_CARD": "Tarjeta de reglas"
       },
       "FIELD": {
         "TILEST_ID": "Estilo de fichas",
         "TILEST_ID_PH": "Selecciona un estilo de fichas",
         "AUTO_PICK": "Selección automática",
-        "SOUND_OFF": "Silenciar sonido"
+        "SOUND_OFF": "Silenciar sonido",
+        "RULE_CARD_A": "Tarjeta de reglas A",
+        "RULE_CARD_B": "Tarjeta de reglas B",
+        "RULE_CARD_C": "Tarjeta de reglas C"
       },
-      "SAVED_SUCCESS": "Preferencias de juego guardadas con éxito"
+      "SAVED_SUCCESS": "Preferencias de juego guardadas con éxito",
+      "UPLOAD_UNAVAILABLE": "La subida de la tarjeta de reglas aún no está disponible."
     }
   }
 }

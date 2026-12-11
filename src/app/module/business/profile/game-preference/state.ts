@@ -3,6 +3,7 @@ import { computed, inject, resource, Service, signal } from '@angular/core';
 import { form } from '@angular/forms/signals';
 import { TileStyle, UserGamePreferences } from '@bfw/api-sdk/graphql/endpoints/business';
 import { BfwApiService } from '@libs/third-party-apis/bfw-api/service';
+import { ConfService } from '@libs/conf/service';
 import { ContextProfileService } from '@libs/context-profile/service';
 import { SignalStateService } from '@libs/signal-state/service';
 import { UrlState } from '@libs/url/state';
@@ -10,7 +11,7 @@ import { FoundationActionEnum } from '@libs/foundation/action/enum';
 import { FoundationRouteDefaultParamEnum } from '@libs/foundation/route/enum';
 import { UiInputTypeEnum } from '@base/ui-input/form/enum';
 import { UiInputFormValidation } from '@base/ui-input/form/validation';
-import type { UiInputObjType } from '@base/ui-input/form/type';
+import type { UiInputInfoType, UiInputObjType } from '@base/ui-input/form/type';
 
 import { BMProfileGamePreferenceRoute } from '@module/business/profile/game-preference/route';
 import { BM_PROFILE_GAME_PREFERENCE_STATE_STORE_KEY } from '@module/business/profile/game-preference/const';
@@ -18,6 +19,9 @@ import type {
     BMProfileGamePreferenceFormKeyType,
     BMProfileGamePreferenceFormModelType,
     BMProfileGamePreferenceRecordType,
+    BMProfileGamePreferenceRuleCardType,
+    BMProfileGamePreferenceUploadKeyType,
+    BMProfileGamePreferenceUploadModelType,
 } from '@module/business/profile/game-preference/type';
 
 @Service({ autoProvided: false })
@@ -28,6 +32,7 @@ export class BMProfileGamePreferenceState extends SignalStateService {
     private readonly ctxp = inject(ContextProfileService);
     private readonly url = inject(UrlState);
     private readonly uiifValidation = inject(UiInputFormValidation);
+    private readonly conf = inject(ConfService);
 
     // ████ CLASS PROPERTIES ████████████████████████████████████████████
     public override readonly storeKey = BM_PROFILE_GAME_PREFERENCE_STATE_STORE_KEY;
@@ -112,6 +117,31 @@ export class BMProfileGamePreferenceState extends SignalStateService {
         },
     };
 
+    public readonly RULE_CARD_FIELD_OBJ: UiInputObjType = {
+        file_rule_card_a: this.ruleCardField('BM_PROFILE.GAME_PREFERENCE.FIELD.RULE_CARD_A', 'file_rule_card_a_url'),
+        file_rule_card_b: this.ruleCardField('BM_PROFILE.GAME_PREFERENCE.FIELD.RULE_CARD_B', 'file_rule_card_b_url'),
+        file_rule_card_c: this.ruleCardField('BM_PROFILE.GAME_PREFERENCE.FIELD.RULE_CARD_C', 'file_rule_card_c_url'),
+    };
+
+    private ruleCardField(label: string, fr_field: string): UiInputInfoType {
+        return {
+            label,
+            type: UiInputTypeEnum.FILE,
+            colspan: 4,
+            fr_field,
+            validation: {
+                file_extension: { value: this.conf.fileFormatImage, message: 'GL.VALIDATION.FILE_EXTENSION' },
+                file_size: { value: 5 * 1024 * 1024, message: 'GL.VALIDATION.FILE_SIZE' },
+                max_files: { value: 1, message: 'GL.VALIDATION.MAX_FILES' },
+            },
+            file: {
+                is_image: true,
+                advance: { image_editor: true, compressor: true },
+            },
+            slideshow: {},
+        };
+    }
+
     /** active and not deleted, id → title */
     public async loadTileStyleOption(abortSignal?: AbortSignal): Promise<Map<number, string>> {
         const resp = await this.api.sdk.graphql.tileStyle.find({
@@ -140,16 +170,36 @@ export class BMProfileGamePreferenceState extends SignalStateService {
         this.url.activatedRouteFirstSegment() === FoundationActionEnum.UPDATE,
     );
 
+    public readonly urlIsUpload = computed<boolean>(() =>
+        this.url.activatedRouteFirstSegment() === FoundationActionEnum.UPLOAD,
+    );
+
     public readonly urlIndex = this.url.getRouteParam(FoundationRouteDefaultParamEnum.INDEX);
 
     // ██████████████████████████████████████████████████████████████████
     // ████ view ████████████████████████████████████████████████████████
     // ██████████████████████████████████████████████████████████████████
     private readonly viewCanUpdate = BMProfileGamePreferenceRoute.hasPermittedAction(FoundationActionEnum.UPDATE);
+    private readonly viewCanUpload = BMProfileGamePreferenceRoute.hasPermittedAction(FoundationActionEnum.UPLOAD);
+    private readonly viewCanUploadDelete = BMProfileGamePreferenceRoute.hasPermittedAction(FoundationActionEnum.UPLOAD_DELETE);
 
     public readonly viewUpdateActionPath = computed<string | null>(() => {
         const keyid = this.record()?.keyid;
         return this.viewCanUpdate && keyid ? BMProfileGamePreferenceRoute.absolutePathUpdate(keyid) : null;
+    });
+
+    public readonly viewUploadActionPath = computed<string | null>(() => {
+        const keyid = this.record()?.keyid;
+        return this.viewCanUpload && keyid ? BMProfileGamePreferenceRoute.absolutePathUpload(keyid) : null;
+    });
+
+    public readonly viewRuleCard = computed<BMProfileGamePreferenceRuleCardType[]>(() => {
+        const record = this.record();
+        return this.uploadKeys.map((key) => ({
+            key,
+            label: this.RULE_CARD_FIELD_OBJ[key].label,
+            url: record?.[`${key}_url`] ?? null,
+        }));
     });
 
     // ██████████████████████████████████████████████████████████████████
@@ -170,9 +220,11 @@ export class BMProfileGamePreferenceState extends SignalStateService {
     /** Cancel, and where the form goes after a save or a missing record */
     public readonly formCloseActionPath: string = BMProfileGamePreferenceRoute.absolutePath();
 
-    /** update mode, but the url keyid is not my row (or the load ended empty) */
+    /** update or upload mode, but the url keyid is not my row (or the load ended empty) */
     public readonly formHasNoRecord = computed<boolean>(() => {
-        if (!this.urlIsUpdate() || this.recordLoading()) return false;
+        // OLDCODE
+        // if (!this.urlIsUpdate() || this.recordLoading()) return false;
+        if ((!this.urlIsUpdate() && !this.urlIsUpload()) || this.recordLoading()) return false;
         const record = this.record();
         return !record || this.urlIndex() !== record.keyid;
     });
@@ -189,5 +241,54 @@ export class BMProfileGamePreferenceState extends SignalStateService {
         return Object.fromEntries(
             this.formKeys.map((key) => [key, record?.[key] ?? null]),
         ) as BMProfileGamePreferenceFormModelType;
+    }
+
+    // ██████████████████████████████████████████████████████████████████
+    // ████ _upload █████████████████████████████████████████████████████
+    // ██████████████████████████████████████████████████████████████████
+    private readonly uploadKeys = Object.keys(this.RULE_CARD_FIELD_OBJ) as BMProfileGamePreferenceUploadKeyType[];
+
+    private readonly _uploadModel = signal<BMProfileGamePreferenceUploadModelType>(this.uploadModelBuild(null));
+
+    public readonly uploadForm = form(this._uploadModel, (p) => {
+        this.uiifValidation.setSignalFormValidation(p, this.RULE_CARD_FIELD_OBJ);
+    });
+
+    private readonly _uploadIsSaving = signal<boolean>(false);
+    public readonly uploadIsSaving = this._uploadIsSaving.asReadonly();
+
+    /** flips only on open, so a reload after a save never resets the picker */
+    public readonly uploadIsReady = computed<boolean>(() => this.urlIsUpload() && this.record() !== null);
+
+    public readonly uploadCanDelete = computed<boolean>(() => this.viewCanUploadDelete && !this._uploadIsSaving());
+
+    /** at least one NEW File (a string is the saved name), all valid, and nothing running */
+    public readonly uploadCanSave = computed<boolean>(() =>
+        this.uploadPickedKeys().length > 0 && this.uploadForm().valid() && !this._uploadIsSaving(),
+    );
+
+    public setUploadIsSaving(value: boolean): void {
+        this._uploadIsSaving.set(value);
+    }
+
+    public uploadPickedKeys(): BMProfileGamePreferenceUploadKeyType[] {
+        return this.uploadKeys.filter((key) => this.uploadForm[key]().value() instanceof File);
+    }
+
+    /** ⚠ reset to the file NAME, never null: the picker hides the current image and its 🗑 without one */
+    public uploadReset(): void {
+        this.uploadForm().reset(this.uploadModelBuild(this.record()));
+    }
+
+    public uploadSetFile(fkey: BMProfileGamePreferenceUploadKeyType, fileName: string | null): void {
+        this.uploadForm[fkey]().value.set(fileName);
+    }
+
+    private uploadModelBuild(record: BMProfileGamePreferenceRecordType | null): BMProfileGamePreferenceUploadModelType {
+        return {
+            file_rule_card_a: record?.file_rule_card_a ?? null,
+            file_rule_card_b: record?.file_rule_card_b ?? null,
+            file_rule_card_c: record?.file_rule_card_c ?? null,
+        };
     }
 }

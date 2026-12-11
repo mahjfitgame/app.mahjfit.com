@@ -7,14 +7,17 @@ import { TranslocoService } from '@jsverse/transloco';
 import { BfwApiService } from '@libs/third-party-apis/bfw-api/service';
 import { LogService } from '@libs/log/service';
 import { NotifyService } from '@base/notify/service';
+import { ImageSlideshowDialog } from '@base/image-slideshow/dialog';
 
 import { BM_PROFILE_UI } from '@module/business/profile/const';
 import { BMProfileGamePreferenceState } from '@module/business/profile/game-preference/state';
+import type { BMProfileGamePreferenceUploadKeyType } from '@module/business/profile/game-preference/type';
 
 @Service({ autoProvided: false })
 export class BMProfileGamePreferenceService {
     public readonly state = inject(BMProfileGamePreferenceState);
     public readonly ui = BM_PROFILE_UI;
+    public readonly slideshow = inject(ImageSlideshowDialog);
     private readonly api = inject(BfwApiService);
     private readonly router = inject(Router);
     private readonly notify = inject(NotifyService);
@@ -26,6 +29,13 @@ export class BMProfileGamePreferenceService {
         effect(() => {
             if (this.state.urlIsUpdate() && this.state.record()) {
                 untracked(() => this.state.formReset());
+            }
+        });
+
+        // each opening of upload starts from the saved files
+        effect(() => {
+            if (this.state.uploadIsReady()) {
+                untracked(() => this.state.uploadReset());
             }
         });
 
@@ -82,6 +92,25 @@ export class BMProfileGamePreferenceService {
         } finally {
             this.state.setFormIsSaving(false);
         }
+    }
+
+    /** TODO: wire once the sdk has a game preferences upload (file_rule_card_a/b/c) */
+    public async upload(): Promise<void> {
+        if (!this.state.uploadCanSave()) return;
+        this.notify.error(this.transloco.translate('BM_PROFILE.GAME_PREFERENCE.UPLOAD_UNAVAILABLE'));
+    }
+
+    /** TODO: wire once the sdk has a game preferences upload delete */
+    public async uploadDelete(_fkey: BMProfileGamePreferenceUploadKeyType): Promise<void> {
+        this.notify.error(this.transloco.translate('BM_PROFILE.GAME_PREFERENCE.UPLOAD_UNAVAILABLE'));
+    }
+
+    public ruleCardOpen(fkey: BMProfileGamePreferenceUploadKeyType): void {
+        const cards = this.state.viewRuleCard().filter((card) => card.url);
+        void this.slideshow.open({
+            items: cards.map((card) => ({ src: card.url!.direct || card.url!.thumb })),
+            startIndex: Math.max(0, cards.findIndex((card) => card.key === fkey)),
+        });
     }
 
     private async closeForm(): Promise<void> {

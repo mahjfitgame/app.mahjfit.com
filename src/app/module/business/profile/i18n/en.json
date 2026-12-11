@@ -90,15 +90,21 @@
     },
     "GAME_PREFERENCE": {
       "CARD": {
-        "PREFERENCE": "Game preferences"
+        "PREFERENCE": "Game Preferences",
+        "GENERAL": "General",
+        "RULE_CARD": "Rule Card"
       },
       "FIELD": {
         "TILEST_ID": "Tile style",
         "TILEST_ID_PH": "Select a tile style",
         "AUTO_PICK": "Auto pick",
-        "SOUND_OFF": "Mute sound"
+        "SOUND_OFF": "Mute sound",
+        "RULE_CARD_A": "Rule card A",
+        "RULE_CARD_B": "Rule card B",
+        "RULE_CARD_C": "Rule card C"
       },
-      "SAVED_SUCCESS": "Game preferences updated successfully"
+      "SAVED_SUCCESS": "Game Preferences updated successfully",
+      "UPLOAD_UNAVAILABLE": "Rule card upload is not available yet."
     }
   }
 }

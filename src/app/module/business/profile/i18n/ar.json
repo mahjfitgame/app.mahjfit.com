@@ -90,15 +90,21 @@
     },
     "GAME_PREFERENCE": {
       "CARD": {
-        "PREFERENCE": "تفضيلات اللعبة"
+        "PREFERENCE": "تفضيلات اللعبة",
+        "GENERAL": "عام",
+        "RULE_CARD": "بطاقة القواعد"
       },
       "FIELD": {
         "TILEST_ID": "نمط البلاط",
         "TILEST_ID_PH": "اختر نمط البلاط",
         "AUTO_PICK": "الاختيار التلقائي",
-        "SOUND_OFF": "كتم الصوت"
+        "SOUND_OFF": "كتم الصوت",
+        "RULE_CARD_A": "بطاقة القواعد A",
+        "RULE_CARD_B": "بطاقة القواعد B",
+        "RULE_CARD_C": "بطاقة القواعد C"
       },
-      "SAVED_SUCCESS": "تم حفظ تفضيلات اللعبة بنجاح"
+      "SAVED_SUCCESS": "تم حفظ تفضيلات اللعبة بنجاح",
+      "UPLOAD_UNAVAILABLE": "رفع بطاقة القواعد غير متاح بعد."
     }
   }
 }

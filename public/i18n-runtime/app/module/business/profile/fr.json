@@ -90,15 +90,21 @@
     },
     "GAME_PREFERENCE": {
       "CARD": {
-        "PREFERENCE": "Préférences de jeu"
+        "PREFERENCE": "Préférences de jeu",
+        "GENERAL": "Général",
+        "RULE_CARD": "Carte des règles"
       },
       "FIELD": {
         "TILEST_ID": "Style des tuiles",
         "TILEST_ID_PH": "Sélectionnez un style de tuiles",
         "AUTO_PICK": "Sélection automatique",
-        "SOUND_OFF": "Couper le son"
+        "SOUND_OFF": "Couper le son",
+        "RULE_CARD_A": "Carte des règles A",
+        "RULE_CARD_B": "Carte des règles B",
+        "RULE_CARD_C": "Carte des règles C"
       },
-      "SAVED_SUCCESS": "Préférences de jeu enregistrées avec succès"
+      "SAVED_SUCCESS": "Préférences de jeu enregistrées avec succès",
+      "UPLOAD_UNAVAILABLE": "Le téléversement de la carte des règles n'est pas encore disponible."
     }
   }
 }
