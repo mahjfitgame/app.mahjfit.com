@@ -18,6 +18,8 @@ import { BMFaqRoute } from '@module/business/faq/route';
 import { BMContactUsRoute } from '@module/business/contact-us/route';
 import { BMDashboardRoute } from '@module/business/dashboard/route';
 import { BMRuleCardRoute } from '@module/business/rule-card/route';
+import { BMFriendsRoute } from '@module/business/friends/route';
+import { BMProgressCardRoute } from '@module/business/progress-card/route';
 import { BMProfileRoute } from '@module/business/profile/route';
 import { SignoutRoute } from '@module/shared/onboarding/signout/route';
 import { OPEN_NAV_FEATURED_CSS } from '@area/open/nav/const';
@@ -58,6 +60,8 @@ export class OpenAreaRegistry {
         // BORROWED — account menu entries, routed by their own area
         [BMDashboardRoute.registryKey]: BMDashboardRoute,   // .area = PROTECTED
         [BMRuleCardRoute.registryKey]: BMRuleCardRoute,     // .area = PROTECTED
+        [BMFriendsRoute.registryKey]: BMFriendsRoute,   // .area = PROTECTED
+        [BMProgressCardRoute.registryKey]: BMProgressCardRoute, // .area = PROTECTED
         [BMProfileRoute.registryKey]: BMProfileRoute,       // .area = PROTECTED
         [SignoutRoute.registryKey]: SignoutRoute,           // .area = AUTH
 
@@ -87,6 +91,8 @@ export class OpenAreaRegistry {
             // BORROWED NAV OVERRIDES ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
             { ...BMDashboardRoute.nav(), ...account, sort_order: 10, css_class: OPEN_NAV_FEATURED_CSS },
             { ...BMRuleCardRoute.nav(), ...account, sort_order: 30, label: 'GL.MODULE.RULE_CARD' },
+            { ...BMFriendsRoute.nav(), ...account, sort_order: 35, label: 'GL.MODULE.FRIENDS' },
+            { ...BMProgressCardRoute.nav(), ...account, sort_order: 38, label: 'GL.MODULE.PROGRESS_CARD' },
             { ...BMProfileRoute.nav(), ...account, sort_order: 40, label: 'GL.MODULE.ONBOARDING.PROFILE' },
             { ...SignoutRoute.nav(), ...account, sort_order: 50, divider: true, css_class: 'tw:text-error!' },
         ];

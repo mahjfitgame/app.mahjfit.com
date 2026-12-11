@@ -224,6 +224,8 @@
             },
             "START_NEW_GAME": "Start New Game",
             "RULE_CARD": "Rule Card",
+            "FRIENDS": "Friends",
+            "PROGRESS_CARD": "Progress Card",
             "PREMIUM_PLAN": "Premium Plan",
             "HOW_TO_PLAY": "How to Play",
             "FAQ": "FAQs",

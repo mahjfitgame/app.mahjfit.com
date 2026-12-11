@@ -14,6 +14,8 @@ import { BMRuleCardRoute } from '@module/business/rule-card/route'; // NEWCODE
 import { BMProfileOverviewRoute } from '@module/business/profile/overview/route'; // NEWCODE
 import { BMProfileAccountRoute } from '@module/business/profile/account/route'; // NEWCODE
 import { BMProfileGamePreferenceRoute } from '@module/business/profile/game-preference/route';
+import { BMFriendsRoute } from '@module/business/friends/route';
+import { BMProgressCardRoute } from '@module/business/progress-card/route';
 
 /**
  * @ProtectedAreaRegistry
@@ -53,6 +55,8 @@ export class ProtectedAreaRegistry {
         [BMDashboardRoute.registryKey]: BMDashboardRoute, // NEWCODE: renders at /account
         // NEWCODE
         [BMRuleCardRoute.registryKey]: BMRuleCardRoute,
+        [BMFriendsRoute.registryKey]: BMFriendsRoute,
+        [BMProgressCardRoute.registryKey]: BMProgressCardRoute,
         [BMProfileRoute.registryKey]: BMProfileRoute,
         [BMProfileOverviewRoute.registryKey]: BMProfileOverviewRoute, // NEWCODE
         [BMProfileAccountRoute.registryKey]: BMProfileAccountRoute, // NEWCODE
