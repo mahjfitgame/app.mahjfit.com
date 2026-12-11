@@ -9,6 +9,7 @@ import { SignalStateService } from "@libs/signal-state/service";
 import { GlobalProgressBarService } from "@base/global-progress-bar/service";
 import { ContextProfileService } from "@libs/context-profile/service";
 import { BfwApiService } from "@libs/third-party-apis/bfw-api/service";
+import { BMUserGamePreferencesService } from "@module/business/user-game-preferences/service";
 import { FoundationModuleStateType } from "@libs/foundation/module/type";
 import { CrudFieldUiTypeEnum } from "@base/crud/enum";
 import { CrudChildStateType } from "src/app/base/crud/child/type/state";
@@ -26,6 +27,7 @@ export class BMNewGameState extends SignalStateService implements FoundationModu
     public readonly gpbs = inject(GlobalProgressBarService);
     public readonly ctxp = inject(ContextProfileService);
     public readonly api = inject(BfwApiService);
+    public readonly userGamePreferences = inject(BMUserGamePreferencesService);
 
     // ████ CLASS PROPERTIES ████████████████████████████████████████████
 
@@ -295,11 +297,18 @@ export class BMNewGameState extends SignalStateService implements FoundationModu
             return false;
         }
 
+        // the user's tile style; the field default if it can't be read
+        const preference = await this.userGamePreferences.find(currentUserId).catch((error: unknown) => {
+            this.log.error('[BMNewGameState] game preferences load failed', error);
+            return null;
+        });
+
         this.api.sdk.graphql.initialize(Game);
 
         // sdk type has no null hint
         const gameCreateInput = {
             ...input,
+            tilest_id: preference?.tilest_id ?? input.tilest_id,
             owner_u_id: currentUserId,
             dealer_u_id: currentUserId,
             current_turn_u_id: currentUserId,

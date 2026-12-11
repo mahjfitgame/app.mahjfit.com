@@ -11,6 +11,9 @@ import { SigninRoute } from '@module/shared/preboarding/signin/route';
 import { SignupRoute } from '@module/shared/preboarding/signup/route';
 import { SignoutRoute } from '@module/shared/onboarding/signout/route';
 import { BMHomeRoute } from '@module/business/home/route';
+import { BMPrivacyPolicyRoute } from '@module/business/privacy-policy/route';
+import { BMTermsOfServiceRoute } from '@module/business/terms-of-service/route';
+import { BMCookiePolicyRoute } from '@module/business/cookie-policy/route';
 import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 
 export class AuthAreaRegistry {
@@ -29,11 +32,20 @@ export class AuthAreaRegistry {
 
         // BORROWED — the open area owns the route, this area shows a menu entry
         [BMHomeRoute.registryKey]: BMHomeRoute,               // .area = OPEN
+        [BMPrivacyPolicyRoute.registryKey]: BMPrivacyPolicyRoute,     // .area = OPEN
+        [BMTermsOfServiceRoute.registryKey]: BMTermsOfServiceRoute,   // .area = OPEN
+        [BMCookiePolicyRoute.registryKey]: BMCookiePolicyRoute,       // .area = OPEN
     };
 
     // NAVS ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
     /** ⚠ THE SWAP POINT — the only method that changes when the api lands */
     public static navs(): FoundationModuleRouteNavType[] {
+        const footer = {
+            area_key: this.key,
+            parent_key: AuthAreaRoute.registryKey,
+            nav_position: [FoundationNavPositionEnum.BOTTOM],
+        };
+
         return [
             ...Object.values(this.modules).map((module) => module.nav()),
 
@@ -46,6 +58,9 @@ export class AuthAreaRegistry {
                 /** the footer bar only — the auth area has no sidebar menu */
                 nav_position: [FoundationNavPositionEnum.BOTTOM],
             },
+            { ...BMPrivacyPolicyRoute.nav(), ...footer, sort_order: 10 },
+            { ...BMTermsOfServiceRoute.nav(), ...footer, sort_order: 20 },
+            { ...BMCookiePolicyRoute.nav(), ...footer, sort_order: 30 },
         ];
     }
 

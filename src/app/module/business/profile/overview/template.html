@@ -1,7 +1,7 @@
 <!-- file: src/app/module/business/profile/overview/template.html -->
 <div class="{{ state.ui.card }}">
   <!-- ████ COMPLETION RING -->
-  <div class="{{ state.ui.body }} tw:flex tw:items-center tw:gap-5">
+  <div class="{{ state.ui.body }} tw:flex tw:items-center tw:gap-4">
     <div class="tw:relative tw:size-20 tw:shrink-0 tw:sm:size-24">
       <div class="tw:absolute tw:inset-0 tw:rounded-full tw:bg-conic tw:from-primary tw:from-(percentage:--profile-ring-value) tw:to-primary-container tw:to-(percentage:--profile-ring-value)" [style.--profile-ring-value]="state.checkPercentage() + '%'"></div>
       <div class="tw:absolute tw:inset-2 tw:grid tw:place-items-center tw:rounded-full tw:bg-surface tw:text-lg tw:font-bold tw:tabular-nums tw:text-secondary tw:sm:text-xl">{{ state.checkPercentage() }}%</div>

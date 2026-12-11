@@ -218,14 +218,20 @@
                 "PROFILE_OVERVIEW": "Overview",
                 "PROFILE_OVERVIEW_HINT": "Summary and completion status",
                 "PROFILE_ACCOUNT": "Account",
-                "PROFILE_ACCOUNT_HINT": "User credentials and contact details"
+                "PROFILE_ACCOUNT_HINT": "User credentials and contact details",
+                "PROFILE_GAME_PREFERENCE": "Game Preferences",
+                "PROFILE_GAME_PREFERENCE_HINT": "Tile style, auto pick and sound"
             },
             "START_NEW_GAME": "Start New Game",
-            "RULE_BOOK": "Rule Book",
+            "FRIENDS": "Friends",
+            "PROGRESS_CARD": "Progress Card",
             "PREMIUM_PLAN": "Premium Plan",
             "HOW_TO_PLAY": "How to Play",
             "FAQ": "FAQs",
             "CONTACT_US": "Contact Us",
+            "PRIVACY_POLICY": "Privacy Policy",
+            "TERMS_OF_SERVICE": "Terms of Service",
+            "COOKIE_POLICY": "Cookie Policy",
             "GAME": "Game",
             "GEO": {
                 "TITLE": "Geo",

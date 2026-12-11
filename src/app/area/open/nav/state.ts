@@ -1,43 +1,50 @@
 // file: src/app/area/open/nav/state.ts
-import { Service } from '@angular/core';
-import { BMDashboardRoute } from '@module/business/dashboard/route';
-import { BMNewGameRoute } from '@module/business/new-game/route';
-import { BMRuleBookRoute } from '@module/business/rule-book/route';
-import { BMProfileRoute } from '@module/business/profile/route';
-import { SignoutRoute } from '@module/shared/onboarding/signout/route';
-import { BMPremiumPlanRoute } from '@module/business/premium-plan/route';
-import { BMHowToPlayRoute } from '@module/business/how-to-play/route';
-import { BMFaqRoute } from '@module/business/faq/route';
-import { BMContactUsRoute } from '@module/business/contact-us/route';
+import { inject, Service } from '@angular/core';
+import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
+import { FoundationNavService } from '@libs/foundation/nav/service';
+import { FoundationNavItemType } from '@libs/foundation/nav/type';
+import { OpenAreaRegistry } from '@area/open/registry';
 
 /**
  * @OpenNavState
- * the open area's menus
+ * the open area's menus, resolved once at mount
  *
  * ⚠ provided on OpenAreaLayoutComponent, not on OpenNavComponent, so the
- * hamburger menu (layout template) and the footer columns (nav template) read ONE instance
- *
- * ⚠ menus are static HTML today. the menu items move in here once they come from the api
+ * hamburger, the account menu and the footer read ONE instance
  */
 @Service({ autoProvided: false })
 export class OpenNavState {
     // DEPENDENCIES ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
-    // n/a. FoundationNavService comes in here once menus are built from OpenAreaRegistry
+    private readonly nav = inject(FoundationNavService);
 
     // CLASS PROPERTIES ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
-    /** "Play For Free", hamburger + footer. ⚠ class field is safe (Rule 7) */
-    public readonly gameUrl = BMNewGameRoute.absolutePathArr();
+    /** ⚠ `nav` MUST be declared above these, field initialisers run top to bottom */
 
-    /** public pages, hamburger + footer */
-    public readonly premiumPlanUrl = BMPremiumPlanRoute.absolutePathArr();
-    public readonly howToPlayUrl = BMHowToPlayRoute.absolutePathArr();
-    public readonly faqUrl = BMFaqRoute.absolutePathArr();
-    public readonly contactUsUrl = BMContactUsRoute.absolutePathArr();
+    /** hamburger menu */
+    public readonly topNav: FoundationNavItemType[] =
+        this.nav.items(OpenAreaRegistry, FoundationNavPositionEnum.TOP);
 
-    /** avatar menu, signed in only */
-    public readonly dashboardUrl = BMDashboardRoute.absolutePathArr();
-    public readonly newGameUrl = BMNewGameRoute.absolutePathArr();
-    public readonly ruleBookUrl = BMRuleBookRoute.absolutePathArr();
-    public readonly profileUrl = BMProfileRoute.absolutePathArr();
-    public readonly signoutUrl = SignoutRoute.absolutePathArr();
+    /** account menu, signed in only */
+    public readonly onboardingNav: FoundationNavItemType[] =
+        this.nav.items(OpenAreaRegistry, FoundationNavPositionEnum.ONBOARDING);
+
+    /** footer links */
+    public readonly bottomNav: FoundationNavItemType[] =
+        this.nav.items(OpenAreaRegistry, FoundationNavPositionEnum.BOTTOM);
+
+    /** footer links split into 2 columns, first column gets the extra one */
+    public readonly bottomNavColumns: FoundationNavItemType[][] = OpenNavState.halves(this.bottomNav);
+
+    /** declared, empty today */
+    public readonly startNav: FoundationNavItemType[] =
+        this.nav.items(OpenAreaRegistry, FoundationNavPositionEnum.START);
+
+    public readonly endNav: FoundationNavItemType[] =
+        this.nav.items(OpenAreaRegistry, FoundationNavPositionEnum.END);
+
+    private static halves(items: FoundationNavItemType[]): FoundationNavItemType[][] {
+        const mid = Math.ceil(items.length / 2);
+
+        return [items.slice(0, mid), items.slice(mid)];
+    }
 }

@@ -218,14 +218,20 @@
                 "PROFILE_OVERVIEW": "Resumen",
                 "PROFILE_OVERVIEW_HINT": "Resumen y estado de finalización",
                 "PROFILE_ACCOUNT": "Cuenta",
-                "PROFILE_ACCOUNT_HINT": "Credenciales y datos de contacto"
+                "PROFILE_ACCOUNT_HINT": "Credenciales y datos de contacto",
+                "PROFILE_GAME_PREFERENCE": "Preferencias de juego",
+                "PROFILE_GAME_PREFERENCE_HINT": "Estilo de fichas, selección automática y sonido"
             },
             "START_NEW_GAME": "Nueva partida",
-            "RULE_BOOK": "Reglamento",
+            "FRIENDS": "Amigos",
+            "PROGRESS_CARD": "Tarjeta de progreso",
             "PREMIUM_PLAN": "Plan Premium",
             "HOW_TO_PLAY": "Cómo jugar",
             "FAQ": "Preguntas frecuentes",
             "CONTACT_US": "Contáctanos",
+            "PRIVACY_POLICY": "Política de privacidad",
+            "TERMS_OF_SERVICE": "Términos del servicio",
+            "COOKIE_POLICY": "Política de cookies",
             "GAME": "Partida",
             "GEO": {
                 "TITLE": "Geografía",

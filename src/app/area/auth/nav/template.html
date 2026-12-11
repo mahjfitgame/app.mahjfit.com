@@ -20,11 +20,13 @@
       no mat-list, no <mat-icon>, no [ngClass]  — text links only, by design
       no (click)="navigated.emit()"             — no drawer in this area
 
-    ⚠ identical markup to private/nav/template.html's BOTTOM branch. keep them
-    in step, the two footers are meant to read the same
+    ⚠ same as private/nav/template.html's BOTTOM branch, plus wrap and "·" separators
   -->
-  <nav class="tw:flex tw:items-center" [attr.aria-label]="'GL.COMMON.FOOTER_NAVIGATION' | transloco">
+  <nav class="tw:flex tw:flex-wrap tw:justify-center tw:items-center tw:gap-x-1" [attr.aria-label]="'GL.COMMON.FOOTER_NAVIGATION' | transloco">
     @for (item of service.state.bottomNav; track item.registry_key) {
+      @if (!$first) {
+        <span class="tw:text-xs" aria-hidden="true">&middot;</span>
+      }
       <a [routerLink]="item.url"
           class="tw:px-1 tw:py-1 tw:hover:underline tw:text-xs"
       >{{ item.label | transloco }}</a>

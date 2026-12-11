@@ -86,12 +86,14 @@
   @let uploadPath = service.state.viewUploadActionPath();
 
   <div class="tw:flex tw:flex-col tw:gap-4">
+    <!-- OLDCODE
     @if (service.state.viewIsEmailPending()) {
       <ng-container *ngTemplateOutlet="pendingBanner; context: { $implicit: 'BM_PROFILE.ACCOUNT.BANNER.PENDING_EMAIL' | transloco: { email: record?.primary_email } }" />
     }
     @if (service.state.viewIsMobilePending()) {
       <ng-container *ngTemplateOutlet="pendingBanner; context: { $implicit: 'BM_PROFILE.ACCOUNT.BANNER.PENDING_MOBILE' | transloco: { mobile: service.state.viewPrimaryMobile()?.text } }" />
     }
+    -->
 
     <!-- Photo -->
     <div class="{{ service.ui.card }}">
@@ -125,7 +127,7 @@
           <a mat-button [routerLink]="updatePath">{{ 'GL.ACTION.UPDATE' | transloco }}</a>
         }
       </div>
-      <dl class="{{ service.ui.body }} tw:m-0 tw:grid tw:grid-cols-1 tw:gap-x-6 tw:gap-y-5 tw:sm:grid-cols-2 tw:lg:grid-cols-3">
+      <dl class="{{ service.ui.body }} tw:m-0 tw:grid tw:grid-cols-1 tw:gap-x-6 tw:gap-y-3 tw:sm:grid-cols-2 tw:lg:grid-cols-3">
         <div><dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.ACCOUNT.FIELD.FNAME' | transloco }}</dt><dd class="{{ service.ui.dd }}">{{ record?.fname || '—' }}</dd></div>
         <div><dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.ACCOUNT.FIELD.MNAME' | transloco }}</dt><dd class="{{ service.ui.dd }}">{{ record?.mname || '—' }}</dd></div>
         <div><dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.ACCOUNT.FIELD.LNAME' | transloco }}</dt><dd class="{{ service.ui.dd }}">{{ record?.lname || '—' }}</dd></div>
@@ -182,7 +184,7 @@
         <mat-icon class="{{ service.ui.headIcon }}">verified_user</mat-icon>
         <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.ACCOUNT.CARD.STATUS' | transloco }}</h3>
       </div>
-      <dl class="{{ service.ui.body }} tw:m-0 tw:grid tw:grid-cols-1 tw:gap-x-6 tw:gap-y-5 tw:sm:grid-cols-2 tw:lg:grid-cols-3">
+      <dl class="{{ service.ui.body }} tw:m-0 tw:grid tw:grid-cols-1 tw:gap-x-6 tw:gap-y-3 tw:sm:grid-cols-2 tw:lg:grid-cols-3">
         <div>
           <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.ACCOUNT.FIELD.STATUS' | transloco }}</dt>
           <dd class="{{ service.ui.dd }}">
@@ -193,6 +195,7 @@
             </span>
           </dd>
         </div>
+        <!-- OLDCODE
         <div>
           <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.ACCOUNT.FIELD.TWO_FACTOR' | transloco }}</dt>
           <dd class="{{ service.ui.dd }}">
@@ -201,10 +204,13 @@
             </span>
           </dd>
         </div>
+        -->
+        <!-- OLDCODE
         <div>
           <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.STATUS.VERIFIED' | transloco }}</dt>
           <dd class="{{ service.ui.dd }}">{{ (record?.verified | date: 'mediumDate') || '—' }}</dd>
         </div>
+        -->
         <div>
           <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.ACCOUNT.FIELD.MEMBER_SINCE' | transloco }}</dt>
           <dd class="{{ service.ui.dd }}">{{ (record?.created | date: 'mediumDate') || '—' }}</dd>
@@ -235,7 +241,7 @@
 </ng-template>
 
 <ng-template #contactRow let-label="label" let-hint="hint" let-email="email" let-phone="phone" let-verified="verified">
-  <li class="tw:flex tw:items-center tw:gap-3 tw:px-4 tw:py-3.5 tw:sm:px-6">
+  <li class="tw:flex tw:items-center tw:gap-3 tw:px-3 tw:py-2.5 tw:sm:px-4">
     <div class="tw:min-w-0 tw:flex-1">
       <p class="{{ service.ui.dt }} tw:m-0">{{ label | transloco }}</p>
       <p class="tw:m-0 tw:mt-1 tw:flex tw:flex-wrap tw:items-center tw:gap-x-2 tw:gap-y-1 tw:text-sm">
@@ -253,12 +259,14 @@
               <span class="tw:text-xs tw:text-on-surface/60">{{ phone.country }}</span>
             }
           }
+          <!-- OLDCODE
           @if (verified != null) {
             <span class="{{ service.ui.chip }} {{ verified ? service.ui.ok : service.ui.warn }}">
               <mat-icon class="material-symbols-rounded tw:size-3.5! tw:text-[14px]! tw:leading-none!">{{ verified ? 'check_circle' : 'error' }}</mat-icon>
               {{ (verified ? 'BM_PROFILE.STATUS.VERIFIED' : 'BM_PROFILE.ACCOUNT.FIELD.NOT_VERIFIED') | transloco }}
             </span>
           }
+          -->
         } @else {
           <span class="tw:text-on-surface/40">{{ 'BM_PROFILE.COMMON.NOT_ADDED' | transloco }}</span>
         }

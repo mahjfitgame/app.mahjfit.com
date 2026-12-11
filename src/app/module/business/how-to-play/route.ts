@@ -39,7 +39,8 @@ export class BMHowToPlayRoute extends FoundationModuleRoute {
             icon: 'info',
             sort_order: 50,
             actions: this.actionPrivilege(),
-            nav_position: [FoundationNavPositionEnum.START],
+            divider: true,
+            nav_position: [FoundationNavPositionEnum.TOP, FoundationNavPositionEnum.BOTTOM],
         };
     }
 }

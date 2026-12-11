@@ -4,9 +4,30 @@
       "TITLE": "Panel",
       "HINT": "Resumen de tu cuenta."
     },
-    "WELCOME": "Bienvenido de nuevo,",
+    "TAGLINE": "¿Listo para jugar?",
+    "START_HINT": "Elige tarjeta y velocidad, y a jugar.",
+    "POINTS_TITLE": "Tus puntos",
+    "POINTS_HINT": "Gana partidas para sumar más.",
     "CTA": {
-      "START_NEW_GAME": "Nueva partida"
+      "START_NEW_GAME": "Nueva partida",
+      "ASK_TO_JOIN": "Pedir unirse",
+      "CLOSE": "Cerrar"
+    },
+    "ACTIVE": {
+      "TITLE": "Partidas activas",
+      "LIVE": "En vivo",
+      "LIVE_GAME": "Partida en vivo",
+      "SEARCH": "Buscar jugador",
+      "CARD": "Tarjeta",
+      "OPEN_SEAT": "Asiento libre",
+      "STARTED": "Empezó",
+      "EMPTY_TITLE": "No se encontraron partidas activas",
+      "EMPTY_HINT": "Empieza una nueva partida o vuelve en un momento."
+    },
+    "SPEED": {
+      "EASY": "Fácil",
+      "NORMAL": "Normal",
+      "FAST": "Rápida"
     }
   }
 }

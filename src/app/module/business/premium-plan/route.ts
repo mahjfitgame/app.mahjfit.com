@@ -6,6 +6,7 @@ import { FoundationModuleRoute } from '@libs/foundation/module/route';
 import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 import { SLUG_BM_PREMIUM_PLAN } from '@module/business/premium-plan/slug';
 import { OpenAreaRoute } from '@area/open/route';
+import { OPEN_NAV_FEATURED_CSS } from '@area/open/nav/const';
 
 /** /premium-plan, public */
 export class BMPremiumPlanRoute extends FoundationModuleRoute {
@@ -39,7 +40,8 @@ export class BMPremiumPlanRoute extends FoundationModuleRoute {
             icon: 'diamond',
             sort_order: 40,
             actions: this.actionPrivilege(),
-            nav_position: [FoundationNavPositionEnum.START],
+            css_class: OPEN_NAV_FEATURED_CSS,
+            nav_position: [FoundationNavPositionEnum.TOP, FoundationNavPositionEnum.BOTTOM],
         };
     }
 }

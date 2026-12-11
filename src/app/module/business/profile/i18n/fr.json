@@ -25,9 +25,11 @@
         "STEPS_DONE": "{{done}} sur {{total}} étapes effectuées. Un profil complet protège votre compte."
       },
       "CHECK": {
+        "FNAME": "Ajouter votre prénom",
         "PHOTO": "Ajouter une photo de profil",
         "EMAIL": "Vérifier votre adresse e-mail",
         "MOBILE": "Vérifier votre numéro de mobile",
+        "ADD_MOBILE": "Ajouter un numéro de mobile",
         "RECOVERY_EMAIL": "Ajouter un e-mail de récupération"
       }
     },
@@ -85,6 +87,24 @@
       "ERROR": {
         "ANY_ONE_REQUIRED": "Saisissez un nom d'utilisateur, une adresse e-mail principale ou un numéro de mobile principal."
       }
+    },
+    "GAME_PREFERENCE": {
+      "CARD": {
+        "PREFERENCE": "Préférences de jeu",
+        "GENERAL": "Général",
+        "RULE_CARD": "Carte des règles"
+      },
+      "FIELD": {
+        "TILEST_ID": "Style des tuiles",
+        "TILEST_ID_PH": "Sélectionnez un style de tuiles",
+        "AUTO_PICK": "Sélection automatique",
+        "SOUND_OFF": "Couper le son",
+        "RULE_CARD_A": "Carte des règles A",
+        "RULE_CARD_B": "Carte des règles B",
+        "RULE_CARD_C": "Carte des règles C"
+      },
+      "SAVED_SUCCESS": "Préférences de jeu enregistrées avec succès",
+      "UPLOAD_UNAVAILABLE": "Le téléversement de la carte des règles n'est pas encore disponible."
     }
   }
 }

@@ -35,6 +35,7 @@ describe('UiInputFlagService date/time mode', () => {
   let mode: ReturnType<typeof signal<UiInputFlagModeType>>;
   let flagLabel: ReturnType<typeof signal<UiInputFlagLabelType | null>>;
   let clearable: ReturnType<typeof signal<boolean>>;
+  let labelOnly: ReturnType<typeof signal<boolean>>;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -53,12 +54,14 @@ describe('UiInputFlagService date/time mode', () => {
     mode = signal<UiInputFlagModeType>(UiInputDatetimeModeEnum.DATETIME);
     flagLabel = signal<UiInputFlagLabelType | null>(null);
     clearable = signal(false);
+    labelOnly = signal(false);
 
     state.bind({
       value,
       mode,
       flagLabel,
       clearable,
+      labelOnly,
     });
   });
 
@@ -158,5 +161,23 @@ describe('UiInputFlagService date/time mode', () => {
     value.set('date-value');
     service.onClear(new Event('click'));
     expect(value()).toBe('');
+  });
+
+  it('shows labels instead of the date-time in label-only mode', () => {
+    labelOnly.set(true);
+
+    value.set(null);
+    expect(state.displayLabelKey()).toBe('GL.FIELD.FLAG.NOT_SET');
+
+    service.onToggle(true);
+    expect(value()).toBe('datetime-value');
+    expect(state.displayLabelKey()).toBe('GL.FIELD.FLAG.SET');
+
+    flagLabel.set({ is_null: '', is_datetime: 'TEST.FLAG.IS_DATETIME' });
+    expect(state.displayLabelKey()).toBe('TEST.FLAG.IS_DATETIME');
+
+    service.onToggle(false);
+    expect(value()).toBeNull();
+    expect(state.displayLabelKey()).toBe('GL.FIELD.FLAG.NOT_SET');
   });
 });

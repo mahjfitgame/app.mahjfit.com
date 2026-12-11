@@ -1,5 +1,7 @@
 // file: src/app/module/shared/preboarding/signin/service.ts
-import { inject, Service } from "@angular/core";
+import { inject, Injector, Service } from "@angular/core";
+import { toObservable } from "@angular/core/rxjs-interop";
+import { filter, firstValueFrom, timeout } from "rxjs";
 import { BfwApiService } from "@libs/third-party-apis/bfw-api/service";
 import { ConfService } from "@libs/conf/service";
 import { LogService } from "@libs/log/service";
@@ -24,6 +26,7 @@ import { BMNewGameRoute } from "@module/business/new-game/route";
 import { SigninRoute } from "./route";
 import { ContextProfileStatefulInfo, ContextProfileUauthorisation } from "@libs/context-profile/type";
 import { SignoutService } from "@module/shared/onboarding/signout/service";
+import { BMUserGamePreferencesService } from "@module/business/user-game-preferences/service";
 
 @Service({ autoProvided: false })
 export class SigninService implements FoundationModuleServiceType {
@@ -51,7 +54,9 @@ export class SigninService implements FoundationModuleServiceType {
     public readonly sign = inject(SignatureService);
     public readonly utility = inject(UtilityService);
     public readonly signout = inject(SignoutService);
-    
+    public readonly userGamePreferences = inject(BMUserGamePreferencesService);
+    private readonly injector = inject(Injector);
+
     public readonly api = inject(BfwApiService);
 
     public readonly state = inject(SigninState);
@@ -657,6 +662,10 @@ export class SigninService implements FoundationModuleServiceType {
             this.ctxp.state.setPrivilegeKeyid(roleTarget.keyid);
         }
 
+        if (sfinfo.user.id) {
+            await this.ensureAfterSignin(sfinfo.user.id);
+        }
+
         // redirect to last page. logged_in && jwt are guaranteed by the guards above.
         // do not use this.ctxp.state.authenticated() here, it can still hold the
         // previous false result and the redirect would not happen
@@ -677,6 +686,20 @@ export class SigninService implements FoundationModuleServiceType {
                     }, 1.5 * 1000);
 
         return true;
+    }
+    /** work every successful sign in needs; add more here */
+    public async ensureAfterSignin(userId: number): Promise<void> {
+        try {
+            // business api needs the role token, it can land after FINISH
+            await firstValueFrom(
+                toObservable(this.ctxp.state.privilegeToken, { injector: this.injector })
+                    .pipe(filter((token) => !!token), timeout(10 * 1000)),
+            );
+
+            await this.userGamePreferences.checkAndCreate(userId);
+        } catch (error: unknown) {
+            this.log.error('[SigninService] after signin failed', error);
+        }
     }
     /**
      * FINISH came back unusable and no server session is worth revoking.

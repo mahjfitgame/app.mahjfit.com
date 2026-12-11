@@ -1,0 +1,145 @@
+<!-- file: src/app/module/business/profile/game-preference/template.html -->
+@if (service.state.urlIsUpdate()) {
+  <!-- ████ UPDATE -->
+  @if (!service.state.record() || service.state.formHasNoRecord()) {
+    <ng-container *ngTemplateOutlet="loading" />
+  } @else {
+    <form (submit)="$event.preventDefault(); service.save()" novalidate class="tw:flex tw:flex-col tw:gap-4">
+      <div class="{{ service.ui.card }}">
+        <div class="{{ service.ui.head }}">
+          <mat-icon class="{{ service.ui.headIcon }}">tune</mat-icon>
+          <!-- OLDCODE
+          <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.GAME_PREFERENCE.CARD.PREFERENCE' | transloco }}</h3>
+          -->
+          <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.GAME_PREFERENCE.CARD.GENERAL' | transloco }}</h3>
+        </div>
+        <div class="{{ service.ui.body }}">
+          <ui-input-form-component [withForm]="false" [uiInputObj]="service.state.FIELD_OBJ" [formState]="service.state.form" />
+        </div>
+      </div>
+
+      <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-end tw:gap-3">
+        <a mat-button [routerLink]="service.state.formCloseActionPath">{{ 'GL.COMMON.CANCEL' | transloco }}</a>
+        <button mat-stroked-button type="button" (click)="service.reset()" [disabled]="service.state.formIsSaving()">
+          {{ 'GL.COMMON.RESET' | transloco }}
+        </button>
+        <button mat-flat-button type="submit" [disabled]="service.state.form().invalid() || service.state.formIsSaving()">
+          <mat-icon class="material-symbols-rounded">save</mat-icon>
+          {{ 'GL.COMMON.SAVE' | transloco }}
+        </button>
+      </div>
+    </form>
+  }
+} @else if (service.state.urlIsUpload()) {
+  <!-- ████ UPLOAD -->
+  @if (!service.state.record() || service.state.formHasNoRecord()) {
+    <ng-container *ngTemplateOutlet="loading" />
+  } @else {
+    <div class="tw:flex tw:flex-col tw:gap-4">
+      <div class="{{ service.ui.card }}">
+        <div class="{{ service.ui.head }}">
+          <mat-icon class="{{ service.ui.headIcon }}">menu_book</mat-icon>
+          <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.GAME_PREFERENCE.CARD.RULE_CARD' | transloco }}</h3>
+        </div>
+        <div class="{{ service.ui.body }}">
+          <ui-input-form-component
+            [withForm]="false"
+            [uiInputObj]="service.state.RULE_CARD_FIELD_OBJ"
+            [formState]="service.state.uploadForm"
+            [uploadRecord]="service.state.record()"
+            [canDeleteExisting]="service.state.uploadCanDelete()"
+            (uploadDelete)="service.uploadDelete($any($event))"
+          />
+        </div>
+      </div>
+
+      <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-end tw:gap-3">
+        <a mat-button [routerLink]="service.state.formCloseActionPath">{{ 'GL.COMMON.CANCEL' | transloco }}</a>
+        <button mat-flat-button type="button" [disabled]="!service.state.uploadCanSave()" (click)="service.upload()">
+          <mat-icon class="material-symbols-rounded">upload</mat-icon>
+          {{ 'GL.COMMON.SAVE' | transloco }}
+        </button>
+      </div>
+    </div>
+  }
+} @else {
+  <!-- ████ VIEW -->
+  @let record = service.state.record();
+  @let updatePath = service.state.viewUpdateActionPath();
+  @let uploadPath = service.state.viewUploadActionPath();
+
+  @if (!record && service.state.recordLoading()) {
+    <ng-container *ngTemplateOutlet="loading" />
+  } @else {
+    <div class="tw:flex tw:flex-col tw:gap-4">
+    <div class="{{ service.ui.card }}">
+      <div class="{{ service.ui.head }}">
+        <mat-icon class="{{ service.ui.headIcon }}">tune</mat-icon>
+        <!-- OLDCODE
+        <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.GAME_PREFERENCE.CARD.PREFERENCE' | transloco }}</h3>
+        -->
+        <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.GAME_PREFERENCE.CARD.GENERAL' | transloco }}</h3>
+        @if (updatePath) {
+          <a mat-button [routerLink]="updatePath">{{ 'GL.ACTION.UPDATE' | transloco }}</a>
+        }
+      </div>
+      <dl class="{{ service.ui.body }} tw:m-0 tw:grid tw:grid-cols-1 tw:gap-x-6 tw:gap-y-3 tw:sm:grid-cols-3">
+        <div>
+          <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.GAME_PREFERENCE.FIELD.TILEST_ID' | transloco }}</dt>
+          <dd class="{{ service.ui.dd }}">{{ record?.fr_tile_style?.title || '—' }}</dd>
+        </div>
+        <div>
+          <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.GAME_PREFERENCE.FIELD.AUTO_PICK' | transloco }}</dt>
+          <dd class="{{ service.ui.dd }}">
+            <ng-container *ngTemplateOutlet="flagChip; context: { $implicit: !!record?.auto_pick }" />
+          </dd>
+        </div>
+        <div>
+          <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.GAME_PREFERENCE.FIELD.SOUND_OFF' | transloco }}</dt>
+          <dd class="{{ service.ui.dd }}">
+            <ng-container *ngTemplateOutlet="flagChip; context: { $implicit: !!record?.sound_off }" />
+          </dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="{{ service.ui.card }}">
+      <div class="{{ service.ui.head }}">
+        <mat-icon class="{{ service.ui.headIcon }}">menu_book</mat-icon>
+        <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.GAME_PREFERENCE.CARD.RULE_CARD' | transloco }}</h3>
+        @if (uploadPath) {
+          <a mat-button [routerLink]="uploadPath">{{ 'GL.ACTION.UPLOAD' | transloco }}</a>
+        }
+      </div>
+      <div class="{{ service.ui.body }} tw:grid tw:grid-cols-1 tw:gap-4 tw:sm:grid-cols-3">
+        @for (card of service.state.viewRuleCard(); track card.key) {
+          <figure class="tw:m-0 tw:flex tw:flex-col tw:gap-2">
+            @if (card.url; as url) {
+              <button type="button" (click)="service.ruleCardOpen(card.key)" [attr.aria-label]="'GL.SLIDESHOW.OPEN' | transloco" class="tw:block tw:aspect-[3/4] tw:w-full tw:cursor-zoom-in tw:overflow-hidden tw:rounded-xl tw:border-0 tw:bg-transparent tw:p-0 tw:focus-visible:outline-2 tw:focus-visible:outline-primary">
+                <img [src]="url.thumb || url.direct" alt="" class="tw:size-full tw:object-cover" />
+              </button>
+            } @else {
+              <div class="tw:grid tw:aspect-[3/4] tw:w-full tw:place-items-center tw:rounded-xl tw:border tw:border-dashed tw:border-primary/30 tw:text-on-surface/40">
+                <mat-icon class="material-symbols-rounded tw:size-8! tw:text-[32px]! tw:leading-none!">image</mat-icon>
+              </div>
+            }
+            <figcaption class="{{ service.ui.dt }}">{{ card.label | transloco }}</figcaption>
+          </figure>
+        }
+      </div>
+    </div>
+    </div>
+  }
+}
+
+<ng-template #loading>
+  <div class="tw:flex tw:items-center tw:justify-center tw:p-12">
+    <mat-icon class="material-symbols-rounded tw:size-8! tw:animate-spin tw:text-[32px]! tw:leading-none! tw:text-primary">progress_activity</mat-icon>
+  </div>
+</ng-template>
+
+<ng-template #flagChip let-on>
+  <span class="{{ service.ui.chip }} {{ on ? service.ui.ok : service.ui.muted }}">
+    {{ (on ? 'GL.COMMON.YES' : 'GL.COMMON.NO') | transloco }}
+  </span>
+</ng-template>

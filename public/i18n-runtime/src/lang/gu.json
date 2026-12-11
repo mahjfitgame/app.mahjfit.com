@@ -218,14 +218,20 @@
                 "PROFILE_OVERVIEW": "ઝાંખી",
                 "PROFILE_OVERVIEW_HINT": "સારાંશ અને પૂર્ણતા સ્થિતિ",
                 "PROFILE_ACCOUNT": "ખાતું",
-                "PROFILE_ACCOUNT_HINT": "ઓળખપત્ર અને સંપર્ક વિગતો"
+                "PROFILE_ACCOUNT_HINT": "ઓળખપત્ર અને સંપર્ક વિગતો",
+                "PROFILE_GAME_PREFERENCE": "રમત પસંદગીઓ",
+                "PROFILE_GAME_PREFERENCE_HINT": "ટાઇલ શૈલી, ઓટો પિક અને અવાજ"
             },
             "START_NEW_GAME": "નવી રમત શરૂ કરો",
-            "RULE_BOOK": "નિયમ પુસ્તિકા",
+            "FRIENDS": "મિત્રો",
+            "PROGRESS_CARD": "પ્રગતિ કાર્ડ",
             "PREMIUM_PLAN": "પ્રીમિયમ પ્લાન",
             "HOW_TO_PLAY": "કેવી રીતે રમવું",
             "FAQ": "વારંવાર પૂછાતા પ્રશ્નો",
             "CONTACT_US": "અમારો સંપર્ક કરો",
+            "PRIVACY_POLICY": "ગોપનીયતા નીતિ",
+            "TERMS_OF_SERVICE": "સેવાની શરતો",
+            "COOKIE_POLICY": "કૂકી નીતિ",
             "GAME": "ગેમ",
             "GEO": {
                 "TITLE": "ભૂગોળ",

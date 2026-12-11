@@ -7,6 +7,7 @@ import { PlatformService } from "@libs/platform/service";
 import { I18nService } from "@base/internationalization/service";
 import { FoundationNavPositionEnum } from "@libs/foundation/nav/enum";
 import { UtilityService } from "@libs/utility/service";
+import { BMHomeRoute } from "@module/business/home/route";
 
 @Service({ autoProvided: false })
 export class AuthAreaLayoutService {
@@ -21,6 +22,9 @@ export class AuthAreaLayoutService {
     public readonly conf = inject(ConfService);
     public readonly log = inject(LogService);
     public readonly utility = inject(UtilityService);
+
+    /** logo link */
+    public readonly homeUrl = BMHomeRoute.absolutePathArr();
 
     constructor() {}
 

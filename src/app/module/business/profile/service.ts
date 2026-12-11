@@ -7,6 +7,8 @@ import { NotifyService } from '@base/notify/service';
 import { ImageSlideshowDialog } from '@base/image-slideshow/dialog';
 import { FoundationModuleServiceType } from '@libs/foundation/module/type';
 import { GeoCountryPhoneCodeUtility } from '@module/shared/geo/country-phone-code/utility';
+import { OPEN_AREA_UI } from '@area/open/const';
+import { BMDashboardRoute } from '@module/business/dashboard/route';
 
 import { BM_PROFILE_I18N_KEY, BM_PROFILE_UI } from '@module/business/profile/const';
 import { BMProfileState } from '@module/business/profile/state';
@@ -15,6 +17,8 @@ import type { BMProfileUserRecordType } from '@module/business/profile/type';
 @Service({ autoProvided: false })
 export class BMProfileService implements FoundationModuleServiceType {
     public readonly ui = BM_PROFILE_UI;
+    public readonly openUi = OPEN_AREA_UI;
+    public readonly dashboardUrl = BMDashboardRoute.absolutePath();
 
     private readonly log = inject(LogService);
     public readonly i18n = inject(I18nService);

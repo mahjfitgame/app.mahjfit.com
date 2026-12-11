@@ -1,5 +1,6 @@
 // file: src/app/area/open/state.ts
-import { computed, inject, Service } from "@angular/core";
+import { Portal } from "@angular/cdk/portal";
+import { computed, inject, Service, signal, WritableSignal } from "@angular/core";
 import { ConfService } from "@libs/conf/service";
 import { LogService } from "@libs/log/service";
 import { SignalStateService } from "@libs/signal-state/service";
@@ -11,6 +12,8 @@ import { FoundationModuleStateType } from "@libs/foundation/module/type";
 import { FoundationModulePath } from "@libs/foundation/module/path";
 import { OPEN_AREA_STATE_STORE_KEY } from "@area/open/const";
 import { OpenAreaRegistry } from "@area/open/registry";
+import { OpenAreaLayoutStateRuntimeEnum } from "@area/open/enum";
+import { OpenSlotPortalType } from "@area/open/type";
 
 @Service({ autoProvided: false })
 export class OpenAreaLayoutState extends SignalStateService implements FoundationModuleStateType {
@@ -52,6 +55,15 @@ export class OpenAreaLayoutState extends SignalStateService implements Foundatio
         });
     });
 
+    private readonly _slotHeaderStart = signal<OpenSlotPortalType | null>(null);
+    public readonly slotHeaderStart = this._slotHeaderStart.asReadonly();
+
+    private readonly _slotHeaderCenter = signal<OpenSlotPortalType | null>(null);
+    public readonly slotHeaderCenter = this._slotHeaderCenter.asReadonly();
+
+    private readonly _slotHeaderEnd = signal<OpenSlotPortalType | null>(null);
+    public readonly slotHeaderEnd = this._slotHeaderEnd.asReadonly();
+
     // ████ STATE DEBUGGER ██████████████████████████████████████████████
     // n/a
 
@@ -66,7 +78,35 @@ export class OpenAreaLayoutState extends SignalStateService implements Foundatio
     public override onDeactivate(): void {}
 
     // ████ SIGNAL METHODS ██████████████████████████████████████████████
-    // n/a. noHeaderFooter is computed
+
+    private state(layout: OpenAreaLayoutStateRuntimeEnum): WritableSignal<OpenSlotPortalType | null> {
+        switch (layout) {
+            case OpenAreaLayoutStateRuntimeEnum.SLOT_HEADER_START:
+                return this._slotHeaderStart;
+            case OpenAreaLayoutStateRuntimeEnum.SLOT_HEADER_CENTER:
+                return this._slotHeaderCenter;
+            case OpenAreaLayoutStateRuntimeEnum.SLOT_HEADER_END:
+                return this._slotHeaderEnd;
+            default:
+                throw new Error(`Unknown open area layout: ${layout}`);
+        }
+    }
+    public get(layout: OpenAreaLayoutStateRuntimeEnum): Portal<any> | null {
+        return this.state(layout)();
+    }
+    public set(layout: OpenAreaLayoutStateRuntimeEnum, portal: Portal<unknown>): void {
+        this.state(layout).set(portal);
+    }
+    public clear(layout: OpenAreaLayoutStateRuntimeEnum, portal: Portal<unknown>): void {
+        if (this.state(layout)() === portal) {
+            this.state(layout).set(null);
+        }
+    }
+    public clearAll(): void {
+        this._slotHeaderStart.set(null);
+        this._slotHeaderCenter.set(null);
+        this._slotHeaderEnd.set(null);
+    }
 
     // ████ SIGNAL DATA VALIDATORS ██████████████████████████████████████
     // n/a

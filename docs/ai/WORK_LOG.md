@@ -2438,3 +2438,81 @@ This log records verified development tasks, bug fixes, refactorings, and archit
   - All modified code preserved with `OLDCODE` / `NEWCODE` markers.
   - `todo/Frontend Development.txt` strictly excluded.
   - Validated with `npx tsc --noEmit -p tsconfig.app.json` and `ng build --configuration development` (both clean).
+
+---
+
+## [2026-12-10] Feature: Open Area Header Slots (Start / Center / End) via CDK Portal
+
+- **Agent**: Claude Code
+- **Problem**: Inner pages (e.g. Profile) could not replace the header's hamburger / logo on mobile, so they drew their own back arrow + title row inside the page.
+- **Solution**:
+  1. New `open/enum.ts` (`OpenAreaLayoutStateRuntimeEnum`: `SLOT_HEADER_START|CENTER|END`), `open/type.ts`, `open/directive.ts` (`[openAreaLayout][cdkPortal]`), the same pattern as `area/auth`.
+  2. `open/state.ts`: 3 slot signals + `get/set/clear/clearAll`. `clear()` only resets if the slot still holds that portal.
+  3. `open/template.html`: the 3 header columns render through one `#HeaderSlot` template; the old markup moved verbatim into `DEF_SLOT_HEADER_*` fallbacks.
+  4. `OPEN_AREA_UI` in `open/const.ts` (`mdAndDown`, `lgAndUp`, `mdAndDownWide`), named like `BreakpointObserverService`. A page portal shows on `mdAndDown` only; `lgAndUp` keeps the default. Pages never check the screen size.
+  5. Profile: back button + section title registered in START / CENTER while a section is open; in-page title row hidden on `mdAndDown` then.
+- **Note**: the layout also serves the protected area (`/account`), so Profile gets the slots.
+- **Invariants Upheld**:
+  - Edited in place without `OLDCODE` / `NEWCODE` markers (user preference for this work).
+  - `todo/Frontend Development.txt` strictly excluded.
+  - Validated with `ng build --configuration development` (clean); Tailwind generated `tw:lg:hidden`, `tw:max-lg:hidden`, `tw:max-lg:flex-3`.
+
+---
+
+## [2026-12-10] Feature: Shared Header Slot for All Open / Protected Inner Pages
+
+- **Agent**: Claude Code
+- **Solution**:
+  1. New `src/app/area/open/header-slot/` (`<open-header-slot-component [title] [backUrl]>`): registers an iOS-style back chevron (`arrow_back_ios_new`, flipped in RTL) in START and the i18n title in CENTER.
+  2. Back = exact url set by each page via required `[backUrl]`, never browser history (history looped between Profile and its sections). Profile section → `/account/profile`; Profile, Rule Book, New Game → Dashboard; Dashboard and the open placeholder pages → Home.
+  3. Used by FAQ, How to Play, Contact Us, Premium Plan, Rule Book, Privacy Policy, Terms of Service, Cookie Policy, New Game, Dashboard (title = route nav label `GL.MODULE.*`) and Profile (header title on every profile page: section label or `GL.MODULE.ONBOARDING.MY_PROFILE`; `backUrl` = `/profile` only while a section is open). Placeholder page `<h1>`s now use the same `GL.MODULE.*` i18n keys. In-page titles get `OPEN_AREA_UI.lgAndUp`. Dashboard: back button only (`title` optional), logo + welcome `<h1>` stay. Every page title is an `<h1>`.
+- **Invariants Upheld**:
+  - Edited in place without `OLDCODE` / `NEWCODE` markers (user preference for this work).
+  - `todo/Frontend Development.txt` strictly excluded.
+  - Validated with `ng build --configuration development` (clean, no warnings).
+
+---
+
+## [2026-12-10] Feature: User Game Preferences (Default on Sign In + Profile Section)
+
+- **Agent**: Claude Code
+- **Task**: Every user needs a `UserGamePreferences` row (`tilest_id` 1, `auto_pick` / `sound_off` null by default) and a profile page to edit it.
+- **Solution**:
+  1. New `src/app/module/business/user-game-preferences/service.ts` (root `BMUserGamePreferencesService`): `checkAndCreate(userId)` finds the user's row (`u_id`, `deleted` null) and creates the default one if missing.
+  2. `signin/service.ts`: new `ensureAfterSignin(userId)`, awaited in `stepFinish()` before the redirect. It waits (max 10s) for `ctxp.state.privilegeToken()` because `setPrivilegeKeyid()` switches the role asynchronously, then calls `checkAndCreate()`. Errors are logged only; sign in never fails on it. Not done at sign up: the user has no session there.
+  3. New profile section `profile/game-preference/` (`/account/profile/game-preference`, `UPDATE` action), same pattern as `profile/account`: view card + update form with `ui-input-form-component`. `tilest_id` = SELECT (`option_loader` → `TileStyleFind`, `active` / `deleted` null, `Map<id, title>`), `auto_pick` / `sound_off` = FLAG. The record loader also calls `checkAndCreate()`, covering users who stay signed in and never pass through sign in.
+  4. Registered in `ProtectedAreaRegistry` + `BM_PROFILE_SECTION_KEY.GAME_PREFERENCE`; i18n in the 6 profile module files and `GL.MODULE.ONBOARDING.PROFILE_GAME_PREFERENCE(_HINT)` in `src/lang/i18n`; `npm run sync.i18n` run.
+- **Risks**:
+  - Find-then-create is not atomic; a unique key on `u_id` in the API would prevent duplicate rows.
+  - A stale privilege token left from an old session lets the wait pass early; the call then fails and is only logged.
+- **Invariants Upheld**:
+  - Additions only, no existing code removed; new code without `OLDCODE` / `NEWCODE` markers (user preference).
+  - `todo/Frontend Development.txt` strictly excluded.
+  - Validated with `tsc -p tsconfig.app.json --noEmit` (no errors in changed files) and `ng build --configuration development` (clean). Not yet tested against the live API.
+
+---
+
+## [2026-12-10] New Game Uses the User's Tile Style
+
+- **Agent**: Claude Code
+- **Solution**: `BMUserGamePreferencesService.checkAndCreate()` now returns the row (`id`, `tilest_id`). `BMNewGameState.createGame()` calls it and sends `preference.tilest_id`; the hidden field's `1` stays as the fallback when the load fails (logged only).
+- **Verification**: `tsc -p tsconfig.app.json --noEmit` (no errors in changed files), `ng build --configuration development` (clean). `new-game/component.spec.ts` already fails before this change (5/5, `No provider found for _OpenAreaLayoutState` from the header slot), so it could not verify this.
+
+---
+
+## [2026-12-10] Game Preferences: Create on Sign In Only
+
+- **Agent**: Claude Code
+- **Decision (user)**: `checkAndCreate()` is for sign in only (a temporary workaround for current backend limits). Every other place only reads.
+- **Solution**: `BMUserGamePreferencesService` gets `find(userId)`; `checkAndCreate()` uses it and returns `boolean` again. New Game uses `find()` (field default `1` on no row / error). The profile section's record loader no longer creates a row; it only reads (no row → empty view, no Update link). Supersedes the "loader calls checkAndCreate" and "new game calls checkAndCreate" notes in the two entries above.
+- **Verification**: `tsc -p tsconfig.app.json --noEmit` (no errors in changed files), `ng build --configuration development` (clean).
+
+---
+
+## [2026-12-11] Dashboard: Lobby Design (Step 1, Mock Data)
+
+- **Agent**: Claude Code
+- **Task**: Design the `/account` dashboard as a game lobby (reference: an external Mah Jongg lobby, functional only): top row with a Start New Game box and a points box (no welcome, the header already shows the user), active games with player search + card select, live game tiles and an Ask to join popup.
+- **Solution**: `dashboard/template.html` rebuilt with Tailwind only (style.scss stays empty). New `dashboard/type.ts` (`BMDashboardGameType`). `BMDashboardState` holds `selectedGame` and a temporary `mockGames` list (12 games). `BMDashboardService` holds `speedOption` (EASY/NORMAL/FAST, same icons as new-game) and `onGameOpen` (opens `join-dialog/` via MatDialog, same as the CRUD view dialog: scroll lock, Esc, backdrop, focus trap built in) and `onAskToJoin` (empty). New `BM_DASHBOARD.*` keys in 6 languages.
+- **Step 2 (pending)**: replace `mockGames` with live data, wire search + card select (game rules, ui-input if it becomes a form), points value and Ask to join.
+- **Verification**: `ng build --configuration debug` (clean), IDE diagnostics clean. Not yet checked in the browser.

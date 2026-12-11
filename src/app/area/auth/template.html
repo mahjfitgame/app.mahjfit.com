@@ -47,13 +47,13 @@
 </ng-template>
 <ng-template cdkPortal #DEF_SLOT_END_SIDE_HEADER="cdkPortal">
     <div class="tw:flex tw:w-full tw:justify-center tw:items-center">
-        <a routerLink="/" class="tw:inline-block tw:w-fit tw:no-underline tw:hover:opacity-90 tw:transition-opacity">
+        <a [routerLink]="service.homeUrl" class="tw:inline-block tw:w-fit tw:no-underline tw:hover:opacity-90 tw:transition-opacity">
             <img src="/open/assets/brand/logo/logo-primary.svg" alt="MAHJFIT" class="tw:h-8 tw:sm:h-12" />
         </a>
     </div>
 </ng-template>
 <ng-template cdkPortal #DEF_SLOT_END_SIDE_FOOTER="cdkPortal">
-    <div class="tw:flex tw:w-full tw:justify-center tw:items-center tw:text-secondary tw:gap-2">
+    <div class="tw:flex tw:flex-wrap tw:w-full tw:justify-center tw:items-center tw:text-secondary tw:gap-2">
         <p class="tw:m-0 tw:text-xs">
             &copy; {{ service.utility.currentYear() }} MAHJFIT. All rights reserved.
         </p>

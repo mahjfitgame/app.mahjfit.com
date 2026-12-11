@@ -21,7 +21,7 @@
       [disabled]="disabled()"
     />
 
-    @if (clearable() && !disabled() && service.state.hasDateTime()) {
+    @if (clearable() && !labelOnly() && !disabled() && service.state.hasDateTime()) {
       <button
         mat-icon-button
         type="button"
@@ -33,19 +33,21 @@
       </button>
     }
 
-    <button
-      mat-icon-button
-      type="button"
-      class="tw:shrink-0 tw:h-8! tw:w-8! tw:p-1!"
-      [style.visibility]="service.state.isOn() ? 'visible' : 'hidden'"
-      [disabled]="disabled() || !service.state.isOn()"
-      [owlDateTimeTrigger]="FlagDateTimePicker"
-      [attr.aria-label]="'GL.FIELD.DATETIME.SELECT' | transloco"
-    >
-      <mat-icon class="material-symbols-rounded tw:h-6! tw:w-6!">
-        {{ service.state.modeConfig().triggerIcon }}
-      </mat-icon>
-    </button>
+    @if (!labelOnly()) {
+      <button
+        mat-icon-button
+        type="button"
+        class="tw:shrink-0 tw:h-8! tw:w-8! tw:p-1!"
+        [style.visibility]="service.state.isOn() ? 'visible' : 'hidden'"
+        [disabled]="disabled() || !service.state.isOn()"
+        [owlDateTimeTrigger]="FlagDateTimePicker"
+        [attr.aria-label]="'GL.FIELD.DATETIME.SELECT' | transloco"
+      >
+        <mat-icon class="material-symbols-rounded tw:h-6! tw:w-6!">
+          {{ service.state.modeConfig().triggerIcon }}
+        </mat-icon>
+      </button>
+    }
 
     <mat-slide-toggle
       class="tw:shrink-0"

@@ -1,17 +1,115 @@
 <!-- file: src/app/module/business/dashboard/template.html -->
-<section class="tw:w-full tw:max-w-7xl tw:mx-auto tw:px-4 tw:sm:px-6 tw:py-6 tw:sm:py-10">
-  <h1 class="tw:text-2xl tw:sm:text-4xl tw:font-semibold tw:tracking-tight">
-    <span class="tw:block tw:text-secondary">{{ 'BM_DASHBOARD.WELCOME' | transloco }}</span>
-    <span class="tw:block tw:text-primary">{{ service.ctxp.state.user_fullname }}</span>
-  </h1>
+@let games = service.state.mockGames;
+@let cardLabel = 'BM_DASHBOARD.ACTIVE.CARD' | transloco;
+@let cardClass = 'tw:rounded-3xl tw:md:rounded-4xl tw:border tw:border-primary/20 tw:bg-surface tw:shadow-md';
+@let fieldClass = 'tw:[&_.mdc-text-field]:bg-field-highlight! tw:w-full';
+@let iconSm = 'material-symbols-rounded tw:size-4! tw:text-base! tw:leading-none!';
+@let iconLg = 'material-symbols-rounded tw:size-8! tw:text-3xl! tw:leading-none!';
 
-  <a
-    mat-flat-button
-    color="primary"
-    [routerLink]="service.gameUrl"
-    class="tw:mt-6 tw:w-full tw:sm:w-fit tw:h-auto! tw:py-3! tw:px-7! tw:shadow-lg"
-  >
-    <mat-icon class="material-symbols-rounded" aria-hidden="true">play_arrow</mat-icon>
-    <span class="tw:text-base tw:font-semibold tw:normal-case">{{ 'BM_DASHBOARD.CTA.START_NEW_GAME' | transloco }}</span>
-  </a>
+<section class="tw:w-full tw:max-w-7xl tw:mx-auto tw:px-3 tw:sm:px-4 tw:py-3 tw:sm:py-5 tw:flex tw:flex-col tw:gap-4 tw:md:gap-6">
+
+  <!-- ██ START + POINTS -->
+  <div class="tw:grid tw:gap-4 tw:md:gap-6 tw:md:grid-cols-3">
+    <div [class]="cardClass + ' tw:md:col-span-2 tw:flex tw:flex-col tw:gap-5 tw:sm:flex-row tw:sm:items-center tw:sm:justify-between tw:bg-linear-32 tw:from-primary/10 tw:to-tertiary/10 tw:p-5 tw:sm:p-8'">
+      <div class="tw:min-w-0">
+        <h1 class="tw:m-0 tw:text-2xl tw:sm:text-4xl tw:font-bold tw:tracking-tight tw:text-secondary">{{ 'BM_DASHBOARD.TAGLINE' | transloco }}</h1>
+        <p class="tw:m-0 tw:mt-1 tw:text-sm tw:sm:text-base tw:text-on-surface/70">{{ 'BM_DASHBOARD.START_HINT' | transloco }}</p>
+      </div>
+      <a
+        mat-flat-button
+        color="primary"
+        [routerLink]="service.newGameUrl"
+        class="tw:flex! tw:w-full tw:sm:w-auto tw:shrink-0 tw:h-auto! tw:py-4! tw:px-8! tw:shadow-lg tw:hover:scale-102 tw:active:scale-98 tw:transition-transform"
+      >
+        <mat-icon class="material-symbols-rounded" aria-hidden="true">play_arrow</mat-icon>
+        <span class="tw:text-xl tw:font-semibold tw:uppercase">{{ 'BM_DASHBOARD.CTA.START_NEW_GAME' | transloco }}</span>
+      </a>
+    </div>
+
+    <div [class]="cardClass + ' tw:flex tw:items-center tw:gap-4 tw:p-5 tw:sm:p-8'">
+      <span class="tw:flex tw:size-14 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:bg-tertiary/15 tw:text-tertiary" aria-hidden="true">
+        <mat-icon [class]="iconLg">star</mat-icon>
+      </span>
+      <div class="tw:min-w-0">
+        <p class="tw:m-0 tw:text-xs tw:font-bold tw:uppercase tw:tracking-wide tw:text-on-surface/70">{{ 'BM_DASHBOARD.POINTS_TITLE' | transloco }}</p>
+        <p class="tw:m-0 tw:text-3xl tw:sm:text-4xl tw:font-bold tw:text-secondary tw:tabular-nums">{{ 0 | number }}</p>
+        <p class="tw:m-0 tw:text-xs tw:text-on-surface/60">{{ 'BM_DASHBOARD.POINTS_HINT' | transloco }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ██ ACTIVE GAMES: title + filters -->
+  <section aria-labelledby="dash-active" [class]="cardClass + ' tw:flex tw:flex-col tw:gap-3 tw:md:flex-row tw:md:items-center tw:md:justify-between tw:p-4 tw:sm:p-6'">
+    <h2 id="dash-active" class="tw:m-0 tw:flex tw:items-center tw:gap-2 tw:text-xl tw:sm:text-2xl tw:font-semibold tw:text-secondary">
+      <span class="tw:relative tw:flex tw:size-2.5" role="img" [attr.aria-label]="'BM_DASHBOARD.ACTIVE.LIVE' | transloco">
+        <span class="tw:absolute tw:inset-0 tw:animate-ping tw:rounded-full tw:bg-[#11B364]/60"></span>
+        <span class="tw:relative tw:size-2.5 tw:rounded-full tw:bg-[#11B364]"></span>
+      </span>
+      {{ 'BM_DASHBOARD.ACTIVE.TITLE' | transloco }}
+      <span class="tw:rounded-full tw:bg-primary/10 tw:px-2.5 tw:py-0.5 tw:text-sm tw:text-primary tw:tabular-nums">{{ games.length | number }}</span>
+    </h2>
+
+    <div class="tw:grid tw:gap-3 tw:sm:grid-cols-3 tw:md:w-xl">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" [class]="fieldClass + ' tw:sm:col-span-2'">
+        <mat-icon matPrefix class="material-symbols-rounded tw:px-2" aria-hidden="true">search</mat-icon>
+        <input matInput type="search" [attr.aria-label]="'BM_DASHBOARD.ACTIVE.SEARCH' | transloco" [placeholder]="'BM_DASHBOARD.ACTIVE.SEARCH' | transloco" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" [class]="fieldClass">
+        <mat-icon matPrefix class="material-symbols-rounded tw:px-2" aria-hidden="true">style</mat-icon>
+        <mat-select value="2026" [aria-label]="cardLabel">
+          <mat-option value="2026">2026 {{ cardLabel }}</mat-option>
+          <mat-option value="2025">2025 {{ cardLabel }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </section>
+
+  <!-- ██ ACTIVE GAMES: list -->
+  <section [attr.aria-label]="'BM_DASHBOARD.ACTIVE.TITLE' | transloco" [class]="cardClass + ' tw:p-4 tw:sm:p-6'">
+    @if (games.length) {
+      <ul class="tw:m-0 tw:p-0 tw:list-none tw:grid tw:gap-3 tw:sm:gap-4 tw:sm:grid-cols-2 tw:md:grid-cols-3 tw:lg:grid-cols-4 tw:xl:grid-cols-5">
+        @for (g of games; track g.id) {
+          <li>
+            <button
+              type="button"
+              class="tw:flex tw:flex-col tw:gap-2 tw:size-full tw:text-left tw:rounded-2xl tw:border tw:border-primary/15 tw:bg-surface-container tw:shadow-sm tw:p-4 tw:cursor-pointer tw:transition tw:hover:-translate-y-0.5 tw:hover:border-primary/50 tw:hover:shadow-lg tw:focus-visible:outline-none tw:focus-visible:ring-2 tw:focus-visible:ring-primary"
+              (click)="service.onGameOpen(g)"
+            >
+              @let so = service.speedOption[g.botlvl_id];
+              <span class="tw:flex tw:items-center tw:justify-between tw:gap-2">
+                <span [class]="'tw:inline-flex tw:items-center tw:gap-1 tw:rounded-full tw:px-2 tw:py-0.5 tw:text-xs tw:font-semibold tw:uppercase tw:tracking-wide ' + so.chip">
+                  <mat-icon class="material-symbols-rounded tw:size-3.5! tw:text-sm! tw:leading-none!" aria-hidden="true">{{ so.icon }}</mat-icon>{{ so.label | transloco }}
+                </span>
+                <!-- 4 seat dots, filled = taken -->
+                <span class="tw:flex tw:gap-1" role="img" [attr.aria-label]="g.players.length + '/4'">
+                  @for (i of [0, 1, 2, 3]; track i) {
+                    <span [class]="'tw:size-2 tw:rounded-full ' + (i < g.players.length ? 'tw:bg-primary' : 'tw:bg-black/15 tw:dark:bg-white/20')"></span>
+                  }
+                </span>
+              </span>
+              @for (p of g.players; track p.name) {
+                <span class="tw:flex tw:justify-between tw:gap-2 tw:text-sm">
+                  <span class="tw:min-w-0 tw:font-semibold tw:text-secondary tw:truncate">{{ p.name }}</span>
+                  <span class="tw:shrink-0 tw:text-on-surface/70 tw:tabular-nums">{{ p.points | number }}</span>
+                </span>
+              }
+              <span class="tw:mt-auto tw:pt-1 tw:flex tw:items-center tw:gap-1 tw:text-xs tw:text-on-surface/60">
+                <mat-icon [class]="iconSm" aria-hidden="true">schedule</mat-icon>{{ g.ago }}
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="tw:flex tw:flex-col tw:items-center tw:gap-2 tw:px-4 tw:py-10 tw:sm:py-14 tw:text-center" role="status">
+        <span class="tw:flex tw:size-14 tw:items-center tw:justify-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+          <mat-icon [class]="iconLg">videogame_asset_off</mat-icon>
+        </span>
+        <p class="tw:m-0 tw:text-lg tw:font-semibold tw:text-secondary">{{ 'BM_DASHBOARD.ACTIVE.EMPTY_TITLE' | transloco }}</p>
+        <p class="tw:m-0 tw:text-sm tw:text-on-surface/70">{{ 'BM_DASHBOARD.ACTIVE.EMPTY_HINT' | transloco }}</p>
+      </div>
+    }
+  </section>
 </section>
+
+<open-header-slot-component [backUrl]="backUrl" />

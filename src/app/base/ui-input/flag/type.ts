@@ -22,4 +22,5 @@ export interface UiInputFlagConfigType {
   mode: Signal<UiInputFlagModeType>;
   flagLabel: Signal<UiInputFlagLabelType | null>;
   clearable: Signal<boolean>;
+  labelOnly: Signal<boolean>;
 }
