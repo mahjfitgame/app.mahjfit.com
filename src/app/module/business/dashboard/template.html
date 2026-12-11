@@ -64,15 +64,15 @@
     </div>
   </section>
 
-  <!-- ██ ACTIVE GAMES: list, no card wrapper -->
-  <section [attr.aria-label]="'BM_DASHBOARD.ACTIVE.TITLE' | transloco">
+  <!-- ██ ACTIVE GAMES: list -->
+  <section [attr.aria-label]="'BM_DASHBOARD.ACTIVE.TITLE' | transloco" [class]="cardClass + ' tw:p-4 tw:sm:p-6'">
     @if (games.length) {
       <ul class="tw:m-0 tw:p-0 tw:list-none tw:grid tw:gap-3 tw:sm:gap-4 tw:sm:grid-cols-2 tw:md:grid-cols-3 tw:lg:grid-cols-4 tw:xl:grid-cols-5">
         @for (g of games; track g.id) {
           <li>
             <button
               type="button"
-              class="tw:flex tw:flex-col tw:gap-2 tw:size-full tw:text-left tw:rounded-2xl tw:border tw:border-primary/15 tw:bg-surface tw:shadow-sm tw:p-4 tw:cursor-pointer tw:transition tw:hover:-translate-y-0.5 tw:hover:border-primary/50 tw:hover:shadow-lg tw:focus-visible:outline-none tw:focus-visible:ring-2 tw:focus-visible:ring-primary"
+              class="tw:flex tw:flex-col tw:gap-2 tw:size-full tw:text-left tw:rounded-2xl tw:border tw:border-primary/15 tw:bg-surface-container tw:shadow-sm tw:p-4 tw:cursor-pointer tw:transition tw:hover:-translate-y-0.5 tw:hover:border-primary/50 tw:hover:shadow-lg tw:focus-visible:outline-none tw:focus-visible:ring-2 tw:focus-visible:ring-primary"
               (click)="service.onGameOpen(g)"
             >
               @let so = service.speedOption[g.botlvl_id];
@@ -101,7 +101,7 @@
         }
       </ul>
     } @else {
-      <div class="tw:flex tw:flex-col tw:items-center tw:gap-2 tw:rounded-3xl tw:border tw:border-dashed tw:border-primary/30 tw:bg-surface/60 tw:px-4 tw:py-10 tw:sm:py-14 tw:text-center" role="status">
+      <div class="tw:flex tw:flex-col tw:items-center tw:gap-2 tw:px-4 tw:py-10 tw:sm:py-14 tw:text-center" role="status">
         <span class="tw:flex tw:size-14 tw:items-center tw:justify-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
           <mat-icon [class]="iconLg">videogame_asset_off</mat-icon>
         </span>
