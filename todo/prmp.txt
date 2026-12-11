@@ -12,6 +12,9 @@ The code comment should be simple english and too the point which help to easy t
 2]
 Do not add big comment, only need max 2 to 3 lines of comment and in simple english and to the point.
 
+2]
+Do not write the static value we have already enum and enum addon in bfw. If required to writw static value then ask me before change, becuase if you missed something then I will provide the next instruction how to manage this.
+
 
 
 +++++++++++++++

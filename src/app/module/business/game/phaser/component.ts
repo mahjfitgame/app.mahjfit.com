@@ -79,8 +79,11 @@ import {
 } from "./scenes/type";
 
 import { COLOR_BLUE, COLOR_FUSHIA, COLOR_GRAY } from "./const";
-/* NEWCODE */
+/* OLDCODE
 import { MAHJONG_CONFETTI_ORIGIN, MAHJONG_CONFETTI_WAVES, MAHJONG_CONFETTI_WAVE_GAP_MS } from "./const";
+OLDCODE */
+/* NEWCODE */
+import { AUTO_PICK_DELAY_MS, MAHJONG_CONFETTI_ORIGIN, MAHJONG_CONFETTI_WAVES, MAHJONG_CONFETTI_WAVE_GAP_MS } from "./const";
 /* NEWCODE */
 /* NEWCODE */
 import { environment } from "../../../../../../env/env";
@@ -243,6 +246,9 @@ export class PhaserComponent implements AfterViewInit {
   readonly mahjongButtonShaking = signal<boolean>(false);
   private mahjongCheckTimer?: number;
   private mahjongShakeTimer?: number;
+  /* NEWCODE */
+  private lastAutoPickTurnKey: string | null = null;
+  /* NEWCODE */
   /* NEWCODE */
   readonly mobileHeaderToggleOverlay = signal<MobileHeaderToggleOverlayState | null>(null);
   /* NEWCODE */
@@ -1669,6 +1675,54 @@ export class PhaserComponent implements AfterViewInit {
       this.phaser.events.emit("wall:set-pick-mode", canPick);
     });
 
+    /* NEWCODE */
+    // Keep Phaser Settings menu label synced with user_preferences.auto_pick
+    effect(() => {
+      const isReady = this.sceneReady();
+      const autoPickEnabled = this.gameState.auto_pick_enabled();
+      if (!this.phaser || !isReady) return;
+      this.phaser.events.emit("settings:auto-pick", autoPickEnabled);
+    });
+
+    // Automatically pick from wall when Auto Pick is On and it is the player's NEED_PICK turn
+    effect((onCleanup) => {
+      const isReady = this.sceneReady();
+      const autoPickEnabled = this.gameState.auto_pick_enabled();
+      const canPick = this.gameState.canPickTile();
+      const wallCount = this.gameState.play_wall_count();
+      const wsConnected = this.gameState.is_ws_connected();
+      const pendingAction = this.gameState.pending_ws_action();
+      const playRevision = this.gameState.play_revision();
+
+      if (!this.phaser || !isReady || !autoPickEnabled || !canPick) {
+        return;
+      }
+      /* OLDCODE
+      if (wallCount <= 0 || !wsConnected || pendingAction?.actionType === "pick") {
+      OLDCODE */
+      /* NEWCODE */
+      if (wallCount <= 0 || !wsConnected || pendingAction?.type === "pick") {
+        /* NEWCODE */
+        return;
+      }
+
+      const turnKey = `${playRevision}-${this.gameState.personal_seat_id()}-${wallCount}`;
+      if (this.lastAutoPickTurnKey === turnKey) {
+        return;
+      }
+
+      const timer = setTimeout(() => {
+        if (!this.phaser || !this.gameState.auto_pick_enabled() || !this.gameState.canPickTile()) {
+          return;
+        }
+        this.lastAutoPickTurnKey = turnKey;
+        this.phaser.events.emit("instruction-panel:primary-action");
+      }, AUTO_PICK_DELAY_MS);
+
+      onCleanup(() => clearTimeout(timer));
+    });
+    /* NEWCODE */
+
     effect(() => {
       /* OLDCODE
       const canDiscard = this.gameState.canDiscard();
@@ -2502,6 +2556,18 @@ export class PhaserComponent implements AfterViewInit {
           onLocalPlayerPick: () => {
             void this.gameState.publishPickTile();
           },
+          /* OLDCODE
+          onToggleAutoPick: (enabled: boolean) => {
+            void this.gameState.setAutoPick(enabled);
+          },
+          OLDCODE */
+          /* NEWCODE */
+          onToggleAutoPick: (enabled: boolean) => {
+            this.zone.run(() => {
+              void this.gameState.setAutoPick(enabled);
+            });
+          },
+          /* NEWCODE */
           onSortRequested: (mode) => {
             let enumMode = GameTileOrderEnumAddon.BY_RANK;
             if (mode === "suit") enumMode = GameTileOrderEnumAddon.BY_SUIT;
@@ -3057,6 +3123,7 @@ export class PhaserComponent implements AfterViewInit {
   /* NEWCODE */
 
   /* NEWCODE */
+  /* OLDCODE
   private drawerItemPointerStart?: { readonly x: number; readonly y: number; readonly item: string };
 
   public onMobileDrawerItemPointerDown(event: PointerEvent, item: string): void {
@@ -3082,12 +3149,62 @@ export class PhaserComponent implements AfterViewInit {
       this.onMobileDrawerItemClick(item);
     }
   }
+  OLDCODE */
+  /* NEWCODE */
+  private drawerItemPointerStart?: { readonly x: number; readonly y: number; readonly item: string };
+  private drawerItemPointerHandledAt = 0;
+  private drawerItemLastPointerType = "";
+
+  public onMobileDrawerItemPointerDown(event: PointerEvent, item: string): void {
+    event.stopPropagation();
+    this.drawerItemLastPointerType = event.pointerType;
+    // On desktop mouse, execute immediately on pointerdown so Phaser/layout updates cannot swallow pointerup
+    if (event.pointerType === "mouse") {
+      event.preventDefault();
+      this.drawerItemPointerStart = undefined;
+      this.drawerItemPointerHandledAt = Date.now();
+      this.onMobileDrawerItemClick(item);
+      return;
+    }
+    this.drawerItemPointerStart = {
+      x: event.clientX,
+      y: event.clientY,
+      item,
+    };
+  }
+
+  public onMobileDrawerItemPointerUp(event: PointerEvent, item: string): void {
+    event.stopPropagation();
+    this.drawerItemLastPointerType = event.pointerType;
+    const start = this.drawerItemPointerStart;
+    this.drawerItemPointerStart = undefined;
+    if (!start || start.item !== item) return;
+
+    const dx = Math.abs(event.clientX - start.x);
+    const dy = Math.abs(event.clientY - start.y);
+    // Treat as a genuine tap if finger moved <= 12px (not a scroll)
+    if (dx <= 12 && dy <= 12) {
+      event.preventDefault();
+      this.drawerItemPointerHandledAt = Date.now();
+      this.onMobileDrawerItemClick(item);
+    }
+  }
+
+  // Fallback for keyboard / synthetic clicks not preceded by pointerdown
+  public onMobileDrawerItemDomClick(event: MouseEvent, item: string): void {
+    event.stopPropagation();
+    const isDesktopMouseOrKeyboard = this.drawerItemLastPointerType === "mouse" || this.drawerItemLastPointerType === "";
+    if (Date.now() - this.drawerItemPointerHandledAt < 350) {
+      return;
+    }
+    this.onMobileDrawerItemClick(item);
+  }
+  /* NEWCODE */
   /* NEWCODE */
 
   public onMobileDrawerItemClick(item: string): void {
     this.phaser?.events.emit("hamburger:html-action", item);
   }
-
   public getMobileDrawerHeight(state: MobileDrawerOverlayState): number {
     const nativeRowHeight = 44; // 16px font * 1.55 line-height + 16px vertical padding
     const nativeTitleHeight = state.title ? 38 : 0;

@@ -162,6 +162,7 @@ export interface TableSceneCallbacks {
   readonly onLocalPlayerJokerExchange?: (targetJokerTileId: number, rackReplacementTileId: number, targetSeat: TableSeat) => Promise<void>;
   readonly onLocalPlayerPick: () => void;
   /* NEWCODE */
+  readonly onToggleAutoPick?: (enabled: boolean) => void;
   readonly isWsConnected?: () => boolean;
   readonly onWsBlockedAction?: (actionLabel: string) => void;
   /* NEWCODE */
@@ -336,6 +337,7 @@ export interface UiLayoutCallbacks {
   readonly getPlayerName?: (seat: TableSeat) => string;
   readonly onHudAction?: (action: HudActionKey) => void;
 /* NEWCODE */
+  readonly onToggleAutoPick?: (enabled: boolean) => void;
   /** Applies the explicit sort mode chosen from the Sort dropdown. */
   readonly onSortRequested?: (mode: "rank" | "suit") => void;
   readonly onPrimaryAction?: () => void;

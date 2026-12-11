@@ -401,6 +401,9 @@ export class PhaserScene extends Phaser.Scene {
       getPlayerName: (seat) => this.callbacks.getPlayerName ? this.callbacks.getPlayerName(seat) : (seat === "bottom" ? this.callbacks.getUsername() : (seat === "top" ? "Player 2" : seat === "right" ? "Player 1" : "Player 3")),
       logoTextureKey: this.logoTextureKey,
       onHudAction: (action) => this.handleHudAction(action),
+      /* NEWCODE */
+      onToggleAutoPick: (enabled) => this.callbacks.onToggleAutoPick?.(enabled),
+      /* NEWCODE */
       /* OLDCODE
       onSortRequested: (mode) => this.callbacks.onSortRequested?.(mode),
       OLDCODE */
@@ -1259,6 +1262,11 @@ export class PhaserScene extends Phaser.Scene {
     this.game.events.on("hamburger:html-action", (label: string) => {
       this.uiLayoutManager.handleHtmlDrawerItem(label);
     });
+    /* NEWCODE */
+    this.game.events.on("settings:auto-pick", (enabled: boolean) => {
+      this.uiLayoutManager.setAutoPickEnabled(enabled);
+    }, this);
+    /* NEWCODE */
     /* NEWCODE */
     this.game.events.on("tile-close:click", (payload: { tileId: number; kind: "pass" | "exposure" }) => {
       if (payload.kind === "pass") {

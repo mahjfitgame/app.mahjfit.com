@@ -272,6 +272,16 @@ Mobile landscap scroll didn't behave properly for the discard area and also for 
 DONE - 54]
 Close button icon should be invishible at same time tile move to specific seat. Right now it pass the tiles and closed button are there and aftere few milisecond it invisible.
 
+
+
+QUEUE]
+- Addition note with ? icon. Need to check the whole.
+- Game decision and bot algorithm excel sheet to be sent
+
+
+#]
+Console error when play free game, [nav] "BM_HOME" resolves to no path, no area owns it
+
 #]
 DONE - Need to adjust animation for tile discard for current user. It's not shoing at all.
 - SKIP and CALL is not working after hint

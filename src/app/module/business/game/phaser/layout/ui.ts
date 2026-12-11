@@ -174,6 +174,7 @@ export class PhaserLayoutUi {
   /* NEWCODE */
   private wallCountRightX = 0;
   private wallCountRowY = 0;
+  private autoPickEnabled = false;
   /* NEWCODE */
 
   private gtColorBlue: string = COLOR_BLUE;
@@ -1022,6 +1023,22 @@ export class PhaserLayoutUi {
       return;
     }
     /* NEWCODE */
+    /* OLDCODE
+    if (label === "Auto Pick: On" || label === "Auto Pick: Off") {
+    OLDCODE */
+    /* NEWCODE */
+    if (label === "Turn On Auto Pick" || label === "Turn Off Auto Pick") {
+      /* OLDCODE
+      this.callbacks.onToggleAutoPick?.(!this.autoPickEnabled);
+      OLDCODE */
+      /* NEWCODE */
+      const nextEnabled = label === "Turn On Auto Pick";
+      this.callbacks.onToggleAutoPick?.(nextEnabled);
+      /* NEWCODE */
+      this.closeMobileDrawers();
+      return;
+    }
+    /* NEWCODE */
     const settingsAction = this.settingsMenuActionForLabel(label);
     this.activeHudDropdown = undefined;
     if (this.lastLayout) this.layoutHudDropdown(this.lastLayout);
@@ -1255,6 +1272,26 @@ export class PhaserLayoutUi {
           return;
         }
 
+        /* OLDCODE
+        if (rowLabel === "Auto Pick: On" || rowLabel === "Auto Pick: Off") {
+        OLDCODE */
+        /* NEWCODE */
+        if (rowLabel === "Turn On Auto Pick" || rowLabel === "Turn Off Auto Pick") {
+        /* NEWCODE */
+          /* OLDCODE
+          this.callbacks.onToggleAutoPick?.(!this.autoPickEnabled);
+          OLDCODE */
+          /* NEWCODE */
+          const nextEnabled = rowLabel === "Turn On Auto Pick";
+          this.callbacks.onToggleAutoPick?.(nextEnabled);
+          /* NEWCODE */
+          this.mobileActionMenuOpen = false;
+          this.mobileActionSubmenu = undefined;
+          this.renderOpenMenusNow();
+          return;
+        }
+        /* NEWCODE */
+
         // Settings owns visual/game options, but Restart and Quit are real
         // navigation actions. Send them through the hamburger callback so
         // TableScene can ask Angular to reset or leave the board.
@@ -1344,9 +1381,14 @@ export class PhaserLayoutUi {
      */
     if (this.mobileActionSubmenu === "settings") {
       const settingsTextures = this.hudActionTextures.settings;
+      /* OLDCODE
       const settingsAction = this.hudActions.find(
         (action) => action.key === "settings",
       );
+      OLDCODE */
+      /* NEWCODE */
+      const settingsItems = this.getSettingsItems();
+      /* NEWCODE */
 
       return [
         {
@@ -1356,7 +1398,12 @@ export class PhaserLayoutUi {
           activeTexture: settingsTextures.active,
           isSubmenuItem: true,
         },
+        /* OLDCODE
         ...(settingsAction?.items ?? []).map((label) => ({
+        OLDCODE */
+        /* NEWCODE */
+        ...settingsItems.map((label) => ({
+        /* NEWCODE */
           label,
           action: "settings" as const,
           normalTexture: settingsTextures.normal,
@@ -4606,7 +4653,12 @@ export class PhaserLayoutUi {
     const pointerHeight = 10;
 
     const width = this.dropdownWidthForAction(action.key, fontSize, paddingX);
+    /* OLDCODE
     const dropdownItems = action.items;
+    OLDCODE */
+    /* NEWCODE */
+    const dropdownItems = action.key === "settings" ? this.getSettingsItems() : action.items;
+    /* NEWCODE */
     const height = paddingY * 2 + dropdownItems!.length * itemHeight;
     /* NEWCODE */
     // Match the native HTML drawer height (getMobileDrawerHeight in component.ts)
@@ -4713,8 +4765,20 @@ export class PhaserLayoutUi {
           this.callbacks.onHamburgerMenuAction?.(settingsMenuAction);
         }
         OLDCODE */
+        /* OLDCODE
+        if (label === "Auto Pick: On" || label === "Auto Pick: Off") {
+        OLDCODE */
         /* NEWCODE */
-        if (label === "Call Dead Hand") {
+        if (label === "Turn On Auto Pick" || label === "Turn Off Auto Pick") {
+        /* NEWCODE */
+          /* OLDCODE
+          this.callbacks.onToggleAutoPick?.(!this.autoPickEnabled);
+          OLDCODE */
+          /* NEWCODE */
+          const nextEnabled = label === "Turn On Auto Pick";
+          this.callbacks.onToggleAutoPick?.(nextEnabled);
+          /* NEWCODE */
+        } else if (label === "Call Dead Hand") {
           this.callbacks.onHudAction?.("dead-hand");
         } else if (label === "Help") {
           this.callbacks.onHudAction?.("help");
@@ -4786,6 +4850,41 @@ export class PhaserLayoutUi {
     if (label === "Quit Game" || label === "Quit/exit") return "quit-exit";
     return undefined;
   }
+
+  /* NEWCODE */
+  private getAutoPickLabel(): string {
+    /* OLDCODE
+    return this.autoPickEnabled ? "Auto Pick: On" : "Auto Pick: Off";
+    OLDCODE */
+    /* NEWCODE */
+    return this.autoPickEnabled ? "Turn Off Auto Pick" : "Turn On Auto Pick";
+    /* NEWCODE */
+  }
+
+  private getSettingsItems(): readonly string[] {
+    return [
+      this.getAutoPickLabel(),
+      "Turn On Microphone",
+      "Turn On Game Audio",
+      "Change Background",
+      "Change Tiles",
+      "Restart Game",
+      "Call Dead Hand",
+      "Help",
+    ];
+  }
+
+  setAutoPickEnabled(enabled: boolean): void {
+    if (this.autoPickEnabled === enabled) return;
+    this.autoPickEnabled = enabled;
+    if (this.activeHudDropdown === "settings" && this.lastLayout) {
+      this.layoutHudDropdown(this.lastLayout);
+    }
+    if (this.mobileActionMenuOpen && this.mobileActionSubmenu === "settings") {
+      this.renderOpenMenusNow();
+    }
+  }
+  /* NEWCODE */
 
   private layoutHudDropdownFromCurrentVisibility(): void {
     /**

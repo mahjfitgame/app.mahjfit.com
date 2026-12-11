@@ -4,7 +4,153 @@ Current:
 [tech][Frontend][D1] Integreate discard and calim tile with bot auto turn - preparing exposure tiles and display
 [tech][Frontend development][D1] Game Play - UI update and backend work as required
 
+
+
+
 =================== NEXT MEETING ================ 
+1]
+Implement auto pick functionalit, configure it with the user game prefernces so when user start game will be started with the user saved prefernces (setting).
+
+2]
+11] 
+Player join
+There are 2 types of join
+- Invitation 
+- Random user join request
+Estimated time: 5 days (not sure here)
+This requires website part development first, to list already started game and some invitation feature development.
+
+17]
+User login area
+Need to decide what to show in user login area and according design the page and integrate the functionality.
+
+
+19]
+On going game list to join
+Design the web page and integrate the functionality
+Estimated time: 2-3 days
+
+
+
+
+
+
+#]
+Find out the server for the 1st release.
+
+#]
+Prepare build for iOS and Android and make it live on play store and apple store.
+
+#]
+Create difficulty for user with the FAST mode and increase the bot winning ratio for that mode.
+Make the current fast mode with the Medium difficulty level.
+Make the Medium difficulty with the Easy level.
+First check the current decision taking logic of game play.
+
+#]
+
+=================== REPLY ================ 
+Today, I started testing the website on the demo environment. I played a few games on both desktop and mobile devices to verify the features and UI.
+
+After that, I started working on the auto-pick settings based on the user preferences stored in the database. To retrieve these preferences, I also made some backend updates and improved the logic. Accordingly, I updated the frontend code.
+
+Once the auto-pick functionality was completed, I tested it, and it is working as expected.
+
+Currently, I am working on the join game functionality. Once it is completed, I will move on to the next point.
+
+I will keep you updated on the progress.
+Thank you!
+
+=================== 09 DEC 2026 4:30 PM PST ================ 
+
+https://meet.google.com/gme-cpob-fxf
+
+1]
+When exposure have scroll that time it load the duplicate tile, the tile must be 13 only with or without exposure.
+PART OF POINT 2
+
+2]
+Remove the charleston instruction popup and just make the small capcule type instruction which show the direction only and set text to instruction panel and show the PASS button at same place where other buttons are.
+PART OF POINT 3
+
+3]
+When double-clicking a rack tile on the bottom seat to discard area, the flight animation gets interrupted mid-flight by the incoming WebSocket state update, causing the tile to travel only part of the way (around the bottom exposure panel) before snapping directly into the discard area.
+PART OF POINT 2
+
+4]
+On reload everythig was getting blank, now fixed.
+PART OF POINT 2
+
+5]
+On quit game, open confirmation dialog with below text and Yes No buttons.
+Are you sure you would like to leave this game?
+PART OF POINT 2
+
+6]
+Confetti, want multiple confetti play when mahjong means for few seconds it should be shown and right now it is start inside the mahjong popup but need this in whole game table.
+PART OF POINT 3
+
+7]
+Dead hand (when game end, only one real player and if that real player hand is dead), 
+Not reveal the apponent seat rack tile to the exposure when end game.
+Fixed this.
+PART OF POINT 2
+
+8]
+Adjust the header part, make the common header UI across all the devices.
+This can be checked with mobile app.
+PART OF POINT 3
+
+9]
+Cross check the Flowers tiles image, might be atlast have multiple 8 flowers and we need to load that all right now might be it load two type of flowers. 
+Fixed the issue.
+PART OF POINT 2
+
+10]
+Sometime after blind pass if I pass withouth tile, it still allow me pass the real time. This is sometime issue. Pass dialough also apper again, kind of blink.
+PART OF POINT 2
+
+11]
+Changed pass tile close button to clearly visible in all devices
+PART OF POINT 3
+
+12]
+Fixed the scroll issue in exposure tiles and discarded area in mobile device
+PART OF POINT 3
+
+13]
+Home page is now completed and integreated. Last we design was done, this week you will be abale to see on demo.
+PART OF POINT 15
+
+14]
+Completed login, signin, signup, forgot password, recover password 
+PART OF POINT 16
+
+15]
+User profile page is create, not fully completed still work is going on.
+
+User login area has total 4 pages and out of those 1 is completed, 1 is half completed 2 are still pending. 
+PART OF POINT 17
+
+16]
+Start Game page is done and you will be able to see on demo.
+Now, you need to create game and start.
+Few parameters are not wired in game we will do it soon this week.
+PART OF POINT 18
+
+THIS WEEK POINTS
+- Auto pick 
+- Tour functionlity in user account and game board so users lern how to wrok within it. 
+- Mobile adjust the buttons Pick, Call, Skip and Mahjong, we can adjust the discarded tile position at right side of the buttons same as desktop device. 
+- POINT 11, 17, 19.
+- Mobile release
+
+
+POINT]
+- Addition note with ? icon. Need to check the whole.
+- Game decision and bot algorithm excel sheet to be sent
+
+=================== PREVIOUS MEETING ================ 
 1]
 When exposure have scroll that time it load the duplicate tile, the tile must be 13 only with or without exposure.
 2]

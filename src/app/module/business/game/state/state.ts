@@ -16,9 +16,15 @@ OLDCODE */
 /* OLDCODE
 import { BotLevelModeEnum, Game, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameCreateOutputDto, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameHandSuggestionItemOutputDto, GameHandSuggestionSegmentOutputDto, GameHandSuggestionsOutputDto, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameService, GameStateGameOutputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto } from "@bfw/api-sdk/graphql/endpoints/business";
 OLDCODE */
-/* NEWCODE */
+/* OLDCODE
 // GameCreateOutputDto removed, createdGame cookie is no longer used
 import { BotLevelModeEnum, Game, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameHandSuggestionItemOutputDto, GameHandSuggestionSegmentOutputDto, GameHandSuggestionsOutputDto, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameService, GameStateGameOutputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto } from "@bfw/api-sdk/graphql/endpoints/business";
+OLDCODE */
+/* OLDCODE
+import { BotLevelModeEnum, Game, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameHandSuggestionItemOutputDto, GameHandSuggestionSegmentOutputDto, GameHandSuggestionsOutputDto, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameService, GameStateGameOutputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto, UserGamePreferencesEntityGSDto, UserGamePreferencesUpdateInputSetsDto } from "@bfw/api-sdk/graphql/endpoints/business";
+OLDCODE */
+/* NEWCODE */
+import { BotLevelModeEnum, Game, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameHandSuggestionItemOutputDto, GameHandSuggestionSegmentOutputDto, GameHandSuggestionsOutputDto, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameService, GameStateGameOutputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto, UserGamePreferences, UserGamePreferencesEntityGSDto, UserGamePreferencesUpdateInputSetsDto } from "@bfw/api-sdk/graphql/endpoints/business";
 /* NEWCODE */
 import { ConfService } from "@libs/conf/service";
 /* OLDCODE
@@ -231,6 +237,9 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         const nextGameKey = (value as any)?.game_keyid;
         if (prevGameKey && nextGameKey && prevGameKey !== nextGameKey) {
             this._cachedHandSuggestions.set(null);
+            /* NEWCODE */
+            this._autoPickOverride.set(null);
+            /* NEWCODE */
         }
         const incomingSuggestions =
             value?.hand_suggestions ??
@@ -240,6 +249,11 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         if (incomingSuggestions?.suggestions?.length) {
             this._cachedHandSuggestions.set(incomingSuggestions);
         }
+        /* OLDCODE
+        if (value?.user_preferences !== undefined) {
+            this._autoPickOverride.set(null);
+        }
+        OLDCODE */
         this._personal.set(value);
         this._personalRevision.update((revision) => revision + 1);
         this.evaluatePendingWsActionConfirmation();
@@ -1218,6 +1232,26 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     });
     OLDCODE */
     /* NEWCODE */
+    /* OLDCODE
+    // Local override for instant UI feedback while DB update finishes
+    private readonly _autoPickOverride = signal<boolean | null>(null);
+    OLDCODE */
+    /* NEWCODE */
+    // Confirmed session override after userGamePreferences.update succeeds (prevents stale WS personal broadcasts from reverting)
+    private readonly _autoPickOverride = signal<boolean | null>(null);
+    /* NEWCODE */
+
+    public readonly personal_user_preferences = computed<UserGamePreferencesEntityGSDto | undefined>(() => {
+        return this.personal()?.user_preferences;
+    });
+
+    public readonly auto_pick_enabled = computed<boolean>(() => {
+        const override = this._autoPickOverride();
+        if (override !== null) return override;
+        return Boolean(this.personal_user_preferences()?.auto_pick);
+    });
+    /* NEWCODE */
+
     private readonly _cachedHandSuggestions = signal<GameHandSuggestionsOutputDto | null>(null);
 
     // Raw hand suggestions list received from backend (preserves last non-empty suggestions across automatic updates)
@@ -1496,6 +1530,9 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         // load api service
         this.api.sdk.graphql.initialize(Game);
         this.api.sdk.graphql.initialize(GameEngine);
+        /* NEWCODE */
+        this.api.sdk.graphql.initialize(UserGamePreferences);
+        /* NEWCODE */
 
 
         this.api.sdk.graphql.ws.initialize(GameEngineWsToken);
@@ -1622,6 +1659,15 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
                 },
                 claim: true,
                 seats: true,
+                /* NEWCODE */
+                user_preferences: {
+                    id: true,
+                    u_id: true,
+                    tilest_id: true,
+                    auto_pick: true,
+                    sound_off: true,
+                },
+                /* NEWCODE */
                 // Hand suggestions and tile highlights from server
                 hand_suggestions: {
                     suggestions: {
@@ -3553,6 +3599,57 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
                 selections: this.commonSelectionFields,
             });
         });
+    }
+    /* NEWCODE */
+
+    /* NEWCODE */
+    public async setAutoPick(enabled: boolean): Promise<boolean> {
+        const prefs = this.personal_user_preferences();
+        const uid = prefs?.u_id ?? this.personal_seat_u_id();
+        const autoPickValue = enabled ? new Date().toISOString() : null;
+
+        try {
+            const where = prefs?.id
+                ? [{ id: { equal: String(prefs.id) } }]
+                : uid
+                    ? [{ u_id: { equal: String(uid) } }]
+                    : null;
+
+            if (!where) {
+                this.log.warn('[BMGameState] setAutoPick aborted: missing user_preferences id and u_id');
+                return false;
+            }
+
+            const resp = await this.api.sdk.graphql.userGamePreferences.update({
+                selection: { affected: true },
+                input: {
+                    where,
+                    sets: { auto_pick: autoPickValue } as unknown as UserGamePreferencesUpdateInputSetsDto,
+                },
+            });
+
+            if (!resp.data?.affected) {
+                this.log.warn('[BMGameState] setAutoPick update affected 0 rows', resp);
+                return false;
+            }
+
+            // Update local state only after the database update succeeds
+            this._autoPickOverride.set(enabled);
+            const currentPersonal = this._personal();
+            if (currentPersonal) {
+                this._personal.set({
+                    ...currentPersonal,
+                    user_preferences: {
+                        ...(currentPersonal.user_preferences ?? {}),
+                        auto_pick: autoPickValue,
+                    },
+                });
+            }
+            return true;
+        } catch (error) {
+            this.log.error('[BMGameState] Failed to update auto_pick preference', error);
+            return false;
+        }
     }
     /* NEWCODE */
 }

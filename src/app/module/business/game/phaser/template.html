@@ -24,9 +24,8 @@
 <!-- NEWCODE -->
 @if (hamburgerOverlay(); as state) {
 @if (state.visible) {
-<button type="button" class="hud-hamburger-btn" aria-label="Menu" [style.left.px]="state.x"
-  [style.top.px]="state.y" [style.fontSize.px]="state.fontSize" [style.color]="state.color"
-  (pointerdown)="$event.stopPropagation()"
+<button type="button" class="hud-hamburger-btn" aria-label="Menu" [style.left.px]="state.x" [style.top.px]="state.y"
+  [style.fontSize.px]="state.fontSize" [style.color]="state.color" (pointerdown)="$event.stopPropagation()"
   (click)="$event.stopPropagation(); toggleHamburgerMenu()">
   <span class="material-symbols-rounded">menu</span>
 </button>
@@ -39,8 +38,7 @@
 @if (state.visible) {
 <button type="button" class="hud-mobile-action-btn" aria-label="Actions" [style.left.px]="state.x"
   [style.top.px]="state.y" [style.fontSize.px]="state.fontSize" [style.color]="state.color"
-  (pointerdown)="$event.stopPropagation()"
-  (click)="$event.stopPropagation(); toggleMobileActionMenu()">
+  (pointerdown)="$event.stopPropagation()" (click)="$event.stopPropagation(); toggleMobileActionMenu()">
   <span class="material-symbols-outlined">more_vert</span>
 </button>
 }
@@ -49,12 +47,9 @@
 
 <!-- NEWCODE -->
 @for (btn of tileCloseButtonsOverlay(); track btn.kind + '-' + btn.tileId) {
-<button type="button" class="tile-close-btn" aria-label="Remove tile"
-  [style.left.px]="btn.x" [style.top.px]="btn.y"
-  [style.width.px]="btn.size" [style.height.px]="btn.size"
-  [style.fontSize.px]="btn.size * 0.72"
-  (pointerdown)="$event.stopPropagation()"
-  (click)="$event.stopPropagation(); onTileCloseButtonClick(btn)">
+<button type="button" class="tile-close-btn" aria-label="Remove tile" [style.left.px]="btn.x" [style.top.px]="btn.y"
+  [style.width.px]="btn.size" [style.height.px]="btn.size" [style.fontSize.px]="btn.size * 0.72"
+  (pointerdown)="$event.stopPropagation()" (click)="$event.stopPropagation(); onTileCloseButtonClick(btn)">
   <span class="material-symbols-rounded">close</span>
 </button>
 }
@@ -186,14 +181,12 @@
   }
 
   @if (state.callButton; as callBtn) {
-  <button type="button" class="instruction-panel__button"
-    [style.left.px]="callBtn.x - state.x - state.borderWidth"
+  <button type="button" class="instruction-panel__button" [style.left.px]="callBtn.x - state.x - state.borderWidth"
     [style.top.px]="callBtn.y - state.y - state.borderWidth" [style.width.px]="callBtn.width"
-    [style.height.px]="callBtn.height" [style.borderRadius.px]="callBtn.radius"
-    [style.fontSize.px]="callBtn.fontSize"
-    [style.backgroundColor]="callBtn.enabled ? callBtn.background : '#9eb5c1'"
-    [style.color]="callBtn.color" [attr.aria-disabled]="!callBtn.enabled"
-    (click)="callBtn.enabled && onClaimPanelClick('call')">{{ callBtn.label }}</button>
+    [style.height.px]="callBtn.height" [style.borderRadius.px]="callBtn.radius" [style.fontSize.px]="callBtn.fontSize"
+    [style.backgroundColor]="callBtn.enabled ? callBtn.background : '#9eb5c1'" [style.color]="callBtn.color"
+    [attr.aria-disabled]="!callBtn.enabled" (click)="callBtn.enabled && onClaimPanelClick('call')">{{ callBtn.label
+    }}</button>
   }
 
   @if (state.tileDataUrl) {
@@ -203,14 +196,12 @@
   }
 
   @if (state.skipButton; as skipBtn) {
-  <button type="button" class="instruction-panel__button"
-    [style.left.px]="skipBtn.x - state.x - state.borderWidth"
+  <button type="button" class="instruction-panel__button" [style.left.px]="skipBtn.x - state.x - state.borderWidth"
     [style.top.px]="skipBtn.y - state.y - state.borderWidth" [style.width.px]="skipBtn.width"
-    [style.height.px]="skipBtn.height" [style.borderRadius.px]="skipBtn.radius"
-    [style.fontSize.px]="skipBtn.fontSize"
-    [style.backgroundColor]="skipBtn.enabled ? skipBtn.background : '#9eb5c1'"
-    [style.color]="skipBtn.color" [attr.aria-disabled]="!skipBtn.enabled"
-    (click)="skipBtn.enabled && onClaimPanelClick('skip')">{{ skipBtn.label }}</button>
+    [style.height.px]="skipBtn.height" [style.borderRadius.px]="skipBtn.radius" [style.fontSize.px]="skipBtn.fontSize"
+    [style.backgroundColor]="skipBtn.enabled ? skipBtn.background : '#9eb5c1'" [style.color]="skipBtn.color"
+    [attr.aria-disabled]="!skipBtn.enabled" (click)="skipBtn.enabled && onClaimPanelClick('skip')">{{ skipBtn.label
+    }}</button>
   }
 
   <!-- NEWCODE -->
@@ -222,8 +213,7 @@
     [style.height.px]="mahjongBtn.height" [style.borderRadius.px]="mahjongBtn.radius"
     [style.fontSize.px]="mahjongBtn.fontSize"
     [style.backgroundColor]="(mahjongBtn.enabled && !mahjongButtonProcessing()) ? mahjongBtn.background : '#9eb5c1'"
-    [style.color]="mahjongBtn.color"
-    [attr.aria-disabled]="!mahjongBtn.enabled || mahjongButtonProcessing()"
+    [style.color]="mahjongBtn.color" [attr.aria-disabled]="!mahjongBtn.enabled || mahjongButtonProcessing()"
     (click)="mahjongBtn.enabled && !mahjongButtonProcessing() && onMahjongButtonClick()">{{
     mahjongBtn.label }}</button>
   }
@@ -239,8 +229,7 @@
 @if (state.visible) {
 <div class="mobile-drawer-overlay" aria-hidden="false" [style.display]="'block'" [style.left.px]="state.x"
   [style.top.px]="state.y" [style.width.px]="state.width" [style.height.px]="getMobileDrawerHeight(state)"
-  [style.maxHeight.px]="getMobileDrawerMaxHeight(state)"
-  [style.paddingTop]="state.title ? '16px' : '58px'">
+  [style.maxHeight.px]="getMobileDrawerMaxHeight(state)" [style.paddingTop]="state.title ? '16px' : '58px'">
   <div class="mobile-drawer-overlay__close" (click)="onMobileDrawerClose()">×</div>
   @if (state.title) {
   <div class="mobile-drawer-overlay__title" [style.color]="'#0b56b3'">{{ state.title }}</div>
@@ -259,12 +248,18 @@
   }
   OLDCODE -->
   <!-- NEWCODE -->
+  <!-- OLDCODE
   @for (item of state.items; track item) {
-  <div class="mobile-drawer-overlay__item"
-    (pointerdown)="onMobileDrawerItemPointerDown($event, item)"
-    (pointerup)="onMobileDrawerItemPointerUp($event, item)"
-    (click)="$event.stopPropagation()">{{ item }}</div>
+  <div class="mobile-drawer-overlay__item" (pointerdown)="onMobileDrawerItemPointerDown($event, item)"
+    (pointerup)="onMobileDrawerItemPointerUp($event, item)" (click)="$event.stopPropagation()">{{ item }}</div>
   }
+  OLDCODE -->
+  <!-- NEWCODE -->
+  @for (item of state.items; track item) {
+  <div class="mobile-drawer-overlay__item" (pointerdown)="onMobileDrawerItemPointerDown($event, item)"
+    (pointerup)="onMobileDrawerItemPointerUp($event, item)" (click)="onMobileDrawerItemDomClick($event, item)">{{ item }}</div>
+  }
+  <!-- NEWCODE -->
   <!-- NEWCODE -->
   <!-- NEWCODE -->
 </div>
@@ -461,13 +456,12 @@ OLDCODE -->
 <div class="table-confetti-layer" aria-hidden="true">
   @for (confetti of mahjongConfetti(); track $index) {
   <div class="mahjong-win-popup__confetti" [class.mahjong-win-popup__confetti--burst]="confetti.kind === 'burst'"
-    [style.left]="confetti.left" [style.top]="confetti.top"
-    [style.width]="confetti.width" [style.height]="confetti.height" [style.background]="confetti.background"
+    [style.left]="confetti.left" [style.top]="confetti.top" [style.width]="confetti.width"
+    [style.height]="confetti.height" [style.background]="confetti.background"
     [style.--fall-duration]="confetti.fallDuration" [style.--fall-delay]="confetti.fallDelay"
     [style.--start-rotate]="confetti.startRotate" [style.--end-rotate]="confetti.endRotate"
-    [style.--fall-distance]="confetti.fallDistance"
-    [style.--burst-x]="confetti.burstX" [style.--burst-y]="confetti.burstY"
-    [style.--burst-drop]="confetti.burstDrop"></div>
+    [style.--fall-distance]="confetti.fallDistance" [style.--burst-x]="confetti.burstX"
+    [style.--burst-y]="confetti.burstY" [style.--burst-drop]="confetti.burstDrop"></div>
   }
 </div>
 }
@@ -573,10 +567,8 @@ OLDCODE -->
             <img [src]="tile.imageUrl" class="atlas-tile-img" [alt]="tile.label" draggable="false" />
             OLDCODE -->
             <!-- NEWCODE -->
-            <img [src]="tile.imageUrl" class="atlas-tile-img"
-              [style.width.px]="discardArea.tileWidth"
-              [style.height.px]="discardArea.tileHeight"
-              [alt]="tile.label" draggable="false" />
+            <img [src]="tile.imageUrl" class="atlas-tile-img" [style.width.px]="discardArea.tileWidth"
+              [style.height.px]="discardArea.tileHeight" [alt]="tile.label" draggable="false" />
             <!-- NEWCODE -->
             } @else {
             <div class="atlas-tile-fallback">{{ tile.label }}</div>
@@ -759,7 +751,8 @@ OLDCODE -->
 OLDCODE -->
 <!-- NEWCODE -->
 <!-- Reusable Tailwind styling with Mahjfit Fuchsia (#B92A90) and NMJL suit colors -->
-<div class="hint-callout-tooltip tw:absolute tw:flex tw:items-center tw:gap-2 tw:bg-[#B92A90] tw:text-white tw:px-3 tw:py-1.5 tw:rounded-lg tw:shadow-lg tw:border tw:border-white/20 tw:text-xs tw:font-medium tw:whitespace-nowrap tw:select-none tw:z-300 tw:cursor-pointer tw:pointer-events-auto tw:max-w-[calc(100vw-32px)]"
+<div
+  class="hint-callout-tooltip tw:absolute tw:flex tw:items-center tw:gap-2 tw:bg-[#B92A90] tw:text-white tw:px-3 tw:py-1.5 tw:rounded-lg tw:shadow-lg tw:border tw:border-white/20 tw:text-xs tw:font-medium tw:whitespace-nowrap tw:select-none tw:z-300 tw:cursor-pointer tw:pointer-events-auto tw:max-w-[calc(100vw-32px)]"
   [class.hint-callout-tooltip--bottom]="hint.placement === 'bottom'"
   [class.hint-callout-tooltip--top]="hint.placement === 'top'"
   [class.hint-callout-tooltip--align-right]="hint.align === 'right'"
@@ -768,30 +761,29 @@ OLDCODE -->
   [style.left]="hint.align === 'right' ? 'auto' : (hint.x + 'px')"
   [style.right]="hint.align === 'right' ? (hint.right + 'px') : 'auto'" [style.top.px]="hint.y"
   (pointerdown)="$event.stopPropagation(); onHintTooltipClick()">
-  
+
   <!-- Hand title with color-coded suit spans -->
   <span class="tw:max-w-[calc(100vw-160px)] tw:overflow-hidden tw:text-ellipsis tw:tracking-wide">
     @if (hint.segments && hint.segments.length > 0) {
-      @for (seg of hint.segments; track $index) {
-        <span [class]="seg.cssClass">{{ seg.text }} </span>
-      }
+    @for (seg of hint.segments; track $index) {
+    <span [class]="seg.cssClass">{{ seg.text }} </span>
+    }
     } @else {
-      <span class="tw:text-white tw:font-bold">{{ hint.label }}</span>
+    <span class="tw:text-white tw:font-bold">{{ hint.label }}</span>
     }
   </span>
 
   <!-- Distance / Ready status badge -->
-  <span class="tw:shrink-0 tw:bg-black/30 tw:border tw:border-white/20 tw:text-white tw:px-1.5 tw:py-0.5 tw:rounded tw:text-[11px] tw:font-bold"
-    [class.tw:bg-green-600!]="hint.isReady"
-    [class.tw:bg-red-600!]="hint.isWarning">
+  <span
+    class="tw:shrink-0 tw:bg-black/30 tw:border tw:border-white/20 tw:text-white tw:px-1.5 tw:py-0.5 tw:rounded tw:text-[11px] tw:font-bold"
+    [class.tw:bg-green-600!]="hint.isReady" [class.tw:bg-red-600!]="hint.isWarning">
     {{ hint.distanceText }}
   </span>
 
   <!-- Click-to-dismiss close button -->
   <button type="button"
     class="tw:bg-transparent tw:border-0 tw:text-white/70 hover:tw:text-white hover:tw:bg-white/20 tw:rounded tw:px-1 tw:py-0.5 tw:text-sm tw:leading-none tw:cursor-pointer tw:transition-colors"
-    (pointerdown)="$event.stopPropagation(); onCloseHintTooltip($event)"
-    title="Dismiss hint">
+    (pointerdown)="$event.stopPropagation(); onCloseHintTooltip($event)" title="Dismiss hint">
     &times;
   </button>
 
@@ -812,11 +804,11 @@ OLDCODE -->
   <span class="tw:inline-block tw:h-2.5 tw:w-2.5 tw:rounded-full tw:bg-white tw:animate-pulse"></span>
   <span>
     @if (isWsResyncing()) {
-      Syncing game state...
+    Syncing game state...
     } @else if (wsConnectionState() === 'reconnecting') {
-      Reconnecting to game server...
+    Reconnecting to game server...
     } @else {
-      Connection lost. Reconnecting...
+    Connection lost. Reconnecting...
     }
   </span>
 </div>
