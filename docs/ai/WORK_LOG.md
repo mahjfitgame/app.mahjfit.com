@@ -2506,3 +2506,13 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 - **Decision (user)**: `checkAndCreate()` is for sign in only (a temporary workaround for current backend limits). Every other place only reads.
 - **Solution**: `BMUserGamePreferencesService` gets `find(userId)`; `checkAndCreate()` uses it and returns `boolean` again. New Game uses `find()` (field default `1` on no row / error). The profile section's record loader no longer creates a row; it only reads (no row → empty view, no Update link). Supersedes the "loader calls checkAndCreate" and "new game calls checkAndCreate" notes in the two entries above.
 - **Verification**: `tsc -p tsconfig.app.json --noEmit` (no errors in changed files), `ng build --configuration development` (clean).
+
+---
+
+## [2026-12-11] Dashboard: Lobby Design (Step 1, Mock Data)
+
+- **Agent**: Claude Code
+- **Task**: Design the `/account` dashboard as a game lobby (reference: an external Mah Jongg lobby, functional only): top row with a Start New Game box and a points box (no welcome, the header already shows the user), active games with player search + card select, live game tiles and an Ask to join popup.
+- **Solution**: `dashboard/template.html` rebuilt with Tailwind only (style.scss stays empty). New `dashboard/type.ts` (`BMDashboardGameType`). `BMDashboardState` holds `selectedGame` and a temporary `mockGames` list (12 games). `BMDashboardService` holds `speedOption` (EASY/NORMAL/FAST, same icons as new-game) and `onGameOpen` (opens `join-dialog/` via MatDialog, same as the CRUD view dialog: scroll lock, Esc, backdrop, focus trap built in) and `onAskToJoin` (empty). New `BM_DASHBOARD.*` keys in 6 languages.
+- **Step 2 (pending)**: replace `mockGames` with live data, wire search + card select (game rules, ui-input if it becomes a form), points value and Ask to join.
+- **Verification**: `ng build --configuration debug` (clean), IDE diagnostics clean. Not yet checked in the browser.

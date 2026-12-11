@@ -1,8 +1,12 @@
 // file: src/app/module/business/dashboard/component.ts
+import { DecimalPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { TranslocoModule } from '@jsverse/transloco';
 import { OpenHeaderSlotComponent } from '@area/open/header-slot/component';
 import { BMHomeRoute } from '@module/business/home/route';
@@ -15,9 +19,13 @@ import { BM_DASHBOARD_PROVIDER } from './provider';
     templateUrl: './template.html',
     styleUrl: './style.scss',
     imports: [
+        DecimalPipe,
         RouterLink,
         MatButtonModule,
+        MatFormFieldModule,
         MatIconModule,
+        MatInputModule,
+        MatSelectModule,
         TranslocoModule,
         OpenHeaderSlotComponent,
     ],

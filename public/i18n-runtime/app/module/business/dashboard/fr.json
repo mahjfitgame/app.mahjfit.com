@@ -4,9 +4,30 @@
       "TITLE": "Tableau de bord",
       "HINT": "Aperçu de votre compte."
     },
-    "WELCOME": "Bon retour,",
+    "TAGLINE": "Prêt pour une partie ?",
+    "START_HINT": "Choisissez une carte et une vitesse, puis jouez.",
+    "POINTS_TITLE": "Vos points",
+    "POINTS_HINT": "Gagnez des parties pour en obtenir plus.",
     "CTA": {
-      "START_NEW_GAME": "Nouvelle partie"
+      "START_NEW_GAME": "Nouvelle partie",
+      "ASK_TO_JOIN": "Demander à rejoindre",
+      "CLOSE": "Fermer"
+    },
+    "ACTIVE": {
+      "TITLE": "Parties en cours",
+      "LIVE": "En direct",
+      "LIVE_GAME": "Partie en direct",
+      "SEARCH": "Trouver un joueur",
+      "CARD": "Carte",
+      "OPEN_SEAT": "Place libre",
+      "STARTED": "Commencée",
+      "EMPTY_TITLE": "Aucune partie en cours",
+      "EMPTY_HINT": "Lancez une nouvelle partie ou revenez dans un instant."
+    },
+    "SPEED": {
+      "EASY": "Facile",
+      "NORMAL": "Normale",
+      "FAST": "Rapide"
     }
   }
 }

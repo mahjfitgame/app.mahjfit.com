@@ -4,9 +4,30 @@
       "TITLE": "Dashboard",
       "HINT": "Your account overview."
     },
-    "WELCOME": "Welcome back,",
+    "TAGLINE": "Ready for a game?",
+    "START_HINT": "Pick a card and speed, then play.",
+    "POINTS_TITLE": "Your points",
+    "POINTS_HINT": "Win games to earn more.",
     "CTA": {
-      "START_NEW_GAME": "Start New Game"
+      "START_NEW_GAME": "Start New Game",
+      "ASK_TO_JOIN": "Ask to join",
+      "CLOSE": "Close"
+    },
+    "ACTIVE": {
+      "TITLE": "Active Games",
+      "LIVE": "Live",
+      "LIVE_GAME": "Live Game",
+      "SEARCH": "Find a player",
+      "CARD": "Card",
+      "OPEN_SEAT": "Open seat",
+      "STARTED": "Started",
+      "EMPTY_TITLE": "No active games found",
+      "EMPTY_HINT": "Start a new game or check back in a moment."
+    },
+    "SPEED": {
+      "EASY": "Easy",
+      "NORMAL": "Normal",
+      "FAST": "Fast"
     }
   }
 }
