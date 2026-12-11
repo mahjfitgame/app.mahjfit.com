@@ -218,14 +218,19 @@
                 "PROFILE_OVERVIEW": "अवलोकन",
                 "PROFILE_OVERVIEW_HINT": "सारांश और पूर्णता स्थिति",
                 "PROFILE_ACCOUNT": "खाता",
-                "PROFILE_ACCOUNT_HINT": "क्रेडेंशियल्स और संपर्क विवरण"
+                "PROFILE_ACCOUNT_HINT": "क्रेडेंशियल्स और संपर्क विवरण",
+                "PROFILE_GAME_PREFERENCE": "गेम प्राथमिकताएँ",
+                "PROFILE_GAME_PREFERENCE_HINT": "टाइल शैली, ऑटो पिक और आवाज़"
             },
             "START_NEW_GAME": "नया गेम शुरू करें",
-            "RULE_BOOK": "नियम पुस्तिका",
+            "RULE_CARD": "नियम कार्ड",
             "PREMIUM_PLAN": "प्रीमियम प्लान",
             "HOW_TO_PLAY": "कैसे खेलें",
             "FAQ": "सामान्य प्रश्न",
             "CONTACT_US": "संपर्क करें",
+            "PRIVACY_POLICY": "गोपनीयता नीति",
+            "TERMS_OF_SERVICE": "सेवा की शर्तें",
+            "COOKIE_POLICY": "कुकी नीति",
             "GAME": "गेम",
             "GEO": {
                 "TITLE": "भूगोल",

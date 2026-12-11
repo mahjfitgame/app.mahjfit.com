@@ -39,7 +39,7 @@ export class BMFaqRoute extends FoundationModuleRoute {
             icon: 'help_outline',
             sort_order: 60,
             actions: this.actionPrivilege(),
-            nav_position: [FoundationNavPositionEnum.START],
+            nav_position: [FoundationNavPositionEnum.TOP, FoundationNavPositionEnum.BOTTOM],
         };
     }
 }

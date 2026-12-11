@@ -6,6 +6,7 @@ import { FoundationModuleRoute } from '@libs/foundation/module/route';
 import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 import { SLUG_BM_NEW_GAME } from '@module/business/new-game/slug';
 import { OpenAreaRoute } from '@area/open/route';
+import { OPEN_NAV_FEATURED_CSS } from '@area/open/nav/const';
 import { AreaGuard } from '@area/guard';
 
 /** /new-game, signed in only. game setup form, then /game/<keyid> */
@@ -40,7 +41,8 @@ export class BMNewGameRoute extends FoundationModuleRoute {
             icon: 'play_circle',
             sort_order: 20,
             actions: this.actionPrivilege(),
-            nav_position: [FoundationNavPositionEnum.START],
+            css_class: OPEN_NAV_FEATURED_CSS,
+            nav_position: [FoundationNavPositionEnum.TOP, FoundationNavPositionEnum.BOTTOM, FoundationNavPositionEnum.ONBOARDING],
         };
     }
 }

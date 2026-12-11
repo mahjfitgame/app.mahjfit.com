@@ -1,24 +1,69 @@
 <!-- file: src/app/area/open/nav/template.html -->
-<!-- ⚠ DESIGN SENSITIVE. classes verbatim from design-html/template.html:298-317 -->
-@if (position() === service.FoundationNavPositionEnum.BOTTOM) {
-  <!-- Game. REMOVED from the design: Leaderboards, Challenges (signed-in pages, come later) -->
-  <div class="tw:col-span-1 tw:md:col-span-4 tw:lg:col-span-2 tw:flex tw:flex-col tw:gap-2 tw:sm:gap-4">
-    <h4 class="tw:text-lg tw:font-bold tw:uppercase tw:tracking-widest">Game</h4>
-    <!-- aria-label: NEW, no visual change. two <nav> landmarks need names (private labels its footer nav too) -->
-    <nav class="tw:flex tw:flex-col tw:gap-3" aria-label="Game">
-      <a [routerLink]="service.state.gameUrl" class="tw:text-sm tw:sm:text-base tw:font-medium tw:text-on-surface/80 tw:hover:text-primary tw:no-underline tw:transition-colors">Play For Free</a>
-      <a [routerLink]="service.state.premiumPlanUrl" class="tw:text-sm tw:sm:text-base tw:font-medium tw:text-on-surface/80 tw:hover:text-primary tw:no-underline tw:transition-colors">Premium Plan</a>
-    </nav>
-  </div>
+<!--
+  ⚠ DESIGN SENSITIVE. classes verbatim from open/template.html (header menus)
+  and design-html/template.html:298-317 (footer columns).
+  ⚠ trigger + mat-menu stay in ONE template, mat-menu needs its items as its own content
+-->
+@if (position() === service.FoundationNavPositionEnum.TOP) {
+  <button
+    mat-icon-button
+    [matMenuTriggerFor]="topMenu"
+    aria-label="Navigation Menu"
+    class="tw:inline-flex! tw:items-center! tw:justify-center! tw:w-12! tw:h-12! tw:p-0! tw:text-primary!"
+  >
+    <mat-icon class="material-symbols-rounded tw:flex! tw:items-center! tw:justify-center! tw:text-3xl! tw:leading-none!">menu</mat-icon>
+  </button>
 
-  <!-- Support -->
-  <div class="tw:col-span-1 tw:md:col-span-4 tw:lg:col-span-2 tw:flex tw:flex-col tw:gap-2 tw:sm:gap-4">
-    <h4 class="tw:text-lg tw:font-bold tw:uppercase tw:tracking-widest">Support</h4>
-    <nav class="tw:flex tw:flex-col tw:gap-3" aria-label="Support">
-      <a [routerLink]="service.state.faqUrl" class="tw:text-sm tw:sm:text-base tw:font-medium tw:text-on-surface/80 tw:hover:text-primary tw:no-underline tw:transition-colors">FAQs</a>
-      <a [routerLink]="service.state.contactUsUrl" class="tw:text-sm tw:sm:text-base tw:font-medium tw:text-on-surface/80 tw:hover:text-primary tw:no-underline tw:transition-colors">Contact Us</a>
-      <a href="#" class="tw:text-sm tw:sm:text-base tw:font-medium tw:text-on-surface/80 tw:hover:text-primary tw:no-underline tw:transition-colors">Privacy</a>
-      <a href="#" class="tw:text-sm tw:sm:text-base tw:font-medium tw:text-on-surface/80 tw:hover:text-primary tw:no-underline tw:transition-colors">Terms</a>
-    </nav>
-  </div>
+  <mat-menu #topMenu="matMenu" xPosition="after" class="tw:min-w-64!">
+    <div class="tw:px-4 tw:py-2.5 tw:border-b tw:border-black/5 tw:dark:border-white/10 tw:mb-1">
+      <span class="tw:block tw:text-xs tw:font-bold tw:uppercase tw:tracking-wider tw:text-secondary">Mahjfit Menu</span>
+    </div>
+
+    @for (item of service.state.topNav; track item.registry_key) {
+      @if (item.divider) {
+        <mat-divider class="tw:my-1!"></mat-divider>
+      }
+      <a mat-menu-item [routerLink]="item.url" [ngClass]="item.css_class">
+        <mat-icon class="material-symbols-rounded" [ngClass]="item.css_class">{{ item.icon }}</mat-icon>
+        <span>{{ item.label | transloco }}</span>
+      </a>
+    }
+  </mat-menu>
+}
+@else if (position() === service.FoundationNavPositionEnum.ONBOARDING) {
+  <button
+    type="button"
+    [matMenuTriggerFor]="accountMenu"
+    aria-label="Account Menu"
+    class="tw:flex tw:items-center tw:gap-3 tw:sm:gap-4 tw:p-0 tw:border-0 tw:bg-transparent tw:text-inherit tw:cursor-pointer tw:hover:opacity-90 tw:transition-opacity tw:group"
+  >
+    <ng-content />
+  </button>
+
+  <mat-menu #accountMenu="matMenu" xPosition="before" class="tw:min-w-64!">
+    <div class="tw:px-4 tw:py-2.5 tw:border-b tw:border-black/5 tw:dark:border-white/10 tw:mb-1">
+      <span class="tw:block tw:text-xs tw:font-bold tw:uppercase tw:tracking-wider tw:text-secondary">{{ 'GL.MODULE.ONBOARDING.MY_ACCOUNT' | transloco }}</span>
+    </div>
+
+    @for (item of service.state.onboardingNav; track item.registry_key) {
+      @if (item.divider) {
+        <mat-divider class="tw:my-1!"></mat-divider>
+      }
+      <a mat-menu-item [routerLink]="item.url" [ngClass]="item.css_class">
+        <mat-icon class="material-symbols-rounded" [ngClass]="item.css_class">{{ item.icon }}</mat-icon>
+        <span>{{ item.label | transloco }}</span>
+      </a>
+    }
+  </mat-menu>
+}
+@else if (position() === service.FoundationNavPositionEnum.BOTTOM) {
+  @for (column of service.state.bottomNavColumns; track $index) {
+    <div class="tw:col-span-1 tw:md:col-span-4 tw:lg:col-span-2 tw:flex tw:flex-col tw:gap-2 tw:sm:gap-4">
+      <nav class="tw:flex tw:flex-col tw:gap-3" [attr.aria-label]="'GL.COMMON.FOOTER_NAVIGATION' | transloco">
+        @for (item of column; track item.registry_key) {
+          <a [routerLink]="item.url" class="tw:text-sm tw:sm:text-base tw:font-medium tw:text-on-surface/80 tw:hover:text-primary tw:no-underline tw:transition-colors">{{ item.label | transloco }}</a>
+        }
+      </nav>
+    </div>
+  }
 }

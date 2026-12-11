@@ -218,14 +218,19 @@
                 "PROFILE_OVERVIEW": "نظرة عامة",
                 "PROFILE_OVERVIEW_HINT": "الملخص وحالة الاكتمال",
                 "PROFILE_ACCOUNT": "الحساب",
-                "PROFILE_ACCOUNT_HINT": "بيانات الاعتماد ومعلومات الاتصال"
+                "PROFILE_ACCOUNT_HINT": "بيانات الاعتماد ومعلومات الاتصال",
+                "PROFILE_GAME_PREFERENCE": "تفضيلات اللعبة",
+                "PROFILE_GAME_PREFERENCE_HINT": "نمط البلاط والاختيار التلقائي والصوت"
             },
             "START_NEW_GAME": "ابدأ لعبة جديدة",
-            "RULE_BOOK": "كتاب القواعد",
+            "RULE_CARD": "بطاقة القواعد",
             "PREMIUM_PLAN": "الخطة المميزة",
             "HOW_TO_PLAY": "طريقة اللعب",
             "FAQ": "الأسئلة الشائعة",
             "CONTACT_US": "اتصل بنا",
+            "PRIVACY_POLICY": "سياسة الخصوصية",
+            "TERMS_OF_SERVICE": "شروط الخدمة",
+            "COOKIE_POLICY": "سياسة ملفات تعريف الارتباط",
             "GAME": "اللعبة",
             "GEO": {
                 "TITLE": "الجغرافيا",

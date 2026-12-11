@@ -39,7 +39,7 @@ export class BMContactUsRoute extends FoundationModuleRoute {
             icon: 'mail',
             sort_order: 70,
             actions: this.actionPrivilege(),
-            nav_position: [FoundationNavPositionEnum.START],
+            nav_position: [FoundationNavPositionEnum.TOP, FoundationNavPositionEnum.BOTTOM],
         };
     }
 }

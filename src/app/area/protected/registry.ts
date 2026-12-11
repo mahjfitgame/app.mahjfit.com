@@ -10,9 +10,10 @@ import { BMHomeRoute } from '@module/business/home/route';
 import { SignoutRoute } from '@module/shared/onboarding/signout/route';
 import { BMDashboardRoute } from '@module/business/dashboard/route'; // NEWCODE
 import { BMProfileRoute } from '@module/business/profile/route'; // NEWCODE
-import { BMRuleBookRoute } from '@module/business/rule-book/route'; // NEWCODE
+import { BMRuleCardRoute } from '@module/business/rule-card/route'; // NEWCODE
 import { BMProfileOverviewRoute } from '@module/business/profile/overview/route'; // NEWCODE
 import { BMProfileAccountRoute } from '@module/business/profile/account/route'; // NEWCODE
+import { BMProfileGamePreferenceRoute } from '@module/business/profile/game-preference/route';
 
 /**
  * @ProtectedAreaRegistry
@@ -51,10 +52,11 @@ export class ProtectedAreaRegistry {
         // BUSINESS MODULES
         [BMDashboardRoute.registryKey]: BMDashboardRoute, // NEWCODE: renders at /account
         // NEWCODE
-        [BMRuleBookRoute.registryKey]: BMRuleBookRoute,
+        [BMRuleCardRoute.registryKey]: BMRuleCardRoute,
         [BMProfileRoute.registryKey]: BMProfileRoute,
         [BMProfileOverviewRoute.registryKey]: BMProfileOverviewRoute, // NEWCODE
         [BMProfileAccountRoute.registryKey]: BMProfileAccountRoute, // NEWCODE
+        [BMProfileGamePreferenceRoute.registryKey]: BMProfileGamePreferenceRoute,
     };
 
     // NAVS ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬

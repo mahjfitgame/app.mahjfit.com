@@ -6,6 +6,7 @@ import { ContextProfileService } from "@libs/context-profile/service";
 import { UtilityService } from "@libs/utility/service";
 import { FoundationNavPositionEnum } from "@libs/foundation/nav/enum";
 import { OpenAreaLayoutState } from "@area/open/state";
+import { OPEN_AREA_UI } from "@area/open/const";
 import { BMHomeRoute } from "@module/business/home/route";
 import { SigninRoute } from "@module/shared/preboarding/signin/route";
 import { SignupRoute } from "@module/shared/preboarding/signup/route";
@@ -14,6 +15,7 @@ import { SignupRoute } from "@module/shared/preboarding/signup/route";
 export class OpenAreaLayoutService {
 
     public FoundationNavPositionEnum = FoundationNavPositionEnum;
+    public readonly ui = OPEN_AREA_UI;
 
     public readonly state = inject(OpenAreaLayoutState);
 

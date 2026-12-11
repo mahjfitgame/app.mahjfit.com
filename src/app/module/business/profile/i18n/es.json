@@ -25,9 +25,11 @@
         "STEPS_DONE": "{{done}} de {{total}} pasos completados. Un perfil completo mantiene su cuenta segura."
       },
       "CHECK": {
+        "FNAME": "Añadir su nombre",
         "PHOTO": "Añadir una foto de perfil",
         "EMAIL": "Verificar su correo electrónico",
         "MOBILE": "Verificar su número móvil",
+        "ADD_MOBILE": "Añadir un número móvil",
         "RECOVERY_EMAIL": "Añadir un correo de recuperación"
       }
     },
@@ -85,6 +87,18 @@
       "ERROR": {
         "ANY_ONE_REQUIRED": "Introduce un nombre de usuario, un correo electrónico principal o un número de móvil principal."
       }
+    },
+    "GAME_PREFERENCE": {
+      "CARD": {
+        "PREFERENCE": "Preferencias de juego"
+      },
+      "FIELD": {
+        "TILEST_ID": "Estilo de fichas",
+        "TILEST_ID_PH": "Selecciona un estilo de fichas",
+        "AUTO_PICK": "Selección automática",
+        "SOUND_OFF": "Silenciar sonido"
+      },
+      "SAVED_SUCCESS": "Preferencias de juego guardadas con éxito"
     }
   }
 }

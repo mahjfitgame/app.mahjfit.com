@@ -10,6 +10,7 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslocoModule } from '@jsverse/transloco';
+import { OpenHeaderSlotComponent } from '@area/open/header-slot/component';
 import { BM_NEW_GAME_PROVIDER } from './provider';
 import { BMNewGameService } from './service';
 
@@ -30,6 +31,7 @@ import { BMNewGameService } from './service';
         MatSelectModule,
         MatSlideToggleModule,
         TranslocoModule,
+        OpenHeaderSlotComponent,
     ],
     providers: [
         BM_NEW_GAME_PROVIDER,

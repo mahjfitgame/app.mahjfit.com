@@ -16,9 +16,14 @@ export class BMProfileOverviewState {
     public readonly checkList = computed<BMProfileOverviewCheckType[]>(() => {
         const user = this.profile.me();
         return [
+            // NEWCODE
+            { key: 'FNAME', label: 'BM_PROFILE.OVERVIEW.CHECK.FNAME', done: !!user?.fname?.trim() },
             { key: 'PHOTO', label: 'BM_PROFILE.OVERVIEW.CHECK.PHOTO', done: !!user?.file_profile_photo_url?.direct },
-            { key: 'EMAIL', label: 'BM_PROFILE.OVERVIEW.CHECK.EMAIL', done: !!user?.pemail_verified },
-            { key: 'MOBILE', label: 'BM_PROFILE.OVERVIEW.CHECK.MOBILE', done: !!user?.pmobile_verified },
+            // OLDCODE
+            // { key: 'EMAIL', label: 'BM_PROFILE.OVERVIEW.CHECK.EMAIL', done: !!user?.pemail_verified },
+            // { key: 'MOBILE', label: 'BM_PROFILE.OVERVIEW.CHECK.MOBILE', done: !!user?.pmobile_verified },
+            // NEWCODE
+            { key: 'ADD_MOBILE', label: 'BM_PROFILE.OVERVIEW.CHECK.ADD_MOBILE', done: !!user?.primary_mobile },
             { key: 'RECOVERY_EMAIL', label: 'BM_PROFILE.OVERVIEW.CHECK.RECOVERY_EMAIL', done: !!user?.recovery_email },
         ].map((check) => ({ ...check, url: this.linkAccount }));
     });

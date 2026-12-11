@@ -11,6 +11,8 @@ import { I18nService } from "@base/internationalization/service";
 import { FoundationModuleServiceType } from "@libs/foundation/module/type";
 import { BMNewGameState } from "./state";
 import { BM_NEW_GAME_I18N_KEY } from "./const";
+import { OPEN_AREA_UI } from "@area/open/const";
+import { BMDashboardRoute } from '@module/business/dashboard/route';
 
 @Service({ autoProvided: false })
 export class BMNewGameService implements FoundationModuleServiceType {
@@ -23,6 +25,8 @@ export class BMNewGameService implements FoundationModuleServiceType {
     public readonly i18n = inject(I18nService);
     public readonly ctxp = inject(ContextProfileService);
     public readonly router = inject(Router);
+    public readonly openUi = OPEN_AREA_UI;
+    public readonly backUrl = BMDashboardRoute.absolutePath();
 
     public readonly state = inject(BMNewGameState);
 

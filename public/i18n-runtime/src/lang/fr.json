@@ -218,14 +218,19 @@
                 "PROFILE_OVERVIEW": "Aperçu",
                 "PROFILE_OVERVIEW_HINT": "Résumé et état d'avancement",
                 "PROFILE_ACCOUNT": "Compte",
-                "PROFILE_ACCOUNT_HINT": "Identifiants et coordonnées"
+                "PROFILE_ACCOUNT_HINT": "Identifiants et coordonnées",
+                "PROFILE_GAME_PREFERENCE": "Préférences de jeu",
+                "PROFILE_GAME_PREFERENCE_HINT": "Style des tuiles, sélection automatique et son"
             },
             "START_NEW_GAME": "Nouvelle partie",
-            "RULE_BOOK": "Livre des règles",
+            "RULE_CARD": "Carte des règles",
             "PREMIUM_PLAN": "Offre Premium",
             "HOW_TO_PLAY": "Comment jouer",
             "FAQ": "FAQ",
             "CONTACT_US": "Nous contacter",
+            "PRIVACY_POLICY": "Politique de confidentialité",
+            "TERMS_OF_SERVICE": "Conditions d'utilisation",
+            "COOKIE_POLICY": "Politique relative aux cookies",
             "GAME": "Partie",
             "GEO": {
                 "TITLE": "Géographie",

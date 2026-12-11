@@ -4,6 +4,7 @@ import { FoundationAreaEnum } from '@libs/foundation/enum';
 import { FoundationAreaBuilder } from '@libs/foundation/area/builder';
 import { FoundationModuleRouteNavType } from '@libs/foundation/module/type';
 import { FoundationAreaBuildType, FoundationAreaRegistryType } from '@libs/foundation/area/type';
+import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 import { OpenAreaRoute } from '@area/open/route';
 import { BMHomeRoute } from '@module/business/home/route';
 import { HttpStatusNotFoundRoute } from '@module/shared/http-status/not-found/route';
@@ -15,6 +16,14 @@ import { BMPremiumPlanRoute } from '@module/business/premium-plan/route';
 import { BMHowToPlayRoute } from '@module/business/how-to-play/route';
 import { BMFaqRoute } from '@module/business/faq/route';
 import { BMContactUsRoute } from '@module/business/contact-us/route';
+import { BMDashboardRoute } from '@module/business/dashboard/route';
+import { BMRuleCardRoute } from '@module/business/rule-card/route';
+import { BMProfileRoute } from '@module/business/profile/route';
+import { SignoutRoute } from '@module/shared/onboarding/signout/route';
+import { OPEN_NAV_FEATURED_CSS } from '@area/open/nav/const';
+import { BMPrivacyPolicyRoute } from '@module/business/privacy-policy/route';
+import { BMTermsOfServiceRoute } from '@module/business/terms-of-service/route';
+import { BMCookiePolicyRoute } from '@module/business/cookie-policy/route';
 
 
 export class OpenAreaRegistry {
@@ -42,6 +51,15 @@ export class OpenAreaRegistry {
         [BMHowToPlayRoute.registryKey]: BMHowToPlayRoute,
         [BMFaqRoute.registryKey]: BMFaqRoute,
         [BMContactUsRoute.registryKey]: BMContactUsRoute,
+        [BMPrivacyPolicyRoute.registryKey]: BMPrivacyPolicyRoute,
+        [BMTermsOfServiceRoute.registryKey]: BMTermsOfServiceRoute,
+        [BMCookiePolicyRoute.registryKey]: BMCookiePolicyRoute,
+
+        // BORROWED — account menu entries, routed by their own area
+        [BMDashboardRoute.registryKey]: BMDashboardRoute,   // .area = PROTECTED
+        [BMRuleCardRoute.registryKey]: BMRuleCardRoute,     // .area = PROTECTED
+        [BMProfileRoute.registryKey]: BMProfileRoute,       // .area = PROTECTED
+        [SignoutRoute.registryKey]: SignoutRoute,           // .area = AUTH
 
         // SHARED MODULES
         [HttpStatusServiceUnavailableRoute.registryKey]: HttpStatusServiceUnavailableRoute,
@@ -56,7 +74,22 @@ export class OpenAreaRegistry {
      *     public static async navs() { return await api.navRows(this.key); }
      */
     public static navs(): FoundationModuleRouteNavType[] {
-        return Object.values(this.modules).map((module) => module.nav());
+        const account = {
+            area_key: this.key,
+            parent_key: OpenAreaRoute.registryKey,
+            hidden: false,
+            nav_position: [FoundationNavPositionEnum.ONBOARDING],
+        };
+
+        return [
+            ...Object.values(this.modules).map((module) => module.nav()),
+
+            // BORROWED NAV OVERRIDES ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+            { ...BMDashboardRoute.nav(), ...account, sort_order: 10, css_class: OPEN_NAV_FEATURED_CSS },
+            { ...BMRuleCardRoute.nav(), ...account, sort_order: 30, label: 'GL.MODULE.RULE_CARD' },
+            { ...BMProfileRoute.nav(), ...account, sort_order: 40, label: 'GL.MODULE.ONBOARDING.PROFILE' },
+            { ...SignoutRoute.nav(), ...account, sort_order: 50, divider: true, css_class: 'tw:text-error!' },
+        ];
     }
 
     // BUILD ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬

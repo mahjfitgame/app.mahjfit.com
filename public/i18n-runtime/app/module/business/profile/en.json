@@ -25,9 +25,11 @@
         "STEPS_DONE": "{{done}} of {{total}} steps done. A complete profile keeps your account recoverable and helps your team reach you."
       },
       "CHECK": {
+        "FNAME": "Add your first name",
         "PHOTO": "Add a profile photo",
         "EMAIL": "Verify your email address",
         "MOBILE": "Verify your mobile number",
+        "ADD_MOBILE": "Add a mobile number",
         "RECOVERY_EMAIL": "Add a recovery email"
       }
     },
@@ -85,6 +87,18 @@
       "ERROR": {
         "ANY_ONE_REQUIRED": "Enter a username, a primary email or a primary mobile number."
       }
+    },
+    "GAME_PREFERENCE": {
+      "CARD": {
+        "PREFERENCE": "Game preferences"
+      },
+      "FIELD": {
+        "TILEST_ID": "Tile style",
+        "TILEST_ID_PH": "Select a tile style",
+        "AUTO_PICK": "Auto pick",
+        "SOUND_OFF": "Mute sound"
+      },
+      "SAVED_SUCCESS": "Game preferences updated successfully"
     }
   }
 }

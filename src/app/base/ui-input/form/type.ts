@@ -154,6 +154,8 @@ export interface UiInputFlagType {
     label?: UiInputFlagLabelType;
     clearable?: boolean;
     mode?: UiInputFlagModeType;
+    /** show label only; on = current date-time, no picker */
+    label_only?: boolean;
 }
 
 export interface UiInputSliderType {

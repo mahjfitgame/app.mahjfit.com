@@ -71,6 +71,8 @@ export class UiInputFlagState {
 
     if (!this.isOn()) return label?.is_null || 'GL.FIELD.FLAG.NOT_SET';
 
+    if (this.config()?.labelOnly()) return label?.is_datetime || 'GL.FIELD.FLAG.SET';
+
     return this.isCleared() && label?.is_datetime ? label.is_datetime : null;
   });
 

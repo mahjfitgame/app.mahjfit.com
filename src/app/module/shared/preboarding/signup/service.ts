@@ -156,7 +156,7 @@ export class SignupService implements FoundationModuleServiceType {
                     },
                 });
                 const response = http.data;
-                this.gpbs.stream = 80;
+                this.gpbs.stream = 70;
 
                 if (!response.keyid) {
                     const message = response.snapshot?.error?.[0]
@@ -173,7 +173,13 @@ export class SignupService implements FoundationModuleServiceType {
                     this.state.resetMutationForm();
                     this.setConnectionSource();
                 }
+                this.gpbs.stream = 80;
+
+                // SOME ADDITIONAL PROCESS FOR NEW USER
+                // for now ther eis nothing to do
+
                 this.gpbs.stream = 90;
+
             } catch (error: unknown) {
                 const message = error instanceof BfwApiSdkError
                     ? error.errors()[0] ?? error.message

@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule } from '@jsverse/transloco';
+import { OpenHeaderSlotComponent } from '@area/open/header-slot/component';
 import { BM_PROFILE_PROVIDER } from './provider';
 import { BMProfileService } from './service';
 
@@ -23,6 +24,7 @@ import { BMProfileService } from './service';
         MatIconModule,
         MatTooltipModule,
         TranslocoModule,
+        OpenHeaderSlotComponent,
     ],
     providers: [
         BM_PROFILE_PROVIDER,

@@ -21,7 +21,7 @@
                     <notify-banner-component></notify-banner-component>
                 </div>
             </mat-card-header>
-            <mat-card-content class="tw:p-6!">
+            <mat-card-content class="tw:p-4! tw:sm:p-6!">
                 <form (submit)="$event.preventDefault(); service.onSubmit()" class="tw:space-y-3" novalidate>
                     <!-- ─── FIELD: un_pe_pm ─────────────────────────────────────────────────────── -->
                     @let fo_un_pe_pm = service.state.mutationFieldObj().un_pe_pm;

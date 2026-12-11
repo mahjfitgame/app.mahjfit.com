@@ -56,6 +56,7 @@ export class UiInputFlagComponent {
   public readonly required = input<boolean>(false);
   public readonly disabled = input<boolean>(false);
   public readonly clearable = input<boolean>(false);
+  public readonly labelOnly = input<boolean>(false);
 
   public readonly errorMatcher: ErrorStateMatcher = { isErrorState: () => !!this.error() };
 
@@ -65,6 +66,7 @@ export class UiInputFlagComponent {
       mode: this.mode,
       flagLabel: this.flagLabel,
       clearable: this.clearable,
+      labelOnly: this.labelOnly,
     });
   }
 }

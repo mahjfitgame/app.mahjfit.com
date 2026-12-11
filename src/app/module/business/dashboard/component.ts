@@ -4,6 +4,8 @@ import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoModule } from '@jsverse/transloco';
+import { OpenHeaderSlotComponent } from '@area/open/header-slot/component';
+import { BMHomeRoute } from '@module/business/home/route';
 import { BMDashboardService } from './service';
 import { BM_DASHBOARD_PROVIDER } from './provider';
 
@@ -17,6 +19,7 @@ import { BM_DASHBOARD_PROVIDER } from './provider';
         MatButtonModule,
         MatIconModule,
         TranslocoModule,
+        OpenHeaderSlotComponent,
     ],
     providers: [
         BM_DASHBOARD_PROVIDER,
@@ -24,4 +27,5 @@ import { BM_DASHBOARD_PROVIDER } from './provider';
 })
 export class BMDashboardComponent {
     protected readonly service = inject(BMDashboardService);
+    protected readonly backUrl = BMHomeRoute.absolutePath();
 }

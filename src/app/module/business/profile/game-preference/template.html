@@ -1,0 +1,78 @@
+<!-- file: src/app/module/business/profile/game-preference/template.html -->
+@if (service.state.urlIsUpdate()) {
+  <!-- ████ UPDATE -->
+  @if (!service.state.record() || service.state.formHasNoRecord()) {
+    <ng-container *ngTemplateOutlet="loading" />
+  } @else {
+    <form (submit)="$event.preventDefault(); service.save()" novalidate class="tw:flex tw:flex-col tw:gap-4">
+      <div class="{{ service.ui.card }}">
+        <div class="{{ service.ui.head }}">
+          <mat-icon class="{{ service.ui.headIcon }}">tune</mat-icon>
+          <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.GAME_PREFERENCE.CARD.PREFERENCE' | transloco }}</h3>
+        </div>
+        <div class="{{ service.ui.body }}">
+          <ui-input-form-component [withForm]="false" [uiInputObj]="service.state.FIELD_OBJ" [formState]="service.state.form" />
+        </div>
+      </div>
+
+      <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-end tw:gap-3">
+        <a mat-button [routerLink]="service.state.formCloseActionPath">{{ 'GL.COMMON.CANCEL' | transloco }}</a>
+        <button mat-stroked-button type="button" (click)="service.reset()" [disabled]="service.state.formIsSaving()">
+          {{ 'GL.COMMON.RESET' | transloco }}
+        </button>
+        <button mat-flat-button type="submit" [disabled]="service.state.form().invalid() || service.state.formIsSaving()">
+          <mat-icon class="material-symbols-rounded">save</mat-icon>
+          {{ 'GL.COMMON.SAVE' | transloco }}
+        </button>
+      </div>
+    </form>
+  }
+} @else {
+  <!-- ████ VIEW -->
+  @let record = service.state.record();
+  @let updatePath = service.state.viewUpdateActionPath();
+
+  @if (!record && service.state.recordLoading()) {
+    <ng-container *ngTemplateOutlet="loading" />
+  } @else {
+    <div class="{{ service.ui.card }}">
+      <div class="{{ service.ui.head }}">
+        <mat-icon class="{{ service.ui.headIcon }}">tune</mat-icon>
+        <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.GAME_PREFERENCE.CARD.PREFERENCE' | transloco }}</h3>
+        @if (updatePath) {
+          <a mat-button [routerLink]="updatePath">{{ 'GL.ACTION.UPDATE' | transloco }}</a>
+        }
+      </div>
+      <dl class="{{ service.ui.body }} tw:m-0 tw:grid tw:grid-cols-1 tw:gap-x-6 tw:gap-y-3 tw:sm:grid-cols-3">
+        <div>
+          <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.GAME_PREFERENCE.FIELD.TILEST_ID' | transloco }}</dt>
+          <dd class="{{ service.ui.dd }}">{{ record?.fr_tile_style?.title || '—' }}</dd>
+        </div>
+        <div>
+          <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.GAME_PREFERENCE.FIELD.AUTO_PICK' | transloco }}</dt>
+          <dd class="{{ service.ui.dd }}">
+            <ng-container *ngTemplateOutlet="flagChip; context: { $implicit: !!record?.auto_pick }" />
+          </dd>
+        </div>
+        <div>
+          <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.GAME_PREFERENCE.FIELD.SOUND_OFF' | transloco }}</dt>
+          <dd class="{{ service.ui.dd }}">
+            <ng-container *ngTemplateOutlet="flagChip; context: { $implicit: !!record?.sound_off }" />
+          </dd>
+        </div>
+      </dl>
+    </div>
+  }
+}
+
+<ng-template #loading>
+  <div class="tw:flex tw:items-center tw:justify-center tw:p-12">
+    <mat-icon class="material-symbols-rounded tw:size-8! tw:animate-spin tw:text-[32px]! tw:leading-none! tw:text-primary">progress_activity</mat-icon>
+  </div>
+</ng-template>
+
+<ng-template #flagChip let-on>
+  <span class="{{ service.ui.chip }} {{ on ? service.ui.ok : service.ui.muted }}">
+    {{ (on ? 'GL.COMMON.YES' : 'GL.COMMON.NO') | transloco }}
+  </span>
+</ng-template>
