@@ -15,34 +15,16 @@ import { Router } from "@angular/router"; import {
   computed,
   Injector,
   runInInjectionContext,
-  /* NEWCODE */
   HostListener,
   untracked,
-  /* NEWCODE */
 } from "@angular/core";
 import Phaser from "phaser";
 import { Capacitor } from "@capacitor/core";
-/* NEWCODE */
 import { GameWsConnectionState } from "../state/ws-action-coordinator";
-import { BMHomeRoute } from "@module/business/home/route";
-/* NEWCODE */
-
+import { BMDashboardRoute } from "@module/business/dashboard/route";
 import { PhaserScene } from "./scenes/scene";
-/* OLDCODE
-import { GameDeadHandReasonEnum, GamePhaseFirstRoundDirectionEnum, GameTileEntity, GameTileEntityGSDto, TileCategoryEnum, GamePlayActionEnum, TileCategoryEnumAddon, GamePhaseEnum, GameRackIDEnumAddon, GamePlayActionEnumAddon, GameTurnStageEnum, GameTileOrderEnumAddon } from "@bfw/api-sdk/graphql/endpoints/business";
-OLDCODE */
-/* OLDCODE
-import { GameDeadHandReasonEnum, GamePhaseFirstRoundDirectionEnum, GameTileEntity, GameTileEntityGSDto, TileCategoryEnum, GamePlayActionEnum, TileCategoryEnumAddon, GamePhaseEnum, GameRackIDEnumAddon, GamePlayActionEnumAddon, GameTurnStageEnum, GameTileOrderEnumAddon, GameCharlestoneStageEnum } from "@bfw/api-sdk/graphql/endpoints/business";
-OLDCODE */
-/* OLDCODE
-import { BotLevelModeEnum, GameDeadHandReasonEnum, GamePhaseFirstRoundDirectionEnum, GameTileEntity, GameTileEntityGSDto, TileCategoryEnum, GamePlayActionEnum, TileCategoryEnumAddon, GamePhaseEnum, GameRackIDEnumAddon, GamePlayActionEnumAddon, GameTurnStageEnum, GameTileOrderEnumAddon, GameCharlestoneStageEnum } from "@bfw/api-sdk/graphql/endpoints/business";
-OLDCODE */
-/* OLDCODE
-import { BotLevelModeEnum, GameDeadHandReasonEnum, GamePhaseFirstRoundDirectionEnum, GameTileEntity, GameTileEntityGSDto, TileCategoryEnum, GamePlayActionEnum, TileCategoryEnumAddon, TileTypeEnumAddon, GamePhaseEnum, GameRackIDEnumAddon, GamePlayActionEnumAddon, GameTurnStageEnum, GameTileOrderEnumAddon, GameCharlestoneStageEnum } from "@bfw/api-sdk/graphql/endpoints/business";
-OLDCODE */
-/* NEWCODE */
 import { BotLevelModeEnum, GameDeadHandReasonEnum, GameHandSuggestionSegmentOutputDto, GamePhaseFirstRoundDirectionEnum, GameTileEntity, GameTileEntityGSDto, TileCategoryEnum, GamePlayActionEnum, TileCategoryEnumAddon, TileTypeEnumAddon, GamePhaseEnum, GameRackIDEnumAddon, GamePlayActionEnumAddon, GameTurnStageEnum, GameTileOrderEnumAddon, GameCharlestoneStageEnum } from "@bfw/api-sdk/graphql/endpoints/business";
-/* NEWCODE */
+
 import {
   ClaimPanelOverlayState,
   DeadHandClaim,
@@ -55,16 +37,12 @@ import {
   JoinTableRequestDecision,
   MahjongButtonOverlayState,
   MahjongWinCelebration,
-  /* NEWCODE */
   MahjongConfettiPiece,
-  /* NEWCODE */
   MobileDrawerOverlayState,
   MobileHeaderToggleOverlayState,
-  /* NEWCODE */
   HamburgerOverlayState,
   MobileActionOverlayState,
   TileCloseButtonOverlayState,
-  /* NEWCODE */
   PlayerAwayNotice,
   PlayerLabelOverlayKey,
   PlayerLabelOverlayState,
@@ -79,17 +57,8 @@ import {
 } from "./scenes/type";
 
 import { COLOR_BLUE, COLOR_FUSHIA, COLOR_GRAY } from "./const";
-/* OLDCODE
-import { MAHJONG_CONFETTI_ORIGIN, MAHJONG_CONFETTI_WAVES, MAHJONG_CONFETTI_WAVE_GAP_MS } from "./const";
-OLDCODE */
-/* NEWCODE */
 import { AUTO_PICK_DELAY_MS, MAHJONG_CONFETTI_ORIGIN, MAHJONG_CONFETTI_WAVES, MAHJONG_CONFETTI_WAVE_GAP_MS } from "./const";
-/* NEWCODE */
-/* NEWCODE */
 import { environment } from "../../../../../../env/env";
-/* NEWCODE */
-
-/* NEWCODE */
 export interface GameOverModalData {
   readonly isVisible: boolean;
   readonly title: string;
@@ -105,17 +74,13 @@ export interface WinningTileData {
   rank?: number;
   label: string;
   assetName: string;
-  /* NEWCODE */
   imageUrl?: string;
-  /* NEWCODE */
 }
 
 export interface WinningMeldGroup {
   combinationName?: string;
   tiles: WinningTileData[];
-  /* NEWCODE */
   exposed?: boolean;
-  /* NEWCODE */
 }
 
 export interface WinningOverlayData {
@@ -126,11 +91,8 @@ export interface WinningOverlayData {
   bonus: number;
   totalPoints: number;
   winningHandGroups: WinningMeldGroup[];
-  /* NEWCODE */
   ruleLabel?: string;
-  /* NEWCODE */
 }
-/* NEWCODE */
 import { GameHapticType, PassDirection } from "../type";
 import { GameHeptic } from "../haptics";
 
@@ -139,9 +101,7 @@ import { PhaserLayoutGame } from "./layout/game";
 import { BMGameState } from "../state/state";
 import { BMGameService } from "../service";
 import { NotifyService } from "src/app/base/notify/service";
-/* NEWCODE */
 import { ConfirmationDialogService } from "@base/confirmation-dialog/service";
-/* NEWCODE */
 
 @Component({
   selector: "app-phaser",
@@ -155,19 +115,16 @@ import { ConfirmationDialogService } from "@base/confirmation-dialog/service";
 })
 export class PhaserComponent implements AfterViewInit {
   private pendingDiscardTileId: number | null = null;
-  /* NEWCODE */
   private lastOptimisticDiscardTileId: number | null = null;
-  /* NEWCODE */
   private claimPresentationGameKey: string | null = null;
   private claimPresentationInitialized = false;
   private lastResolvedClaimPresentationKey: string | null = null;
   private exposurePresentationInitialized = false;
   private readonly knownExposurePresentationKeys = new Set<string>();
-  /* NEWCODE */
   private lastFinishedRevealKey: string | null = null;
   private lastOpponentHandsRevealKey: string | null = null;
-  /* NEWCODE */
-
+  // NEWCODE: prevents repeating the mid-game dead-hand popup on every WS update
+  private hasShownLocalDeadPopup = false;
   @ViewChild("host", { static: true })
   private readonly hostRef!: ElementRef<HTMLDivElement>;
 
@@ -202,9 +159,7 @@ export class PhaserComponent implements AfterViewInit {
 
   private readonly zone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
-  /* NEWCODE */
   private readonly confirmationDialog = inject(ConfirmationDialogService);
-  /* NEWCODE */
   private readonly haptics = inject(GameHeptic);
   private readonly el = inject(ElementRef);
 
@@ -218,10 +173,8 @@ export class PhaserComponent implements AfterViewInit {
   private debugViewportRefreshTimer?: number;
   private joinTablePopupTimer?: number;
   private mahjongWinPopupTimer?: number;
-  /* NEWCODE */
   // removes the confetti pieces after the last wave
   private mahjongConfettiTimer?: number;
-  /* NEWCODE */
 
   private lastWallCount: number = -1;
   private lastDiscardCount: number = -1;
@@ -234,33 +187,26 @@ export class PhaserComponent implements AfterViewInit {
   readonly pointsState = signal<PointsOverlayState | null>(null);
   readonly playerLabelStates = signal<readonly PlayerLabelOverlayState[]>([]);
   readonly instructionPanelOverlay = signal<InstructionPanelOverlayState | undefined>(undefined);
-  /* NEWCODE */
   readonly charlestonDirectionCapsule = signal<{ visible: boolean; text: string } | null>(null);
   private charlestonCapsuleTimer?: ReturnType<typeof setTimeout>;
   private lastCharlestonCapsuleKey: string | null = null;
-  /* NEWCODE */
   readonly mahjongButtonOverlay = signal<MahjongButtonOverlayState | undefined>(undefined);
   readonly claimPanelOverlay = signal<ClaimPanelOverlayState | undefined>(undefined);
-  /* NEWCODE */
   readonly mahjongButtonProcessing = signal<boolean>(false);
   readonly mahjongButtonShaking = signal<boolean>(false);
   private mahjongCheckTimer?: number;
   private mahjongShakeTimer?: number;
-  /* NEWCODE */
-  private lastAutoPickTurnKey: string | null = null;
-  /* NEWCODE */
-  /* NEWCODE */
-  readonly mobileHeaderToggleOverlay = signal<MobileHeaderToggleOverlayState | null>(null);
-  /* NEWCODE */
-  readonly hamburgerOverlay = signal<HamburgerOverlayState | null>(null);
-  /* NEWCODE */
-  readonly mobileActionOverlay = signal<MobileActionOverlayState | null>(null);
-  /* NEWCODE */
-  readonly tileCloseButtonsOverlay = signal<readonly TileCloseButtonOverlayState[]>([]);
-  /* NEWCODE */
-  /* NEWCODE */
-  /* NEWCODE */
 
+  private lastAutoPickTurnKey: string | null = null;
+
+
+  readonly mobileHeaderToggleOverlay = signal<MobileHeaderToggleOverlayState | null>(null);
+
+  readonly hamburgerOverlay = signal<HamburgerOverlayState | null>(null);
+
+  readonly mobileActionOverlay = signal<MobileActionOverlayState | null>(null);
+
+  readonly tileCloseButtonsOverlay = signal<readonly TileCloseButtonOverlayState[]>([]);
   readonly mobileDrawerState = signal<MobileDrawerOverlayState | null>(null);
   readonly deadHandSelectionState = signal<DeadHandSeatSelectionState | null>(null);
   readonly removePlayerNotice = signal<PlayerAwayNotice | null>(null);
@@ -270,215 +216,36 @@ export class PhaserComponent implements AfterViewInit {
   readonly deadHandClaimTarget = signal<Exclude<TableSeat, "bottom"> | null>(null);
   readonly deadHandClaimReason = signal<DeadHandReason>(GameDeadHandReasonEnum.FALSE_MAHJONG);
   readonly wallGameOver = signal<boolean>(false);
-  /* NEWCODE */
+
   readonly gameOverState = signal<GameOverModalData>({
     isVisible: false,
     title: '',
     message: '',
   });
-  /* NEWCODE */
+
   readonly mahjongGameOver = signal<boolean>(false);
   readonly mahjongWinResult = signal<MahjongWinCelebration | null>(null);
-  /* NEWCODE */
+
   readonly winningOverlayData = signal<WinningOverlayData | null>(null);
   // Discard area bounds for anchoring the result popup
-  /* OLDCODE
-  readonly discardAreaRect = signal<{ x: number; y: number; width: number; height: number } | null>(null);
-  OLDCODE */
-  /* NEWCODE */
+
   readonly discardAreaRect = signal<{ x: number; y: number; width: number; height: number; tileWidth?: number; tileHeight?: number } | null>(null);
-  /* NEWCODE */
+
   // Toggle visibility of the result popup via the Eye icon
   readonly isResultPopupHidden = signal<boolean>(false);
-  /* NEWCODE */
+
   readonly wsConnectionState = this.gameState.ws_connection_state;
   readonly isWsResyncing = this.gameState.is_ws_resyncing;
   private prevWsConnectionState: GameWsConnectionState = 'idle';
   private wasWsResyncing = false;
   private lastErrorToastAt = 0;
   private lastErrorToastMessage = '';
-  /* NEWCODE */
 
-  /* NEWCODE */
+
+
   // Reference to active Phaser scene for layout positions and tile highlights
   public tableScene: PhaserScene | null = null;
 
-  /* OLDCODE
-  // Controls the small dark popup box that sits above the bulb icon
-  readonly hintTooltipOverlay = computed(() => {
-    const mode = this.gameState.hint_cycle_mode();
-    const suggestion = this.gameState.active_hint_suggestion();
-
-    // If hint is turned off or no suggestion exists, hide the popup
-    if (mode === 0 || !suggestion) {
-      return { visible: false, x: 0, y: 0, label: "", distanceText: "", isReady: false };
-    }
-
-    // Get position of the bulb icon from the scene
-    const btnPos = this.tableScene?.getHintButtonPosition();
-    const posX = btnPos ? btnPos.x : window.innerWidth - 120;
-    const posY = btnPos ? btnPos.y - btnPos.height / 2 - 10 : 60;
-
-    // Build simple distance text like "1 tile away" or "MAHJONG READY"
-    const dist = suggestion.raw_distance ?? 0;
-    const distanceText = dist === 0 ? "MAHJONG READY" : dist === 1 ? "1 tile away" : `${dist} tiles away`;
-
-    return {
-      visible: true,
-      x: Math.round(posX),
-      y: Math.round(posY),
-      label: suggestion.label || `Hand #${mode}`,
-      distanceText,
-      isReady: dist === 0,
-    };
-  });
-
-  // Clicking the popup box cycles to the next hand or closes it
-  onHintTooltipClick(): void {
-    this.gameState.cycleHintMode();
-    this.tableScene?.updateRackTileHighlights();
-  }
-  OLDCODE */
-  /* NEWCODE */
-  /* OLDCODE
-  // Controls the small dark popup box that sits above the bulb icon
-  readonly hintTooltipOverlay = computed(() => {
-    // If hints are not enabled for this game session, show helpful guidance
-    if (this.gameState.hint_unavailable()) {
-      const btnPos = this.tableScene?.getHintButtonPosition();
-      const posX = btnPos ? btnPos.x : window.innerWidth - 120;
-      const posY = btnPos ? btnPos.y - btnPos.height / 2 - 10 : 60;
-
-      return {
-        visible: true,
-        x: Math.round(posX),
-        y: Math.round(posY),
-        label: "Hints Not Enabled",
-        distanceText: "Start a new Bot game to enable hints",
-        isReady: false,
-        isWarning: true,
-      };
-    }
-
-    const mode = this.gameState.hint_cycle_mode();
-    const suggestion = this.gameState.active_hint_suggestion();
-
-    // If hint is turned off or no suggestion exists, hide the popup
-    if (mode === 0 || !suggestion) {
-      return { visible: false, x: 0, y: 0, label: "", distanceText: "", isReady: false, isWarning: false };
-    }
-
-    // Get position of the bulb icon from the scene
-    const btnPos = this.tableScene?.getHintButtonPosition();
-    const posX = btnPos ? btnPos.x : window.innerWidth - 120;
-    const posY = btnPos ? btnPos.y - btnPos.height / 2 - 10 : 60;
-
-    // Build simple distance text like "1 tile away" or "MAHJONG READY"
-    const dist = suggestion.raw_distance ?? 0;
-    const distanceText = dist === 0 ? "MAHJONG READY" : dist === 1 ? "1 tile away" : `${dist} tiles away`;
-
-    return {
-      visible: true,
-      x: Math.round(posX),
-      y: Math.round(posY),
-      label: suggestion.label || `Hand #${mode}`,
-      distanceText,
-      isReady: dist === 0,
-      isWarning: false,
-    };
-  });
-  OLDCODE */
-  /* OLDCODE
-  // Controls the small dark popup box that sits dynamically above or below the bulb icon
-  readonly hintTooltipOverlay = computed(() => {
-    // Helper to calculate dynamic position based on available screen space
-    const getDynamicPosition = () => {
-      const btnPos = this.tableScene?.getHintButtonPosition();
-      const btnX = btnPos ? btnPos.x : window.innerWidth - 120;
-      const btnY = btnPos ? btnPos.y : 30;
-      const btnHeight = btnPos ? btnPos.height : 40;
-
-      // Tooltip needs around 55px vertical space. If not enough space above, show on bottom
-      const spaceOnTop = btnY - btnHeight / 2;
-      const placement: "top" | "bottom" = spaceOnTop < 55 ? "bottom" : "top";
-
-      // If on bottom, place 8px below the bulb; if on top, place 8px above the bulb
-      const posY = placement === "bottom"
-        ? btnY + btnHeight / 2 + 8
-        : btnY - btnHeight / 2 - 8;
-
-      // Clamp X position so popup never overflows left or right screen edge
-      const posX = Math.max(120, Math.min(window.innerWidth - 120, btnX));
-
-      return { x: Math.round(posX), y: Math.round(posY), placement };
-    };
-
-    // If hints are not enabled for this game session, show helpful guidance
-    if (this.gameState.hint_unavailable()) {
-      const pos = getDynamicPosition();
-      return {
-        visible: true,
-        x: pos.x,
-        y: pos.y,
-        placement: pos.placement,
-        label: "Hints Not Enabled",
-        distanceText: "Start a new Bot game to enable hints",
-        isReady: false,
-        isWarning: true,
-      };
-    }
-
-    const mode = this.gameState.hint_cycle_mode();
-    const suggestion = this.gameState.active_hint_suggestion();
-
-    // If hint is turned off or no suggestion exists, hide the popup
-    if (mode === 0 || !suggestion) {
-      return { visible: false, x: 0, y: 0, placement: "bottom" as const, label: "", distanceText: "", isReady: false, isWarning: false };
-    }
-
-    const pos = getDynamicPosition();
-    const dist = suggestion.raw_distance ?? 0;
-    const distanceText = dist === 0 ? "MAHJONG READY" : dist === 1 ? "1 tile away" : `${dist} tiles away`;
-
-    return {
-      visible: true,
-      x: pos.x,
-      y: pos.y,
-      placement: pos.placement,
-      label: suggestion.label || `Hand #${mode}`,
-      distanceText,
-      isReady: dist === 0,
-      isWarning: false,
-    };
-  });
-  OLDCODE */
-  /* NEWCODE */
-  /* OLDCODE
-  // Controls auto-dismissal of the hand suggestion tooltip after some time (4.5s)
-  readonly isHintTooltipVisible = signal<boolean>(false);
-  private hintTooltipDismissTimer?: any;
-
-  private startHintTooltipDismissTimer(): void {
-    if (this.hintTooltipDismissTimer !== undefined) {
-      clearTimeout(this.hintTooltipDismissTimer);
-      this.hintTooltipDismissTimer = undefined;
-    }
-    this.isHintTooltipVisible.set(true);
-    this.hintTooltipDismissTimer = setTimeout(() => {
-      this.isHintTooltipVisible.set(false);
-      this.hintTooltipDismissTimer = undefined;
-    }, 4500);
-  }
-
-  private clearHintTooltipDismissTimer(): void {
-    if (this.hintTooltipDismissTimer !== undefined) {
-      clearTimeout(this.hintTooltipDismissTimer);
-      this.hintTooltipDismissTimer = undefined;
-    }
-    this.isHintTooltipVisible.set(false);
-  }
-  OLDCODE */
-  /* NEWCODE */
   // Controls visibility of the hint tooltip (stays open until clicked off)
   readonly isHintTooltipVisible = signal<boolean>(false);
 
@@ -693,13 +460,6 @@ export class PhaserComponent implements AfterViewInit {
 
     return segments;
   }
-  /* NEWCODE */
-  /* NEWCODE */
-  /* OLDCODE
-  // Controls the popup box near the bulb icon, fitting safely inside screen
-  readonly hintTooltipOverlay = computed(() => {
-  OLDCODE */
-  /* NEWCODE */
   // Controls the popup box near the bulb icon, fitting safely inside screen
   readonly hintTooltipOverlay = computed(() => {
     // If the tooltip has timed out or is not visible, hide it
@@ -720,7 +480,6 @@ export class PhaserComponent implements AfterViewInit {
         isWarning: false,
       };
     }
-    /* NEWCODE */
     // Helper to calculate position so popup fits inside the screen without clipping
     const getDynamicPosition = () => {
       /* OLDCODE
@@ -1603,6 +1362,52 @@ export class PhaserComponent implements AfterViewInit {
 
     /* OLDCODE
     effect(() => {
+      const seatsObj = this.gameState.play_seats();
+      const seatUsers = this.gameState.seat_users_by_seat_id();
+      const seatMapping = this.gameState.seat_mapping();
+      const ready = this.sceneReady();
+      const labelCount = this.playerLabelStates().length;
+      if (!ready || !seatsObj || !seatMapping || labelCount === 0) return;
+
+      void seatUsers;
+      untracked(() => {
+        this.playerLabelStates.update((states) =>
+          states.map((st) => ({
+            ...st,
+            text: this.getPlayerName(st.key).toUpperCase(),
+          })),
+        );
+      });
+    });
+    OLDCODE */
+    /* NEWCODE: refresh player label overlays when play_seats, seat_users_by_seat_id, seat_mapping, or dead states update */
+    effect(() => {
+      const seatsObj = this.gameState.play_seats();
+      const seatUsers = this.gameState.seat_users_by_seat_id();
+      const seatMapping = this.gameState.seat_mapping();
+      const deadStates = this.gameState.all_seat_dead_states();
+      const ready = this.sceneReady();
+      if (!ready || !seatsObj || !seatMapping) return;
+
+      void seatUsers;
+      void deadStates;
+      untracked(() => {
+        const current = this.playerLabelStates();
+        if (current.length === 0) return;
+        let changed = false;
+        const next = current.map((st) => {
+          const updatedText = this.getPlayerName(st.key).toUpperCase();
+          if (updatedText !== st.text) changed = true;
+          return updatedText === st.text ? st : { ...st, text: updatedText };
+        });
+        if (changed) {
+          this.playerLabelStates.set(next);
+        }
+      });
+    });
+
+    /* OLDCODE
+    effect(() => {
       const turnStage = this.gameState.play_turn_stage();
       if (!this.phaser || !this.sceneReady()) return;
       this.phaser.events.emit("table:turn_stage", turnStage);
@@ -1683,6 +1488,16 @@ export class PhaserComponent implements AfterViewInit {
       if (!this.phaser || !isReady) return;
       this.phaser.events.emit("settings:auto-pick", autoPickEnabled);
     });
+
+    /* NEWCODE */
+    // Keep Phaser Settings menu label and PhaserSound mute synced with user_preferences.sound_off
+    effect(() => {
+      const isReady = this.sceneReady();
+      const gameAudioEnabled = this.gameState.game_audio_enabled();
+      if (!this.phaser || !isReady) return;
+      this.phaser.events.emit("settings:game-audio", gameAudioEnabled);
+    });
+    /* NEWCODE */
 
     // Automatically pick from wall when Auto Pick is On and it is the player's NEED_PICK turn
     effect((onCleanup) => {
@@ -1902,6 +1717,8 @@ export class PhaserComponent implements AfterViewInit {
       /* NEWCODE */
       const isReady = this.sceneReady();
       const deadStates = this.gameState.all_seat_dead_states();
+      const isFinished = this.gameState.play_phase() === GamePhaseEnum.FINISHED;
+      const deadNote = this.gameState.personal_seat_dead_note();
       if (this.phaser && isReady) {
         /* NEWCODE */
         this.phaser.events.emit("ui:update-dead-states", deadStates);
@@ -1909,6 +1726,26 @@ export class PhaserComponent implements AfterViewInit {
         if (deadStates.bottom) {
           this.phaser.events.emit("rack:set-discard-mode", false);
           this.phaser.events.emit("wall:set-pick-mode", false);
+
+          /* NEWCODE: show mid-game dead-hand popup once with API dead_info message */
+          if (!isFinished && !this.hasShownLocalDeadPopup) {
+            this.hasShownLocalDeadPopup = true;
+            const message = deadNote || "Your hand has been declared dead.";
+            void this.confirmationDialog.confirm(
+              {
+                titleKey: "Dead Hand",
+                messageKey: message,
+                confirmLabelKey: "OK",
+                cancelLabelKey: "Close",
+                danger: true,
+              },
+              {
+                panelClass: ["game-confirm-dialog"],
+              },
+            );
+          }
+        } else {
+          this.hasShownLocalDeadPopup = false;
         }
       }
     });
@@ -2363,8 +2200,13 @@ export class PhaserComponent implements AfterViewInit {
     effect(() => {
       const isReady = this.sceneReady();
       const offer = this.tileCallOffer();
+      const isLocalDead = this.gameState.personal_seat_rack_first_is_dead();
       if (!this.phaser || !isReady) return;
+      /* OLDCODE
       this.phaser.events.emit("tile-call:offer", offer);
+      OLDCODE */
+      /* NEWCODE: dead rack must not receive claim offers */
+      this.phaser.events.emit("tile-call:offer", isLocalDead ? null : offer);
     });
     /* NEWCODE */
 
@@ -2458,6 +2300,9 @@ export class PhaserComponent implements AfterViewInit {
           /* NEWCODE */
           getUsername: () => this.gameState.ctxp.state.user_fullname || this.gameState.ctxp.state.user_username || "PLAYER",
           getPlayerName: (seat: TableSeat) => this.getPlayerName(seat),
+          isMultiHumanGame: () => this.gameState.connected_human_count() > 1,
+          // NEWCODE
+          isBotSeat: (seat: TableSeat) => this.isBotSeat(seat),
           /* NEWCODE */
           onSelectionChanged: (ids) => this.zone.run(() => this.selectionChanged.emit(ids)),
           onPassCompleted: async (payload) => {
@@ -2567,6 +2412,13 @@ export class PhaserComponent implements AfterViewInit {
               void this.gameState.setAutoPick(enabled);
             });
           },
+          /* NEWCODE */
+          onToggleGameAudio: (enabled: boolean) => {
+            this.zone.run(() => {
+              void this.gameState.setGameAudio(enabled);
+            });
+          },
+          /* NEWCODE */
           /* NEWCODE */
           onSortRequested: (mode) => {
             let enumMode = GameTileOrderEnumAddon.BY_RANK;
@@ -2702,8 +2554,14 @@ export class PhaserComponent implements AfterViewInit {
                 const rack = this.getSortedRack();
                 this.phaser?.events.emit("allTiles:set", this.gameState.game_all_tiles());
                 this.phaser?.events.emit("rack:set", rack);
-                this.phaser?.events.emit("tile-call:offer", this.tileCallOffer());
+                /* OLDCODE
+        this.phaser?.events.emit("tile-call:offer", this.tileCallOffer());
         OLDCODE */
+        /* NEWCODE: dead rack must not receive claim offers */
+        this.phaser?.events.emit(
+          "tile-call:offer",
+          this.gameState.personal_seat_rack_first_is_dead() ? null : this.tileCallOffer(),
+        );
         /* NEWCODE */
         const rack = this.getSortedRack();
         this.phaser?.events.emit("allTiles:set", this.gameState.game_all_tiles());
@@ -2725,7 +2583,14 @@ export class PhaserComponent implements AfterViewInit {
           suppressCallSound: true,
         });
         /* NEWCODE */
+        /* OLDCODE
         this.phaser?.events.emit("tile-call:offer", this.tileCallOffer());
+        OLDCODE */
+        /* NEWCODE: dead rack must not receive claim offers */
+        this.phaser?.events.emit(
+          "tile-call:offer",
+          this.gameState.personal_seat_rack_first_is_dead() ? null : this.tileCallOffer(),
+        );
         this.phaser?.events.emit("wall:set-pick-mode", this.gameState.canPickTile());
         this.phaser?.events.emit("rack:set-discard-mode", this.gameState.canDiscard());
         /* NEWCODE */
@@ -3262,8 +3127,12 @@ export class PhaserComponent implements AfterViewInit {
   OLDCODE */
   /* NEWCODE */
   public getPlayerName(seat: TableSeat): string {
+    const isDead = Boolean(this.gameState.all_seat_dead_states()[seat]);
+    const withDeadSuffix = (name: string): string => (isDead ? `${name} (Dead)` : name);
+
     if (seat === "bottom") {
-      return this.gameState.ctxp.state.user_fullname || this.gameState.ctxp.state.user_username || "You";
+      const ownName = this.gameState.ctxp.state.user_fullname || this.gameState.ctxp.state.user_username || "You";
+      return withDeadSuffix(ownName);
     }
 
     const defaultNames: Record<Exclude<TableSeat, "bottom">, string> = {
@@ -3273,29 +3142,52 @@ export class PhaserComponent implements AfterViewInit {
     };
 
     const seatsObj = this.gameState.play_seats();
+    const seatUsers = this.gameState.seat_users_by_seat_id();
     if (seatsObj) {
       for (const [id, s] of Object.entries(seatsObj)) {
         if (this.gameState.seat_position_by_gseat_id()(Number(id)) === seat) {
+          const seatUserEntry = seatUsers[Number(id)];
+          const effectiveUid = s?.u_id ?? seatUserEntry?.u_id;
+          const isDisconnected = s?.user_disconnected != null || Boolean(seatUserEntry?.user_disconnected);
+
           // If real user (u_id is present and valid number > 0)
-          if (s?.u_id) {
-            const userObj = s?.user || s?.fr_user;
+          if (effectiveUid) {
+            const userObj = s?.user || s?.fr_user || seatUserEntry?.user;
             const fullName = s?.user_fullname || (userObj?.fname ? `${userObj.fname} ${userObj.lname ?? ""}`.trim() : null) || s?.fullname;
             const candidate = fullName || s?.user_username || s?.username || s?.fname || s?.name || userObj?.username;
             if (candidate && typeof candidate === "string" && candidate.trim().length > 0) {
+              /* OLDCODE
               return candidate.trim();
+              OLDCODE */
+              /* NEWCODE: show (Bot) suffix when a human disconnected and a bot took over, and (Dead) if dead */
+              const displayName = isDisconnected ? `${candidate.trim()} (Bot)` : candidate.trim();
+              return withDeadSuffix(displayName);
             }
           }
           // If bot profile has a specific name
           const profile = this.gameState.game_bot_profile() as any;
           if (profile && profile[Number(id)]?.name) {
-            return profile[Number(id)].name;
+            return withDeadSuffix(profile[Number(id)].name);
           }
           break;
         }
       }
     }
 
-    return defaultNames[seat];
+    return withDeadSuffix(defaultNames[seat]);
+  }
+
+  // NEWCODE
+  public isBotSeat(seat: TableSeat): boolean {
+    if (seat === "bottom") return false;
+    const seatsObj = this.gameState.play_seats();
+    if (!seatsObj) return true;
+    for (const [id, s] of Object.entries(seatsObj)) {
+      if (this.gameState.seat_position_by_gseat_id()(Number(id)) === seat) {
+        return !s?.u_id || s?.user_disconnected != null;
+      }
+    }
+    return true;
   }
 
   public getDeadHandTargetLabel(targetSeat: Exclude<TableSeat, "bottom">): string {
@@ -5567,15 +5459,18 @@ export class PhaserComponent implements AfterViewInit {
   }
   OLDCODE */
   /* NEWCODE */
+  /* OLDCODE
   public onExitGame(): void {
     // Redirect to home route
-    /* OLDCODE
     void this.router.navigate(["/home"]);
-    OLDCODE */
-    /* NEWCODE */
     // ⚠ home renders at '/' now, there is no /home url (it would fall through to /404)
     void this.router.navigate(BMHomeRoute.absolutePathArr());
-    /* NEWCODE */
+  }
+  OLDCODE */
+  /* NEWCODE */
+  public async onExitGame(): Promise<void> {
+    await this.gameState.publishExitGame();
+    await this.router.navigate(BMDashboardRoute.absolutePathArr());
   }
 
   /* NEWCODE */
@@ -5605,7 +5500,7 @@ export class PhaserComponent implements AfterViewInit {
     /* NEWCODE */
 
     if (confirmed) {
-      this.onExitGame();
+      await this.onExitGame();
     }
   }
   /* NEWCODE */

@@ -23,8 +23,11 @@ OLDCODE */
 /* OLDCODE
 import { BotLevelModeEnum, Game, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameHandSuggestionItemOutputDto, GameHandSuggestionSegmentOutputDto, GameHandSuggestionsOutputDto, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameService, GameStateGameOutputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto, UserGamePreferencesEntityGSDto, UserGamePreferencesUpdateInputSetsDto } from "@bfw/api-sdk/graphql/endpoints/business";
 OLDCODE */
+/* OLDCODE
+import { BotLevelModeEnum, Game, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameHandSuggestionItemOutputDto, GameHandSuggestionSegmentOutputDto, GameHandSuggestionsOutputDto, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameService, GameStateGameOutputDto, GameStateJoinDecisionInputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto, UserGamePreferences, UserGamePreferencesEntityGSDto, UserGamePreferencesUpdateInputSetsDto, WS_GAME_PUBLISH_JOIN_REQUEST, WS_GAME_PUBLISH_JOIN_REQUEST_RESOLVED, WS_GAME_SUBSCRIBE_JOIN_DECISION, WS_PUB_GAME_PLAYER_DISCONNECT, WS_PUB_GAME_PLAYER_JOIN } from "@bfw/api-sdk/graphql/endpoints/business";
+OLDCODE */
 /* NEWCODE */
-import { BotLevelModeEnum, Game, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameHandSuggestionItemOutputDto, GameHandSuggestionSegmentOutputDto, GameHandSuggestionsOutputDto, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameService, GameStateGameOutputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto, UserGamePreferences, UserGamePreferencesEntityGSDto, UserGamePreferencesUpdateInputSetsDto } from "@bfw/api-sdk/graphql/endpoints/business";
+import { BotLevelModeEnum, Game, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameHandSuggestionItemOutputDto, GameHandSuggestionSegmentOutputDto, GameHandSuggestionsOutputDto, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameSeatTypeEnumAddon, GameService, GameStateGameOutputDto, GameStateJoinDecisionInputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto, UserGamePreferences, UserGamePreferencesEntityGSDto, UserGamePreferencesUpdateInputSetsDto, WS_GAME_PUBLISH_JOIN_REQUEST, WS_GAME_PUBLISH_JOIN_REQUEST_RESOLVED, WS_GAME_SUBSCRIBE_JOIN_DECISION, WS_PUB_GAME_PLAYER_DISCONNECT, WS_PUB_GAME_PLAYER_JOIN } from "@bfw/api-sdk/graphql/endpoints/business";
 /* NEWCODE */
 import { ConfService } from "@libs/conf/service";
 /* OLDCODE
@@ -239,6 +242,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
             this._cachedHandSuggestions.set(null);
             /* NEWCODE */
             this._autoPickOverride.set(null);
+            this._soundOffOverride.set(null);
             /* NEWCODE */
         }
         const incomingSuggestions =
@@ -530,6 +534,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     // ████ canDiscard SIGNAL ███████████████████████████████████████████
     /* OLDCODE
     public readonly canDiscard = computed(() => {
+        if (this.personal_seat_rack_first_is_dead()) return false;
         const isMyTurn = this.play_current_turn_seat_id() === this.personal_seat_id();
         const stage = this.play_turn_stage();
         //const needsDiscard = stage === GameTurnStageEnum.NEED_DISCARD || stage === 2 || stage === 'NEED_DISCARD' || stage === GameTurnStageEnum.NEED_EXPOSURE || stage === 3 || stage === 'NEED_EXPOSURE';
@@ -542,6 +547,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     /* OLDCODE
     // Only allow discard when stage is strictly NEED_DISCARD. Discard is forbidden during NEED_EXPOSURE.
     public readonly canDiscard = computed(() => {
+        if (this.personal_seat_rack_first_is_dead()) return false;
         const isMyTurn = this.play_current_turn_seat_id() === this.personal_seat_id();
         const stage = this.play_turn_stage();
         const needsDiscard = stage === GameTurnStageEnum.NEED_DISCARD;
@@ -553,6 +559,8 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     /* NEWCODE */
     // Allow discard during NEED_DISCARD and NEED_EXPOSURE (Phaser's snapTileToDiscard validates that exposure has >= 3 tiles before accepting)
     public readonly canDiscard = computed(() => {
+        /* NEWCODE: a dead rack cannot discard */
+        if (this.personal_seat_rack_first_is_dead()) return false;
         const isMyTurn = this.play_current_turn_seat_id() === this.personal_seat_id();
         const stage = this.play_turn_stage();
         const needsDiscard = stage === GameTurnStageEnum.NEED_DISCARD || stage === GameTurnStageEnum.NEED_EXPOSURE;
@@ -564,6 +572,8 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
 
     // ████ canPickTile SIGNAL ███████████████████████████████████████████
     public readonly canPickTile = computed(() => {
+        /* NEWCODE: a dead rack cannot pick from the wall */
+        if (this.personal_seat_rack_first_is_dead()) return false;
         const isMyTurn = this.play_current_turn_seat_id() === this.personal_seat_id();
         const stage = this.play_turn_stage();
         const needsPick = stage === GameTurnStageEnum.NEED_PICK;
@@ -583,6 +593,13 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     public readonly is_ws_connected = computed<boolean>(() => this.ws_connection_state() === 'connected');
     public readonly is_ws_resyncing = signal<boolean>(false);
     public readonly pending_ws_action = signal<PendingWsAction | null>(null);
+    // NEWCODE
+    private readonly _pendingJoinRequests = signal<Array<{ game_id: number; keyid: string; requester_u_id: number; requester_name: string }>>([]);
+    public readonly pendingJoinRequests = this._pendingJoinRequests.asReadonly();
+
+    // NEWCODE: seat_id -> { u_id, user, user_disconnected } synced from WS_PUB_GAME_PLAYER_JOIN / DISCONNECT
+    private readonly _seatUsersBySeatId = signal<Record<number, { u_id?: number; user?: any; user_disconnected?: boolean }>>({});
+    public readonly seat_users_by_seat_id = this._seatUsersBySeatId.asReadonly();
     /* NEWCODE */
     public readonly play_wall_count = computed<number>(() => {
         return this.play().wall_count;
@@ -659,6 +676,27 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         return this.play()?.pass?.round;
     });
 
+    // NEWCODE: seat IDs that have already submitted in the current Charleston round
+    public readonly play_pass_submitted_seat_ids = computed<number[]>(() => {
+        const ids = this.play()?.pass?.submitted_seat_ids;
+        return Array.isArray(ids) ? ids.map(Number) : [];
+    });
+
+    // NEWCODE: number of currently connected real human seats
+    public readonly connected_human_count = computed<number>(() => {
+        const seatsObj = this.play_seats();
+        if (!seatsObj) return 1;
+        return Object.values(seatsObj).filter((s: any) => s?.u_id != null && s?.user_disconnected == null).length;
+    });
+
+    // NEWCODE: true when 2+ humans are playing and this player already submitted for the current round
+    public readonly is_waiting_other_humans_pass = computed<boolean>(() => {
+        if (this.connected_human_count() <= 1) return false;
+        const mySeatId = this.personal_seat_id();
+        if (mySeatId == null) return false;
+        return this.play_pass_submitted_seat_ids().includes(mySeatId);
+    });
+
     // ████ play_pass_stage SIGNAL ███████████████████████████████████████████
     public readonly play_pass_stage = computed<GameCharlestoneStageEnum | undefined>(() => {
         const stage = this.play()?.pass?.stage as any;
@@ -685,11 +723,23 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
             return null; // Not in Charleston
         }
 
+        // NEWCODE: map submitted seat IDs to TableSeat ('bottom' | 'right' | 'top' | 'left') for Phaser
+        const posBySeatId = this.seat_position_by_gseat_id();
+        const submittedTableSeats = this.play_pass_submitted_seat_ids()
+            .map((seatId) => posBySeatId(seatId))
+            .filter((pos): pos is 'bottom' | 'right' | 'top' | 'left' => pos !== null);
+
         return {
             round: this.play_pass_round(),
             stage: this.play_pass_stage(),
             direction: this.play_pass_direction(),
-            count: this.play_pass_count() // Usually used to check blind pass logic
+            // OLDCODE
+            // count: this.play_pass_count() // Usually used to check blind pass logic
+            // NEWCODE
+            count: this.play_pass_count(), // Usually used to check blind pass logic
+            submitted_seat_ids: this.play_pass_submitted_seat_ids(),
+            // NEWCODE
+            submitted_table_seats: submittedTableSeats,
         };
     });
 
@@ -897,20 +947,46 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         return this.play_seats()[id];
     }
 
+    // NEWCODE: only player seats (P1..P4) belong in the table rotation ring; exclude WL (5) & DA (6)
+    private readonly playerSeatTypeIds = new Set<number>([
+        GameSeatTypeEnumAddon.P1,
+        GameSeatTypeEnumAddon.P2,
+        GameSeatTypeEnumAddon.P3,
+        GameSeatTypeEnumAddon.P4,
+    ]);
+
     // ████ ordered_seats SIGNAL ███████████████████████████████████████████
     public readonly ordered_seats = computed<any[]>(() => {
         const seatsObj = this.play_seats();
         if (!seatsObj) return [];
+        /* OLDCODE
         return Object.values(seatsObj).sort((a: any, b: any) => {
             return (a.gseattype_id || 0) - (b.gseattype_id || 0);
         });
+        OLDCODE */
+        /* NEWCODE */
+        return Object.values(seatsObj)
+            .filter((seat: any) => this.playerSeatTypeIds.has(Number(seat?.gseattype_id)))
+            .sort((a: any, b: any) => (a.gseattype_id || 0) - (b.gseattype_id || 0));
+        /* NEWCODE */
     });
 
     // ████ personal_seat_index SIGNAL ███████████████████████████████████████████
     public readonly personal_seat_index = computed<number>(() => {
+        /* OLDCODE
         const myUid = this.personal_seat_u_id();
         const seats = this.ordered_seats();
         return seats.findIndex(seat => seat.u_id === myUid);
+        OLDCODE */
+        /* NEWCODE: match by seat.id first (always present in personal.seats), then u_id */
+        const mySeatId = this.personal_seat_id();
+        const myUid = this.personal_seat_u_id();
+        const seats = this.ordered_seats();
+        return seats.findIndex((seat) =>
+            (mySeatId != null && seat.id === mySeatId) ||
+            (myUid != null && seat.u_id === myUid),
+        );
+        /* NEWCODE */
     });
 
     // ████ seat_mapping SIGNAL ███████████████████████████████████████████
@@ -993,11 +1069,31 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // ████ personal_seat_id SIGNAL ███████████████████████████████████████████
     public readonly personal_seat_id = computed<number>(() => {
+        /* OLDCODE
         const seats = this.personal()?.seats;
         if (seats === undefined) return 0;
         const keys = Object.keys(seats);
         // this is new planning so need to add these keys in object
         return Number(keys[0]);
+        OLDCODE */
+        /* NEWCODE: match the authenticated user's seat instead of assuming Object.keys(seats)[0] */
+        const authUid = Number(this.ctxp.state.user_id);
+        const personalSeats = this.personal()?.seats as Record<string, any> | undefined;
+        if (personalSeats) {
+            if (Number.isFinite(authUid) && authUid > 0) {
+                const matched = Object.values(personalSeats).find((s: any) => Number(s?.u_id) === authUid);
+                if (matched?.id != null) return Number(matched.id);
+            }
+            const firstKey = Object.keys(personalSeats)[0];
+            if (firstKey !== undefined) return Number(firstKey);
+        }
+
+        if (Number.isFinite(authUid) && authUid > 0) {
+            const playSeat = Object.values(this.play_seats() ?? {}).find((s: any) => Number(s?.u_id) === authUid);
+            if (playSeat?.id != null) return Number(playSeat.id);
+        }
+        return 0;
+        /* NEWCODE */
     });
 
     // ████ personal_seats SIGNAL ███████████████████████████████████████████
@@ -1009,8 +1105,15 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
 
     // ████ personal_seat_u_id SIGNAL ███████████████████████████████████████████
     public readonly personal_seat_u_id = computed<number>(() => {
+        /* OLDCODE
         // this is new planning so need to add these keys in object
         return this.personal_seat()?.u_id ?? 0;
+        OLDCODE */
+        /* NEWCODE */
+        const authUid = Number(this.ctxp.state.user_id);
+        if (Number.isFinite(authUid) && authUid > 0) return authUid;
+        return this.personal_seat()?.u_id ?? 0;
+        /* NEWCODE */
     });
 
     // ████ personal_seat_rack_first_rack_id SIGNAL ███████████████████████████████
@@ -1250,6 +1353,17 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         if (override !== null) return override;
         return Boolean(this.personal_user_preferences()?.auto_pick);
     });
+
+    /* NEWCODE */
+    // Confirmed session override after userGamePreferences.update succeeds
+    private readonly _soundOffOverride = signal<boolean | null>(null);
+
+    public readonly game_audio_enabled = computed<boolean>(() => {
+        const override = this._soundOffOverride();
+        if (override !== null) return !override;
+        return !Boolean(this.personal_user_preferences()?.sound_off);
+    });
+    /* NEWCODE */
     /* NEWCODE */
 
     private readonly _cachedHandSuggestions = signal<GameHandSuggestionsOutputDto | null>(null);
@@ -1545,6 +1659,10 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         // Listen to play and personal state updates from websocket
         this.subscribePlay();
         this.subscribePersonal();
+        // NEWCODE
+        this.subscribeJoinRequests();
+        // NEWCODE
+        this.subscribePlayerPresence();
 
         // When debug mode is active, also listen to debug state
         if (environment.DEBUG) {
@@ -1598,7 +1716,9 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
                     stage: true,
                     round: true,
                     direction: true,
-                    count: true
+                    count: true,
+                    // NEWCODE
+                    submitted_seat_ids: true,
                 },
                 discards_tiles: {
                     id: true,
@@ -1873,6 +1993,8 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
             passDirection: this.play_pass_direction(),
             passRound: this.play_pass_round(),
             passSubmissions: this.personal_pass_submissions(),
+            // NEWCODE
+            passSubmittedSeatIds: this.play_pass_submitted_seat_ids(),
             passSecondVotes: this.personal_pass_second_votes(),
             handTileIds,
             discardTileIds,
@@ -2536,6 +2658,9 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
                 this.setPersonal(personalData);
                 /* NEWCODE */
                 this.captureDevelopmentPayload(data);
+                /* OLDCODE: removed extra game.find query; play.seats carries user info directly
+                await this.hydrateSeatUsersIfMissing(keyid, data.play as GameStatePlayOutputDto);
+                OLDCODE */
                 await this.afterGameStart();
                 return startResp;
             }
@@ -2858,7 +2983,239 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     /* NEWCODE */
 
     // ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬
+    // ████ WEB SOCKET CALL PUBLISH EXIT GAME ███████████████████████████████████████
+    // NEWCODE
+    public async leaveGameRooms(): Promise<void> {
+        const game_keyid = this.game_keyid();
+        if (!game_keyid) return;
+        try {
+            await this.api.sdk.graphql.ws.gameEngine?.leaveGroup(game_keyid);
+            const uId = this.personal_seat_u_id();
+            if (uId) {
+                await this.api.sdk.graphql.ws.gameEngine?.leaveSubject(`${game_keyid}-${uId}`);
+            }
+        } catch (error: unknown) {
+            this.log.error('[GameState] leaveGameRooms failed', error);
+        }
+    }
+
+    // NEWCODE
+    public async publishExitGame(): Promise<void> {
+        const game_keyid = this.game_keyid();
+        if (!game_keyid) {
+            this.log.error('GAME_KEYID IS NULL');
+            return;
+        }
+
+        try {
+            await this.reconnectWsIfNeeded();
+            await this.api.sdk.graphql.ws.gameEngine?.publishActionExitGame({
+                input: {
+                    game_id: this.game_id(),
+                    keyid: game_keyid,
+                    u_id: this.personal_seat_u_id(),
+                    id: this.personal_seat_id(),
+                },
+                selections: this.commonSelectionFields,
+            });
+        } catch (error: unknown) {
+            this.log.error('[GameState] publishExitGame failed', error);
+        } finally {
+            await this.leaveGameRooms();
+        }
+    }
+
+    // ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬
     // ████ WEB SOCKET CALL PUBLISH JOIN ████████████████████████████████████████████
+    // NEWCODE
+    private subscribeJoinRequests(): void {
+        const unsubReq = this.api.sdk.graphql.ws.subscribe(
+            WS_GAME_PUBLISH_JOIN_REQUEST,
+            (payload: unknown) => {
+                const data = ((payload as { data?: Record<string, unknown> })?.data ?? payload) as Record<string, unknown> | null;
+                if (!data) return;
+
+                const requesterUId = Number(data['requester_u_id'] ?? data['u_id']);
+                const gameId = Number(data['game_id'] ?? this.game_id());
+                const keyid = String(data['keyid'] ?? this.game_keyid() ?? '');
+                if (!Number.isFinite(requesterUId) || !keyid) return;
+
+                const user = (data['requester'] ?? data['user']) as { username?: string; fname?: string; lname?: string } | undefined;
+                const fullName = `${user?.fname ?? ''} ${user?.lname ?? ''}`.trim();
+                const requesterName = user?.username || fullName || `Player ${requesterUId}`;
+
+                this._pendingJoinRequests.update((list) => {
+                    const exists = list.some((r) => r.requester_u_id === requesterUId && r.keyid === keyid);
+                    return exists ? list : [...list, { game_id: gameId, keyid, requester_u_id: requesterUId, requester_name: requesterName }];
+                });
+            },
+        );
+
+        const unsubResolved = this.api.sdk.graphql.ws.subscribe(
+            WS_GAME_PUBLISH_JOIN_REQUEST_RESOLVED,
+            (payload: unknown) => {
+                const data = ((payload as { data?: Record<string, unknown> })?.data ?? payload) as Record<string, unknown> | null;
+                if (!data) return;
+
+                const requesterUId = Number(data['requester_u_id'] ?? data['u_id']);
+                const keyid = String(data['keyid'] ?? this.game_keyid() ?? '');
+                this._pendingJoinRequests.update((list) =>
+                    list.filter((r) => !(r.requester_u_id === requesterUId && r.keyid === keyid)),
+                );
+            },
+        );
+
+        this.registerAsyncCleanup(async () => {
+            unsubReq();
+            unsubResolved();
+        }, 'subscribe join request listeners');
+    }
+
+    // NEWCODE
+    private subscribePlayerPresence(): void {
+        const unsubJoin = this.api.sdk.graphql.ws.subscribe(
+            WS_PUB_GAME_PLAYER_JOIN,
+            (payload: unknown) => {
+                const data = ((payload as { data?: Record<string, unknown> })?.data ?? payload) as Record<string, unknown> | null;
+                if (!data) return;
+
+                const gameKeyid = typeof data['keyid'] === 'string' ? data['keyid'] : null;
+                if (gameKeyid && this.game_keyid() && gameKeyid !== this.game_keyid()) return;
+
+                const seatId = Number(data['seat_id'] ?? data['gseat_id']);
+                const uId = data['u_id'] != null ? Number(data['u_id']) : undefined;
+                const user = data['user'] ?? data['fr_user'];
+                if (!Number.isFinite(seatId)) return;
+
+                this._seatUsersBySeatId.update((map) => ({
+                    ...map,
+                    [seatId]: { u_id: uId, user, user_disconnected: false },
+                }));
+            },
+        );
+
+        const unsubDisconnect = this.api.sdk.graphql.ws.subscribe(
+            WS_PUB_GAME_PLAYER_DISCONNECT,
+            (payload: unknown) => {
+                const data = ((payload as { data?: Record<string, unknown> })?.data ?? payload) as Record<string, unknown> | null;
+                if (!data) return;
+
+                const gameKeyid = typeof data['keyid'] === 'string' ? data['keyid'] : null;
+                if (gameKeyid && this.game_keyid() && gameKeyid !== this.game_keyid()) return;
+
+                const seatId = Number(data['seat_id'] ?? data['gseat_id']);
+                if (!Number.isFinite(seatId)) return;
+
+                this._seatUsersBySeatId.update((map) => {
+                    const existing = map[seatId] ?? {};
+                    return {
+                        ...map,
+                        [seatId]: { ...existing, user_disconnected: true },
+                    };
+                });
+            },
+        );
+
+        this.registerAsyncCleanup(async () => {
+            unsubJoin();
+            unsubDisconnect();
+        }, 'subscribe player presence listeners');
+    }
+
+    /* OLDCODE: removed extra game.find query; play.seats from publicStart / game.publish.play is the single source of truth
+    private async hydrateSeatUsersIfMissing(keyid: string, play?: GameStatePlayOutputDto | null): Promise<void> {
+        const seatsObj = play?.seats as Record<string, any> | undefined;
+        if (!seatsObj) return;
+
+        const missingHumanSeat = Object.values(seatsObj).some((s: any) => {
+            if (!s?.u_id) return false;
+            const userObj = s.user || s.fr_user;
+            return !(s.user_fullname || s.fullname || s.user_username || s.username || userObj?.username || userObj?.fname);
+        });
+        if (!missingHumanSeat) return;
+
+        try {
+            const resp = await this.api.sdk.graphql.game.find({
+                selection: {
+                    rows: {
+                        id: true,
+                        owner_u_id: true,
+                        fr_owner_user: {
+                            id: true,
+                            username: true,
+                            fname: true,
+                            lname: true,
+                        },
+                        fr_game_seats: {
+                            id: true,
+                            u_id: true,
+                            user_disconnected: true,
+                            fr_user: {
+                                id: true,
+                                username: true,
+                                fname: true,
+                                lname: true,
+                            },
+                        },
+                    },
+                },
+                input: {
+                    where: { keyid: { _eq: keyid } },
+                },
+            });
+
+            const row = (resp?.data as any)?.rows?.[0];
+            if (!row) return;
+
+            const seatList = Array.isArray(row.fr_game_seats) ? row.fr_game_seats : [];
+            const updates: Record<number, { u_id?: number; user?: any; user_disconnected?: boolean }> = {};
+            for (const seat of seatList) {
+                const seatId = Number(seat?.id);
+                if (!Number.isFinite(seatId) || !seat?.u_id) continue;
+                const user = seat.fr_user ?? (seat.u_id === row.owner_u_id ? row.fr_owner_user : undefined);
+                if (user) {
+                    updates[seatId] = {
+                        u_id: Number(seat.u_id),
+                        user,
+                        user_disconnected: Boolean(seat.user_disconnected),
+                    };
+                }
+            }
+
+            if (Object.keys(updates).length > 0) {
+                this._seatUsersBySeatId.update((map) => ({ ...updates, ...map }));
+            }
+        } catch (error: unknown) {
+            this.log.warn('[GameState] hydrateSeatUsersIfMissing failed', error);
+        }
+    }
+    OLDCODE */
+
+    // NEWCODE
+    public async respondToJoinRequest(requesterUId: number, decision: 'ACCEPT' | 'DECLINE'): Promise<void> {
+        const keyid = this.game_keyid();
+        const responderUId = this.personal_seat_u_id();
+        if (!keyid || !responderUId) return;
+
+        const input: GameStateJoinDecisionInputDto = {
+            keyid,
+            game_id: this.game_id(),
+            requester_u_id: requesterUId,
+            responder_u_id: responderUId,
+            decision,
+        };
+
+        await this.reconnectWsIfNeeded();
+        this.api.sdk.graphql.ws.emit(WS_GAME_SUBSCRIBE_JOIN_DECISION, {
+            input,
+            selections: this.commonSelectionFields,
+        });
+
+        this._pendingJoinRequests.update((list) =>
+            list.filter((r) => !(r.requester_u_id === requesterUId && r.keyid === keyid)),
+        );
+    }
+
     public async publishJoin(): Promise<void> {
         const game_keyid = this.game_keyid();
         if (!game_keyid) {
@@ -3648,6 +4005,57 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
             return true;
         } catch (error) {
             this.log.error('[BMGameState] Failed to update auto_pick preference', error);
+            return false;
+        }
+    }
+    /* NEWCODE */
+
+    /* NEWCODE */
+    public async setGameAudio(enabled: boolean): Promise<boolean> {
+        const prefs = this.personal_user_preferences();
+        const uid = prefs?.u_id ?? this.personal_seat_u_id();
+        const soundOffValue = enabled ? null : new Date().toISOString();
+
+        try {
+            const where = prefs?.id
+                ? [{ id: { equal: String(prefs.id) } }]
+                : uid
+                    ? [{ u_id: { equal: String(uid) } }]
+                    : null;
+
+            if (!where) {
+                this.log.warn('[BMGameState] setGameAudio aborted: missing user_preferences id and u_id');
+                return false;
+            }
+
+            const resp = await this.api.sdk.graphql.userGamePreferences.update({
+                selection: { affected: true },
+                input: {
+                    where,
+                    sets: { sound_off: soundOffValue } as unknown as UserGamePreferencesUpdateInputSetsDto,
+                },
+            });
+
+            if (!resp.data?.affected) {
+                this.log.warn('[BMGameState] setGameAudio update affected 0 rows', resp);
+                return false;
+            }
+
+            // Update local state only after the database update succeeds
+            this._soundOffOverride.set(!enabled);
+            const currentPersonal = this._personal();
+            if (currentPersonal) {
+                this._personal.set({
+                    ...currentPersonal,
+                    user_preferences: {
+                        ...(currentPersonal.user_preferences ?? {}),
+                        sound_off: soundOffValue,
+                    },
+                });
+            }
+            return true;
+        } catch (error) {
+            this.log.error('[BMGameState] Failed to update sound_off preference', error);
             return false;
         }
     }

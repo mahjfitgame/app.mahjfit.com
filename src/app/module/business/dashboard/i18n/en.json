@@ -11,7 +11,14 @@
     "CTA": {
       "START_NEW_GAME": "Start New Game",
       "ASK_TO_JOIN": "Ask to join",
+      "SENDING_JOIN": "Sending request...",
+      "WAITING_HOST": "Waiting for host...",
       "CLOSE": "Close"
+    },
+    "JOIN": {
+      "WAITING": "Request sent. Waiting for host to accept...",
+      "DECLINED": "Your request to join was declined.",
+      "ERROR": "Could not send join request. Please try again."
     },
     "ACTIVE": {
       "TITLE": "Active Games",
@@ -19,6 +26,7 @@
       "LIVE_GAME": "Live Game",
       "SEARCH": "Find a player",
       "CARD": "Card",
+      "CARD_LOADING": "Loading cards...",
       "OPEN_SEAT": "Open seat",
       "STARTED": "Started",
       "EMPTY_TITLE": "No active games found",

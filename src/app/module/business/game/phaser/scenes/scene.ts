@@ -148,6 +148,13 @@ export class PhaserScene extends Phaser.Scene {
   // Tracks if the user has manually arranged tiles in their rack via drag-and-drop
   private hasUserManualRackOrder: boolean = false;
   private lastAnySeatDead: boolean = false;
+  // NEWCODE: tracks dead status per seat to disable exposure tiles & Joker swaps
+  private deadSeats: Record<TableSeat, boolean> = {
+    bottom: false,
+    right: false,
+    top: false,
+    left: false,
+  };
   /* NEWCODE */
   /* OLDCODE
   private pendingLocalJokerSwap?: { fromTileId: number; jokerTileId: number; rackIndex: number };
@@ -337,6 +344,8 @@ export class PhaserScene extends Phaser.Scene {
   private get activeSeat(): TableSeat { return this.stateManager.activeSeat; }
   private set activeSeat(value: TableSeat) { this.stateManager.activeSeat = value; }
   private get passWaitingTileIds(): number[] { return this.stateManager.passWaitingTileIds; }
+  // NEWCODE: tracks connected human opponent seats already staged into waiting area for current round
+  private stagedHumanOpponentSeats = new Set<TableSeat>();
   private get passCloseButtons(): Map<number, Phaser.GameObjects.Container> { return this.stateManager.passCloseButtons; }
   private get exposureCloseButtons(): Map<number, Phaser.GameObjects.Container> { return this.stateManager.exposureCloseButtons; }
   private get passWaitingAreaGraphics(): Phaser.GameObjects.Graphics | undefined { return this.stateManager.passWaitingAreaGraphics; }
@@ -403,6 +412,9 @@ export class PhaserScene extends Phaser.Scene {
       onHudAction: (action) => this.handleHudAction(action),
       /* NEWCODE */
       onToggleAutoPick: (enabled) => this.callbacks.onToggleAutoPick?.(enabled),
+      /* NEWCODE */
+      onToggleGameAudio: (enabled) => this.callbacks.onToggleGameAudio?.(enabled),
+      /* NEWCODE */
       /* NEWCODE */
       /* OLDCODE
       onSortRequested: (mode) => this.callbacks.onSortRequested?.(mode),
@@ -1231,6 +1243,15 @@ export class PhaserScene extends Phaser.Scene {
     this.game.events.on("ui:error-sound", () => this.playSfx("error_01"), this);
     this.game.events.on("ui:update-dead-states", (deadStates: Record<string, boolean>) => {
       if (!deadStates) return;
+      /* NEWCODE: track dead seats and disable their exposure panels */
+      this.deadSeats = {
+        bottom: Boolean(deadStates["bottom"]),
+        right: Boolean(deadStates["right"]),
+        top: Boolean(deadStates["top"]),
+        left: Boolean(deadStates["left"]),
+      };
+      this.applyDeadStateToAllExposures();
+
       const isAnyDead = Object.values(deadStates).some((v) => !!v);
       if (isAnyDead && !this.lastAnySeatDead) {
         this.playSfx("dead-hand");
@@ -1266,6 +1287,12 @@ export class PhaserScene extends Phaser.Scene {
     this.game.events.on("settings:auto-pick", (enabled: boolean) => {
       this.uiLayoutManager.setAutoPickEnabled(enabled);
     }, this);
+    /* NEWCODE */
+    this.game.events.on("settings:game-audio", (enabled: boolean) => {
+      this.uiLayoutManager.setGameAudioEnabled(enabled);
+      this.soundManager.setMuted(!enabled);
+    }, this);
+    /* NEWCODE */
     /* NEWCODE */
     /* NEWCODE */
     this.game.events.on("tile-close:click", (payload: { tileId: number; kind: "pass" | "exposure" }) => {
@@ -7040,6 +7067,8 @@ export class PhaserScene extends Phaser.Scene {
       /* NEWCODE */
       this.layoutCalledOpponentExposureTiles(seat);
     }
+    /* NEWCODE: keep dead seats' exposure tiles visually disabled after exposure re-layout */
+    this.applyDeadStateToAllExposures();
 
     /* NEWCODE */
     // Also re-position debug hands after exposure changes
@@ -8960,7 +8989,36 @@ export class PhaserScene extends Phaser.Scene {
    * Sets up interactive logic for an exposed Joker tile.
    * Player can double-tap to auto-swap with matching tile from rack.
    */
+  // NEWCODE: dims and disables exposure tiles (including Jokers) for any dead seat
+  private applyDeadStateToExposureImages(images: readonly Phaser.GameObjects.Image[], isDead: boolean): void {
+    for (const img of images) {
+      if (!img || !img.scene) continue;
+      if (isDead) {
+        img.setAlpha(0.55);
+        img.setTint(0x94a3b8);
+        img.disableInteractive();
+        img.setData("joker-swap-enabled", false);
+      } else {
+        img.setAlpha(1);
+        img.clearTint();
+      }
+    }
+  }
+
+  private applyDeadStateToAllExposures(): void {
+    this.applyDeadStateToExposureImages(this.calledBottomExposureTiles, this.deadSeats.bottom);
+    for (const seat of ["top", "left", "right"] as const) {
+      this.applyDeadStateToExposureImages(this.calledOpponentExposureTiles[seat], this.deadSeats[seat]);
+    }
+  }
+
   private setupJokerInteraction(image: Phaser.GameObjects.Image, jokerTileId: number, targetSeat: TableSeat): void {
+    /* NEWCODE: do not allow Joker exchange on a dead seat's exposure */
+    if (this.deadSeats[targetSeat]) {
+      image.setData("joker-swap-enabled", false);
+      image.disableInteractive();
+      return;
+    }
     image.setInteractive({ useHandCursor: true, draggable: false });
     this.input.setDraggable(image, false);
 
@@ -9064,6 +9122,8 @@ export class PhaserScene extends Phaser.Scene {
     const targetSeat = jokerImage.getData("joker-seat") as TableSeat;
 
     if (!targetJokerTileId || !targetSeat) return;
+    
+    if (this.deadSeats[targetSeat] || this.deadSeats.bottom) return;
 
     const rackReplacementTileId = replacement.vm.tile_id;
 
@@ -9150,6 +9210,8 @@ export class PhaserScene extends Phaser.Scene {
 
     if (!targetJokerTileId || !targetSeat) return;
 
+    if (this.deadSeats[targetSeat] || this.deadSeats.bottom) return;
+
     const rackReplacementTileId = replacement.vm.tile_id ?? (replacement.vm as any).id;
     if (rackReplacementTileId == null) return;
 
@@ -9226,6 +9288,7 @@ export class PhaserScene extends Phaser.Scene {
     const targetSeat = jokerImage.getData("joker-seat") as TableSeat;
 
     if (!targetJokerTileId || !targetSeat) return;
+    if (this.deadSeats[targetSeat] || this.deadSeats.bottom) return;
 
     const rackReplacementTileId = replacement.vm.tile_id ?? (replacement.vm as any).id;
     if (rackReplacementTileId == null) return;
@@ -9328,6 +9391,8 @@ export class PhaserScene extends Phaser.Scene {
     const targetSeat = jokerImage.getData("joker-seat") as TableSeat;
 
     if (!targetJokerTileId || !targetSeat) return;
+    /* NEWCODE: block Joker exchange if target seat or local seat is dead */
+    if (this.deadSeats[targetSeat] || this.deadSeats.bottom) return;
 
     const rackReplacementTileId = replacement.vm.tile_id ?? (replacement.vm as any).id;
     if (rackReplacementTileId == null) return;
@@ -9999,6 +10064,8 @@ export class PhaserScene extends Phaser.Scene {
       }
       this.layoutCalledOpponentExposureTiles(seat);
     }
+    /* NEWCODE: keep dead seats' exposure tiles visually disabled after exposure re-layout */
+    this.applyDeadStateToAllExposures();
   }
   /* NEWCODE */
   /* NEWCODE */
@@ -12375,6 +12442,23 @@ export class PhaserScene extends Phaser.Scene {
     });
 
     if (stageChanged || roundChanged) {
+      // NEWCODE: at least one round/stage transition occurred; enable bot staging for subsequent rounds on all clients
+      this.hasCompletedFirstCharlestonVisualPass = true;
+      this.stagedHumanOpponentSeats.clear();
+
+      // NEWCODE: animate deferred local tiles + staged bot/opponent tiles when the round resolves
+      const deferredIds = this.callbacks.isMultiHumanGame?.() && this.passWaitingTileIds.length > 0
+        ? [...this.passWaitingTileIds]
+        : [];
+      if (deferredIds.length > 0) {
+        this.animatePassWaitingTilesIntoSeatRack(deferredIds, () => {
+          this.reconcileRackTiles(false);
+        });
+      }
+      if (this.botPassVisualTiles.length > 0) {
+        this.animateBotPassVisualsForSubmit(() => { });
+      }
+
       /* NEWCODE */
       this.passSubmissionGeneration += 1;
       this.passWaitingTileIds.length = 0;
@@ -12414,7 +12498,75 @@ export class PhaserScene extends Phaser.Scene {
     this.updateInstructionText();
     this.updatePassButtonState();
     this.playCharlestonSoundIfNeeded();
+    // NEWCODE: stage bot tiles for the new round on both Owner and Joined Player boards,
+    // and stage any connected human opponent whose seat is already in submitted_table_seats
+    if (stageChanged || roundChanged) {
+      this.time.delayedCall(260, () => {
+        this.tryAutoStageBotPassTilesForCurrentDirection();
+      });
+    }
+    /* NEWCODE: clear stale bot tiles if a human took over that seat mid-round without submitting yet */
+    this.clearStaleBotVisualsForUnsubmittedHumans(state?.submitted_table_seats);
+    this.stageSubmittedHumanOpponentsForCurrentDirection(state?.submitted_table_seats);
     /* NEWCODE */
+  }
+
+  // NEWCODE: removes staged bot visuals for any opponent seat that is now human and has not submitted yet
+  private clearStaleBotVisualsForUnsubmittedHumans(submittedSeats?: readonly TableSeat[]): void {
+    if (this.botPassVisualTiles.length === 0) return;
+    const submitted = new Set<TableSeat>(Array.isArray(submittedSeats) ? submittedSeats : []);
+
+    const staleImages = new Set<Phaser.GameObjects.GameObject>();
+    for (let i = this.botPassVisualTiles.length - 1; i >= 0; i -= 1) {
+      const tile = this.botPassVisualTiles[i];
+      const isHumanNow = this.callbacks.isBotSeat ? !this.callbacks.isBotSeat(tile.from) : false;
+      if (!isHumanNow || submitted.has(tile.from)) continue;
+
+      this.tweens.killTweensOf(tile.image);
+      if (tile.image.scene) tile.image.destroy();
+      staleImages.add(tile.image);
+      this.botPassVisualTiles.splice(i, 1);
+    }
+
+    if (staleImages.size > 0) {
+      this.passAnimationClones = this.passAnimationClones.filter((clone) => !staleImages.has(clone));
+    }
+  }
+
+  /* OLDCODE
+  // NEWCODE: animates a connected human opponent's 3 tiles into the waiting area once they submit
+  private stageSubmittedHumanOpponentsForCurrentDirection(submittedSeats?: readonly TableSeat[]): void {
+    if (!Array.isArray(submittedSeats) || submittedSeats.length === 0) return;
+    if (this.tablePhase !== GamePhaseEnum.PASSING) return;
+
+    const transfers = this.charlestonTransfersForCurrentDirection();
+    for (const transfer of transfers) {
+      if (transfer.from === "bottom") continue;
+      if (this.callbacks.isBotSeat?.(transfer.from)) continue;
+      if (!submittedSeats.includes(transfer.from)) continue;
+      if (this.stagedHumanOpponentSeats.has(transfer.from)) continue;
+
+      this.stagedHumanOpponentSeats.add(transfer.from);
+      this.animateBotTransferToWaitingArea(transfer.from, transfer.to, () => { });
+    }
+  }
+  OLDCODE */
+  // NEWCODE: animates any opponent seat (human or newly-disconnected bot) into the waiting area once submitted
+  private stageSubmittedHumanOpponentsForCurrentDirection(submittedSeats?: readonly TableSeat[]): void {
+    if (!Array.isArray(submittedSeats) || submittedSeats.length === 0) return;
+    if (this.tablePhase !== GamePhaseEnum.PASSING) return;
+
+    const transfers = this.charlestonTransfersForCurrentDirection();
+    for (const transfer of transfers) {
+      if (transfer.from === "bottom") continue;
+      if (!submittedSeats.includes(transfer.from)) continue;
+
+      const alreadyStaged = this.botPassVisualTiles.some((t) => t.from === transfer.from);
+      if (alreadyStaged || this.stagedHumanOpponentSeats.has(transfer.from)) continue;
+
+      this.stagedHumanOpponentSeats.add(transfer.from);
+      this.animateBotTransferToWaitingArea(transfer.from, transfer.to, () => { });
+    }
   }
   /* NEWCODE */
   /* NEWCODE */
@@ -13245,6 +13397,7 @@ export class PhaserScene extends Phaser.Scene {
     this.callbacks.onLocalPlayerDiscard(numTileId);
     /* NEWCODE */
   }
+
 
   // now remove the single tap/click event from the tile when it in the rack
   private snapTileToRackEnd(runtime: TileRuntime): void {
@@ -14628,6 +14781,11 @@ export class PhaserScene extends Phaser.Scene {
   }
 
   private canSubmitPassWaitingTiles(): boolean {
+    /* NEWCODE: prevent duplicate pass if local seat already submitted (e.g. after reload while waiting) */
+    const submittedSeats = (this.charlestonState as any)?.submitted_table_seats as readonly TableSeat[] | undefined;
+    if (Array.isArray(submittedSeats) && submittedSeats.includes("bottom")) {
+      return false;
+    }
     return this.passFlowManager.canSubmitPassWaitingTiles();
   }
   /* OLDCODE
@@ -14741,6 +14899,18 @@ export class PhaserScene extends Phaser.Scene {
       });
     };
 
+    // NEWCODE: in multi-human games, keep tiles locked in the waiting area and submit immediately;
+    // the transfer animation will run in setCharlestonState() once all humans pass and the round advances.
+    if (this.callbacks.isMultiHumanGame?.()) {
+      this.lastSubmittedPassDestination = this.currentPassDestination;
+      this.updatePassButtonState();
+      // OLDCODE
+      // this.callbacks.onPassCompleted({ tileIds: ids });
+      // NEWCODE
+      this.callbacks.onPassCompleted({ tileIds: ids, direction: this.passDirection });
+      return;
+    }
+
     // Safety fallback ensures the WebSocket pass never hangs if a tween is interrupted
     const safetyTimer = this.time.delayedCall(this.animationDuration + 300, () => {
       submitPassOnce();
@@ -14805,8 +14975,12 @@ export class PhaserScene extends Phaser.Scene {
   }
 
   private stageBotPassTilesToWaitingAreaForCurrentDirection(): void {
+    // OLDCODE
+    // const transfers = this.charlestonTransfersForCurrentDirection()
+    //   .filter((transfer) => transfer.from !== "bottom");
+    // NEWCODE: only auto-stage actual bot seats; connected human opponents stage when submitted_table_seats includes them
     const transfers = this.charlestonTransfersForCurrentDirection()
-      .filter((transfer) => transfer.from !== "bottom");
+      .filter((transfer) => transfer.from !== "bottom" && (this.callbacks.isBotSeat ? this.callbacks.isBotSeat(transfer.from) : true));
 
     if (transfers.length === 0) return;
 

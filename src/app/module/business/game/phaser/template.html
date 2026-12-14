@@ -254,10 +254,17 @@
     (pointerup)="onMobileDrawerItemPointerUp($event, item)" (click)="$event.stopPropagation()">{{ item }}</div>
   }
   OLDCODE -->
-  <!-- NEWCODE -->
+  <!-- OLDCODE
   @for (item of state.items; track item) {
   <div class="mobile-drawer-overlay__item" (pointerdown)="onMobileDrawerItemPointerDown($event, item)"
     (pointerup)="onMobileDrawerItemPointerUp($event, item)" (click)="onMobileDrawerItemDomClick($event, item)">{{ item }}</div>
+  }
+  OLDCODE -->
+  <!-- NEWCODE -->
+  @for (item of state.items; track $index; let i = $index) {
+  @let actionKey = state.itemKeys?.[i] ?? item;
+  <div class="mobile-drawer-overlay__item" (pointerdown)="onMobileDrawerItemPointerDown($event, actionKey)"
+    (pointerup)="onMobileDrawerItemPointerUp($event, actionKey)" (click)="onMobileDrawerItemDomClick($event, actionKey)">{{ item }}</div>
   }
   <!-- NEWCODE -->
   <!-- NEWCODE -->

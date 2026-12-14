@@ -14,6 +14,38 @@
 }
 OLDCODE -->
 
+<!-- NEWCODE: live join request prompt for host -->
+@if (service.state.pendingJoinRequests(); as joinRequests) {
+  @if (joinRequests.length > 0) {
+    <div class="tw:fixed tw:top-3 tw:left-1/2 tw:-translate-x-1/2 tw:z-50 tw:flex tw:flex-col tw:gap-2 tw:w-full tw:max-w-sm tw:px-3">
+      @for (req of joinRequests; track req.requester_u_id) {
+        <div class="tw:flex tw:items-center tw:justify-between tw:gap-3 tw:rounded-2xl tw:border tw:border-primary/30 tw:bg-surface tw:px-4 tw:py-3 tw:shadow-xl">
+          <div class="tw:min-w-0 tw:flex-1">
+            <p class="tw:m-0 tw:text-sm tw:font-semibold tw:text-secondary tw:truncate">{{ req.requester_name }}</p>
+            <p class="tw:m-0 tw:text-xs tw:text-on-surface/70">wants to join this game</p>
+          </div>
+          <div class="tw:flex tw:items-center tw:gap-2 tw:shrink-0">
+            <button
+              type="button"
+              class="tw:rounded-lg tw:border tw:border-error/40 tw:px-3 tw:py-1.5 tw:text-xs tw:font-semibold tw:text-error tw:cursor-pointer"
+              (click)="service.state.respondToJoinRequest(req.requester_u_id, 'DECLINE')"
+            >
+              Decline
+            </button>
+            <button
+              type="button"
+              class="tw:rounded-lg tw:bg-primary tw:px-3 tw:py-1.5 tw:text-xs tw:font-semibold tw:text-on-primary tw:cursor-pointer"
+              (click)="service.state.respondToJoinRequest(req.requester_u_id, 'ACCEPT')"
+            >
+              Accept
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+}
+
 <!-- NEWCODE -->
 @if (isDebugEnvironment) {
 <div class="game-shell" [class.debug-open]="isDebugVisible()">

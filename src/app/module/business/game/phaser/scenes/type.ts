@@ -134,6 +134,10 @@ OLDCODE */
 export interface TableSceneCallbacks {
   readonly getUsername: () => string;
   readonly getPlayerName?: (seat: TableSeat) => string;
+  // NEWCODE: returns true when 2+ real humans are connected (used to defer Charleston animation until round resolves)
+  readonly isMultiHumanGame?: () => boolean;
+  // NEWCODE: returns true when the given seat is controlled by a bot (u_id == null or user_disconnected != null)
+  readonly isBotSeat?: (seat: TableSeat) => boolean;
 /* NEWCODE */
   readonly onSelectionChanged: (ids: readonly number[]) => void;
   readonly onPassCompleted: (payload: { readonly tileIds: readonly number[]; readonly direction: PassDirection }) => void;
@@ -163,6 +167,9 @@ export interface TableSceneCallbacks {
   readonly onLocalPlayerPick: () => void;
   /* NEWCODE */
   readonly onToggleAutoPick?: (enabled: boolean) => void;
+  /* NEWCODE */
+  readonly onToggleGameAudio?: (enabled: boolean) => void;
+  /* NEWCODE */
   readonly isWsConnected?: () => boolean;
   readonly onWsBlockedAction?: (actionLabel: string) => void;
   /* NEWCODE */
@@ -317,6 +324,20 @@ export type HamburgerMenuActionKey =
   | "quit-exit"
   | "log-out";
 
+/* NEWCODE */
+export enum SettingsSubmenuActionEnum {
+  BACK = "settings:back",
+  TOGGLE_AUTO_PICK = "settings:toggle-auto-pick",
+  TOGGLE_MICROPHONE = "settings:toggle-microphone",
+  TOGGLE_GAME_AUDIO = "settings:toggle-game-audio",
+  CHANGE_BACKGROUND = "settings:change-background",
+  CHANGE_TILES = "settings:change-tiles",
+  RESTART_GAME = "settings:restart-game",
+  CALL_DEAD_HAND = "settings:call-dead-hand",
+  HELP = "settings:help",
+}
+/* NEWCODE */
+
 export interface HudImageButton {
   readonly key: string;
   readonly image: Phaser.GameObjects.Image;
@@ -335,9 +356,16 @@ OLDCODE */
 export interface UiLayoutCallbacks {
   readonly getUsername?: () => string;
   readonly getPlayerName?: (seat: TableSeat) => string;
+  // NEWCODE: returns true when 2+ real humans are connected (used to defer Charleston animation until round resolves)
+  readonly isMultiHumanGame?: () => boolean;
+  // NEWCODE: returns true when the given seat is controlled by a bot (u_id == null or user_disconnected != null)
+  readonly isBotSeat?: (seat: TableSeat) => boolean;
   readonly onHudAction?: (action: HudActionKey) => void;
 /* NEWCODE */
   readonly onToggleAutoPick?: (enabled: boolean) => void;
+  /* NEWCODE */
+  readonly onToggleGameAudio?: (enabled: boolean) => void;
+  /* NEWCODE */
   /** Applies the explicit sort mode chosen from the Sort dropdown. */
   readonly onSortRequested?: (mode: "rank" | "suit") => void;
   readonly onPrimaryAction?: () => void;
@@ -624,6 +652,9 @@ export interface MobileDrawerOverlayState {
   readonly height: number;
   readonly title: string;
   readonly items: readonly string[];
+  /* NEWCODE */
+  readonly itemKeys?: readonly string[];
+  /* NEWCODE */
 }
 
 /** Exact logo box supplied from the same Phaser HUD coordinates as the hamburger. */

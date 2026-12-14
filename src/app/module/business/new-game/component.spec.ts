@@ -175,4 +175,23 @@ describe('BMNewGameComponent form submission', () => {
         expect(router.navigateByUrl).not.toHaveBeenCalled();
         expect(el.textContent).toContain('BM_NEW_GAME.MESSAGE.ERROR');
     });
+
+    // NEWCODE
+    it('requests year in game rule selection and displays "year title" in Select Card options', async () => {
+        const selection = gameRuleFind.mock.calls[0][0].selection;
+        expect(selection.rows).toEqual({ id: true, title: true, year: true });
+
+        gameRuleFind.mockResolvedValueOnce({
+            data: { rows: [{ id: 7, year: 2026, title: 'NMJL Card' }] },
+        });
+        fixture.componentInstance['service'].state.gruleIdOptionResource.reload();
+        await settle();
+
+        const select = fixture.debugElement.query(By.directive(MatSelect)).componentInstance as MatSelect;
+        select.open();
+        await settle();
+
+        const optionText = [...document.querySelectorAll<HTMLElement>('mat-option')].map((o) => o.textContent?.trim());
+        expect(optionText).toContain('2026 NMJL Card');
+    });
 });

@@ -210,6 +210,8 @@ export interface ConfirmStateSnapshot {
     readonly passDirection?: unknown;
     readonly passRound?: unknown;
     readonly passSubmissions?: Record<number, unknown>;
+    // NEWCODE
+    readonly passSubmittedSeatIds?: readonly number[];
     readonly passSecondVotes?: Record<string, boolean>;
     readonly handTileIds: readonly number[];
     readonly discardTileIds: readonly number[];
@@ -240,6 +242,10 @@ export function isPendingActionConfirmed(
                 return true;
             }
             if (mySeatId != null) {
+                // NEWCODE: server play.pass.submitted_seat_ids confirms submission while waiting for other humans
+                if (snapshot.passSubmittedSeatIds?.includes(mySeatId)) {
+                    return true;
+                }
                 const sub = snapshot.passSubmissions?.[mySeatId];
                 if (Array.isArray(sub) ? sub.length > 0 : Boolean(sub)) {
                     return true;

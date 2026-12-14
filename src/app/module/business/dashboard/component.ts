@@ -6,7 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
+import { UiInputSelectComponent } from '@base/ui-input/select/component';
 import { TranslocoModule } from '@jsverse/transloco';
 import { OpenHeaderSlotComponent } from '@area/open/header-slot/component';
 import { BMHomeRoute } from '@module/business/home/route';
@@ -25,7 +25,7 @@ import { BM_DASHBOARD_PROVIDER } from './provider';
         MatFormFieldModule,
         MatIconModule,
         MatInputModule,
-        MatSelectModule,
+        UiInputSelectComponent,
         TranslocoModule,
         OpenHeaderSlotComponent,
     ],

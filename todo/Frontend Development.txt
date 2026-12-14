@@ -7,9 +7,47 @@ Current:
 
 
 
+Okay now whats happen, 
+After successfully joined, and first charlestone pass (right) completed.
+
+In both real player seat it shows the all other seats has passed the tiles to the pass waiting area. but as we joined one real player the animation should be show only for 2 bot seats that they passed the tiles to the pass waiting area.
+
+Do not change in the code just do proper analyes and give the next upgrtation planing.
+
+
+++++++++++++++++++++++++
+How dead hand work with the multiple real player because, I am not sure but I think if one player hand is dead then also it able to play the game, I thought not sure. Because I continue play the game and one real player make the wrong exposure and game is ended even there still one real human player, I cross checked with the backend api and it said that the 1st one user seat is alreay dead, and due to this it shows the end game instead of continue playing the game. But not sure that the 1st seat is already dead or not so make sure what is our corrent logic if one player rack is dead then that player must be skip from the all action and turn, 
+if one player rack is dead and another rack is not dead then game must contiues playig with the one real human player. 
+The game is ended if all real human players rack is dead.
+
+
+
++++++++
+Even after real player joined to the game the owner seat hand suggestion is works, it should be work if any another real user connected to the game.  Mean more then 1 real player connected to the game. As I checked in the personal api response the hand_suggestion value is null after successfullly joined by another real player then why it still showing the suggested hand in the owner seat when click on hand suggestion.
+Do not change in the code just do proper analyes and give the next further instructuins.
+
++++++
+On claim window, the two real players get the claim tile and from one real user I skipped the tile but the skip and call button still active for that user because another user didn't send the response but I think this should work as if I skipp then the claimed tile image should be invisible as well as call and skip button should be invisible for that user.
+
+++++
+After call I discarded the tile and call window enable for the other users, but it sitll showing my seat as active seat and instruction panel show pick tile, as my turn is done it don't show me the heightlited instuction panel, the turn muse be moved.
+
+++++++
+When mahjong why its hide the hamburger, wall count, points, and exposure panel user name, it should be displayed.
+
+
++++++
+In the across round I selected 2 tiles and performed pass but in another real human player it showes 3 animating tile and show to the opponent seat pass waiting area of the who passed tile. It must be showing the 2 animated tile to the across seat when pass.
+
++++++++
+When some one dead hand then it should be show the popup that your hand is dead with the valid error messgae getting from the bfw api.
+And also show the all rack tiles to the exposure. 
+And exposure marked as disable for all users.
+If exposure have joker then even no one can exchage that joker. 
 =================== NEXT MEETING ================ 
 1]
 Implement auto pick functionalit, configure it with the user game prefernces so when user start game will be started with the user saved prefernces (setting).
+Implement game sound off functionalit, configure it with the user game prefernces so when user start game will be started with the user saved prefernces (setting).
 
 2]
 11] 
@@ -19,6 +57,7 @@ There are 2 types of join
 - Random user join request
 Estimated time: 5 days (not sure here)
 This requires website part development first, to list already started game and some invitation feature development.
+
 
 17]
 User login area
@@ -49,7 +88,108 @@ First check the current decision taking logic of game play.
 
 #]
 
+
+First analyses the requirements and based on that analyses the BFW API. 
+Need to start the websocket connection.
+Then need to get the active games to subscribe the websocket event WS_GAME_FIND to get all active games. 
+Set the filters according to rule_id (selected year), not ended, active, allow_join (ONLY_FRIEND OR PUBLIC), not suspended and not deleted.
+For the selection field, analyse the UI and prepare the selection field according to that. In this you have to do proper anlyses becuase here we need bot level title, all connected user in game, start time.
+Need to show all active game listing. 
+The UI is already completed we just have to use that same UI and load the data dynamically.
+
+If you have any doubt or confusion then let me know. 
+
+
+
+
+
+#########
+Dashboard game listing.
+New game appended on the start.
+End game just disable the UI and non clickbale. 
+
+Game Join:
+Update the player list on the same position of the gamem so just added the user in the game card UI
+On Exit:
+Update the player list on the same position of the gamem so just removed the user in the game card UI
+
+
+
+No need to remove the game from the list whenever its added.
+
+
+
+
+
+
+I think we don't need to take decision for bot seat at client side, isBotSeat
+We already have logic in the backend side we just have one more field in response to identify the bot seat.
+I think this is the best approach.
+
+
+
+
 =================== REPLY ================ 
+FOR CLIENT]
+Today, I continued working on the Join Game feature and completed the following tasks:
+
+- When a user requests to join a game, the game owner receives a popup with options to accept or decline the request.
+- If the owner accepts the request, the user is successfully added to the game.
+- If the owner declines the request or does not respond, the user is not added to the game, and an appropriate message is displayed in the join request popup.
+
+After successfully adding another user to the game, I started working on multiplayer gameplay. I began with the Charleston round, including all pass animations and API responses.
+
+During testing, I identified a few improvements needed in the Charleston round on both the frontend and backend. I implemented the required changes and tested the pick, discard, call, and skip actions. All these actions are working as expected.
+
+I also checked the Dead Hand functionality and made the necessary UI improvements to display the dead hand seat properly while allowing the game to continue with the remaining active players.
+
+There are still several use cases that need to be tested, along with some additional changes and UI animation improvements to provide a better user experience. I am currently working on these remaining improvements and testing scenarios.
+
+I will keep you updated on the progress.
+Thank you!
+
+
+
+Join Game - User Dashboard connect ws and load the active game
+Join Game - User Dashboard append new game in list and disable the end game in the active game list
+Join Game - User Dashboard add/remove new joined/disconnected user name in the specific game of active game list.
+Join Game - User Dashboard join the existing game
+FOR CLIENT]
+
+Today, I worked on the following points of the Join Game feature:
+
+- Verified the WebSocket connection on the User Dashboard and checked that active games are loaded correctly.
+- Added new games to the active game list and disabled the End Game option for active games.
+- Implemented functionality to add and remove player names from a specific game when users join or disconnect.
+- Implemented the option to join an existing game from the game list. When a user clicks on a game, a popup opens with a Join Game button.
+- (Currently working on this) When a user requests to join a game, the game owner receives a popup with options to accept or decline the request.
+- If the owner accepts the request and the user successfully joins, the new player is added to the game. 
+If the owner declines or does not accept the request, the user is not added to the game, and a message is displayed in the join request popup indicating that the request was not accepted.
+
+Along with these changes, I also worked on the backend code, Client SDK wrapper, and frontend implementation simultaneously to support the required functionality and updates.
+
+Once the implementation is complete, I will first test the gameplay with multiple real players to verify that everything works as expected. After testing, I will identify the next improvement points and work on them step by step.
+
+I will keep you updated on the progress.
+Thank you!
+
+
+FOR CLIENT]
+Today, I continued working on the Join Game functionality. This also includes a user dashboard where users can view the 100 most recent active games.
+
+Before a user can join a game, the dashboard needs to load and display the 100 most recent active games.So user can click on it and it will open the join popup.
+
+I am currently working on this popup, which will allow users to send join requests to active games. The active game will receive the request, and its owner can either accept or decline it.
+
+Before starting the user dashboard work, I first merged the newly created dashboard design (by Niravraj) into the current codebase.
+
+Once this is completed, I will move on to updating the user dashboard logic. This will allow newly created games to be added to the list and finished games to be removed automatically without reloading the page, using WebSockets (WS).
+
+I will keep you updated on the progress.
+Thank you!
+
+FOR CLIENT]
+
 Today, I started testing the website on the demo environment. I played a few games on both desktop and mobile devices to verify the features and UI.
 
 After that, I started working on the auto-pick settings based on the user preferences stored in the database. To retrieve these preferences, I also made some backend updates and improved the logic. Accordingly, I updated the frontend code.

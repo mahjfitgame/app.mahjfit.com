@@ -13,7 +13,12 @@ OLDCODE */
 /* NEWCODE */
 import { GameCharlestoneStageEnum, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseSecondRoundDirectionEnum } from "@bfw/api-sdk/graphql/endpoints/business";
 /* NEWCODE */
+/* OLDCODE
 import { HamburgerMenuActionKey, HudActionKey, HudImageButton, InstructionPanelButtonState, LayoutStaticUiOptions, PassButtonStateOptions, PlayerLabelOverlayState, PointsOverlayState, TableSeat, UiLayoutCallbacks, WallCountOverlayState } from "../scenes/type";
+OLDCODE */
+/* NEWCODE */
+import { HamburgerMenuActionKey, HudActionKey, HudImageButton, InstructionPanelButtonState, LayoutStaticUiOptions, PassButtonStateOptions, PlayerLabelOverlayState, PointsOverlayState, SettingsSubmenuActionEnum, TableSeat, UiLayoutCallbacks, WallCountOverlayState } from "../scenes/type";
+/* NEWCODE */
 
 
 /**
@@ -175,6 +180,9 @@ export class PhaserLayoutUi {
   private wallCountRightX = 0;
   private wallCountRowY = 0;
   private autoPickEnabled = false;
+  /* NEWCODE */
+  private gameAudioEnabled = true;
+  /* NEWCODE */
   /* NEWCODE */
 
   private gtColorBlue: string = COLOR_BLUE;
@@ -1024,19 +1032,45 @@ export class PhaserLayoutUi {
     }
     /* NEWCODE */
     /* OLDCODE
-    if (label === "Auto Pick: On" || label === "Auto Pick: Off") {
-    OLDCODE */
-    /* NEWCODE */
     if (label === "Turn On Auto Pick" || label === "Turn Off Auto Pick") {
-      /* OLDCODE
-      this.callbacks.onToggleAutoPick?.(!this.autoPickEnabled);
-      OLDCODE */
-      /* NEWCODE */
       const nextEnabled = label === "Turn On Auto Pick";
       this.callbacks.onToggleAutoPick?.(nextEnabled);
-      /* NEWCODE */
       this.closeMobileDrawers();
       return;
+    }
+    if (label === "Turn On Game Audio" || label === "Turn Off Game Audio") {
+      const nextEnabled = label === "Turn On Game Audio";
+      this.callbacks.onToggleGameAudio?.(nextEnabled);
+      this.closeMobileDrawers();
+      return;
+    }
+    OLDCODE */
+    /* NEWCODE */
+    switch (label) {
+      case SettingsSubmenuActionEnum.BACK:
+        this.mobileActionSubmenu = undefined;
+        this.renderOpenMenusNow();
+        return;
+      case SettingsSubmenuActionEnum.TOGGLE_AUTO_PICK:
+        this.callbacks.onToggleAutoPick?.(!this.autoPickEnabled);
+        this.closeMobileDrawers();
+        return;
+      case SettingsSubmenuActionEnum.TOGGLE_GAME_AUDIO:
+        this.callbacks.onToggleGameAudio?.(!this.gameAudioEnabled);
+        this.closeMobileDrawers();
+        return;
+      case SettingsSubmenuActionEnum.RESTART_GAME:
+        this.closeMobileDrawers();
+        this.callbacks.onHamburgerMenuAction?.("restart-game");
+        return;
+      case SettingsSubmenuActionEnum.CALL_DEAD_HAND:
+        this.closeMobileDrawers();
+        this.callbacks.onHudAction?.("dead-hand");
+        return;
+      case SettingsSubmenuActionEnum.HELP:
+        this.closeMobileDrawers();
+        this.callbacks.onHudAction?.("help");
+        return;
     }
     /* NEWCODE */
     const settingsAction = this.settingsMenuActionForLabel(label);
@@ -1250,6 +1284,9 @@ export class PhaserLayoutUi {
         const action = label.getData("action") as HudActionKey | undefined;
         const rowLabel = label.getData("label") as string | undefined;
         const isSubmenuItem = Boolean(label.getData("isSubmenuItem"));
+        /* NEWCODE */
+        const submenuKey = label.getData("submenuKey") as SettingsSubmenuActionEnum | undefined;
+        /* NEWCODE */
 
         if (!action || !rowLabel) return;
 
@@ -1263,28 +1300,21 @@ export class PhaserLayoutUi {
           return;
         }
 
-        /**
-         * Back row returns from Settings submenu to root drawer.
-         */
-        if (action === "settings" && isSubmenuItem && rowLabel === "‹ Back") {
+        /* NEWCODE */
+        if (submenuKey === SettingsSubmenuActionEnum.BACK || (action === "settings" && isSubmenuItem && rowLabel === "‹ Back")) {
           this.mobileActionSubmenu = undefined;
           this.renderOpenMenusNow();
           return;
         }
-
-        /* OLDCODE
-        if (rowLabel === "Auto Pick: On" || rowLabel === "Auto Pick: Off") {
-        OLDCODE */
-        /* NEWCODE */
-        if (rowLabel === "Turn On Auto Pick" || rowLabel === "Turn Off Auto Pick") {
-        /* NEWCODE */
-          /* OLDCODE
+        if (submenuKey === SettingsSubmenuActionEnum.TOGGLE_AUTO_PICK) {
           this.callbacks.onToggleAutoPick?.(!this.autoPickEnabled);
-          OLDCODE */
-          /* NEWCODE */
-          const nextEnabled = rowLabel === "Turn On Auto Pick";
-          this.callbacks.onToggleAutoPick?.(nextEnabled);
-          /* NEWCODE */
+          this.mobileActionMenuOpen = false;
+          this.mobileActionSubmenu = undefined;
+          this.renderOpenMenusNow();
+          return;
+        }
+        if (submenuKey === SettingsSubmenuActionEnum.TOGGLE_GAME_AUDIO) {
+          this.callbacks.onToggleGameAudio?.(!this.gameAudioEnabled);
           this.mobileActionMenuOpen = false;
           this.mobileActionSubmenu = undefined;
           this.renderOpenMenusNow();
@@ -1303,6 +1333,16 @@ export class PhaserLayoutUi {
           this.renderOpenMenusNow();
           return;
         }
+        /* NEWCODE */
+        if (rowLabel === "Turn On Game Audio" || rowLabel === "Turn Off Game Audio") {
+          const nextEnabled = rowLabel === "Turn On Game Audio";
+          this.callbacks.onToggleGameAudio?.(nextEnabled);
+          this.mobileActionMenuOpen = false;
+          this.mobileActionSubmenu = undefined;
+          this.renderOpenMenusNow();
+          return;
+        }
+        /* NEWCODE */
 
         /**
          * Settings submenu rows currently report the Settings action.
@@ -1372,6 +1412,9 @@ export class PhaserLayoutUi {
     readonly normalTexture: string;
     readonly activeTexture: string;
     readonly isSubmenuItem: boolean;
+    /* NEWCODE */
+    readonly submenuKey?: SettingsSubmenuActionEnum;
+    /* NEWCODE */
   }[] {
     /**
      * Settings submenu.
@@ -1382,12 +1425,10 @@ export class PhaserLayoutUi {
     if (this.mobileActionSubmenu === "settings") {
       const settingsTextures = this.hudActionTextures.settings;
       /* OLDCODE
-      const settingsAction = this.hudActions.find(
-        (action) => action.key === "settings",
-      );
+      const settingsItems = this.getSettingsItems();
       OLDCODE */
       /* NEWCODE */
-      const settingsItems = this.getSettingsItems();
+      const settingsEntries = this.getSettingsSubmenuEntries();
       /* NEWCODE */
 
       return [
@@ -1397,19 +1438,29 @@ export class PhaserLayoutUi {
           normalTexture: settingsTextures.normal,
           activeTexture: settingsTextures.active,
           isSubmenuItem: true,
+          /* NEWCODE */
+          submenuKey: SettingsSubmenuActionEnum.BACK,
+          /* NEWCODE */
         },
         /* OLDCODE
-        ...(settingsAction?.items ?? []).map((label) => ({
-        OLDCODE */
-        /* NEWCODE */
         ...settingsItems.map((label) => ({
-        /* NEWCODE */
           label,
           action: "settings" as const,
           normalTexture: settingsTextures.normal,
           activeTexture: settingsTextures.active,
           isSubmenuItem: true,
         })),
+        OLDCODE */
+        /* NEWCODE */
+        ...settingsEntries.map((entry) => ({
+          label: entry.label,
+          action: "settings" as const,
+          normalTexture: settingsTextures.normal,
+          activeTexture: settingsTextures.active,
+          isSubmenuItem: true,
+          submenuKey: entry.key,
+        })),
+        /* NEWCODE */
       ];
     }
 
@@ -1892,7 +1943,10 @@ export class PhaserLayoutUi {
       label
         .setData("action", item.action)
         .setData("label", item.label)
-        .setData("isSubmenuItem", item.isSubmenuItem);
+        .setData("isSubmenuItem", item.isSubmenuItem)
+        /* NEWCODE */
+        .setData("submenuKey", item.submenuKey);
+        /* NEWCODE */
 
       /**
        * Same PNG icon as desktop HUD action bar.
@@ -2013,6 +2067,11 @@ export class PhaserLayoutUi {
       height,
       title: drawerTitle,
       items: drawerItems.map((item) => item.label),
+      /* NEWCODE */
+      itemKeys: isSettingsSubmenu
+        ? drawerItems.map((item) => item.submenuKey ?? item.label)
+        : undefined,
+      /* NEWCODE */
     });
     /* NEWCODE */
   }
@@ -4654,10 +4713,12 @@ export class PhaserLayoutUi {
 
     const width = this.dropdownWidthForAction(action.key, fontSize, paddingX);
     /* OLDCODE
-    const dropdownItems = action.items;
+    const dropdownItems = action.key === "settings" ? this.getSettingsItems() : action.items;
     OLDCODE */
     /* NEWCODE */
-    const dropdownItems = action.key === "settings" ? this.getSettingsItems() : action.items;
+    const settingsEntries = action.key === "settings" ? this.getSettingsSubmenuEntries() : undefined;
+    const dropdownItems = settingsEntries ? settingsEntries.map((entry) => entry.label) : action.items;
+    const dropdownKeys = settingsEntries ? settingsEntries.map((entry) => entry.key) : undefined;
     /* NEWCODE */
     const height = paddingY * 2 + dropdownItems!.length * itemHeight;
     /* NEWCODE */
@@ -4732,10 +4793,16 @@ export class PhaserLayoutUi {
       height,
       title: action.label.toUpperCase(),
       items: dropdownItems ?? [],
+      /* NEWCODE */
+      itemKeys: dropdownKeys,
+      /* NEWCODE */
     });
 
     for (let index = 0; index < dropdownItems!.length; index += 1) {
       const label = dropdownItems![index];
+      /* NEWCODE */
+      const submenuKey = dropdownKeys?.[index];
+      /* NEWCODE */
 
       const text = this.hudDropdownBg.scene.add
         .text(
@@ -4766,21 +4833,28 @@ export class PhaserLayoutUi {
         }
         OLDCODE */
         /* OLDCODE
-        if (label === "Auto Pick: On" || label === "Auto Pick: Off") {
-        OLDCODE */
-        /* NEWCODE */
         if (label === "Turn On Auto Pick" || label === "Turn Off Auto Pick") {
-        /* NEWCODE */
-          /* OLDCODE
-          this.callbacks.onToggleAutoPick?.(!this.autoPickEnabled);
-          OLDCODE */
-          /* NEWCODE */
           const nextEnabled = label === "Turn On Auto Pick";
           this.callbacks.onToggleAutoPick?.(nextEnabled);
-          /* NEWCODE */
+        } else if (label === "Turn On Game Audio" || label === "Turn Off Game Audio") {
+          const nextEnabled = label === "Turn On Game Audio";
+          this.callbacks.onToggleGameAudio?.(nextEnabled);
         } else if (label === "Call Dead Hand") {
           this.callbacks.onHudAction?.("dead-hand");
         } else if (label === "Help") {
+          this.callbacks.onHudAction?.("help");
+        } else if (settingsMenuAction) {
+          this.callbacks.onHamburgerMenuAction?.(settingsMenuAction);
+        }
+        OLDCODE */
+        /* NEWCODE */
+        if (submenuKey === SettingsSubmenuActionEnum.TOGGLE_AUTO_PICK) {
+          this.callbacks.onToggleAutoPick?.(!this.autoPickEnabled);
+        } else if (submenuKey === SettingsSubmenuActionEnum.TOGGLE_GAME_AUDIO) {
+          this.callbacks.onToggleGameAudio?.(!this.gameAudioEnabled);
+        } else if (submenuKey === SettingsSubmenuActionEnum.CALL_DEAD_HAND || label === "Call Dead Hand") {
+          this.callbacks.onHudAction?.("dead-hand");
+        } else if (submenuKey === SettingsSubmenuActionEnum.HELP || label === "Help") {
           this.callbacks.onHudAction?.("help");
         } else if (settingsMenuAction) {
           this.callbacks.onHamburgerMenuAction?.(settingsMenuAction);
@@ -4861,18 +4935,58 @@ export class PhaserLayoutUi {
     /* NEWCODE */
   }
 
+  /* NEWCODE */
+  private getSettingsSubmenuEntries(): readonly {
+    readonly key: SettingsSubmenuActionEnum;
+    readonly label: string;
+  }[] {
+    return [
+      { key: SettingsSubmenuActionEnum.TOGGLE_AUTO_PICK, label: this.getAutoPickLabel() },
+      { key: SettingsSubmenuActionEnum.TOGGLE_MICROPHONE, label: "Turn On Microphone" },
+      { key: SettingsSubmenuActionEnum.TOGGLE_GAME_AUDIO, label: this.getGameAudioLabel() },
+      { key: SettingsSubmenuActionEnum.CHANGE_BACKGROUND, label: "Change Background" },
+      { key: SettingsSubmenuActionEnum.CHANGE_TILES, label: "Change Tiles" },
+      { key: SettingsSubmenuActionEnum.RESTART_GAME, label: "Restart Game" },
+      { key: SettingsSubmenuActionEnum.CALL_DEAD_HAND, label: "Call Dead Hand" },
+      { key: SettingsSubmenuActionEnum.HELP, label: "Help" },
+    ];
+  }
+  /* NEWCODE */
+
   private getSettingsItems(): readonly string[] {
+    /* OLDCODE
     return [
       this.getAutoPickLabel(),
       "Turn On Microphone",
-      "Turn On Game Audio",
+      this.getGameAudioLabel(),
       "Change Background",
       "Change Tiles",
       "Restart Game",
       "Call Dead Hand",
       "Help",
     ];
+    OLDCODE */
+    /* NEWCODE */
+    return this.getSettingsSubmenuEntries().map((entry) => entry.label);
+    /* NEWCODE */
   }
+
+  /* NEWCODE */
+  private getGameAudioLabel(): string {
+    return this.gameAudioEnabled ? "Turn Off Game Audio" : "Turn On Game Audio";
+  }
+
+  setGameAudioEnabled(enabled: boolean): void {
+    if (this.gameAudioEnabled === enabled) return;
+    this.gameAudioEnabled = enabled;
+    if (this.activeHudDropdown === "settings" && this.lastLayout) {
+      this.layoutHudDropdown(this.lastLayout);
+    }
+    if (this.mobileActionMenuOpen && this.mobileActionSubmenu === "settings") {
+      this.renderOpenMenusNow();
+    }
+  }
+  /* NEWCODE */
 
   setAutoPickEnabled(enabled: boolean): void {
     if (this.autoPickEnabled === enabled) return;

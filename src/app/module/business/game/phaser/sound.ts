@@ -79,10 +79,27 @@ export class PhaserSound {
   private sfxReady = false;
   private tilesSprite?: Phaser.Sound.BaseSound | any;
   private effectsSprite?: Phaser.Sound.BaseSound | any;
+  /* NEWCODE */
+  private muted = false;
+  private backgrounded = false;
+  private readonly handleVisibilityChange = (): void => {
+    if (typeof document === "undefined") return;
+    this.backgrounded = document.hidden;
+    if (this.backgrounded) {
+      this.stopAllActiveAudio();
+      this.applyMuteState();
+      return;
+    }
+    this.applyMuteState();
+    if (!this.muted) {
+      this.unlockAudioContext();
+    }
+  };
+  /* NEWCODE */
 
   constructor(private readonly scene: Phaser.Scene, private readonly onHaptic?: (type: GameHapticType) => void) { }
 
-  preload(): void { 
+  preload(): void {
     if (!this.scene.cache.json.exists('tiles')) {
       this.scene.load.audioSprite('tiles', 'assets/sounds/tiles.json', ['assets/sounds/tiles.webm', 'assets/sounds/tiles.mp3']);
     }
@@ -93,29 +110,94 @@ export class PhaserSound {
     this.scene.load.audio('joker_exchange', 'assets/sounds/joker_exchange.mp3');
     OLDCODE */
   }
-  create(): void { 
-    this.createSoundPools(); 
+  create(): void {
+    this.createSoundPools();
     this.tilesSprite = this.scene.sound.addAudioSprite('tiles');
     this.effectsSprite = this.scene.sound.addAudioSprite('effects');
+    /* NEWCODE */
+    this.applyMuteState();
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", this.handleVisibilityChange);
+    }
+    /* NEWCODE */
   }
-  destroy(): void { 
-    if (this.tilesSprite?.isPlaying) this.tilesSprite.stop(); 
+  destroy(): void {
+    /* NEWCODE */
+    if (typeof document !== "undefined") {
+      document.removeEventListener("visibilitychange", this.handleVisibilityChange);
+    }
+    this.stopAllActiveAudio();
+    /* NEWCODE */
+    if (this.tilesSprite?.isPlaying) this.tilesSprite.stop();
     if (this.effectsSprite?.isPlaying) this.effectsSprite.stop();
     this.tilesSprite?.destroy();
     this.effectsSprite?.destroy();
-    this.currentTileVoice = undefined; 
+    this.currentTileVoice = undefined;
     this.currentTileVoiceKey = undefined;
   }
+
+  /* NEWCODE */
+  setMuted(muted: boolean): void {
+    this.muted = muted;
+    if (muted) {
+      this.stopAllActiveAudio();
+    }
+    this.applyMuteState();
+    if (!muted && !this.backgrounded) {
+      this.unlockAudioContext();
+    }
+  }
+
+  private isAudioBlocked(): boolean {
+    return this.muted || this.backgrounded;
+  }
+
+  private applyMuteState(): void {
+    if (!this.scene?.sound) return;
+    this.scene.sound.mute = this.muted || this.backgrounded;
+  }
+
+  private stopAllActiveAudio(): void {
+    if (this.tilesSprite?.isPlaying) this.tilesSprite.stop();
+    if (this.effectsSprite?.isPlaying) this.effectsSprite.stop();
+    if (this.currentTileVoice?.isPlaying) this.currentTileVoice.stop();
+    this.currentTileVoice = undefined;
+    this.currentTileVoiceKey = undefined;
+    for (const pool of this.sfxPools.values()) {
+      for (const sound of pool) {
+        if (sound.isPlaying) sound.stop();
+      }
+    }
+  }
+
+  private unlockAudioContext(): void {
+    const soundMgr = this.scene?.sound as (Phaser.Sound.BaseSoundManager & {
+      context?: AudioContext;
+      unlock?: () => void;
+    }) | undefined;
+    if (!soundMgr) return;
+    if (soundMgr.locked && typeof soundMgr.unlock === "function") {
+      soundMgr.unlock();
+    }
+    if (soundMgr.context && soundMgr.context.state === "suspended") {
+      void soundMgr.context.resume().catch(() => undefined);
+    }
+  }
+  /* NEWCODE */
+
   playTileDiscardVoice(soundKey?: string): void {
-    if (!soundKey || !this.tilesSprite || this.scene.time.now - this.lastTileVoiceAt < 80) return; 
+    /* NEWCODE */
+    if (this.isAudioBlocked()) return;
+    /* NEWCODE */
+    if (!soundKey || !this.tilesSprite || this.scene.time.now - this.lastTileVoiceAt < 80) return;
     this.lastTileVoiceAt = this.scene.time.now;
-    if (this.currentTileVoice?.isPlaying) this.currentTileVoice.stop(); 
+    if (this.currentTileVoice?.isPlaying) this.currentTileVoice.stop();
     this.currentTileVoice = this.tilesSprite;
     this.currentTileVoiceKey = soundKey;
     this.tilesSprite.play(soundKey, { volume: this.tileVoiceVolume });
   }
 
-  /* OLDCODE
+  /* NEWCODE 
   playCharlestonVoice(key: string): void {
     if (!this.effectsSprite) return;
 
@@ -134,6 +216,9 @@ export class PhaserSound {
   OLDCODE */
   /* NEWCODE */
   playCharlestonVoice(key: string): void {
+    /* NEWCODE */
+    if (this.isAudioBlocked()) return;
+    /* NEWCODE */
     if (!this.effectsSprite) return;
 
     if (this.currentTileVoice?.isPlaying && this.currentTileVoiceKey === "stop-the-chaleston") {
@@ -160,6 +245,9 @@ export class PhaserSound {
   }
   /* NEWCODE */
   playCharlestonStopVoice(): void {
+    /* NEWCODE */
+    if (this.isAudioBlocked()) return;
+    /* NEWCODE */
     if (!this.effectsSprite) return;
     if (this.currentTileVoice?.isPlaying) this.currentTileVoice.stop();
     this.currentTileVoice = this.effectsSprite;
@@ -173,35 +261,41 @@ export class PhaserSound {
   OLDCODE */
   /* NEWCODE */
   playJokerExchange(): void {
+    /* NEWCODE */
+    if (this.isAudioBlocked()) return;
+    /* NEWCODE */
     if (this.effectsSprite) {
       this.effectsSprite.play('joker_exchange', { volume: 0.8 });
     }
   }
   /* NEWCODE */
-  playSfx(id: TableSfxId): void { 
-    const config = this.sfxConfig[id]; 
-    const pool = this.sfxPools.get(id); 
-    if (!pool?.length) return; 
-    const now = this.scene.time.now; 
-    const last = this.lastSfxAt.get(id) ?? 0; 
-    if (config.throttleMs && now - last < config.throttleMs) return; 
-    this.lastSfxAt.set(id, now); 
-    const cursor = this.sfxPoolCursor.get(id) ?? 0; 
-    const sound = pool[cursor] as any; 
-    this.sfxPoolCursor.set(id, (cursor + 1) % pool.length); 
-    if (sound.isPlaying) sound.stop(); 
-    sound.play(config.key, { volume: config.volume }); 
+  playSfx(id: TableSfxId): void {
+    /* NEWCODE */
+    if (this.isAudioBlocked()) return;
+    /* NEWCODE */
+    const config = this.sfxConfig[id];
+    const pool = this.sfxPools.get(id);
+    if (!pool?.length) return;
+    const now = this.scene.time.now;
+    const last = this.lastSfxAt.get(id) ?? 0;
+    if (config.throttleMs && now - last < config.throttleMs) return;
+    this.lastSfxAt.set(id, now);
+    const cursor = this.sfxPoolCursor.get(id) ?? 0;
+    const sound = pool[cursor] as any;
+    this.sfxPoolCursor.set(id, (cursor + 1) % pool.length);
+    if (sound.isPlaying) sound.stop();
+    sound.play(config.key, { volume: config.volume });
   }
   playHaptic(type: GameHapticType): void { this.onHaptic?.(type); }
   playWebFallback(type: GameHapticType): void { const nav = navigator as Navigator & { vibrate?: (pattern: number | readonly number[]) => boolean }; if (typeof nav.vibrate !== "function") return; if (type === "pass-submit") { nav.vibrate([8, 25, 12]); return; } nav.vibrate(type === "tile-discard" ? 14 : 8); }
-  private createSoundPools(): void { 
-    if (this.sfxReady) return; 
-    for (const [id, config] of Object.entries(this.sfxConfig) as [TableSfxId, TableSfxConfig][]) { 
-      const pool: Phaser.Sound.BaseSound[] = []; 
-      for (let i = 0; i < config.poolSize; i += 1) pool.push(this.scene.sound.addAudioSprite('effects') as any); 
-      this.sfxPools.set(id, pool); 
-      this.sfxPoolCursor.set(id, 0); 
-    } 
-    this.sfxReady = true; 
+  private createSoundPools(): void {
+    if (this.sfxReady) return;
+    for (const [id, config] of Object.entries(this.sfxConfig) as [TableSfxId, TableSfxConfig][]) {
+      const pool: Phaser.Sound.BaseSound[] = [];
+      for (let i = 0; i < config.poolSize; i += 1) pool.push(this.scene.sound.addAudioSprite('effects') as any);
+      this.sfxPools.set(id, pool);
+      this.sfxPoolCursor.set(id, 0);
+    }
+    this.sfxReady = true;
   }
 }

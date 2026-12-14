@@ -451,3 +451,7 @@ image-slideshow-component .bfw-image-slideshow-ring::before {
 .uppy-Dashboard .uppy-Dashboard-note,
 .uppy-Dashboard .uppy-DashboardTab-btn { color: var(--mat-sys-on-surface-variant); }
 .uppy-Dashboard .uppy-Dashboard-browse { color: var(--mat-sys-primary); }
+
+.mat-mdc-form-field .mdc-text-field--outlined {
+  border-radius: var(--mat-form-field-outlined-container-shape, var(--mat-sys-corner-extra-small, 4px));
+}

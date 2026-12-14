@@ -108,8 +108,8 @@ export const ZERO_SAFE_AREA: SafeAreaInsets = {
 export const MAHJONG_CONFETTI_ORIGIN: 'top' | 'bottom' = 'bottom';
 
 // how many confetti waves play, and the time between two waves
-export const MAHJONG_CONFETTI_WAVES = 4;
-export const MAHJONG_CONFETTI_WAVE_GAP_MS = 700;
+export const MAHJONG_CONFETTI_WAVES = 5;
+export const MAHJONG_CONFETTI_WAVE_GAP_MS = 850;
 
 export const AUTO_PICK_DELAY_MS = 350;
 /* NEWCODE */

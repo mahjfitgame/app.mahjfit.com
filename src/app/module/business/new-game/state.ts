@@ -257,6 +257,8 @@ export class BMNewGameState extends SignalStateService implements FoundationModu
             rows: {
                 id: true,
                 title: true,
+                // NEWCODE
+                year: true,
             }
         };
         const filter: GameRuleFindInputDto = {
@@ -284,7 +286,11 @@ export class BMNewGameState extends SignalStateService implements FoundationModu
         const option = new Map<number, string>();
         for (const row of http.data.rows ?? []) {
             if (row.id !== undefined) {
-                option.set(row.id, row.title ?? String(row.id));
+                // OLDCODE
+                // option.set(row.id, row.title ?? String(row.id));
+                // NEWCODE
+                const label = [row.year, row.title].filter((v) => v !== null && v !== undefined && v !== '').join(' ');
+                option.set(row.id, label || String(row.id));
             }
         }
         return option;

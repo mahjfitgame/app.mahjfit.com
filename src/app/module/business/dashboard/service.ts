@@ -1,5 +1,8 @@
 // file: src/app/module/business/dashboard/service.ts
-import { inject, Injector, Service } from "@angular/core";
+import { KeyValue } from "@angular/common";
+import { effect, inject, Injector, OnDestroy, Service, untracked } from "@angular/core";
+// NEWCODE
+import { Router } from "@angular/router";
 import { MatDialog } from "@angular/material/dialog";
 import { BotLevelModeEnum } from "@bfw/api-sdk/graphql/endpoints/business";
 import { ConfService } from "@libs/conf/service";
@@ -9,6 +12,8 @@ import { I18nService } from "@base/internationalization/service";
 import { BREAKPOINT_WIDTH } from "@libs/breakpoint/const";
 import { BreakpointSizeEnum } from "@libs/breakpoint/enum";
 import { FoundationModuleServiceType } from "@libs/foundation/module/type";
+// NEWCODE
+import { BMGameInstanceRoute } from "@module/business/game/route";
 import { BMNewGameRoute } from "@module/business/new-game/route";
 import { BM_DASHBOARD_I18N_KEY } from "./const";
 import { BMDashboardJoinDialogComponent } from "./join-dialog/component";
@@ -16,7 +21,7 @@ import { BMDashboardState } from "./state";
 import { BMDashboardGameType } from "./type";
 
 @Service({ autoProvided: false })
-export class BMDashboardService implements FoundationModuleServiceType {
+export class BMDashboardService implements FoundationModuleServiceType, OnDestroy {
 
     // ████ DEPENDENCIES ████████████████████████████████████████████████
 
@@ -25,6 +30,8 @@ export class BMDashboardService implements FoundationModuleServiceType {
     public readonly i18n = inject(I18nService);
     public readonly ctxp = inject(ContextProfileService);
     public readonly dialog = inject(MatDialog);
+    // NEWCODE
+    public readonly router = inject(Router);
     private readonly injector = inject(Injector);
 
     public readonly state = inject(BMDashboardState);
@@ -45,6 +52,34 @@ export class BMDashboardService implements FoundationModuleServiceType {
         this.initI18n();
         this.setModuleInfo();
         this.alterBreadcrumb();
+
+        // NEWCODE
+        void this.state.initGamesWs();
+
+        effect(() => {
+            const gruleId = this.state.selectedGruleId();
+            const connected = this.state.wsConnected();
+            if (gruleId !== null && connected) {
+                untracked(() => void this.state.publishGameFind(gruleId));
+            }
+        });
+
+        // NEWCODE: navigate to /game/<keyid> when host accepts join request
+        effect(() => {
+            const acceptedKeyid = this.state.joinAcceptedKeyid();
+            if (acceptedKeyid) {
+                untracked(() => {
+                    this.dialog.closeAll();
+                    this.state.resetJoinState();
+                    void this.router.navigateByUrl(BMGameInstanceRoute.absolutePath(acceptedKeyid));
+                });
+            }
+        });
+    }
+
+    // NEWCODE
+    public ngOnDestroy(): void {
+        this.state.cleanupGamesWs();
     }
 
     // ████ MODULE METHODS ██████████████████████████████████████████████
@@ -60,6 +95,9 @@ export class BMDashboardService implements FoundationModuleServiceType {
     }
 
     public onGameOpen(game: BMDashboardGameType): void {
+        // NEWCODE
+        if (game.ended) return;
+        this.state.resetJoinState();
         this.state.setSelectedGame(game);
         this.dialog
             .open(BMDashboardJoinDialogComponent, {
@@ -69,9 +107,27 @@ export class BMDashboardService implements FoundationModuleServiceType {
                 maxWidth: 'calc(100vw - 2rem)',
             })
             .afterClosed()
-            .subscribe(() => this.state.setSelectedGame(null));
+            .subscribe(() => {
+                this.state.setSelectedGame(null);
+                // NEWCODE
+                this.state.resetJoinState();
+            });
     }
+    // OLDCODE
+    // public onAskToJoin(): void {
+    //     // step 2
+    // }
+    // NEWCODE
     public onAskToJoin(): void {
-        // step 2
+        const game = this.state.selectedGame();
+        if (!game) return;
+        void this.state.sendJoinRequest(game);
+    }
+
+    // keyvalue pipe comparator: keep the API/map order
+    public readonly keepOrder = (_a: KeyValue<any, any>, _b: KeyValue<any, any>): number => 0;
+
+    public onGruleChange(gruleId: number | null): void {
+        this.state.setSelectedGruleId(gruleId);
     }
 }
