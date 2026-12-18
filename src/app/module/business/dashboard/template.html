@@ -15,8 +15,13 @@
 
   <!-- ██ START + POINTS -->
   <div class="tw:grid tw:gap-4 tw:md:gap-6 tw:md:grid-cols-3">
+    <!-- OLDCODE
     <div
       [class]="cardClass + ' tw:md:col-span-2 tw:flex tw:flex-col tw:gap-5 tw:sm:flex-row tw:sm:items-center tw:sm:justify-between tw:bg-linear-32 tw:from-primary/10 tw:to-tertiary/10 tw:p-5 tw:sm:p-8'">
+    OLDCODE -->
+    <!-- NEWCODE: span full width while points card is hidden -->
+    <div
+      [class]="cardClass + ' tw:md:col-span-3 tw:flex tw:flex-col tw:gap-5 tw:sm:flex-row tw:sm:items-center tw:sm:justify-between tw:bg-linear-32 tw:from-primary/10 tw:to-tertiary/10 tw:p-5 tw:sm:p-8'">
       <div class="tw:min-w-0">
         <h1 class="tw:m-0 tw:text-2xl tw:sm:text-4xl tw:font-bold tw:tracking-tight tw:text-secondary">{{
           'BM_DASHBOARD.TAGLINE' | transloco }}</h1>
@@ -31,6 +36,7 @@
       </a>
     </div>
 
+    <!-- OLDCODE: hide points card for now
     <div [class]="cardClass + ' tw:flex tw:items-center tw:gap-4 tw:p-5 tw:sm:p-8'">
       <span
         class="tw:flex tw:size-14 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:bg-tertiary/15 tw:text-tertiary"
@@ -44,6 +50,7 @@
         <p class="tw:m-0 tw:text-xs tw:text-on-surface/60">{{ 'BM_DASHBOARD.POINTS_HINT' | transloco }}</p>
       </div>
     </div>
+    OLDCODE -->
   </div>
 
   <!-- ██ ACTIVE GAMES: title + filters -->
@@ -64,8 +71,16 @@
     <div class="tw:grid tw:gap-3 tw:sm:grid-cols-3 tw:md:w-xl">
       <mat-form-field appearance="outline" subscriptSizing="dynamic" [class]="fieldClass + ' tw:sm:col-span-2'">
         <mat-icon matPrefix class="material-symbols-rounded tw:px-2" aria-hidden="true">search</mat-icon>
+        <!-- OLDCODE
         <input matInput type="search" [attr.aria-label]="'BM_DASHBOARD.ACTIVE.SEARCH' | transloco"
           [placeholder]="'BM_DASHBOARD.ACTIVE.SEARCH' | transloco" />
+        OLDCODE -->
+        <!-- NEWCODE -->
+        <input matInput type="search" [value]="service.state.searchQuery()"
+          (input)="service.onSearchChange($any($event.target).value)"
+          [attr.aria-label]="'BM_DASHBOARD.ACTIVE.SEARCH' | transloco"
+          [placeholder]="'BM_DASHBOARD.ACTIVE.SEARCH' | transloco" />
+        <!-- NEWCODE -->
       </mat-form-field>
       <!-- OLDCODE
       <mat-form-field appearance="outline" subscriptSizing="dynamic" [class]="fieldClass">
@@ -149,9 +164,11 @@
                   <span class="tw:shrink-0 tw:text-on-surface/70 tw:tabular-nums">{{ p.points | number }}</span>
                   -->
             <!-- NEWCODE -->
+            <!-- OLDCODE: hide player points for now
             @if (p.points != null) {
             <span class="tw:shrink-0 tw:text-on-surface/70 tw:tabular-nums">{{ p.points | number }}</span>
             }
+            OLDCODE -->
           </span>
           }
           <span class="tw:mt-auto tw:pt-1 tw:flex tw:items-center tw:gap-1 tw:text-xs tw:text-on-surface/60">

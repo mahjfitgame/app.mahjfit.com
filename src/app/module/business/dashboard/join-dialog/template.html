@@ -43,11 +43,13 @@
           </span>
           -->
           <!-- NEWCODE -->
+          <!-- OLDCODE: hide player points for now
           @if (p.points != null) {
             <span class="tw:inline-flex tw:items-center tw:gap-1 tw:text-sm tw:text-on-surface/70 tw:tabular-nums">
               <mat-icon [class]="iconSm + ' tw:text-tertiary'" aria-hidden="true">star</mat-icon>{{ p.points | number }}
             </span>
           }
+          OLDCODE -->
         </li>
       }
       @for (i of [0, 1, 2, 3].slice(g.players.length); track i) {

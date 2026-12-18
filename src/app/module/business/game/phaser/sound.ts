@@ -20,6 +20,9 @@ export class PhaserSound {
   private currentTileVoice?: Phaser.Sound.BaseSound;
   private currentTileVoiceKey?: string;
   private lastTileVoiceAt = 0;
+  /* NEWCODE */
+  private pendingCharlestonUnlockHandler?: () => void;
+  /* NEWCODE */
   /* OLDCODE
   private readonly sfxConfig: Record<TableSfxId, TableSfxConfig> = {
     "tile-select": { key: "tile-select", urls: [], volume: 0.45, poolSize: 3, throttleMs: 35 },
@@ -50,6 +53,7 @@ export class PhaserSound {
     "joker-exchange": { key: "joker_exchange", urls: [], volume: 0.8, poolSize: 1, throttleMs: 150 },
     hint: { key: "hint", urls: [], volume: 0.65, poolSize: 1, throttleMs: 200 },
     error_01: { key: "error_01", urls: [], volume: 0.7, poolSize: 1, throttleMs: 100 },
+    "join-game-request": { key: "Join_Game_Request", urls: [], volume: 0.85, poolSize: 1, throttleMs: 300 },
   };
   OLDCODE */
   /* NEWCODE */
@@ -71,6 +75,7 @@ export class PhaserSound {
     "joker-exchange": { key: "joker_exchange", urls: [], volume: 0.8, poolSize: 1, throttleMs: 150 },
     hint: { key: "hint", urls: [], volume: 0.65, poolSize: 1, throttleMs: 200 },
     error_01: { key: "error_01", urls: [], volume: 0.7, poolSize: 1, throttleMs: 100 },
+    "join-game-request": { key: "Join_Game_Request", urls: [], volume: 0.85, poolSize: 1, throttleMs: 300 },
   };
   /* NEWCODE */
   private readonly sfxPools = new Map<TableSfxId, Phaser.Sound.BaseSound[]>();
@@ -232,6 +237,7 @@ export class PhaserSound {
     this.currentTileVoice = this.effectsSprite;
     this.currentTileVoiceKey = key;
 
+    /* OLDCODE
     if (this.scene.sound.locked) {
       this.scene.sound.once(Phaser.Sound.Events.UNLOCKED, () => {
         if (this.currentTileVoiceKey === key && this.effectsSprite) {
@@ -240,6 +246,22 @@ export class PhaserSound {
       });
       return;
     }
+    OLDCODE */
+    /* NEWCODE: deduplicate pending UNLOCKED callback so only the latest voice plays once */
+    if (this.scene.sound.locked) {
+      if (this.pendingCharlestonUnlockHandler) {
+        this.scene.sound.off(Phaser.Sound.Events.UNLOCKED, this.pendingCharlestonUnlockHandler);
+      }
+      this.pendingCharlestonUnlockHandler = () => {
+        this.pendingCharlestonUnlockHandler = undefined;
+        if (this.currentTileVoiceKey === key && this.effectsSprite && !this.isAudioBlocked()) {
+          this.effectsSprite.play(key, { volume: 1.0 });
+        }
+      };
+      this.scene.sound.once(Phaser.Sound.Events.UNLOCKED, this.pendingCharlestonUnlockHandler);
+      return;
+    }
+    /* NEWCODE */
 
     this.effectsSprite.play(key, { volume: 1.0 });
   }

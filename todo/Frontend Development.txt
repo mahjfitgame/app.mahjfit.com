@@ -4,52 +4,389 @@ Current:
 [tech][Frontend][D1] Integreate discard and calim tile with bot auto turn - preparing exposure tiles and display
 [tech][Frontend development][D1] Game Play - UI update and backend work as required
 
+============== Next Meeting ============== 
+#]
+Test and do analyses of how current logic works.
+Hold / Inactive / Away Player Decision:
+1]
+If all active users on live and on table
+1.1]
+In charleson round 
+Who hold the turn ask other users to remove that player.
+1.2]
+Real human player Hold turn on PICK/DISCARD tile
+Other player get popup to remove that player and if anyone choosen remove then that player is removedfrom the game.
+1.3]
+Action: Claim
+When clain is availabe for any real player and didn't take any decision then skip the tile and next player turn.
+
+2]
+For the all above actions (scenario) if someone switch the browser tab or move from the browser then it ask other users to remove or wait for that user.
+
+
+Second Charleston Decision:
+If any player stoped the charleston round then the charleston round is stopped for all players.
+If all agreed to continue charleston then it conntinue the second charlston round.
+
+
+DONE - #]
+I found one issue when one user start the game and didn’t take any action and after some time other player joined then it play the multiple sounds of charleston round. So I cross checked the current logic and upgraded to work properly as per the state and the charleston directions.
+
+DONE - #]
+Same user connect with two different device and if it joined same game, and as per that I upgrade the flow and the bacekend logic so it sync same data for same game on all the devices.
+For that I have implent required state management for the UI part and sync data using WebSockets. For that I have added two more WS events to publish and subscribe data to get the latest updates and data sync between all devices.
+If game exist request from one device then it get disconnected from other device. And shos the alert message.
 
 
 
-Okay now whats happen, 
-After successfully joined, and first charlestone pass (right) completed.
 
-In both real player seat it shows the all other seats has passed the tiles to the pass waiting area. but as we joined one real player the animation should be show only for 2 bot seats that they passed the tiles to the pass waiting area.
 
-Do not change in the code just do proper analyes and give the next upgrtation planing.
+
+
+
+DONE - #]
+WS Connection lost alert should be removed automatically when comes back online OR when show alert of "Connection restored".
+
+#]
+Inactive popup timer duration should be as per the bot profile selected time (2 min or 5 min).
+Fast: 2 min
+Medium: 3 min
+Slow: 5 min
+
+DONE - #]
+Need to add features when 1 user connected with the different deveice and join the same game.
+First we have to join the same seat
+Then if its charleston round then we need to implement the ws event to send pass selection tile to the server as well as publish that to same user so in both deviec it sync and work properly.
+
+If from any one device game exit then other device also closed the game.
+
+#]
+Hide the points for now at everywhere, from dashboard, game board, mahjong popup, etc.
+---
+## Client-Side Handling Summary
+1. **Charleston selection sync:**
+   - When user selects/deselects a tile into the waiting area, emit `game.subscribe.charleston.selection` with `{ input: { keyid, game_id, seat_id, u_id, tile_ids } }`.
+   - Listen on `game.publish.charleston.selection`: if `payload.data.sid !== mySocketId`, update the waiting area tiles to `payload.data.tile_ids`.
+   - On `GameStatePublicStart` / `game.publish.personal`, check `personal.pass?.draft_selections?.[mySeatId]` to restore draft tiles on reload/late join.
+2. **Exit sync:**
+   - `game.publish.player.removed` now fires for both `reason: 'INACTIVE_TIMEOUT'` and `reason: 'USER_EXITED'`, so a second open device for the same user exits cleanly too.
+
+#]
+When the charleston round is First Right / Second Left / Across / Optional Pass
+We have option to pass eaither 0 to 3 tiles 
+And if I select 2 tiles and then press pass that time for the other connected user we have to show and animation only 2 tiles (back tile) moving to the pass waiting are for specific seat.
+
+#]
+The same user connected the same game from the multiple browser or multiple devices
+When I manually arrange the tile in the one browser and after some play tile rearrange to the default position.
+
+============== REPLY ============== 
+
+FOR CLIENT]
+Today, I started testing multiplayer gameplay and checking how different actions work. Below is a detailed analysis of the current logic.
+
+1] Current Logic
+Hold / Inactive / Away Player Decisions
+
+1.1] When all players are active and on the game table:
+- Charleston Round: The player whose turn is on hold can ask the other players to remove that player from the game.
+- Real Player's Turn on PICK/DISCARD: If a real player does not take any action during their PICK/DISCARD turn, the other players receive a popup asking whether to remove that player. If any player chooses to remove them, that player is removed from the game.
+- Claim Action: If a claim is available to a real player and they do not make a decision, the tile is skipped, and the next player's turn begins.
+
+1.2] Browser Tab Switching or Leaving the Browser
+For all the above scenarios, if a player switches browser tabs or moves away from the browser, the other players receive a popup asking whether to wait for that player or remove them from the game.
+
+2] Second Charleston Round Decision
+- If any player decides to stop the Charleston round, it is stopped for all players.
+- If all players agree to continue, the second Charleston round proceeds.
+
+3] Charleston Sound Issue and Fix
+I found an issue where one player started the game without taking any action, and when another player joined after some time, multiple Charleston sounds started playing.
+I reviewed the existing logic and updated it to ensure that the sounds work correctly based on the current game state and Charleston directions.
+
+4] Same User Joining the Game from Multiple Devices
+After that, I started working on the scenario where the same user joins the same game using two different devices.
+I updated the flow and backend logic to ensure that the same game data stays synchronized across all connected devices.
+
+For this implementation:
+- Added the required state management for the UI.
+- Implemented data synchronization using WebSockets.
+- Added two new WebSocket events to publish and subscribe to game data.
+- Ensured that all connected devices receive the latest game updates and stay synchronized.
+
+Device Connection Handling:
+If the user exits the game on one device, they are automatically disconnected from the game on their other device, and an alert message is displayed to notify them.
+
+I will keep you updated on the progress.
+Thank you!
+
+
+
++++++
+CLIENT REPLY 12:24 AM
+
+PFA: WhatsApp Image 2026-12-17 at 12.24.29 AM
+
+this is odd with the spacing
+
+PFA: WhatsApp Video 2026-12-17 at 12.29.45 AM
+
+did a screen recording
+
+[Meeting done with niravraj]
+
+Jennifer MSG after meeting or during meeting
+
+PFA: WhatsApp Image 2026-12-17 at 6.35.57 AM
+
+PFA: WhatsApp Image 2026-12-17 at 6.46.02 AM
+
+OUR NEW MSG TO CLIENT 
+Please check your email again, i just resent the email form my phone just now.
+
+Regarding hosting
+Email subject
+About hosting server for mahjfit.com
+
+Please go with north Europe
+
+SPENCER REPLY 
+
+even though is it is VPS-2 and not VPS-3?
+
+OUR REPLY TO CLIENT 
+
+Wait let me check
+
+Okay got that we need to wait now. As server availability not found. We cannotngo with VPS-2 . We must need at least VPS-3
+
+seems like locations are packed.
+
+Lets wait for a day or we can sent them support request or enquiry.
+
+It’s so strange.
+
+SPENCER REPLIED 
+
+sounds good. I sent you Go Daddy invite for Domain access let me know if you need Product+Domain access
+
+============== Progress meeting: 16 DEC 2026 4:30 PM PST ==============
+https://meet.google.com/zsf-bmof-nck
+
+FROM OUT PROVIDED LIST WE HAVE COMPLETED POINT 11,17,19. Point 9 is done with design.
+
+11] 
+Player join
+There are 2 types of join
+- Invitation 
+- Random user join request
+Yesterday we have completed the join process, testing is pending we will do it today.
+
+17]
+User login area
+Need to decide what to show in user login area and according design the page and integrate the functionality.
+Dashboard will change for now.
+Remain required pages are celar.
+
+19]
+On going game list to join
+Design the web page and integrate the functionality
+At this moment we have given this feature on dashboard as we ave less things to show.
+
+Dashboard game listing.
+User dahsboard connect and start WS to load the active games.
+New game appended on the start.
+End game just disable the UI and non clickbale.
+
+Game Join:
+Update the player list on the same position of the gamem so just added the user in the game card UI
+On Exit:
+Update the player list on the same position of the gamem so just removed the user in the game card UI
+
+
+9]
+Rule set photo upload feature (3 images feature)
+Required to add new module in API/backend
+Frontend design is ready, functional part is remain. We will do it during this week.
+
+
+Along side these also implement the new feature and requreid upgratation as followings.
+
+1]
+Implement auto pick functionalit, configure it with the user game prefernces so when user start game will be started with the user saved prefernces (setting).
+Implement game sound off functionalit, configure it with the user game prefernces so when user start game will be started with the user saved prefernces (setting).
+PART OF POINT 6]
+
+2]
+Stopped hand suggesting when more then one plyer play the game.
+PART OF POINT 2]
+
+3]
+Handle the two player claim tile logic
+Upgrade the UI when two real players get the claim tile and from one real user skipped the tile but the skip and call button still active for that user because another user didn't send the respons.
+Inactive the buttons if user skip/call the tile.
+PART OF POINT 2 + 11]
+
+4]
+When real player discard the tile and if claim window open for another connected real player then it shows the pick tile so I change the flow and message in the instruction panel.
+PART OF POINT 2]
+
+5]
+Enabled the hamburger, wall count, points, and exposure panel user name on mahjong. It was diappearing before.
+PART OF POINT 2]
+
+6]
+Adjust the animation in charleston round when multiple user connected, it not behave properly so I upgrate it.
+PART OF POINT 2 + 11]
+
+7]
+Changed the close button icon bigger and in center of the circle and also change the position that slight inside on the tile image.
+PART OF POINT 2]
+
+8]
+Rejoined existing user at same seat and same position, and also reconnect properly with the full UI, game objects.
+PART OF POINT 2 + 11]
+
+9]
+Joined request set time out (1 minute) and send the reponse that "Request time out. Please try again later.".
+PART OF POINT 2 + 11]
+
+10]
+Joined popup after sending the request and if tried to close then when user click on close button it discard the request and publish to the socket so request popup should be closed to the active player (owner) automatically.
+PART OF POINT 2 + 11]
+
+11]
+Upgrade UI on dead hand 
+When some one dead hand then it should be show the popup that your hand is dead with the valid error messgae getting from the api.
+And exposure marked as disable for all users.
+If exposure have joker then even no one can exchage that joker.
+PART OF POINT 2 + 11] 
+
+NOTES]
+- There are 2 messages in whatsapp and has image and vidoe of game board layout. Need to fix it.
+- in teacher mode hand suggestion
+- What happen with 2 diff opinion of game popup decsion
+- Await popup is not correct
+- UI issue
+- In rack we need to adjust the entire space of the exposer rack. When its height or width is bigger space stay empty, if we can fill up all of those space and it looks like everthing is filled up.
+
 
 
 ++++++++++++++++++++++++
-How dead hand work with the multiple real player because, I am not sure but I think if one player hand is dead then also it able to play the game, I thought not sure. Because I continue play the game and one real player make the wrong exposure and game is ended even there still one real human player, I cross checked with the backend api and it said that the 1st one user seat is alreay dead, and due to this it shows the end game instead of continue playing the game. But not sure that the 1st seat is already dead or not so make sure what is our corrent logic if one player rack is dead then that player must be skip from the all action and turn, 
+How dead hand work with the multiple real players, 
 if one player rack is dead and another rack is not dead then game must contiues playig with the one real human player. 
 The game is ended if all real human players rack is dead.
++++++BACKEND++++++
+Player away and come back to automatically joined the game if the active tab is game board.
+Need to discuss and upgrade the only point no 3 below.
 
 
+### Why `apps/ws-app/src/ws.app.gateway.ts` was originally in Phase 26
+- When a player **loses internet or force-closes their browser**, the frontend cannot reliably send a WebSocket message before the connection dies.
+- Only `WsGateway.handleDisconnect(socket)` in [ws.app.gateway.ts](file:///Users/admin/Documents/server/mahjfit.com/api.mahjfit.com/apps/ws-app/src/ws.app.gateway.ts#L141-L143) sees that low-level Socket.IO disconnect event.
+
+### Does everything still work without modifying `ws.app.gateway.ts`?
+**Yes, for almost all cases:**
+1. **5-minute turn / Charleston inactivity (Phase 25):** Works **100% automatically** in `app` without `ws-app`. Even if a player force-closes their browser, as soon as it is their turn (or they are pending in Charleston), the 5-minute timer fires and alerts the other players to remove them.
+2. **Explicit Away / Back (`game.subscribe.player.away` / `game.subscribe.player.back`):** Works when the frontend emits `away` / `back` (e.g., on `visibilitychange` when switching tabs or minimizing the app).
+IMPORTANT -> 3. **The only small difference without `ws.app.gateway.ts`:** If a player's internet drops while it is **someone else's turn**, the 5-minute countdown starts when it **becomes that player's turn** (via Phase 25), rather than the exact second their socket dropped.
+
+So keeping `ws.app.gateway.ts` untouched still achieves the desired result cleanly inside the `game-engine` business module.
+
+
+++++++++
+How to we can manage to update the game ended date so that we consider that game is ended, 
+because there are multiple ways to close the game or app.
+Exit Game
+If its single player left and it closed the browser tab, directly closed the browser.
+In mobile app if someone directly closed the app
 
 +++++++
+If same user login from the different browser and from one browser it started the new game and in another browser it trying to join the same game then it should not allowed to join the another browser.
+OR 
+what is the best solution
+
+In realmahjongg.com I cross checked the same thing and it allow to join the game but it show the same seat tiles and same thing, from one browser if I select tile to pass it also show that same tile go to pass waiting area in another browser, so its good. 
+It manage the same state and the same actions for both browser so everything is sync with the multiple browser.
+
+Now, what to do if we also want to implement the same feature in our case.
+
+Do not change in the code just do the proper analyes of the current code based and the logical flow and give the next further instructuins.
+
++++++++
+1]
 Even after real player joined to the game the owner seat hand suggestion is works, it should be work if any another real user connected to the game.  Mean more then 1 real player connected to the game. As I checked in the personal api response the hand_suggestion value is null after successfullly joined by another real player then why it still showing the suggested hand in the owner seat when click on hand suggestion.
 Do not change in the code just do proper analyes and give the next further instructuins.
 
-+++++
+2]
 On claim window, the two real players get the claim tile and from one real user I skipped the tile but the skip and call button still active for that user because another user didn't send the response but I think this should work as if I skipp then the claimed tile image should be invisible as well as call and skip button should be invisible for that user.
 
-++++
+3]
 After call I discarded the tile and call window enable for the other users, but it sitll showing my seat as active seat and instruction panel show pick tile, as my turn is done it don't show me the heightlited instuction panel, the turn muse be moved.
 
-++++++
+4]
 When mahjong why its hide the hamburger, wall count, points, and exposure panel user name, it should be displayed.
 
 
-+++++
+5]
 In the across round I selected 2 tiles and performed pass but in another real human player it showes 3 animating tile and show to the opponent seat pass waiting area of the who passed tile. It must be showing the 2 animated tile to the across seat when pass.
 
-+++++++
+6]
+With multiple real human playerd and last player submit the pass the pass animation should be work same as it work for the owner bottom seat in Charleston round. Right now it didn't show the last animation, how it should work, when lsat player pass the tile then all real human player see that that user pass the tile to specific seat pass waiting area and then it go to the specific seat with the animation we already have, right now it didn't behave same for the all human seat, so do proper analyses and give the next upgradation.
+
+
+Whatever you suggest always remember it will not break any existing working things, and good performance and best user experience.
+
+7]
+Make the close button icon in center of the circle and also change the position that slight inside on the tile image.
+
+8]
+I started the game successfully
+One more real user connected successfully
+Played game for sometime
+And owner (ral human player) exit the game
+Bot take over the seat and work nicely
+And the aftere sometime again the owner send the request from the dashboard list to reconnect the game and that time 
+
+response: 
+{
+    "event": "game.publish.player.join",
+    "response": {
+        "data": {
+            "game_id": 2591,
+            "keyid": "01a27938-2fcc-7f6b-a521-7d11c49029ca",
+            "seat_id": 14047,
+            "gseattype_id": 1,
+            "u_id": 74,
+            "user": {
+                "id": 74,
+                "username": "test1ak56",
+                "fname": "Spencer",
+                "lname": null
+            }
+        }
+    }
+}
+
+Then why its didn't go to the game board play area it just shows he popup and didn't go to the game.
+
+9]
+Joined request set time out (1 minute) and send the reponse that "Request time out. Please try again later.".
+
+10]
+Joined popup after sending the request and if tried to close then when user click on close button it discard the request and publish to the socker so request popup should be closed to the active player (owner) automatically.
+
+11]
 When some one dead hand then it should be show the popup that your hand is dead with the valid error messgae getting from the bfw api.
 And also show the all rack tiles to the exposure. 
 And exposure marked as disable for all users.
 If exposure have joker then even no one can exchage that joker. 
-=================== NEXT MEETING ================ 
-1]
-Implement auto pick functionalit, configure it with the user game prefernces so when user start game will be started with the user saved prefernces (setting).
-Implement game sound off functionalit, configure it with the user game prefernces so when user start game will be started with the user saved prefernces (setting).
 
-2]
+
+
++++++++++++
+See how you works, you provide one solution and break another one working solution. Why are you not thinking surrounding and give the robust solution.
+=================== NEXT MEETING ================ 
 11] 
 Player join
 There are 2 types of join
@@ -69,7 +406,56 @@ On going game list to join
 Design the web page and integrate the functionality
 Estimated time: 2-3 days
 
+Along side these also implement the new feature and requreid upgratation as followings.
+1]
+Implement auto pick functionalit, configure it with the user game prefernces so when user start game will be started with the user saved prefernces (setting).
+Implement game sound off functionalit, configure it with the user game prefernces so when user start game will be started with the user saved prefernces (setting).
 
+2]
+Stopped hand suggesting when more then one plyer play the game.
+
+3]
+Handle the two player claim tile logic
+Upgrade the UI when two real players get the claim tile and from one real user skipped the tile but the skip and call button still active for that user because another user didn't send the respons.
+Inactive the buttons if user skip/call the tile.
+
+4]
+When real player discard the tile and if claim window open for another connected real player then it shows the pick tile so I change the flow and message in the instruction panel.
+
+5]
+Enabled the hamburger, wall count, points, and exposure panel user name on mahjong. 
+
+6]
+Adjust the animation in charleston round when multiple user connected, it not behave properly so I upgrate it.
+
+7]
+Changed the close button icon bigger and in center of the circle and also change the position that slight inside on the tile image.
+
+8]
+Rejoined existing user at same seat and same position, and also reconnect properly with the full UI, game objects.
+
+9]
+Joined request set time out (1 minute) and send the reponse that "Request time out. Please try again later.".
+
+10]
+Joined popup after sending the request and if tried to close then when user click on close button it discard the request and publish to the socker so request popup should be closed to the active player (owner) automatically.
+
+11]
+Upgrade UI on dead hand 
+When some one dead hand then it should be show the popup that your hand is dead with the valid error messgae getting from the api.
+And exposure marked as disable for all users.
+If exposure have joker then even no one can exchage that joker. 
+
+12]
+Dashboard game listing.
+User dahsboard connect and start WS to load the active games.
+New game appended on the start.
+End game just disable the UI and non clickbale. 
+
+Game Join:
+Update the player list on the same position of the gamem so just added the user in the game card UI
+On Exit:
+Update the player list on the same position of the gamem so just removed the user in the game card UI
 
 
 
@@ -127,9 +513,78 @@ We already have logic in the backend side we just have one more field in respons
 I think this is the best approach.
 
 
+Highlight seat on claim
+On u1's board (effectiveActiveSeat === "bottom"): u1's exposure panel stays highlighted, and "Waiting for callers..." is shown in the highlighted instruction panel (isCurrentTurnSeat = true).
+On u2's board (effectiveActiveSeat !== "bottom"): u1's exposure panel (left) is highlighted (not u2's bottom), and isCurrentTurnSeat is false.
+
+#]
+# Phase 1: Multi-Human Hand Suggestions, Claim-Pending Turn Highlight & Mahjong HUD Visibility
 
 
+
+
+
+I would like to do proper analysed of the current code base and you have to cross check the below points and if you find anything else then suggest it as well.
+1]
+Code duplication and code redundency
+2]
+Code performance means is therer anything that drain the performance.
+3]
+WS events and direct api call for same feature should work proper so when we reload the page at client side it works same. SO reload and ws event works same.
+4]
+Is there any broken logic or functionality, the logical flow should be clear and non breakable.
+5]
+Is there any remains logic that do not full fill the American Mahjong game 
+
+You can also refere the realmahjongg.com for the reference, we make same game and same funda and logic, so according to this game is there something that missing or remains to develop. We need same logical flow as reference website and non brekable robust solution. 
+
+
+Do not change in the code just review the existing code and give your suggestion if is ther missing something.
+
+
+
+Once everything done neeed to update in bfw api 
+
+I think right now we are loading the rule json file from the 
+apps/app/src/graphql/business-app/game-engine/rules
+But we need to make this dynamic as per the user selected year rule we have to get the data from the database and that will give us the live url of the uploaded card json file. So the json file is loaded dynamically and trought the URL.
+
+Do not change in the code just do proper analyses and give the best suggestion upgratation.
 =================== REPLY ================ 
+FOR CLIENT]
+Today, I started working on the following features and improvements:
+
+- Added sound when the game starts.
+- Implemented the Find a Player by Name feature on the user dashboard.
+- Updated the active game list on the dashboard to display only games that are started before 3 hours.
+- Implemented the new Player Away / Inactivity / Removal feature.
+- When a player becomes inactive or is away, the system waits for 2 minutes.
+- After 2 minutes, a popup appears asking the other connected players to approve the removal of the inactive player so the game can continue.
+- Implemented the Reconnect to the Same Game feature, allowing users to rejoin their previous game.
+
+
+I will keep you updated on the progress.
+Thank you!
+
+
+
+Game Play - Play game with real human connect and disconnect
+FOR CLIENT]
+Today, I tested the game with two real human players and will work on improving the following points:
+
+Multi-Human Hand Suggestions, Claim-Pending Turn Highlight, and Mahjong HUD Visibility.
+Multi-Human Claim Window: Skip the claim window and immediately hide the Call and Skip buttons and tiles.
+Multi-Human Charleston Resolution Animation: Animate the tiles based on the selected tile count and ensure the pass tile count is displayed correctly.
+Turn Management After a Call: After I make a call and discard a tile, the claim window becomes available to other players. However, my seat is still displayed as the active seat, and the instruction panel still shows "Pick Tile." Since my turn is complete, the active turn should move to the next player, and the instruction panel should no longer be highlighted for me.
+Display the hamburger menu, wall count, points, and player names in the exposure panel during Mahjong or Wall Game.
+Adjust the close button icon so that it is centered within the circle and positioned slightly inside the tile image.
+Allow disconnected users to reconnect and directly rejoin the game table at any stage of the game.
+Join Request Timeout: Set a timeout of one minute for join requests. If no response is received within that time, display the following message:
+"Request timed out. Please try again later."
+
+I will keep you updated on the progress.
+Thank you!
+
 FOR CLIENT]
 Today, I continued working on the Join Game feature and completed the following tasks:
 

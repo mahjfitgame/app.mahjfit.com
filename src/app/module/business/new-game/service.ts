@@ -85,7 +85,15 @@ export class BMNewGameService implements FoundationModuleServiceType {
             });
 
             if (game && game.keyid) {
+                /* OLDCODE
                 await this.router.navigateByUrl(BMGameInstanceRoute.absolutePath(game.keyid));
+                OLDCODE */
+                /* NEWCODE: mark fresh game start so Game_Loading plays only on new game creation */
+                await this.router.navigateByUrl(
+                    BMGameInstanceRoute.absolutePath(game.keyid),
+                    { state: { isNewGameStart: true } },
+                );
+                /* NEWCODE */
                 return;
             }
             this.state.setError(this.i18n.translate('BM_NEW_GAME.MESSAGE.ERROR'));

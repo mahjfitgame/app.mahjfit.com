@@ -2957,6 +2957,10 @@ export class PhaserLayoutUi {
     activeSeat?: TableSeat | null,
     calledSeat?: TableSeat | null,
     exposureStatus?: "building" | "complete" | null,
+    isWaitingForCallers: boolean = false,
+    /* NEWCODE */
+    isWaitingOtherHumansPass: boolean = false,
+    /* NEWCODE */
   ): void {
     this.instructionPhase = phase;
     this.charlestonStage = charlestonStage;
@@ -3122,7 +3126,11 @@ export class PhaserLayoutUi {
     if (phase !== GamePhaseEnum.PASSING && phase !== GamePhaseEnum.LOBBY) {
       const isGameplay = phase === GamePhaseEnum.PLAYING || phase === GamePhaseEnum.CLAIM;
       if (isGameplay) {
-        if (effectiveCalledSeat && effectiveCalledSeat !== "bottom") {
+        if (isWaitingForCallers) {
+          this.instructionMessage = "Waiting for callers...";
+          this.isCurrentTurnSeat = effectiveActiveSeat === "bottom";
+          this.lastExposureStatus = null;
+        } else if (effectiveCalledSeat && effectiveCalledSeat !== "bottom") {
           const callerName = this.getPlayerName(effectiveCalledSeat);
           this.instructionMessage = `${callerName} Called`;
           this.isCurrentTurnSeat = false;
@@ -3178,7 +3186,10 @@ export class PhaserLayoutUi {
     }
     OLDCODE */
     /* NEWCODE */
-    if (charlestonStage === GameCharlestoneStageEnum.SECOND_DECISION) {
+    if (isWaitingOtherHumansPass) {
+      this.instructionMessage = "Waiting for other players to pass...";
+    } else if (charlestonStage === GameCharlestoneStageEnum.SECOND_DECISION) {
+    /* NEWCODE */
       this.instructionMessage = "Would you like to \nstop the Charleston?";
     } else {
       let directionTitle = "Across";
@@ -3662,9 +3673,17 @@ export class PhaserLayoutUi {
       textColor = COLOR_BLUE;
       pulse = false;
     } else if (isPassing) {
+      /* OLDCODE
       backgroundColor = COLOR_AVOCADO;
       textColor = COLOR_BLUE;
       pulse = false;
+      OLDCODE */
+      /* NEWCODE: only highlight bottom instruction bar yellow during Charleston if bottom is current_turn_seat_id */
+      const isBottomTurnSeat = this.lastActiveSeat === "bottom";
+      backgroundColor = isBottomTurnSeat ? COLOR_AVOCADO : COLOR_BLUE;
+      textColor = isBottomTurnSeat ? COLOR_BLUE : COLOR_AVOCADO;
+      pulse = false;
+      /* NEWCODE */
     } else if (isGameplay) {
       /* NEWCODE */
       if (this.isCurrentTurnSeat || isCallAvailable) {

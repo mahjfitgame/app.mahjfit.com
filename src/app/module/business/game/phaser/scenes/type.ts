@@ -253,7 +253,8 @@ export type TableSfxId =
   | "mahjong"
   | "joker-exchange"
   | "hint"
-  | "error_01";
+  | "error_01"
+  | "join-game-request";
 /* NEWCODE */
 
 export type TableSfxConfig = {

@@ -3,13 +3,14 @@ import { inject, resource, Service, signal } from "@angular/core";
 import {
     BotLevelModeEnum,
     BotLevelModeEnumAddon,
-    // NEWCODE
     GameAllowJoinEnum,
     GameAllowJoinEnumAddon,
-    // NEWCODE
     GameEngineWsToken,
     GameEntity,
     GameFindInputDto,
+    /* NEWCODE */
+    GameFindInputWhereDto,
+    /* NEWCODE */
     GameFindOutputDto,
     GameFindOutputRowsDto,
     GameFindOutputSelectionSchema,
@@ -18,11 +19,13 @@ import {
     GameRuleFindOutputSelectionSchema,
     GameRuleTypeEnumAddon,
     GameWsToken,
-    // NEWCODE
+    WorkStatusEnum,
     WS_GAME_PUBLISH_JOIN_DECISION,
     WS_GAME_PUBLISH_JOIN_PENDING,
 } from "@bfw/api-sdk/graphql/endpoints/business";
 import { RecordSortDirectionEnum, RecordSortNullPositionEnum } from "@bfw/api-sdk/graphql/libs/crud.enum";
+
+import { WorkStatusEnumAddon } from "@bfw/api-sdk/graphql/endpoints/shared";
 import { ConfService } from "@libs/conf/service";
 import { LogService } from "@libs/log/service";
 import { SignalStateService } from "@libs/signal-state/service";
@@ -31,12 +34,6 @@ import { ContextProfileService } from "@libs/context-profile/service";
 import { BfwApiService } from "@libs/third-party-apis/bfw-api/service";
 import { FoundationModuleStateType } from "@libs/foundation/module/type";
 import { BM_DASHBOARD_STATE_STORE_KEY } from "./const";
-// OLDCODE
-// import { BMDashboardGameType } from "./type";
-// NEWCODE
-// OLDCODE
-// import { BMDashboardGameType, BMDashboardPlayerType } from "./type";
-// NEWCODE
 import { BMDashboardGameType, BMDashboardJoinStatusType, BMDashboardPlayerType } from "./type";
 
 @Service({ autoProvided: false })
@@ -70,6 +67,11 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
     private readonly _games = signal<BMDashboardGameType[]>([]);
     public readonly games = this._games.asReadonly();
 
+    /* NEWCODE: dashboard "Find a player" search query */
+    private readonly _searchQuery = signal<string>('');
+    public readonly searchQuery = this._searchQuery.asReadonly();
+    /* NEWCODE */
+
     private readonly _wsConnected = signal<boolean>(false);
     public readonly wsConnected = this._wsConnected.asReadonly();
 
@@ -83,14 +85,16 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
     private readonly _joinAcceptedKeyid = signal<string | null>(null);
     public readonly joinAcceptedKeyid = this._joinAcceptedKeyid.asReadonly();
 
+    /* NEWCODE: true when the player reconnected directly via player.join rather than a new join acceptance */
+    private readonly _joinIsRejoin = signal<boolean>(false);
+    public readonly joinIsRejoin = this._joinIsRejoin.asReadonly();
+    /* NEWCODE */
+
     private unsubscribeGameFind: (() => void) | null = null;
-    // NEWCODE
     private unsubscribeGameStart: (() => void) | null = null;
     private unsubscribeGameEnd: (() => void) | null = null;
-    // NEWCODE
     private unsubscribePlayerJoin: (() => void) | null = null;
     private unsubscribePlayerDisconnect: (() => void) | null = null;
-    // NEWCODE
     private unsubscribeJoinPending: (() => void) | null = null;
     private unsubscribeJoinDecision: (() => void) | null = null;
     private unsubscribeWsError: (() => void) | null = null;
@@ -115,21 +119,6 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
         },
     });
 
-    // temp: replaced by the live games resource in step 2
-    public readonly mockGames: BMDashboardGameType[] = [
-        { id: 1, botlvl_id: BotLevelModeEnum.FAST, card: '2026', ago: 'a few seconds ago', players: [{ name: 'miminm', points: 16270 }] },
-        { id: 2, botlvl_id: BotLevelModeEnum.EASY, card: '2026', ago: 'a few seconds ago', players: [{ name: 'twinkie68', points: 10665 }, { name: 'watergirl2', points: 12530 }, { name: 'dragonchaser', points: 17495 }] },
-        { id: 3, botlvl_id: BotLevelModeEnum.NORMAL, card: '2026', ago: 'a minute ago', players: [{ name: 'lorizs', points: 27170 }, { name: 'hezg', points: 19265 }] },
-        { id: 4, botlvl_id: BotLevelModeEnum.FAST, card: '2026', ago: 'a minute ago', players: [{ name: 'fern1836', points: 46720 }] },
-        { id: 5, botlvl_id: BotLevelModeEnum.NORMAL, card: '2026', ago: 'a minute ago', players: [{ name: 'mstlouis', points: 74895 }, { name: 'lsaruya', points: 172880 }, { name: 'tellico', points: 63665 }, { name: 'mahjrani', points: 44025 }] },
-        { id: 6, botlvl_id: BotLevelModeEnum.EASY, card: '2026', ago: '2 minutes ago', players: [{ name: 'mollyfish', points: 3870 }] },
-        { id: 7, botlvl_id: BotLevelModeEnum.FAST, card: '2026', ago: '2 minutes ago', players: [{ name: 'sharflax', points: 95700 }, { name: 'jensara', points: 16665 }] },
-        { id: 8, botlvl_id: BotLevelModeEnum.NORMAL, card: '2026', ago: '2 minutes ago', players: [{ name: 'deborahwiesenfelder', points: 10630 }] },
-        { id: 9, botlvl_id: BotLevelModeEnum.FAST, card: '2026', ago: '3 minutes ago', players: [{ name: 'mahjlover18', points: 2075 }, { name: 'suzymosh', points: 23620 }, { name: 'lovemycatace', points: 75385 }] },
-        { id: 10, botlvl_id: BotLevelModeEnum.EASY, card: '2026', ago: '3 minutes ago', players: [{ name: 'melgold', points: 2150 }, { name: 'calimon', points: 128770 }] },
-        { id: 11, botlvl_id: BotLevelModeEnum.NORMAL, card: '2026', ago: '4 minutes ago', players: [{ name: 'heike', points: 216410 }] },
-        { id: 12, botlvl_id: BotLevelModeEnum.FAST, card: '2026', ago: '5 minutes ago', players: [{ name: 'kurtz354', points: 8940 }, { name: 'jaclynkorman', points: 28715 }, { name: 'carolyn5880', points: 31520 }] },
-    ];
 
     // ████ STATE DEBUGGER ██████████████████████████████████████████████
     // n/a
@@ -155,6 +144,12 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
         this._selectedGruleId.set(gruleId);
     }
 
+    /* NEWCODE */
+    public setSearchQuery(query: string): void {
+        this._searchQuery.set(query);
+    }
+    /* NEWCODE */
+
     // NEWCODE
     public setGames(games: BMDashboardGameType[]): void {
         this._games.set(games);
@@ -169,6 +164,9 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
         this._joinStatus.set('idle');
         this._joinMessage.set(null);
         this._joinAcceptedKeyid.set(null);
+        /* NEWCODE */
+        this._joinIsRejoin.set(false);
+        /* NEWCODE */
     }
 
     // ████ SIGNAL DATA VALIDATORS ██████████████████████████████████████
@@ -293,8 +291,43 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
         }
     }
 
+    /* OLDCODE
     public async publishGameFind(gruleId: number): Promise<void> {
+    OLDCODE */
+    /* NEWCODE */
+    public async publishGameFind(gruleId: number, searchQuery: string = this._searchQuery()): Promise<void> {
+    /* NEWCODE */
         if (!this.wsConnected()) return;
+
+        /* NEWCODE: only fetch active games added within the last 3 hours */
+        const threeHoursAgoIso = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString();
+
+        /* NEWCODE: build where clause and apply player name filter when searchQuery is non-empty */
+        const trimmedSearch = searchQuery.trim();
+        const whereClause: GameFindInputWhereDto = {
+            grule_id: { equal: String(gruleId) },
+            ended: { nulls: true },
+            active: { nulls: true },
+            suspended: { nulls: true },
+            deleted: { nulls: true },
+            created: { mte: threeHoursAgoIso },
+            allow_join: { into: [String(GameAllowJoinEnumAddon.ONLY_FRIEND), String(GameAllowJoinEnumAddon.PUBLIC)] },
+        };
+        if (trimmedSearch) {
+            const pattern = `%${trimmedSearch}%`;
+            whereClause.fr_game_seats = [
+                {
+                    deleted: { nulls: true },
+                    user_disconnected: { nulls: true },
+                    fr_user: [
+                        { username: { like: pattern } },
+                        { fname: { like: pattern } },
+                        { lname: { like: pattern } },
+                    ],
+                },
+            ];
+        }
+        /* NEWCODE */
 
         const filter: GameFindInputDto = {
             take: 100,
@@ -303,6 +336,7 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
                 started: { direction: RecordSortDirectionEnum.DESC, nulls: RecordSortNullPositionEnum.LAST },
                 created: { direction: RecordSortDirectionEnum.DESC, nulls: RecordSortNullPositionEnum.LAST },
             },
+            /* OLDCODE
             where: [
                 {
                     grule_id: { equal: String(gruleId) },
@@ -310,10 +344,15 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
                     active: { nulls: true },
                     suspended: { nulls: true },
                     deleted: { nulls: true },
+                    created: { mte: threeHoursAgoIso },
                     // allow_join: { into: [GameAllowJoinEnum.ONLY_FRIEND, GameAllowJoinEnum.PUBLIC] },
                     allow_join: { into: [String(GameAllowJoinEnumAddon.ONLY_FRIEND), String(GameAllowJoinEnumAddon.PUBLIC)] },
                 },
             ],
+            OLDCODE */
+            /* NEWCODE */
+            where: [whereClause],
+            /* NEWCODE */
         };
 
         const selections: GameFindOutputSelectionSchema = {
@@ -367,7 +406,6 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
             this.unsubscribeGameFind();
             this.unsubscribeGameFind = null;
         }
-        // NEWCODE
         if (this.unsubscribeGameStart) {
             this.unsubscribeGameStart();
             this.unsubscribeGameStart = null;
@@ -376,7 +414,6 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
             this.unsubscribeGameEnd();
             this.unsubscribeGameEnd = null;
         }
-        // NEWCODE
         if (this.unsubscribePlayerJoin) {
             this.unsubscribePlayerJoin();
             this.unsubscribePlayerJoin = null;
@@ -385,7 +422,6 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
             this.unsubscribePlayerDisconnect();
             this.unsubscribePlayerDisconnect = null;
         }
-        // NEWCODE
         if (this.unsubscribeJoinPending) {
             this.unsubscribeJoinPending();
             this.unsubscribeJoinPending = null;
@@ -400,20 +436,13 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
         }
     }
 
-    // OLDCODE
-    // private handleGamesFindResponse(payload: unknown): void {
-    //     const envelope = payload as { rows?: GameFindOutputRowsDto[]; data?: { rows?: GameFindOutputRowsDto[] } } | GameFindOutputRowsDto[] | null;
-    // NEWCODE
+
     private handleGamesFindResponse(payload: GameFindOutputDto): void {
         const envelope = payload as unknown as {
             rows?: GameFindOutputRowsDto[];
             data?: GameFindOutputRowsDto[] | { rows?: GameFindOutputRowsDto[] };
         } | GameFindOutputRowsDto[] | null;
-        // OLDCODE
-        // const rows: GameFindOutputRowsDto[] = Array.isArray(envelope)
-        //     ? envelope
-        //     : (envelope?.rows ?? envelope?.data?.rows ?? []);
-        // NEWCODE
+
         const rows: GameFindOutputRowsDto[] = Array.isArray(envelope)
             ? envelope
             : Array.isArray(envelope?.rows)
@@ -443,16 +472,21 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
         if (!this.isJoinableAllowJoin(row.allow_join)) return;
 
         const nextGame = this.mapGameRow(row as GameFindOutputRowsDto);
+
+        /* NEWCODE: when a player search is active, only prepend newly started games matching the search */
+        const activeSearch = this._searchQuery().trim().toLowerCase();
+        if (activeSearch) {
+            const matches = nextGame.players.some((p) => p.name.toLowerCase().includes(activeSearch));
+            if (!matches) return;
+        }
+        /* NEWCODE */
         this._games.update((current) => {
             const exists = current.some((g) => g.id === nextGame.id || (!!nextGame.keyid && g.keyid === nextGame.keyid));
-            // OLDCODE
-            // return exists ? current : [...current, nextGame];
             // NEWCODE: prepend so newly started games appear first, matching DESC order
             return exists ? current : [nextGame, ...current];
         });
     }
 
-    // NEWCODE
     private handleGameEndEvent(payload: GameEntity): void {
         const row = (payload as unknown as { data?: GameEntity })?.data ?? payload;
         if (!row || (row.id === undefined && !row.keyid)) return;
@@ -460,19 +494,7 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
         const endedId = row.id !== undefined ? Number(row.id) : null;
         const endedKeyid = row.keyid ?? null;
 
-        // OLDCODE
-        // this._games.update((current) =>
-        //     current.filter((g) => !((endedId !== null && g.id === endedId) || (endedKeyid !== null && g.keyid === endedKeyid))),
-        // );
-        // NEWCODE: keep the ended game in the list and mark it disabled/non-clickable
-        // OLDCODE
-        // this._games.update((current) =>
-        //     current.map((g) =>
-        //         (endedId !== null && g.id === endedId) || (endedKeyid !== null && g.keyid === endedKeyid)
-        //             ? { ...g, ended: true }
-        //             : g,
-        //     ),
-        // );
+
         // NEWCODE: keep the ended game in the list and mark it disabled/non-clickable
         this._games.update((current) =>
             current.map((g) =>
@@ -483,7 +505,6 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
         );
     }
 
-    // NEWCODE
     private handlePlayerJoinEvent(payload: GameEntity): void {
         const data = ((payload as unknown as { data?: Record<string, unknown> })?.data ?? payload) as Record<string, unknown> | null;
         if (!data) return;
@@ -512,9 +533,24 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
             }
             return [...players, joinedPlayer];
         });
+
+        /* NEWCODE: navigate into the game when the current user reconnects/joins directly via player.join */
+        const selectedGame = this._selectedGame();
+        const joinStatus = this._joinStatus();
+        if (
+            uId != null &&
+            uId === this.ctxp.state.user_id &&
+            keyid &&
+            selectedGame?.keyid === keyid &&
+            (joinStatus === 'submitting' || joinStatus === 'pending')
+        ) {
+            /* NEWCODE */
+            this._joinIsRejoin.set(true);
+            /* NEWCODE */
+            this._joinAcceptedKeyid.set(keyid);
+        }
     }
 
-    // NEWCODE
     private handlePlayerDisconnectEvent(payload: GameEntity): void {
         const data = ((payload as unknown as { data?: Record<string, unknown> })?.data ?? payload) as Record<string, unknown> | null;
         if (!data) return;
@@ -552,7 +588,6 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
         }
     }
 
-    // NEWCODE
     public async sendJoinRequest(game: BMDashboardGameType): Promise<void> {
         const userId = this.ctxp.state.user_id;
         if (!userId || !game.keyid) {
@@ -587,27 +622,17 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
         }
     }
 
-    // NEWCODE
     private handleJoinPendingEvent(payload: unknown): void {
         const data = ((payload as { data?: Record<string, unknown> })?.data ?? payload) as Record<string, unknown> | null;
         this._joinStatus.set('pending');
         this._joinMessage.set(typeof data?.['message'] === 'string' ? data['message'] : null);
     }
 
-    // NEWCODE
     private handleJoinDecisionEvent(payload: unknown): void {
         const data = ((payload as { data?: Record<string, unknown> })?.data ?? payload) as Record<string, unknown> | null;
         if (!data) return;
 
-        // OLDCODE
-        // const decision = String(data['decision'] ?? '').toUpperCase();
-        // const keyid = typeof data['keyid'] === 'string' ? data['keyid'] : this._selectedGame()?.keyid ?? null;
-        //
-        // if (decision === 'ACCEPT' && keyid) {
-        //     this._joinAcceptedKeyid.set(keyid);
-        //     return;
-        // }
-        // NEWCODE
+
         const status = String(data['status'] ?? data['decision'] ?? '').toUpperCase();
         const keyid = typeof data['keyid'] === 'string' ? data['keyid'] : this._selectedGame()?.keyid ?? null;
 
@@ -617,10 +642,31 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
         }
 
         this._joinStatus.set('declined');
-        this._joinMessage.set(typeof data['message'] === 'string' ? data['message'] : null);
+
+        const reason = data['reason'] ?? data['message'];
+        this._joinMessage.set(typeof reason === 'string' ? reason : null);
     }
 
-    // NEWCODE
+    /* NEWCODE: cancel an active join request when the requester closes the join dialog */
+    public async cancelJoinRequest(game: BMDashboardGameType): Promise<void> {
+        const userId = this.ctxp.state.user_id;
+        if (!userId || !game.keyid || !game.id) return;
+        if (!this.wsConnected()) return;
+
+        try {
+            await this.api.sdk.graphql.ws.gameEngine.publishJoinDecision({
+                input: {
+                    keyid: game.keyid,
+                    game_id: game.id,
+                    from_u_id: userId,
+                    to_u_id: userId, // must equal from_u_id when requester cancels
+                    wrkstatus_id: WorkStatusEnumAddon.CANCELLED as unknown as WorkStatusEnum,
+                },
+            });
+        } catch (error: unknown) {
+            this.log.error('[BMDashboardState] cancelJoinRequest failed', error);
+        }
+    }
     private isJoinableAllowJoin(raw: unknown): boolean {
         if (raw == null) return true;
         return (
@@ -632,36 +678,12 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
     }
 
     private mapGameRow(row: GameFindOutputRowsDto): BMDashboardGameType {
-        // OLDCODE
-        // const botLevel = Array.isArray(row.fr_bot_level) ? row.fr_bot_level[0] : row.fr_bot_level;
-        // const botMode: BotLevelModeEnum = botLevel?.mode ?? BotLevelModeEnum.NORMAL;
-        // const botTitle: string | undefined = botLevel?.title ?? undefined;
-        // OLDCODE
-        // const botMode: BotLevelModeEnum = (row.botlvl_id as BotLevelModeEnum | undefined) ?? BotLevelModeEnum.NORMAL;
-        // NEWCODE
+
         const botMode: BotLevelModeEnum = this.normalizeBotLevelMode(row.botlvl_id);
         const botTitle: string | undefined = undefined;
 
         const seats = Array.isArray(row.fr_game_seats) ? row.fr_game_seats : [];
-        // OLDCODE
-        // const players = seats
-        //     .filter((seat) => !seat?.deleted && !seat?.active && !seat?.user_disconnected && seat?.u_id != null)
-        //     .map((seat) => {
-        //         const user = seat?.fr_user;
-        //         const fullName = `${user?.fname ?? ''} ${user?.lname ?? ''}`.trim();
-        //         const name = user?.username || fullName || `Player ${seat.u_id}`;
-        //         return { name };
-        //     });
-        // NEWCODE
-        // OLDCODE
-        // const players = seats
-        //     .filter((seat) => !seat?.deleted && !seat?.active && !seat?.user_disconnected && seat?.u_id != null)
-        //     .map((seat) => ({ name: this.formatUserName(seat?.fr_user, seat.u_id) }));
-        //
-        // if (players.length === 0 && (row.fr_owner_user || row.owner_u_id != null)) {
-        //     players.push({ name: this.formatUserName(row.fr_owner_user, row.owner_u_id ?? row.fr_owner_user?.id) });
-        // }
-        // NEWCODE
+
         const players: BMDashboardPlayerType[] = seats
             .filter((seat) => !seat?.deleted && !seat?.active && !seat?.user_disconnected && seat?.u_id != null)
             .map((seat) => ({
@@ -679,9 +701,7 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
         }
 
         const rule = row.fr_game_rule;
-        // OLDCODE
-        // const card = rule?.year ? String(rule.year) : (rule?.title ?? '');
-        // NEWCODE
+
         const selectedRuleLabel = this.gruleIdOptionResource.hasValue() && row.grule_id != null
             ? (this.gruleIdOptionResource.value().get(Number(row.grule_id)) ?? '')
             : '';
@@ -699,7 +719,6 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
         };
     }
 
-    // NEWCODE
     private formatUserName(
         user: { username?: string | null; fname?: string | null; lname?: string | null } | null | undefined,
         fallbackId: number | string | null | undefined,
@@ -708,14 +727,10 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
         return user?.username || fullName || `Player ${fallbackId ?? ''}`;
     }
 
-    // NEWCODE
     private normalizeBotLevelMode(raw: unknown): BotLevelModeEnum {
         if (raw === BotLevelModeEnum.EASY || raw === BotLevelModeEnum.NORMAL || raw === BotLevelModeEnum.FAST) {
             return raw;
         }
-        // OLDCODE
-        // const mapped = raw != null ? BotLevelModeEnumAddon[raw as keyof typeof BotLevelModeEnumAddon] : undefined;
-        // NEWCODE
         const mapped: unknown = raw != null ? BotLevelModeEnumAddon[Number(raw)] : undefined;
         if (mapped === BotLevelModeEnum.EASY || mapped === BotLevelModeEnum.NORMAL || mapped === BotLevelModeEnum.FAST) {
             return mapped;

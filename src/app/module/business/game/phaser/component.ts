@@ -125,6 +125,12 @@ export class PhaserComponent implements AfterViewInit {
   private lastOpponentHandsRevealKey: string | null = null;
   // NEWCODE: prevents repeating the mid-game dead-hand popup on every WS update
   private hasShownLocalDeadPopup = false;
+  // NEWCODE: prevents opening duplicate inactive-player dialogs for the same seat
+  private activeInactiveAlertSeatId: number | null = null;
+  // NEWCODE: tracks locally submitted claim key (fromSeat:tileId) until claim window clears
+  private readonly locallySubmittedClaimKey = signal<string | null>(null);
+  // NEWCODE: tracks pending join request count to play Join_Game_Request sound on new requests
+  private lastJoinRequestCount = 0;
   @ViewChild("host", { static: true })
   private readonly hostRef!: ElementRef<HTMLDivElement>;
 
@@ -139,6 +145,9 @@ export class PhaserComponent implements AfterViewInit {
   readonly passDirection = input<PassDirection>(GamePhaseFirstRoundDirectionEnum.RIGHT);
   /** Debug-only sidebar state. Its CSS transition changes this host's width. */
   readonly debugSidebarOpen = input(false);
+  /* NEWCODE */
+  readonly isLoadingSoundPlaying = input(false);
+  /* NEWCODE */
   readonly selectionChanged = output<readonly number[]>();
 
   /** Feed this from the future WebSocket when another player discards a tile. */
@@ -240,6 +249,9 @@ export class PhaserComponent implements AfterViewInit {
   private wasWsResyncing = false;
   private lastErrorToastAt = 0;
   private lastErrorToastMessage = '';
+  /* NEWCODE: tracks active "Connection lost" toast IDs to auto-dismiss on reconnect */
+  private connectionLostToastIds: number[] = [];
+  /* NEWCODE */
 
 
 
@@ -261,7 +273,7 @@ export class PhaserComponent implements AfterViewInit {
     this.hideHintTooltip();
   }
 
-  /* NEWCODE */
+
   /**
    * Maps backend `label_segments` into readable Tailwind classes on Mahjfit Fuchsia (#B92A90):
    * - Suit 1: White
@@ -349,7 +361,7 @@ export class PhaserComponent implements AfterViewInit {
 
     return result;
   }
-  /* NEWCODE */
+
 
   /**
    * Tokenizes NMJL hand label into colored suit segments using reusable Tailwind text utility classes:
@@ -399,17 +411,8 @@ export class PhaserComponent implements AfterViewInit {
     if (nonFlowerTokens.length > 0) {
       if (suitCount === 1) {
         segments.push({ text: nonFlowerTokens.join(" "), cssClass: "tw:text-white tw:font-bold" });
-        /* OLDCODE
-        } else if (suitCount === 2) {
-          // Divide non-flower tokens into 2 suits: Suit 1 (White), Suit 2 (Green)
-          const mid = Math.ceil(nonFlowerTokens.length / 2);
-          const suit1 = nonFlowerTokens.slice(0, mid).join(" ");
-          const suit2 = nonFlowerTokens.slice(mid).join(" ");
-          if (suit1) segments.push({ text: suit1, cssClass: "tw:text-white tw:font-bold" });
-          if (suit2) segments.push({ text: suit2, cssClass: "tw:text-green-300 tw:font-bold" });
-        } else {
-        OLDCODE */
-        /* NEWCODE */
+
+
       } else if (suitCount === 2) {
         // Special Case: "Ds match middle num / no" in runs with dragons (e.g. FFF 11 22 333 DDDD)
         // Middle number (22) and Dragons (DDDD) share Suit 2 (Green); outer numbers (11, 333) share Suit 1 (White).
@@ -433,7 +436,7 @@ export class PhaserComponent implements AfterViewInit {
           if (suit2) segments.push({ text: suit2, cssClass: "tw:text-green-300 tw:font-bold" });
         }
       } else {
-        /* NEWCODE */
+
         // Divide non-flower tokens into 3 suits: Suit 1 (White), Suit 2 (Green), Suit 3 (Blue)
         const n = nonFlowerTokens.length;
         if (n <= 3) {
@@ -482,21 +485,15 @@ export class PhaserComponent implements AfterViewInit {
     }
     // Helper to calculate position so popup fits inside the screen without clipping
     const getDynamicPosition = () => {
-      /* OLDCODE
-      const btnPos = this.tableScene?.getHintButtonPosition();
-      const viewportWidth = window.innerWidth;
-      const btnX = btnPos ? btnPos.x : viewportWidth - 120;
-      const btnY = btnPos ? btnPos.y : 30;
-      const btnHeight = btnPos ? btnPos.height : 40;
-      OLDCODE */
-      /* NEWCODE */
+
+
       const btnPos = this.tableScene?.getHintButtonPosition();
       const viewportWidth = window.innerWidth;
       // On mobile (btnPos is null), center the tooltip safely below the header bar so it never covers the 3-dots button or arrow
       const btnX = btnPos ? btnPos.x : Math.round(viewportWidth / 2);
       const btnY = btnPos ? btnPos.y : 64;
       const btnHeight = btnPos ? btnPos.height : 36;
-      /* NEWCODE */
+
 
       // Show on bottom if not enough space on top (top header has spaceOnTop < 55)
       const spaceOnTop = btnY - btnHeight / 2;
@@ -545,27 +542,6 @@ export class PhaserComponent implements AfterViewInit {
       };
     };
 
-    /* OLDCODE
-    // If hints are not enabled for this game session, show helpful guidance
-    if (this.gameState.hint_unavailable()) {
-      const pos = getDynamicPosition();
-      return {
-        visible: true,
-        x: pos.x,
-        y: pos.y,
-        right: pos.right,
-        arrowLeft: pos.arrowLeft,
-        arrowRight: pos.arrowRight,
-        align: pos.align,
-        placement: pos.placement,
-        label: "Hints Not Enabled",
-        segments: [{ text: "Hints Not Enabled", cssClass: "tw:text-white tw:font-bold" }],
-        distanceText: "Start a new Bot game to enable hints",
-        isReady: false,
-        isWarning: true,
-      };
-    }
-    OLDCODE */
 
     const mode = this.gameState.hint_cycle_mode();
     const suggestion = this.gameState.active_hint_suggestion();
@@ -592,35 +568,14 @@ export class PhaserComponent implements AfterViewInit {
     const pos = getDynamicPosition();
     const dist = suggestion.raw_distance ?? 0;
     const distanceText = dist === 0 ? "MAHJONG READY" : dist === 1 ? "1 tile away" : `${dist} tiles away`;
-    /* OLDCODE
-    return {
-      visible: true,
-      x: pos.x,
-      y: pos.y,
-      right: pos.right,
-      arrowLeft: pos.arrowLeft,
-      arrowRight: pos.arrowRight,
-      align: pos.align,
-      placement: pos.placement,
-      label: suggestion.label || `Hand #${mode}`,
-      distanceText,
-      isReady: dist === 0,
-      isWarning: false,
-    };
-    OLDCODE */
-    /* NEWCODE */
-    /* OLDCODE
-    const rawLabel = suggestion.label || `Hand #${mode}`;
-    const segments = this.parseHintLabelSegments(rawLabel);
-    OLDCODE */
-    /* NEWCODE */
+
     const rawLabel = suggestion.label || `Hand #${mode}`;
     const hasBackendSegments =
       Array.isArray(suggestion.label_segments) && suggestion.label_segments.length > 0;
     const segments = hasBackendSegments
       ? this.mapBackendHintSegments(suggestion.label_segments!)
       : this.parseHintLabelSegmentsFallback(rawLabel);
-    /* NEWCODE */
+
 
     return {
       visible: true,
@@ -637,56 +592,10 @@ export class PhaserComponent implements AfterViewInit {
       isReady: dist === 0,
       isWarning: false,
     };
-    /* NEWCODE */
-  });
-  /* NEWCODE */
 
-  /* OLDCODE
-  // Clicking the popup box cycles to the next hand, dismisses warning, or closes it
-  onHintTooltipClick(): void {
-    if (this.gameState.hint_unavailable()) {
-      this.gameState.clearHintMode();
-      return;
-    }
-    this.gameState.cycleHintMode();
-    this.tableScene?.updateRackTileHighlights();
-  }
-  OLDCODE */
-  /* NEWCODE */
-  /* OLDCODE
-  // Clicking the popup box cycles to the next hand, dismisses warning, or closes it
-  onHintTooltipClick(): void {
-    if (this.gameState.hint_unavailable()) {
-      this.gameState.clearHintMode();
-      this.clearHintTooltipDismissTimer();
-      return;
-    }
-    this.gameState.cycleHintMode();
-    if (this.gameState.hint_cycle_mode() > 0) {
-      this.startHintTooltipDismissTimer();
-    } else {
-      this.clearHintTooltipDismissTimer();
-    }
-    this.tableScene?.updateRackTileHighlights();
-  }
-  OLDCODE */
-  /* NEWCODE */
-  /* OLDCODE
-  // Clicking the popup box cycles to the next hand or closes it
-  onHintTooltipClick(): void {
-    if (this.gameState.hint_unavailable()) {
-      this.gameState.clearHintMode();
-      this.hideHintTooltip();
-      return;
-    }
-    this.gameState.cycleHintMode();
-    if (this.gameState.hint_cycle_mode() === 0) {
-      this.hideHintTooltip();
-    }
-    this.tableScene?.updateRackTileHighlights();
-  }
-  OLDCODE */
-  /* NEWCODE */
+  });
+
+
   // Clicking the popup box cycles to the next hand or closes it
   onHintTooltipClick(): void {
     this.gameState.cycleHintMode();
@@ -695,7 +604,7 @@ export class PhaserComponent implements AfterViewInit {
     }
     this.tableScene?.updateRackTileHighlights();
   }
-  /* NEWCODE */
+
 
   // Clicking the close (×) icon immediately dismisses the hint
   onCloseHintTooltip(event?: Event): void {
@@ -704,10 +613,10 @@ export class PhaserComponent implements AfterViewInit {
     this.hideHintTooltip();
     this.tableScene?.updateRackTileHighlights();
   }
-  /* NEWCODE */
-  /* NEWCODE */
-  /* NEWCODE */
-  /* NEWCODE */
+
+
+
+
 
 
   private readonly deviceLayout = inject(PhaserLayoutDevice);
@@ -861,27 +770,13 @@ export class PhaserComponent implements AfterViewInit {
     // TODO: Persist the new order to the server when SDK supports ORDERINRACKONE WS call
   }
 
-  /*   public onClaimOptionSelected(action: GamePlayActionEnum, tile_id: number): void {
-      this.gameState.publishClaimAction(action, tile_id);
-    }
-   */
-  /* OLDCODE
-  private lastProcessedExchange: any = null;
-  OLDCODE */
-  /* NEWCODE */
   private lastProcessedExchange: any = null;
   private lastSeenJokerSeq: number = -1;
-  /* NEWCODE */
 
   constructor() {
-    /* OLDCODE
-    (window as any).testMahjongWin = (winnerSeat?: any) => this.testMahjongWin(winnerSeat);
-    OLDCODE */
-    /* NEWCODE */
     (window as any).testMahjongWin = (winnerSeat?: any) => this.testMahjongWin(winnerSeat);
     (window as any).testWallGame = () => this.testWallGame();
     (window as any).closeWallGame = () => this.closeWallGame();
-    /* NEWCODE */
     effect(() => {
       // ResizeObserver provides intermediate sizes during the sidebar
       // animation. Re-apply the final measured size once that animation has
@@ -896,110 +791,12 @@ export class PhaserComponent implements AfterViewInit {
       }, 320);
     });
 
-    /* OLDCODE
-    effect(() => {
-      const exchange = this.gameState.play_last_joker_exchange();
-      if (!this.phaser || !this.sceneReady() || !exchange) return;
-
-      if (JSON.stringify(this.lastProcessedExchange) !== JSON.stringify(exchange)) {
-        this.lastProcessedExchange = exchange;
-        const payload = {
-          ...exchange,
-          from_seat: this.gameState.seat_position_by_gseat_id()(exchange.from_gseat_id),
-          to_seat: this.gameState.seat_position_by_gseat_id()(exchange.to_gseat_id)
-        };
-        this.phaser.events.emit("joker:exchange", payload);
-      }
-    });
-    OLDCODE */
-    /* OLDCODE
-    // Process authoritative joker exchanges via play.joker_exchanges and seq pointer
-    effect(() => {
-      if (!this.phaser || !this.sceneReady()) return;
-
-      const playData = this.gameState.play();
-      if (!playData) return;
-
-      const currentSeq = playData.joker_exchange_seq ?? 0;
-
-      // Initial load or reconnect: initialize pointer without triggering animations
-      if (this.lastSeenJokerSeq === -1) {
-        this.lastSeenJokerSeq = currentSeq;
-        return;
-      }
-
-      const exchanges: any[] = playData.joker_exchanges || [];
-
-      // If authoritative exchanges array is present
-      if (Array.isArray(exchanges) && exchanges.length > 0) {
-        const newEntries = exchanges
-          .filter((e) => e && typeof e.seq === 'number' && e.seq > this.lastSeenJokerSeq)
-          .sort((a, b) => a.seq - b.seq);
-
-        for (const entry of newEntries) {
-          const fromSeat = this.gameState.seat_position_by_gseat_id()(entry.from_gseat_id);
-          const toSeat = this.gameState.seat_position_by_gseat_id()(entry.to_gseat_id);
-
-          const payload = {
-            ...entry,
-            from_seat: fromSeat,
-            to_seat: toSeat
-          };
-
-          this.phaser.events.emit("joker:exchange", payload);
-
-          const seatName = fromSeat === 'bottom' ? 'You' : (fromSeat ? this.getPlayerName(fromSeat) : 'Player');
-          this.notify.info(`${seatName} swapped a Joker`);
-
-          this.lastSeenJokerSeq = entry.seq;
-        }
-      } else {
-        // Fallback for legacy state without joker_exchanges
-        const exchange = this.gameState.play_last_joker_exchange();
-        if (exchange && JSON.stringify(this.lastProcessedExchange) !== JSON.stringify(exchange)) {
-          this.lastProcessedExchange = exchange;
-          const fromSeat = this.gameState.seat_position_by_gseat_id()(exchange.from_gseat_id);
-          const toSeat = this.gameState.seat_position_by_gseat_id()(exchange.to_gseat_id);
-          const payload = {
-            ...exchange,
-            from_seat: fromSeat,
-            to_seat: toSeat
-          };
-          this.phaser.events.emit("joker:exchange", payload);
-
-          const seatName = fromSeat === 'bottom' ? 'You' : (fromSeat ? this.getPlayerName(fromSeat) : 'Player');
-          this.notify.info(`${seatName} swapped a Joker`);
-        }
-      }
-    });
-    OLDCODE */
-    /* NEWCODE */
     // Process authoritative joker exchanges via play.joker_exchanges and seq pointer
     effect(() => {
       if (!this.phaser || !this.sceneReady()) return;
       this.gameState.play();
       this.emitNewJokerExchanges();
     });
-    /* NEWCODE */
-
-    /* OLDCODE
-    effect(() => {
-      const err = this.gameState.play_action_error();
-      if (!this.phaser || !this.sceneReady() || !err) return;
-      this.pendingDiscardTileId = null;
-      if (err.event === 'game.subscribe.action.charlestone' || err.event === 'game.subscribe.action.pass_round') {
-        this.phaser.events.emit("pass:failed");
-        this.notify.error(err.message || 'An error occurred during the pass.');
-      } else if (this.lastOptimisticDiscardTileId !== null) {
-        const failedTileId = this.lastOptimisticDiscardTileId;
-        this.lastOptimisticDiscardTileId = null;
-        this.knownDiscardTileIds.delete(failedTileId);
-        this.phaser.events.emit("discard:failed", { tileId: failedTileId });
-        this.notify.error(err.message || 'Unable to discard tile.');
-      }
-    });
-    OLDCODE */
-    /* NEWCODE */
     effect(() => {
       const connState = this.gameState.ws_connection_state();
       const resyncing = this.gameState.is_ws_resyncing();
@@ -1009,11 +806,27 @@ export class PhaserComponent implements AfterViewInit {
         const prev = this.prevWsConnectionState;
         this.prevWsConnectionState = connState;
 
+        /* OLDCODE
         if ((connState === 'disconnected' || connState === 'reconnecting') && prev === 'connected') {
           this.notify.warning('Connection lost. Reconnecting to game server...', 'Connection');
         } else if (connState === 'connected' && (prev === 'disconnected' || prev === 'reconnecting')) {
           this.notify.success('Connection restored. Syncing table...', 'Connection');
         }
+        OLDCODE */
+        /* NEWCODE: auto-dismiss Connection lost alerts when WS reconnects */
+        if ((connState === 'disconnected' || connState === 'reconnecting') && prev === 'connected') {
+          const toast = this.notify.warning('Connection lost. Reconnecting to game server...', 'Connection');
+          if (toast?.toastId != null) {
+            this.connectionLostToastIds.push(toast.toastId);
+          }
+        } else if (connState === 'connected' && (prev === 'disconnected' || prev === 'reconnecting')) {
+          for (const toastId of this.connectionLostToastIds) {
+            this.notify.clear(toastId);
+          }
+          this.connectionLostToastIds = [];
+          this.notify.success('Connection restored. Syncing table...', 'Connection', { timeOut: 3000 });
+        }
+        /* NEWCODE */
 
         if (this.wasWsResyncing && !resyncing && ready) {
           this.resyncSceneFromAuthoritativeState();
@@ -1029,19 +842,15 @@ export class PhaserComponent implements AfterViewInit {
 
       untracked(() => {
         const phaser = this.phaser!;
-        /* NEWCODE */
+
         // If rejected locally because another action is already syncing, do not roll back the active move
         if (err.isBusy) {
           this.showActionErrorToast(err.message || 'Previous move is still syncing.');
           return;
         }
-        /* OLDCODE
-        this.pendingDiscardTileId = null;
-        OLDCODE */
         if (err.actionType !== 'order_tiles') {
           this.pendingDiscardTileId = null;
         }
-        /* NEWCODE */
 
         switch (err.actionType) {
           case 'charleston': {
@@ -1149,7 +958,7 @@ export class PhaserComponent implements AfterViewInit {
         queueMicrotask(() => this.gameState.clearActionError());
       });
     });
-    /* NEWCODE */
+
 
     effect(() => {
       const rack = this.getSortedRack();
@@ -1184,25 +993,17 @@ export class PhaserComponent implements AfterViewInit {
       }
     });
 
-    /* NEWCODE */
     effect(() => {
       const botLevel = this.gameState.game_botlvl_id();
       if (!this.phaser || !this.sceneReady() || !botLevel) return;
       this.phaser.events.emit("table:bot-level", botLevel);
     });
-    /* NEWCODE */
 
     // Wall Count
     effect(() => {
-      /* OLDCODE
-      const count = this.gameState.play_wall_count();
-      if (!this.phaser || !this.sceneReady()) {
-      OLDCODE */
-      /* NEWCODE */
       const isReady = this.sceneReady();
       const count = this.gameState.play_wall_count();
       if (!this.phaser || !isReady) {
-        /* NEWCODE */
         this.lastWallCount = count;
         return;
       }
@@ -1218,17 +1019,10 @@ export class PhaserComponent implements AfterViewInit {
     });
 
     effect(() => {
-      /* OLDCODE
-      const discards = this.gameState.play_discards_tiles();
-      const count = discards.length;
-      if (!this.phaser || !this.sceneReady()) {
-      OLDCODE */
-      /* NEWCODE */
       const isReady = this.sceneReady();
       const discards = this.gameState.play_discards_tiles();
       const count = discards.length;
       if (!this.phaser || !isReady) {
-        /* NEWCODE */
         return;
       }
 
@@ -1304,53 +1098,60 @@ export class PhaserComponent implements AfterViewInit {
               seatPos = this.lastKnownTurnSeatPos;
             }
 
+            /* OLDCODE
             if (seatPos && seatPos !== "bottom") {
               this.phaser.events.emit("opponent:discard", { seat: seatPos, tile });
             }
+            OLDCODE */
+            /* NEWCODE: sync bottom-seat discards made from another device of the same user */
+            if (seatPos === "bottom") {
+              this.phaser.events.emit("discards:set", discards);
+            } else if (seatPos) {
+              this.phaser.events.emit("opponent:discard", { seat: seatPos, tile });
+            }
+            /* NEWCODE */
           }
         }
         this.lastDiscardCount = count;
       }
-      /* NEWCODE */
+
       if (this.lastOptimisticDiscardTileId !== null) {
         const isConfirmed = discards.some(t => Number(t.tile_id) === this.lastOptimisticDiscardTileId);
         if (isConfirmed) {
           this.lastOptimisticDiscardTileId = null;
         }
       }
-      /* NEWCODE */
+
       this.lastDiscardCount = count;
     });
 
-    /* OLDCODE
     effect(() => {
+      const isReady = this.sceneReady();
       const charlestonState = this.gameState.charlestonState();
+      const playPhase = this.gameState.play_phase();
+      if (!this.phaser || !isReady) return;
+      this.updateCharlestonDirectionCapsule(playPhase, charlestonState);
+      this.phaser.events.emit("charleston:state", charlestonState);
+    });
+
+    /* NEWCODE: keep Phaser informed so Charleston voice waits for Game_Loading to finish */
+    effect(() => {
+      const playing = this.isLoadingSoundPlaying();
       if (!this.phaser || !this.sceneReady()) return;
-      this.phaser.events.emit("charleston:state", charlestonState);
-    });
-    OLDCODE */
-    /* OLDCODE
-    effect(() => {
-      const isReady = this.sceneReady();
-      const charlestonState = this.gameState.charlestonState();
-      const playPhase = this.gameState.play_phase();
-      this.updateCharlestonDirectionCapsule(playPhase, charlestonState);
-      if (!this.phaser || !isReady) return;
-      this.phaser.events.emit("charleston:state", charlestonState);
-    });
-    OLDCODE */
-    /* NEWCODE */
-    effect(() => {
-      const isReady = this.sceneReady();
-      const charlestonState = this.gameState.charlestonState();
-      const playPhase = this.gameState.play_phase();
-      if (!this.phaser || !isReady) return;
-      this.updateCharlestonDirectionCapsule(playPhase, charlestonState);
-      this.phaser.events.emit("charleston:state", charlestonState);
+      this.phaser.events.emit("ui:loading-sound-playing", playing);
     });
     /* NEWCODE */
 
+    /* NEWCODE: sync Charleston waiting-area selections received from another device */
+    effect(() => {
+      const draft = this.gameState.remoteDraftCharlestonSelection();
+      if (!draft || !this.phaser || !this.sceneReady()) return;
+      this.phaser.events.emit("charleston:sync-draft", draft.tileIds);
+    });
     /* NEWCODE */
+
+
+
     effect(() => {
       const stage = this.gameState.play_pass_stage();
       if (stage !== GameCharlestoneStageEnum.SECOND_DECISION) {
@@ -1358,28 +1159,7 @@ export class PhaserComponent implements AfterViewInit {
         this.confirmStopCharleston.set(false);
       }
     });
-    /* NEWCODE */
 
-    /* OLDCODE
-    effect(() => {
-      const seatsObj = this.gameState.play_seats();
-      const seatUsers = this.gameState.seat_users_by_seat_id();
-      const seatMapping = this.gameState.seat_mapping();
-      const ready = this.sceneReady();
-      const labelCount = this.playerLabelStates().length;
-      if (!ready || !seatsObj || !seatMapping || labelCount === 0) return;
-
-      void seatUsers;
-      untracked(() => {
-        this.playerLabelStates.update((states) =>
-          states.map((st) => ({
-            ...st,
-            text: this.getPlayerName(st.key).toUpperCase(),
-          })),
-        );
-      });
-    });
-    OLDCODE */
     /* NEWCODE: refresh player label overlays when play_seats, seat_users_by_seat_id, seat_mapping, or dead states update */
     effect(() => {
       const seatsObj = this.gameState.play_seats();
@@ -1406,36 +1186,6 @@ export class PhaserComponent implements AfterViewInit {
       });
     });
 
-    /* OLDCODE
-    effect(() => {
-      const turnStage = this.gameState.play_turn_stage();
-      if (!this.phaser || !this.sceneReady()) return;
-      this.phaser.events.emit("table:turn_stage", turnStage);
-
-      if (turnStage === GameTurnStageEnum.NEED_DISCARD && this.pendingDiscardTileId !== null) {
-        /* OLDCODE
-        // console.log(`[Component] Automatically firing pending discard tile ${this.pendingDiscardTileId}...`);
-        this.gameState.publishDiscardTile(this.pendingDiscardTileId);
-        this.pendingDiscardTileId = null;
-        OLDCODE */
-    /* NEWCODE */
-    /*const tileIdToDiscard = this.pendingDiscardTileId;
-    this.pendingDiscardTileId = null;
-    this.lastOptimisticDiscardTileId = tileIdToDiscard;
-    this.gameState.publishDiscardTile(tileIdToDiscard).catch((err) => {
-      console.warn("publishDiscardTile failed:", err);
-      if (this.lastOptimisticDiscardTileId === tileIdToDiscard) {
-        this.lastOptimisticDiscardTileId = null;
-        this.knownDiscardTileIds.delete(tileIdToDiscard);
-        this.phaser?.events.emit("discard:failed", { tileId: tileIdToDiscard });
-        this.notify.error('Failed to discard tile. Please try again.');
-      }
-    });
-    /* NEWCODE */
-    /*}
-   });
-   OLDCODE */
-    /* NEWCODE */
     effect(() => {
       const isReady = this.sceneReady();
       const turnStage = this.gameState.play_turn_stage();
@@ -1443,12 +1193,7 @@ export class PhaserComponent implements AfterViewInit {
       this.phaser.events.emit("table:turn_stage", turnStage);
 
       if (turnStage === GameTurnStageEnum.NEED_DISCARD && this.pendingDiscardTileId !== null) {
-        /* OLDCODE
-        // console.log(`[Component] Automatically firing pending discard tile ${this.pendingDiscardTileId}...`);
-        this.gameState.publishDiscardTile(this.pendingDiscardTileId);
-        this.pendingDiscardTileId = null;
-        OLDCODE */
-        /* NEWCODE */
+
         const tileIdToDiscard = this.pendingDiscardTileId;
         this.pendingDiscardTileId = null;
         this.lastOptimisticDiscardTileId = tileIdToDiscard;
@@ -1461,26 +1206,21 @@ export class PhaserComponent implements AfterViewInit {
             this.notify.error('Failed to discard tile. Please try again.');
           }
         });
-        /* NEWCODE */
+
       }
     });
-    /* NEWCODE */
+
 
 
     effect(() => {
-      /* OLDCODE
-      const canPick = this.gameState.canPickTile();
-      if (!this.phaser || !this.sceneReady()) return;
-      OLDCODE */
-      /* NEWCODE */
       const isReady = this.sceneReady();
       const canPick = this.gameState.canPickTile();
       if (!this.phaser || !isReady) return;
-      /* NEWCODE */
+
       this.phaser.events.emit("wall:set-pick-mode", canPick);
     });
 
-    /* NEWCODE */
+
     // Keep Phaser Settings menu label synced with user_preferences.auto_pick
     effect(() => {
       const isReady = this.sceneReady();
@@ -1489,7 +1229,7 @@ export class PhaserComponent implements AfterViewInit {
       this.phaser.events.emit("settings:auto-pick", autoPickEnabled);
     });
 
-    /* NEWCODE */
+
     // Keep Phaser Settings menu label and PhaserSound mute synced with user_preferences.sound_off
     effect(() => {
       const isReady = this.sceneReady();
@@ -1497,7 +1237,7 @@ export class PhaserComponent implements AfterViewInit {
       if (!this.phaser || !isReady) return;
       this.phaser.events.emit("settings:game-audio", gameAudioEnabled);
     });
-    /* NEWCODE */
+
 
     // Automatically pick from wall when Auto Pick is On and it is the player's NEED_PICK turn
     effect((onCleanup) => {
@@ -1512,12 +1252,7 @@ export class PhaserComponent implements AfterViewInit {
       if (!this.phaser || !isReady || !autoPickEnabled || !canPick) {
         return;
       }
-      /* OLDCODE
-      if (wallCount <= 0 || !wsConnected || pendingAction?.actionType === "pick") {
-      OLDCODE */
-      /* NEWCODE */
       if (wallCount <= 0 || !wsConnected || pendingAction?.type === "pick") {
-        /* NEWCODE */
         return;
       }
 
@@ -1536,43 +1271,45 @@ export class PhaserComponent implements AfterViewInit {
 
       onCleanup(() => clearTimeout(timer));
     });
-    /* NEWCODE */
+
 
     effect(() => {
-      /* OLDCODE
-      const canDiscard = this.gameState.canDiscard();
-      if (!this.phaser || !this.sceneReady()) return;
-      OLDCODE */
-      /* NEWCODE */
       const isReady = this.sceneReady();
       const canDiscard = this.gameState.canDiscard();
       if (!this.phaser || !isReady) return;
-      /* NEWCODE */
+
       this.phaser.events.emit("rack:set-discard-mode", canDiscard);
     });
 
     effect(() => {
-      /* OLDCODE
-      const phase = this.gameState.play_phase();
-      const isClaimPhase = phase === GamePhaseEnum.CLAIM || phase === GamePhaseEnum.PLAYING;
-      if (!this.phaser || !this.sceneReady()) return;
-      OLDCODE */
-      /* NEWCODE */
       const isReady = this.sceneReady();
       const phase = this.gameState.play_phase();
       const isClaimPhase = phase === GamePhaseEnum.CLAIM || phase === GamePhaseEnum.PLAYING;
       if (!this.phaser || !isReady) return;
-      /* NEWCODE */
 
       const targets: number[] = this.gameState.play_claim_target_seat() || [];
       const submitted: Record<number, boolean> = this.gameState.play_claim_submissions() || {};
       const mySeatId = this.gameState.personal_seat_id();
+      const myUid = this.gameState.personal_seat_u_id();
       const claimTile = this.gameState.play_claim_tile();
       const claimObj = this.gameState.play_claim();
 
       const fromSeat = this.gameState.play_claim_from_seat();
+      const currentClaimKey = claimObj && claimTile ? `${fromSeat ?? ""}:${claimTile.tile_id ?? ""}` : null;
+      const localKey = this.locallySubmittedClaimKey();
+      if (!currentClaimKey && localKey !== null) {
+        untracked(() => this.locallySubmittedClaimKey.set(null));
+      }
+
       const isTargeted = mySeatId !== undefined && (targets.length === 0 ? mySeatId !== fromSeat : targets.includes(mySeatId));
+      /* OLDCODE
       const hasSubmitted = mySeatId !== undefined && !!submitted[mySeatId];
+      OLDCODE */
+      /* NEWCODE */
+      const hasSubmitted =
+        (mySeatId !== undefined && !!submitted[mySeatId]) ||
+        (myUid > 0 && !!submitted[myUid]) ||
+        (currentClaimKey !== null && localKey === currentClaimKey);
 
       if (claimObj && claimTile && isTargeted && !hasSubmitted) {
         this.phaser.events.emit("ui:show-claim-window", { tile: claimTile });
@@ -1581,52 +1318,51 @@ export class PhaserComponent implements AfterViewInit {
       }
     });
 
+    /* NEWCODE: clear any open hint highlights as soon as a 2nd human joins */
     effect(() => {
-      /* OLDCODE
-      const activePosition = this.gameState.active_table_position();
-      const isPersonalTurn = this.gameState.play_current_turn_seat_id() === this.gameState.personal_seat_id();
-      if (this.phaser && this.sceneReady()) {
-      OLDCODE */
-      /* NEWCODE */
+      if (this.gameState.connected_human_count() > 1) {
+        this.gameState.clearHintMode();
+        if (this.phaser && this.sceneReady()) {
+          this.phaser.events.emit("hint:clear");
+        }
+      }
+    });
+
+    /* NEWCODE: play Join_Game_Request sound whenever a new join request arrives */
+    effect(() => {
+      const requests = this.gameState.pendingJoinRequests();
+      const prevCount = this.lastJoinRequestCount;
+      this.lastJoinRequestCount = requests.length;
+      if (requests.length > prevCount && this.phaser && this.sceneReady()) {
+        this.phaser.events.emit("ui:join-request-sound");
+      }
+    });
+
+    effect(() => {
+
       const isReady = this.sceneReady();
       const activePosition = this.gameState.active_table_position();
       const currentSeatId = this.gameState.play_current_turn_seat_id();
       const personalSeatId = this.gameState.personal_seat_id();
+      const hasOpenClaim = this.gameState.play_claim() != null;
+      const claimFromSeat = this.gameState.play_claim_from_seat();
+      const claimFromPos = claimFromSeat != null ? this.gameState.seat_position_by_gseat_id()(claimFromSeat) : null;
+      const displaySeat = hasOpenClaim ? (claimFromPos ?? activePosition) : activePosition;
+      /* OLDCODE
       const isPersonalTurn = currentSeatId != null && personalSeatId != null && currentSeatId === personalSeatId;
+      OLDCODE */
+      /* NEWCODE: do not show local turn highlight / Pick a tile while a claim window is open */
+      const isPersonalTurn = !hasOpenClaim && currentSeatId != null && personalSeatId != null && currentSeatId === personalSeatId;
       if (this.phaser && isReady) {
-        /* NEWCODE */
+
         this.phaser.events.emit("table:active-seat", {
-          seat: activePosition,
-          isPersonalTurn: isPersonalTurn
+          seat: displaySeat,
+          isPersonalTurn: isPersonalTurn,
+          isWaitingForCallers: hasOpenClaim,
         });
       }
     });
 
-    /* OLDCODE
-    effect(() => {
-      const gameKey = this.gameState.game_keyid();
-      if (gameKey === this.claimPresentationGameKey) return;
-      this.claimPresentationGameKey = gameKey;
-      this.claimPresentationInitialized = false;
-      this.lastResolvedClaimPresentationKey = null;
-      this.exposurePresentationInitialized = false;
-      this.knownExposurePresentationKeys.clear();
-      this.phaser?.events.emit("claim:presentation:reset");
-    });
-
-    effect(() => {
-      const exposures = this.gameState.all_seat_exposures();
-      if (this.phaser && this.sceneReady()) {
-        // Keep the claim presentation and its exposure update in the same
-        // synchronous path. Independent effects do not guarantee their event
-        // order, which allowed a bot exposure to render before its discard.
-        const claimPresentationStarted = this.emitResolvedClaimPresentation(exposures);
-        this.emitExposureClaimPresentationFallback(exposures, claimPresentationStarted);
-        this.phaser.events.emit("exposures:update", exposures);
-      }
-    });
-    OLDCODE */
-    /* NEWCODE */
     effect(() => {
       if (this.gameState.play_phase() !== GamePhaseEnum.FINISHED) {
         this.lastFinishedRevealKey = null;
@@ -1638,10 +1374,8 @@ export class PhaserComponent implements AfterViewInit {
       const gameKey = this.gameState.game_keyid();
       if (gameKey === this.claimPresentationGameKey) return;
       this.claimPresentationGameKey = gameKey;
-      /* NEWCODE */
       this.lastFinishedRevealKey = null;
       this.lastOpponentHandsRevealKey = null;
-      /* NEWCODE */
       this.claimPresentationInitialized = false;
       this.lastResolvedClaimPresentationKey = null;
       this.exposurePresentationInitialized = false;
@@ -1653,29 +1387,15 @@ export class PhaserComponent implements AfterViewInit {
     });
 
     effect(() => {
-      /* OLDCODE
-      const exposures = this.gameState.all_seat_exposures();
-      if (this.phaser && this.sceneReady()) {
-      OLDCODE */
-      /* NEWCODE */
+
       const isReady = this.sceneReady();
       const exposures = this.gameState.all_seat_exposures();
       if (this.phaser && isReady) {
-        /* NEWCODE */
         // Emit new joker exchanges before exposures:update so Phaser always
         // suppresses the "new exposure" slide-in and locates the target slot cleanly.
         this.emitNewJokerExchanges();
         const claimPresentationStarted = this.emitResolvedClaimPresentation(exposures);
         this.emitExposureClaimPresentationFallback(exposures, claimPresentationStarted);
-        /* OLDCODE
-        this.phaser.events.emit("exposures:update", exposures);
-        OLDCODE */
-        /* NEWCODE */
-        /* OLDCODE
-        const isWallGame = this.gameState.play_finished_reason() === "WALL_EMPTY";
-        this.phaser.events.emit("exposures:update", isWallGame ? { ...exposures, suppressCallSound: true } : exposures);
-        OLDCODE */
-        /* NEWCODE */
         const isGameFinished =
           this.gameState.play_phase() === GamePhaseEnum.FINISHED ||
           this.gameState.play_finished_reason() === "WALL_EMPTY" ||
@@ -1684,43 +1404,28 @@ export class PhaserComponent implements AfterViewInit {
           "exposures:update",
           isGameFinished ? { ...exposures, suppressCallSound: true } : exposures,
         );
-        /* NEWCODE */
-        /* NEWCODE */
       }
     });
-    /* NEWCODE */
-
-    /* NEWCODE */
     // Send bot hand tiles to Phaser when in debug mode
     effect(() => {
-      /* OLDCODE
-      if (!environment.DEBUG) return;
-      const hands = this.gameState.all_seat_rack_hands();
-      if (this.phaser && this.sceneReady()) {
-      OLDCODE */
-      /* NEWCODE */
+
       const isReady = this.sceneReady();
       if (!environment.DEBUG) return;
       const hands = this.gameState.all_seat_rack_hands();
       if (this.phaser && isReady) {
-        /* NEWCODE */
+
         this.phaser.events.emit("debug:opponent-hands", hands);
       }
     });
-    /* NEWCODE */
+
 
     effect(() => {
-      /* OLDCODE
-      const deadStates = this.gameState.all_seat_dead_states();
-      if (this.phaser && this.sceneReady()) {
-      OLDCODE */
-      /* NEWCODE */
       const isReady = this.sceneReady();
       const deadStates = this.gameState.all_seat_dead_states();
       const isFinished = this.gameState.play_phase() === GamePhaseEnum.FINISHED;
       const deadNote = this.gameState.personal_seat_dead_note();
       if (this.phaser && isReady) {
-        /* NEWCODE */
+
         this.phaser.events.emit("ui:update-dead-states", deadStates);
 
         if (deadStates.bottom) {
@@ -1750,36 +1455,56 @@ export class PhaserComponent implements AfterViewInit {
       }
     });
 
+    /* NEWCODE: prompt connected players when another player has been inactive for 2 minutes */
     effect(() => {
-      /* NEWCODE */
+      const alert = this.gameState.inactivePlayerAlert();
+      const isFinished = this.gameState.play_phase() === GamePhaseEnum.FINISHED;
+      if (!alert || isFinished) {
+        this.activeInactiveAlertSeatId = null;
+        return;
+      }
+      if (this.activeInactiveAlertSeatId === alert.inactive_seat_id) return;
+
+      this.activeInactiveAlertSeatId = alert.inactive_seat_id;
+      const user = alert.inactive_user as { username?: string; fname?: string; lname?: string } | undefined;
+      const fullName = `${user?.fname ?? ''} ${user?.lname ?? ''}`.trim();
+      const username = user?.username || fullName || `Player ${alert.inactive_u_id}`;
+
+      untracked(() => {
+        void this.confirmationDialog
+          .confirm(
+            {
+              titleKey: "Inactive Player",
+              messageKey: `${username} has been inactive for 2 minutes. Do you want to remove them from the game?`,
+              confirmLabelKey: "Remove Player",
+              cancelLabelKey: "Wait",
+              danger: true,
+            },
+            {
+              panelClass: ["game-confirm-dialog"],
+            },
+          )
+          .then((confirmed) => {
+            this.activeInactiveAlertSeatId = null;
+            if (confirmed) {
+              void this.gameState.removeInactivePlayer(alert);
+            } else {
+              this.gameState.clearInactivePlayerAlert();
+            }
+          });
+      });
+    });
+    /* NEWCODE */
+
+    effect(() => {
+
       const isReady = this.sceneReady();
-      /* NEWCODE */
+
       const isFinished = this.gameState.play_phase() === GamePhaseEnum.FINISHED;
       const reason = this.gameState.play_finished_reason();
       const winnerSeatIds = this.gameState.play_winner_seat_ids();
       const wallCount = this.gameState.play_wall_count();
 
-      /* OLDCODE
-      let winnerId = (reason === 'MAHJONG' && winnerSeatIds && winnerSeatIds.length > 0) ? winnerSeatIds[0] : null;
-
-      if (!winnerId) {
-        const seats = this.gameState.play_seats();
-        if (seats) {
-          for (const [seatId, seatData] of Object.entries(seats)) {
-            if (seatData?.racks) {
-              for (const rack of Object.values(seatData.racks)) {
-                if ((rack as any).is_mahjong) {
-                  winnerId = Number(seatId);
-                  break;
-                }
-              }
-            }
-            if (winnerId) break;
-          }
-        }
-      }
-      OLDCODE */
-      /* NEWCODE */
       let winnerId = (reason === 'MAHJONG' && winnerSeatIds && winnerSeatIds.length > 0) ? winnerSeatIds[0] : null;
 
       // 1. Check if the local player (bottom seat) won Mahjong
@@ -1810,141 +1535,32 @@ export class PhaserComponent implements AfterViewInit {
           }
         }
       }
-      /* NEWCODE */
+
 
       // const isWallGame = reason === 'WALL_EMPTY' || (wallCount === 0 && !winnerId); // OLDCODE
       const isWallGame = reason === 'WALL_EMPTY';
 
-      /* OLDCODE
-      if (this.phaser && this.sceneReady() && (isFinished || isWallGame)) {
-        if (isWallGame) {
-          this.wallGameOver.set(true);
-        } else if (winnerId) {
-          const tableSeat = this.gameState.seat_position_by_gseat_id()(winnerId);
-
-          if (tableSeat) {
-            const opponentHands: Record<string, number[]> = {};
-            const seats = this.gameState.play_seats();
-            if (seats) {
-              for (const [seatId, seatData] of Object.entries(seats)) {
-                const seatPos = this.gameState.seat_position_by_gseat_id()(Number(seatId));
-                if (seatPos && seatPos !== 'bottom' && seatData?.racks) {
-                   const tiles: number[] = [];
-                   for (const rack of Object.values(seatData.racks)) {
-                      if ((rack as any).tiles) tiles.push(...(rack as any).tiles);
-                   }
-                   opponentHands[seatPos] = tiles;
-                }
-              }
-            }
-
-            this.setMahjongWinPopup({
-              winner: tableSeat,
-              requestId: 0,
-              opponentHands
-            });
-          }
-        }
-      }
-      OLDCODE */
-      /* NEWCODE */
-      /* NEWCODE */
-      /* OLDCODE
-      if (this.phaser && this.sceneReady() && (isFinished || isWallGame)) {
-      OLDCODE */
-      /* NEWCODE */
       if (this.phaser && isReady && (isFinished || isWallGame)) {
-        /* NEWCODE */
+
         const gameKey = this.gameState.game_keyid() ?? "";
         const finishKey = `${gameKey}:${reason ?? ""}:${winnerId ?? ""}`;
-        /* OLDCODE
-        if (this.lastFinishedRevealKey === finishKey) return;
-        this.lastFinishedRevealKey = finishKey;
-        OLDCODE */
-        /* NEWCODE */
+
         const alreadyOpenedPopup = this.lastFinishedRevealKey === finishKey;
         const alreadyRevealedOpponents = this.lastOpponentHandsRevealKey === finishKey;
         if (alreadyOpenedPopup && alreadyRevealedOpponents) return;
-        /* NEWCODE */
+
         if (winnerId) {
           const tableSeat = this.gameState.seat_position_by_gseat_id()(winnerId);
 
           if (tableSeat) {
-            /* OLDCODE
-            const opponentHands: Record<string, number[]> = {};
-            const seats = this.gameState.play_seats();
-            if (seats) {
-              for (const [seatId, seatData] of Object.entries(seats)) {
-                const seatPos = this.gameState.seat_position_by_gseat_id()(Number(seatId));
-                if (seatPos && seatPos !== 'bottom' && seatData?.racks) {
-                  const tiles: number[] = [];
-                  for (const rack of Object.values(seatData.racks)) {
-                    if ((rack as any).tiles) tiles.push(...(rack as any).tiles);
-                  }
-                  opponentHands[seatPos] = tiles;
-                }
-              }
-            }
-            OLDCODE */
-            /* NEWCODE */
-            /* OLDCODE
-            const opponentHands: Record<string, number[]> = {};
-            const seats = this.gameState.play_seats();
-            if (seats) {
-              for (const [seatId, seatData] of Object.entries(seats)) {
-                const seatPos = this.gameState.seat_position_by_gseat_id()(Number(seatId));
-                if (seatPos && seatPos !== 'bottom' && seatData?.racks) {
-                  const tiles: number[] = [];
-                  for (const rack of Object.values(seatData.racks)) {
-                    // Extract tiles using rack.hand as sent by GraphQL WebSocket
-                    if ((rack as any)?.hand && typeof (rack as any).hand === 'object') {
-                      const handTiles = Object.values((rack as any).hand)
-                        .map((t: any) => t?.tile_id ?? (t as any)?.id)
-                        .filter((id): id is number => id != null);
-                      tiles.push(...handTiles);
-                    }
-                  }
-                  opponentHands[seatPos] = tiles;
-                }
-              }
-            }
-            OLDCODE */
-            /* NEWCODE */
+
             const opponentHands: Record<string, number[]> = {};
 
             // 1. Primary source: read each opponent's hand from all_seat_rack_hands()
             const allHands = this.gameState.all_seat_rack_hands();
             const opponentSeatList: Array<'top' | 'left' | 'right'> = ['top', 'left', 'right'];
 
-            /* OLDCODE
-            for (const seat of opponentSeatList) {
-              const seatHand = allHands[seat];
-              const tileIdList: number[] = [];
 
-              if (seatHand && Array.isArray(seatHand)) {
-                for (const tileItem of seatHand) {
-                  const id = tileItem?.tile_id ?? tileItem?.id;
-                  if (typeof id === 'number') {
-                    tileIdList.push(id);
-                  }
-                }
-              }
-
-              if (tileIdList.length > 0) {
-                opponentHands[seat] = tileIdList;
-              }
-            }
-
-            // 2. Fallback: if any opponent seat is still empty, check play_seats()
-            const seats = this.gameState.play_seats();
-            if (seats) {
-              for (const seatId of Object.keys(seats)) {
-                const seatData = (seats as any)[seatId];
-                const seatPos = this.gameState.seat_position_by_gseat_id()(Number(seatId));
-
-                if (seatPos && seatPos !== 'bottom') {
-            OLDCODE */
-            /* NEWCODE */
             for (const seat of opponentSeatList) {
               // The winner hand is already shown in the Mahjong popup - do not add winner to exposure
               if (seat === tableSeat) continue;
@@ -1975,25 +1591,14 @@ export class PhaserComponent implements AfterViewInit {
 
                 // Skip bottom player and skip the winner seat
                 if (seatPos && seatPos !== 'bottom' && seatPos !== tableSeat) {
-                  /* NEWCODE */
+
                   const alreadyHasTiles = opponentHands[seatPos] && opponentHands[seatPos].length > 0;
                   if (!alreadyHasTiles && seatData && seatData.racks) {
                     const fallbackTileIds: number[] = [];
 
                     for (const rackKey of Object.keys(seatData.racks)) {
                       const rack = seatData.racks[rackKey];
-                      /* OLDCODE
-                      if (rack && rack.hand && typeof rack.hand === 'object') {
-                        for (const handKey of Object.keys(rack.hand)) {
-                          const tileObj = rack.hand[handKey];
-                          const id = tileObj?.tile_id ?? tileObj?.id;
-                          if (typeof id === 'number') {
-                            fallbackTileIds.push(id);
-                          }
-                        }
-                      }
-                      OLDCODE */
-                      /* NEWCODE */
+
                       if (Array.isArray(rack?.hand_order) && rack.hand_order.length > 0) {
                         for (const rawId of rack.hand_order) {
                           const id = Number(rawId);
@@ -2010,7 +1615,6 @@ export class PhaserComponent implements AfterViewInit {
                           }
                         }
                       }
-                      /* NEWCODE */
                     }
 
                     if (fallbackTileIds.length > 0) {
@@ -2020,17 +1624,6 @@ export class PhaserComponent implements AfterViewInit {
                 }
               }
             }
-            /* NEWCODE */
-            /* NEWCODE */
-
-            /* OLDCODE
-            this.setMahjongWinPopup({
-              winner: tableSeat,
-              requestId: 0,
-              opponentHands
-            });
-            OLDCODE */
-            /* NEWCODE */
             const hasOpponentHands = Object.keys(opponentHands).length > 0;
             if (!alreadyOpenedPopup) {
               this.lastFinishedRevealKey = finishKey;
@@ -2050,10 +1643,10 @@ export class PhaserComponent implements AfterViewInit {
                 opponentHands,
               });
             }
-            /* NEWCODE */
+
           }
         } else if (isWallGame) {
-          /* NEWCODE */
+
           const opponentHands = this.getOpponentHandsFromSeats();
           const hasOpponentHands = Object.keys(opponentHands).length > 0;
           if (!alreadyOpenedPopup) {
@@ -2074,35 +1667,9 @@ export class PhaserComponent implements AfterViewInit {
             this.lastOpponentHandsRevealKey = finishKey;
             this.phaser?.events.emit("table:wall-game", opponentHands, true);
           }
-          /* NEWCODE */
-          // OLDCODE: previous wall-game manual extraction and table:wall-game emit
-          // const seats = this.gameState.play_seats();
-          // const getSeatPos = this.gameState.seat_position_by_gseat_id();
-          // const opponentHands: Record<string, number[]> = {};
-          // if (seats && typeof seats === 'object') {
-          //   for (const seat of Object.values(seats) as any[]) {
-          //     const seatPos = getSeatPos(seat?.id);
-          //     if (seatPos && seatPos !== 'bottom') {
-          //       const rack = seat?.racks?.[GameRackIDEnumAddon.RACK_FIRST] || seat?.racks?.["1"];
-          //       const tileIds: number[] = rack?.hand_order && Array.isArray(rack.hand_order)
-          //         ? rack.hand_order
-          //         : rack?.hand && typeof rack.hand === 'object'
-          //           ? Object.keys(rack.hand).map(Number)
-          //           : [];
-          //       if (tileIds.length > 0) {
-          //         opponentHands[seatPos] = tileIds;
-          //       }
-          //     }
-          //   }
-          // }
-          // this.phaser?.events.emit("table:wall-game", opponentHands);
-          /* OLDCODE
-          this.phaser?.events.emit("ui:wall-game-sound");
-          this.phaser?.events.emit("table:wall-game");
-          OLDCODE */
         } else if (!alreadyOpenedPopup) {
           this.lastFinishedRevealKey = finishKey;
-          /* OLDCODE
+
           // Dead Hand / No Active Racks Game Over
           const deadNote = this.gameState.personal_seat_dead_note() || 'All active player hands are dead.';
           this.gameOverState.set({
@@ -2113,22 +1680,7 @@ export class PhaserComponent implements AfterViewInit {
             reason: reason || 'NO_ACTIVE_RACKS'
           });
           this.wallGameOver.set(true);
-          OLDCODE */
-          /* NEWCODE */
-          // Dead Hand / No Active Racks Game Over
-          const deadNote = this.gameState.personal_seat_dead_note() || 'All active player hands are dead.';
-          this.gameOverState.set({
-            isVisible: true,
-            title: 'Game Over',
-            message: 'Game ended due to Dead Hand.',
-            note: deadNote,
-            reason: reason || 'NO_ACTIVE_RACKS'
-          });
-          this.wallGameOver.set(true);
-          /* OLDCODE
-          this.phaser?.events.emit("ui:dead-hand-claimed");
-          OLDCODE */
-          /* NEWCODE */
+
           const deadOpponentHands: Record<string, number[]> = {};
           const deadSeats = this.gameState.play_seats();
           const getDeadSeatPos = this.gameState.seat_position_by_gseat_id();
@@ -2147,40 +1699,10 @@ export class PhaserComponent implements AfterViewInit {
             }
           }
           this.phaser?.events.emit("ui:dead-hand-claimed", deadOpponentHands);
-          /* NEWCODE */
-          /* NEWCODE */
         }
       }
-      /* NEWCODE */
     });
 
-    /* OLDCODE
-    effect(() => {
-      const direction = this.gameState.play_pass_direction();
-      // console.log('EFFECT Phaser pass:direction', direction)
-      if (!this.phaser || !this.sceneReady() || !direction) return;
-
-      // console.log("[PhaserBoardComponent] emit pass:direction", direction);
-
-      this.phaser.events.emit("pass:direction", direction);
-    });
-
-    effect(() => {
-      const playPhase = this.gameState.play_phase();
-      if (!this.phaser || !this.sceneReady() || !playPhase) return;
-
-      // console.log("[PhaserBoardComponent] emit table:phase", playPhase);
-
-      this.phaser.events.emit("table:phase", playPhase);
-    });
-
-    effect(() => {
-      const offer = this.tileCallOffer();
-      if (!this.phaser || !this.sceneReady()) return;
-      this.phaser.events.emit("tile-call:offer", offer);
-    });
-    OLDCODE */
-    /* NEWCODE */
     effect(() => {
       const isReady = this.sceneReady();
       const direction = this.gameState.play_pass_direction();
@@ -2202,16 +1724,9 @@ export class PhaserComponent implements AfterViewInit {
       const offer = this.tileCallOffer();
       const isLocalDead = this.gameState.personal_seat_rack_first_is_dead();
       if (!this.phaser || !isReady) return;
-      /* OLDCODE
-      this.phaser.events.emit("tile-call:offer", offer);
-      OLDCODE */
-      /* NEWCODE: dead rack must not receive claim offers */
+
       this.phaser.events.emit("tile-call:offer", isLocalDead ? null : offer);
     });
-    /* NEWCODE */
-
-
-
     effect(() => {
       const result = this.mahjongWin();
       this.setMahjongWinPopup(result);
@@ -2226,40 +1741,6 @@ export class PhaserComponent implements AfterViewInit {
       const request = this.joinTableRequest();
       this.setJoinTablePopup(request);
     });
-
-    /* NEWCODE */
-    // Keep rack tile highlights in sync when hint mode or suggestions change,
-    // and manage the hint tooltip auto-dismiss timer.
-    /* OLDCODE
-    effect(() => {
-      const mode = this.gameState.hint_cycle_mode();
-      const unavailable = this.gameState.hint_unavailable();
-      const ids = this.gameState.active_highlight_tile_ids();
-      if (mode > 0 || unavailable) {
-        this.startHintTooltipDismissTimer();
-      } else {
-        this.clearHintTooltipDismissTimer();
-      }
-      if (!this.phaser || !this.sceneReady() || !this.tableScene) return;
-      this.tableScene.updateRackTileHighlights();
-    });
-    OLDCODE */
-    /* NEWCODE */
-    /* OLDCODE
-    effect(() => {
-      const mode = this.gameState.hint_cycle_mode();
-      const unavailable = this.gameState.hint_unavailable();
-      const ids = this.gameState.active_highlight_tile_ids();
-      if (mode > 0 || unavailable) {
-        this.showHintTooltip();
-      } else {
-        this.hideHintTooltip();
-      }
-      if (!this.phaser || !this.sceneReady() || !this.tableScene) return;
-      this.tableScene.updateRackTileHighlights();
-    });
-    OLDCODE */
-    /* NEWCODE */
     effect(() => {
       const isOpen = this.gameState.isHintOpen();
       const _ids = this.gameState.active_highlight_tile_ids();
@@ -2271,10 +1752,6 @@ export class PhaserComponent implements AfterViewInit {
       if (!this.phaser || !this.sceneReady() || !this.tableScene) return;
       this.tableScene.updateRackTileHighlights();
     });
-    /* NEWCODE */
-    /* NEWCODE */
-    /* NEWCODE */
-
   }
 
   ngAfterViewInit(): void {
@@ -2294,21 +1771,23 @@ export class PhaserComponent implements AfterViewInit {
       let scene!: PhaserScene;
       runInInjectionContext(this.injector, () => {
         scene = new PhaserScene(this.gameService, {
-          /* OLDCODE
-                    getUsername: () => this.gameState.ctxp.state.user_fullname || this.gameState.ctxp.state.user_username || "PLAYER",
-          OLDCODE */
-          /* NEWCODE */
+
           getUsername: () => this.gameState.ctxp.state.user_fullname || this.gameState.ctxp.state.user_username || "PLAYER",
           getPlayerName: (seat: TableSeat) => this.getPlayerName(seat),
           isMultiHumanGame: () => this.gameState.connected_human_count() > 1,
           // NEWCODE
           isBotSeat: (seat: TableSeat) => this.isBotSeat(seat),
-          /* NEWCODE */
+
           onSelectionChanged: (ids) => this.zone.run(() => this.selectionChanged.emit(ids)),
           onPassCompleted: async (payload) => {
             // console.log("[PhaserBoardComponent] Publishing Charleston with tiles:", payload.tileIds);
             await this.gameState.publishCharlestone(payload.tileIds);
           },
+          /* NEWCODE: sync draft Charleston waiting-area selections to other devices of same user */
+          onPassWaitingStateChanged: ({ tileIds }) => {
+            void this.gameState.publishCharlestonSelection(tileIds);
+          },
+          /* NEWCODE */
           onHaptic: (type: GameHapticType) => {
             void this.haptics.play(type);
           },
@@ -2316,38 +1795,7 @@ export class PhaserComponent implements AfterViewInit {
             this.deviceLayout.forViewport(width, height),
           onMobileHeaderChanged: (collapsed) =>
             this.setMobileHeaderCollapsed(collapsed),
-          /* OLDCODE
-          onLocalPlayerDiscard: (tileId) => {
-            if (this.gameState.play_turn_stage() === GameTurnStageEnum.NEED_EXPOSURE) {
-              this.pendingDiscardTileId = tileId;
-              // console.log(`[Component] Saved pending discard tile ${tileId} while waiting for exposure API...`);
-            } else {
-              this.gameState.publishDiscardTile(tileId);
-            }
-            this.knownDiscardTileIds.add(tileId);
-          },
-          OLDCODE */
-          /* OLDCODE
-          onLocalPlayerDiscard: (tileId) => {
-            this.lastOptimisticDiscardTileId = tileId;
-            this.knownDiscardTileIds.add(tileId);
 
-            if (this.gameState.play_turn_stage() === GameTurnStageEnum.NEED_EXPOSURE) {
-              this.pendingDiscardTileId = tileId;
-            } else {
-              this.gameState.publishDiscardTile(tileId).catch((err) => {
-                console.warn("publishDiscardTile failed:", err);
-                if (this.lastOptimisticDiscardTileId === tileId) {
-                  this.lastOptimisticDiscardTileId = null;
-                  this.knownDiscardTileIds.delete(tileId);
-                  this.phaser?.events.emit("discard:failed", { tileId });
-                  this.notify.error('Failed to discard tile. Please try again.');
-                }
-              });
-            }
-          },
-          OLDCODE */
-          /* NEWCODE */
           onLocalPlayerDiscard: (tileId) => {
             this.lastOptimisticDiscardTileId = tileId;
             this.knownDiscardTileIds.add(tileId);
@@ -2358,7 +1806,7 @@ export class PhaserComponent implements AfterViewInit {
               void this.gameState.publishDiscardTile(tileId);
             }
           },
-          /* NEWCODE */
+
           onLocalPlayerExposureCreate: async (tileIds) => {
             await this.gameState.publishMoveTilesToExposurePanel(tileIds, 0); // targetRackId isn't actually used in publishMoveTilesToExposurePanel's GraphQL call inside state.ts
           },
@@ -2381,45 +1829,19 @@ export class PhaserComponent implements AfterViewInit {
               GameRackIDEnumAddon.RACK_FIRST
             );
           },
-          /* OLDCODE
-          onLocalPlayerPick: () => {
-            this.gameState.publishPickTile();
-          },
-          onSortRequested: (mode) => {
-            let enumMode = GameTileOrderEnumAddon.BY_RANK;
-            if (mode === "suit") enumMode = GameTileOrderEnumAddon.BY_SUIT;
-            this.gameState.publishOderPersonalRackTiles(enumMode);
-          },
-          onMahjongDeclare: () => {
-            this.gameState.publishMahjongDeclare().catch((err) => {
-              console.warn("publishMahjongDeclare failed:", err);
-              this.handleMahjongFailure();
-            });
-          },
-          OLDCODE */
-          /* NEWCODE */
           onLocalPlayerPick: () => {
             void this.gameState.publishPickTile();
           },
-          /* OLDCODE
-          onToggleAutoPick: (enabled: boolean) => {
-            void this.gameState.setAutoPick(enabled);
-          },
-          OLDCODE */
-          /* NEWCODE */
           onToggleAutoPick: (enabled: boolean) => {
             this.zone.run(() => {
               void this.gameState.setAutoPick(enabled);
             });
           },
-          /* NEWCODE */
           onToggleGameAudio: (enabled: boolean) => {
             this.zone.run(() => {
               void this.gameState.setGameAudio(enabled);
             });
           },
-          /* NEWCODE */
-          /* NEWCODE */
           onSortRequested: (mode) => {
             let enumMode = GameTileOrderEnumAddon.BY_RANK;
             if (mode === "suit") enumMode = GameTileOrderEnumAddon.BY_SUIT;
@@ -2431,10 +1853,18 @@ export class PhaserComponent implements AfterViewInit {
           isWsConnected: () => this.gameState.is_ws_connected(),
           onWsBlockedAction: (actionLabel: string) => {
             this.phaser?.events.emit("ui:error-sound");
+            /* OLDCODE
             this.showActionErrorToast(`Connection lost. Cannot ${actionLabel} while reconnecting.`);
+            OLDCODE */
+            /* NEWCODE */
+            const toast = this.showActionErrorToast(`Connection lost. Cannot ${actionLabel} while reconnecting.`);
+            if (toast?.toastId != null) {
+              this.connectionLostToastIds.push(toast.toastId);
+            }
+            /* NEWCODE */
             void this.gameState.reconnectWsIfNeeded();
           },
-          /* NEWCODE */
+
           onWallCountOverlay: (state) => this.setWallCountOverlay(state),
           onPlayerLabelOverlay: (states) => this.setPlayerLabelOverlays(states),
           onPointsOverlay: (state) => this.setPointsOverlay(state),
@@ -2445,10 +1875,10 @@ export class PhaserComponent implements AfterViewInit {
           onMobileActionOverlay: (state) => this.setMobileActionOverlay(state),
           onTileCloseButtonsOverlay: (buttons) => this.tileCloseButtonsOverlay.set(buttons),
           onInstructionPanelOverlay: (state) => this.setInstructionPanelOverlay(state),
-          /* NEWCODE */
+
           onDiscardAreaOverlay: (rect) => this.discardAreaRect.set(rect),
           isHintTooltipVisible: () => this.isHintTooltipVisible(),
-          /* NEWCODE */
+
           onMahjongButtonOverlay: (state) => this.mahjongButtonOverlay.set(state),
           onClaimPanelOverlay: (state) => this.setClaimPanelOverlay(state),
           onTableOverlayBlocked: (level) => this.setTableOverlayBlocked(level),
@@ -2458,27 +1888,17 @@ export class PhaserComponent implements AfterViewInit {
             this.zone.run(() => this.tileCallDecision.emit(decision)),
           onPlayerRemovalRequested: (request) =>
             this.zone.run(() => this.playerRemovalRequested.emit(request)),
-          /* OLDCODE
-          onDeadHandClaimPrompt: (targetSeat) => this.setDeadHandPopup(targetSeat),
-          OLDCODE */
-          /* NEWCODE */
+
           // Directly submit claim upon seat selection without reason dialog
           onDeadHandClaimPrompt: (targetSeat) =>
             this.onSubmitDeadHandClaim(targetSeat, GameDeadHandReasonEnum.FALSE_MAHJONG),
-          /* NEWCODE */
+
           onTemporaryDiscardCompleted: () =>
             this.zone.run(() => this.temporaryDiscardCompleted.emit()),
           onRestartGame: () => this.zone.run(() => this.onStartNewGame()),
-          /* OLDCODE
-          onQuitGame: () => this.zone.run(() => this.onExitGame()),
-          OLDCODE */
-          /* NEWCODE */
           onQuitGame: () => this.zone.run(() => { void this.onConfirmQuitGame(); }),
-          /* NEWCODE */
         });
-        /* NEWCODE */
         this.tableScene = scene;
-        /* NEWCODE */
       });
 
       this.phaser = new Phaser.Game({
@@ -2487,37 +1907,14 @@ export class PhaserComponent implements AfterViewInit {
         // 2. Scale up base width and height by the DPR to match hardware pixels
         width: Math.max(1, host.clientWidth) * dpr,
         height: Math.max(1, host.clientHeight) * dpr,
-        /* OLDCODE
-        backgroundColor: COLOR_BLUE,
-        OLDCODE */
-        /* NEWCODE */
         transparent: true,
         backgroundColor: "#2f4d99",
-        /* NEWCODE */
 
-        /* OLDCODE
-        scale: {
-          mode: Phaser.Scale.RESIZE,
-          autoCenter: Phaser.Scale.CENTER_BOTH,
-        },
-        OLDCODE */
-        /* NEWCODE */
         // Use Scale.NONE so Phaser does not overwrite the DPR-scaled canvas buffer via its internal interval
         scale: {
           mode: Phaser.Scale.NONE,
           autoCenter: Phaser.Scale.CENTER_BOTH,
         },
-        /* NEWCODE */
-
-        /* OLDCODE
-        render: {
-          antialias: true,
-          antialiasGL: true,
-          roundPixels: true,
-          pixelArt: false,
-        },
-        OLDCODE */
-        /* NEWCODE */
         render: {
           antialias: true,
           antialiasGL: true,
@@ -2525,7 +1922,7 @@ export class PhaserComponent implements AfterViewInit {
           pixelArt: false,
           mipmapFilter: "LINEAR_MIPMAP_LINEAR",
         },
-        /* NEWCODE */
+
 
         input: {
           activePointers: 4,
@@ -2550,23 +1947,14 @@ export class PhaserComponent implements AfterViewInit {
         // initial iOS/Android inset measurement through the normal layout
         // path instead of only storing it for a later resize.
         this.syncGameViewport();
-        /* OLDCODE
-                const rack = this.getSortedRack();
-                this.phaser?.events.emit("allTiles:set", this.gameState.game_all_tiles());
-                this.phaser?.events.emit("rack:set", rack);
-                /* OLDCODE
-        this.phaser?.events.emit("tile-call:offer", this.tileCallOffer());
-        OLDCODE */
-        /* NEWCODE: dead rack must not receive claim offers */
+
         this.phaser?.events.emit(
           "tile-call:offer",
           this.gameState.personal_seat_rack_first_is_dead() ? null : this.tileCallOffer(),
         );
-        /* NEWCODE */
         const rack = this.getSortedRack();
         this.phaser?.events.emit("allTiles:set", this.gameState.game_all_tiles());
         this.phaser?.events.emit("rack:set", rack);
-        /* NEWCODE */
         const initialDiscards = this.gameState.play_discards_tiles();
         this.lastDiscardCount = initialDiscards.length;
         this.knownDiscardTileIds.clear();
@@ -2582,25 +1970,13 @@ export class PhaserComponent implements AfterViewInit {
           ...initialExposures,
           suppressCallSound: true,
         });
-        /* NEWCODE */
-        /* OLDCODE
-        this.phaser?.events.emit("tile-call:offer", this.tileCallOffer());
-        OLDCODE */
-        /* NEWCODE: dead rack must not receive claim offers */
         this.phaser?.events.emit(
           "tile-call:offer",
           this.gameState.personal_seat_rack_first_is_dead() ? null : this.tileCallOffer(),
         );
         this.phaser?.events.emit("wall:set-pick-mode", this.gameState.canPickTile());
         this.phaser?.events.emit("rack:set-discard-mode", this.gameState.canDiscard());
-        /* NEWCODE */
-        /* OLDCODE
-        const initialBotLevel = this.gameState.game_botlvl_id();
-        if (initialBotLevel) {
-          this.phaser?.events.emit("table:bot-level", initialBotLevel);
-        }
-        OLDCODE */
-        /* NEWCODE */
+
         const initialBotLevel = this.gameState.game_botlvl_id();
         if (initialBotLevel) {
           this.phaser?.events.emit("table:bot-level", initialBotLevel);
@@ -2611,15 +1987,28 @@ export class PhaserComponent implements AfterViewInit {
           this.phaser?.events.emit("table:phase", playPhase);
         }
 
-        const charleston = this.gameState.charlestonState();
-        if (charleston) {
-          this.phaser?.events.emit("charleston:state", charleston);
-        }
+        /* NEWCODE: sync loading-sound state & emit pass:direction before charleston:state */
+        this.phaser?.events.emit("ui:loading-sound-playing", this.isLoadingSoundPlaying());
 
         const direction = this.gameState.play_pass_direction();
         if (direction) {
           this.phaser?.events.emit("pass:direction", direction);
         }
+
+        const charleston = this.gameState.charlestonState();
+        if (charleston) {
+          this.phaser?.events.emit("charleston:state", charleston);
+        }
+        /* NEWCODE */
+
+        /* NEWCODE: restore draft Charleston selections on reload / late join */
+        if (playPhase === GamePhaseEnum.PASSING && !this.gameState.is_waiting_other_humans_pass()) {
+          const draftTiles = this.gameState.personal_pass_draft_selections();
+          if (draftTiles.length > 0) {
+            this.phaser?.events.emit("charleston:sync-draft", draftTiles);
+          }
+        }
+        /* NEWCODE */
 
         const turnStage = this.gameState.play_turn_stage();
         if (turnStage) {
@@ -2631,21 +2020,26 @@ export class PhaserComponent implements AfterViewInit {
           this.phaser?.events.emit("seat:mapping", mapping);
         }
 
-        /* NEWCODE */
+
         const activePosition = this.gameState.active_table_position();
-        /* OLDCODE
-        const isPersonalTurn = this.gameState.play_current_turn_seat_id() === this.gameState.personal_seat_id();
-        OLDCODE */
-        /* NEWCODE */
+
         const currentSeatId = this.gameState.play_current_turn_seat_id();
         const personalSeatId = this.gameState.personal_seat_id();
+        const hasOpenClaim = this.gameState.play_claim() != null;
+        const claimFromSeat = this.gameState.play_claim_from_seat();
+        const claimFromPos = claimFromSeat != null ? this.gameState.seat_position_by_gseat_id()(claimFromSeat) : null;
+        const displaySeat = hasOpenClaim ? (claimFromPos ?? activePosition) : activePosition;
+        /* OLDCODE
         const isPersonalTurn = currentSeatId != null && personalSeatId != null && currentSeatId === personalSeatId;
+        OLDCODE */
         /* NEWCODE */
+        const isPersonalTurn = !hasOpenClaim && currentSeatId != null && personalSeatId != null && currentSeatId === personalSeatId;
+
         this.phaser?.events.emit("table:active-seat", {
-          seat: activePosition,
+          seat: displaySeat,
           isPersonalTurn,
+          isWaitingForCallers: hasOpenClaim,
         });
-        /* NEWCODE */
 
         const wallCount = this.gameState.play_wall_count();
         if (wallCount !== undefined && wallCount !== null) {
@@ -2656,9 +2050,6 @@ export class PhaserComponent implements AfterViewInit {
         if (rackOrder) {
           this.phaser?.events.emit("rack:order", rackOrder);
         }
-        /* NEWCODE */
-        /* NEWCODE */
-        /* NEWCODE */
         const win = this.mahjongWin();
         if (win) this.setMahjongWinPopup(win);
         this.phaser?.events.on(
@@ -2705,25 +2096,13 @@ export class PhaserComponent implements AfterViewInit {
       this.clearDebugViewportRefreshTimer();
       this.clearJoinTablePopupTimer();
       this.clearMahjongWinPopupTimer();
-      /* NEWCODE */
       this.clearMahjongConfetti();
-      /* NEWCODE */
-      /* NEWCODE */
       this.clearMahjongCheckTimer();
       this.clearMahjongShakeTimer();
-      /* OLDCODE
-      this.clearHintTooltipDismissTimer();
-      OLDCODE */
-      /* NEWCODE */
       this.hideHintTooltip();
-      /* NEWCODE */
-      /* NEWCODE */
-
       this.phaser?.destroy(true);
       this.phaser = undefined;
-      /* NEWCODE */
       this.tableScene = null;
-      /* NEWCODE */
       this.sceneReady.set(false);
     });
   }
@@ -2742,32 +2121,8 @@ export class PhaserComponent implements AfterViewInit {
       bottom: this.readCssPx(probeStyles.paddingBottom),
       left: this.readCssPx(probeStyles.paddingLeft),
     };
-
-    /* OLDCODE
-    // Some iOS WebViews report a zero `safe-area-inset-top` in landscape
-    // despite the visible status area overlaying the game. Keep a compact
-    // native-iOS-only reserve (about two black table-border widths) in that
-    // case; Android and browser layouts are untouched.
-    const isIosLandscape =
-      this.isIosRuntime() && window.matchMedia("(orientation: landscape)").matches;
-    if (!isIosLandscape || insets.top > 0) return insets;
-
-    const minimumTopReserve = Math.max(
-      8,
-      Math.min(10, Math.round(this.hostRef.nativeElement.clientHeight * 0.02)),
-    );
-    // Mirror the fallback at the bottom so the table remains vertically
-    // balanced. Never reduce a real bottom inset reported by the device.
-    return {
-      ...insets,
-      top: minimumTopReserve,
-      bottom: Math.max(insets.bottom, minimumTopReserve),
-    };
-    OLDCODE */
-    /* NEWCODE */
     // Use device-reported safe area insets directly without artificial 8px top/bottom reserves
     return insets;
-    /* NEWCODE */
   }
 
   /** Covers native Capacitor, Safari, and installed iPad/iPhone PWAs. */
@@ -2793,29 +2148,12 @@ export class PhaserComponent implements AfterViewInit {
     // Keep DOM header assets aligned with Phaser's resolved iOS fallback inset.
     host.style.setProperty("--game-safe-top", `${safeArea.top}px`);
 
-    /* OLDCODE
-    this.phaser.scale.resize(width, height);
-    const canvas = this.phaser.canvas;
-    if (canvas) {
-      canvas.style.width = "100%";
-      canvas.style.height = "100%";
-    }
-    this.phaser.events.emit("table:safe-area", safeArea);
-    this.phaser.events.emit("table:resize", width, height);
-    OLDCODE */
-    /* OLDCODE
-    // Use device pixel ratio (capped at 2 for optimal mobile performance) to render native Retina pixels
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const bufferWidth = Math.round(width * dpr);
-    const bufferHeight = Math.round(height * dpr);
-    OLDCODE */
-    /* NEWCODE */
     // Allow DPR up to 3 to natively match 3x Super Retina displays (iPhone 12/13/14/15/16 Pro)
     // with zero compositor scaling blur
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     const bufferWidth = Math.round(width * dpr);
     const bufferHeight = Math.round(height * dpr);
-    /* NEWCODE */
+
 
     this.phaser.scale.resize(bufferWidth, bufferHeight);
     const canvas = this.phaser.canvas;
@@ -2825,7 +2163,7 @@ export class PhaserComponent implements AfterViewInit {
     }
     this.phaser.events.emit("table:safe-area", safeArea);
     this.phaser.events.emit("table:resize", width, height, dpr);
-    /* NEWCODE */
+
   }
 
   private clearSafeAreaRefreshTimer(): void {
@@ -2840,29 +2178,15 @@ export class PhaserComponent implements AfterViewInit {
     this.debugViewportRefreshTimer = undefined;
   }
 
-  /* OLDCODE
   private setMobileHeaderCollapsed(collapsed: boolean): void {
     this.hostRef.nativeElement.classList.toggle(
       "mobile-header-collapsed",
       collapsed,
     );
     this.headerLogoRef.nativeElement.hidden = collapsed;
+
   }
-  OLDCODE */
-  /* NEWCODE */
-  private setMobileHeaderCollapsed(collapsed: boolean): void {
-    this.hostRef.nativeElement.classList.toggle(
-      "mobile-header-collapsed",
-      collapsed,
-    );
-    this.headerLogoRef.nativeElement.hidden = collapsed;
-    /* OLDCODE
-    if (collapsed) {
-      this.hideHintTooltip();
-    }
-    OLDCODE */
-  }
-  /* NEWCODE */
+
 
   /**
    * Uses browser-native text for the small wall count while Phaser continues
@@ -2900,7 +2224,7 @@ export class PhaserComponent implements AfterViewInit {
     this.phaser.events.emit("mobile-header:toggle");
   }
 
-  /* NEWCODE */
+
   toggleHamburgerMenu(): void {
     if (!this.phaser) return;
     this.phaser.events.emit("hamburger:toggle");
@@ -2911,13 +2235,13 @@ export class PhaserComponent implements AfterViewInit {
     this.phaser.events.emit("mobile-action:toggle");
   }
 
-  /* NEWCODE */
+
   onTileCloseButtonClick(btn: TileCloseButtonOverlayState): void {
     if (!this.phaser) return;
     this.phaser.events.emit("tile-close:click", { tileId: btn.tileId, kind: btn.kind });
   }
-  /* NEWCODE */
-  /* NEWCODE */
+
+
 
   private setMobileDrawerOverlay(state: MobileDrawerOverlayState): void {
     this.mobileDrawerState.set(state);
@@ -2927,7 +2251,7 @@ export class PhaserComponent implements AfterViewInit {
     this.mobileHeaderToggleOverlay.set(state);
   }
 
-  /* NEWCODE */
+
   private setHamburgerOverlay(state: HamburgerOverlayState): void {
     this.hamburgerOverlay.set(state);
   }
@@ -2935,7 +2259,7 @@ export class PhaserComponent implements AfterViewInit {
   private setMobileActionOverlay(state: MobileActionOverlayState): void {
     this.mobileActionOverlay.set(state);
   }
-  /* NEWCODE */
+
 
 
   /**
@@ -2959,7 +2283,7 @@ export class PhaserComponent implements AfterViewInit {
     this.phaser?.events.emit("mobile-drawer:close");
   }
 
-  /* NEWCODE */
+
   @HostListener("document:pointerdown", ["$event"])
   public onDocumentPointerDown(event: PointerEvent): void {
     const drawer = this.mobileDrawerState();
@@ -2985,37 +2309,8 @@ export class PhaserComponent implements AfterViewInit {
 
     this.onMobileDrawerClose();
   }
-  /* NEWCODE */
 
-  /* NEWCODE */
-  /* OLDCODE
-  private drawerItemPointerStart?: { readonly x: number; readonly y: number; readonly item: string };
 
-  public onMobileDrawerItemPointerDown(event: PointerEvent, item: string): void {
-    event.stopPropagation();
-    this.drawerItemPointerStart = {
-      x: event.clientX,
-      y: event.clientY,
-      item,
-    };
-  }
-
-  public onMobileDrawerItemPointerUp(event: PointerEvent, item: string): void {
-    event.stopPropagation();
-    const start = this.drawerItemPointerStart;
-    this.drawerItemPointerStart = undefined;
-    if (!start || start.item !== item) return;
-
-    const dx = Math.abs(event.clientX - start.x);
-    const dy = Math.abs(event.clientY - start.y);
-    // Treat as a genuine tap if finger moved <= 12px (not a scroll)
-    if (dx <= 12 && dy <= 12) {
-      event.preventDefault();
-      this.onMobileDrawerItemClick(item);
-    }
-  }
-  OLDCODE */
-  /* NEWCODE */
   private drawerItemPointerStart?: { readonly x: number; readonly y: number; readonly item: string };
   private drawerItemPointerHandledAt = 0;
   private drawerItemLastPointerType = "";
@@ -3064,8 +2359,8 @@ export class PhaserComponent implements AfterViewInit {
     }
     this.onMobileDrawerItemClick(item);
   }
-  /* NEWCODE */
-  /* NEWCODE */
+
+
 
   public onMobileDrawerItemClick(item: string): void {
     this.phaser?.events.emit("hamburger:html-action", item);
@@ -3078,12 +2373,12 @@ export class PhaserComponent implements AfterViewInit {
     return Math.max(Math.round(state.height), requiredHeight);
   }
 
-  /* NEWCODE */
+
   public getMobileDrawerMaxHeight(state: MobileDrawerOverlayState): number {
     const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
     return Math.max(120, Math.floor(viewportHeight - state.y - 8));
   }
-  /* NEWCODE */
+
 
   public getInstructionButtonBackground(enabled: boolean): string {
     const color = enabled ? COLOR_FUSHIA : "#777777";
@@ -3117,15 +2412,7 @@ export class PhaserComponent implements AfterViewInit {
     return `${Math.floor(remaining / 60000)}:${String(Math.floor(remaining / 1000) % 60).padStart(2, "0")}`;
   }
 
-  /* OLDCODE
-    public getDeadHandTargetLabel(targetSeat: Exclude<TableSeat, "bottom">): string {
-      const labels: Record<Exclude<TableSeat, "bottom">, string> = {
-        top: "PLAYER 1 (TOP)", right: "PLAYER 2 (RIGHT)", left: "PLAYER 3 (LEFT)",
-      };
-      return labels[targetSeat];
-    }
-  OLDCODE */
-  /* NEWCODE */
+
   public getPlayerName(seat: TableSeat): string {
     const isDead = Boolean(this.gameState.all_seat_dead_states()[seat]);
     const withDeadSuffix = (name: string): string => (isDead ? `${name} (Dead)` : name);
@@ -3156,9 +2443,6 @@ export class PhaserComponent implements AfterViewInit {
             const fullName = s?.user_fullname || (userObj?.fname ? `${userObj.fname} ${userObj.lname ?? ""}`.trim() : null) || s?.fullname;
             const candidate = fullName || s?.user_username || s?.username || s?.fname || s?.name || userObj?.username;
             if (candidate && typeof candidate === "string" && candidate.trim().length > 0) {
-              /* OLDCODE
-              return candidate.trim();
-              OLDCODE */
               /* NEWCODE: show (Bot) suffix when a human disconnected and a bot took over, and (Dead) if dead */
               const displayName = isDisconnected ? `${candidate.trim()} (Bot)` : candidate.trim();
               return withDeadSuffix(displayName);
@@ -3195,23 +2479,13 @@ export class PhaserComponent implements AfterViewInit {
     const seatSuffix = targetSeat === "top" ? "TOP" : targetSeat === "right" ? "RIGHT" : "LEFT";
     return `${name} (${seatSuffix})`;
   }
-  /* NEWCODE */
 
-  /* OLDCODE
-  private rawInstructionPanelState?: InstructionPanelOverlayState;
-  public confirmStopCharleston = signal(false);
 
-  private setInstructionPanelOverlay(state: InstructionPanelOverlayState): void {
-    this.rawInstructionPanelState = state;
-    this.renderInstructionPanelOverlay();
-  }
-  OLDCODE */
-  /* NEWCODE */
   private rawInstructionPanelState?: InstructionPanelOverlayState;
   public confirmStopCharleston = signal(false);
   private hasVotedSecondDecision = false;
 
-  /* NEWCODE */
+
   private updateCharlestonDirectionCapsule(playPhase: GamePhaseEnum | undefined, state: any): void {
     if (playPhase !== GamePhaseEnum.PASSING || !state || state.stage === GameCharlestoneStageEnum.SECOND_DECISION) {
       if (this.charlestonCapsuleTimer) {
@@ -3230,19 +2504,6 @@ export class PhaserComponent implements AfterViewInit {
     const isLeft = dir === GamePhaseFirstRoundDirectionEnum.LEFT || dirStr === "LEFT" || (isSecondRound ? dir === 0 : dir === 2);
     const isAcross = dir === GamePhaseFirstRoundDirectionEnum.ACROSS || dirStr === "ACROSS" || dir === 1;
 
-    /* OLDCODE
-    let directionTitle = "Across";
-    if (isSecondRound) {
-      if (isAcross) directionTitle = "Second Across";
-      else if (isRight || Number(state.count) > 0) directionTitle = "Final Right";
-      else if (isLeft) directionTitle = "Second Left";
-    } else {
-      if (isRight) directionTitle = "Right";
-      else if (isLeft) directionTitle = "Left";
-      else directionTitle = "Across";
-    }
-    OLDCODE */
-    /* NEWCODE */
     const isCourtesyRound = state.stage === GameCharlestoneStageEnum.COURTESY;
     let directionTitle = "Across";
     if (isCourtesyRound) {
@@ -3256,7 +2517,7 @@ export class PhaserComponent implements AfterViewInit {
       else if (isLeft) directionTitle = "First Left";
       else directionTitle = "Across";
     }
-    /* NEWCODE */
+
 
     const gameKey = this.gameState.game_keyid() ?? "";
     const capsuleKey = `${gameKey}:${state.stage}:${state.round}:${directionTitle}`;
@@ -3272,22 +2533,25 @@ export class PhaserComponent implements AfterViewInit {
       this.charlestonCapsuleTimer = undefined;
     }, 2800);
   }
-  /* NEWCODE */
+
 
   private setInstructionPanelOverlay(state: InstructionPanelOverlayState): void {
-    /* OLDCODE
-    const isSecondDecision = this.gameState.play_pass_stage() === GameCharlestoneStageEnum.SECOND_DECISION;
-    OLDCODE */
-    /* NEWCODE */
     const isPassingPhase = this.gameState.play_phase() === GamePhaseEnum.PASSING;
     if (!isPassingPhase) {
       this.hasVotedSecondDecision = false;
     }
     const isSecondDecision = isPassingPhase
       && this.gameState.play_pass_stage() === GameCharlestoneStageEnum.SECOND_DECISION;
-    /* NEWCODE */
+
+    /* OLDCODE
     // Suppress re-triggering while in SECOND_DECISION if already voted
     if (isSecondDecision && this.hasVotedSecondDecision) {
+    OLDCODE */
+    /* NEWCODE: also suppress on second device when server personal.pass.second_votes has our vote */
+    const mySeatId = this.gameState.personal_seat_id();
+    const hasServerVote = mySeatId != null && this.gameState.personal_pass_second_votes()?.[mySeatId] !== undefined;
+    if (isSecondDecision && (this.hasVotedSecondDecision || hasServerVote)) {
+    /* NEWCODE */
       this.instructionPanelOverlay.set(undefined);
       this.phaser?.events.emit("instruction-panel:sync", { visible: false });
       return;
@@ -3295,7 +2559,7 @@ export class PhaserComponent implements AfterViewInit {
     this.rawInstructionPanelState = state;
     this.renderInstructionPanelOverlay();
   }
-  /* NEWCODE */
+
 
   private renderInstructionPanelOverlay(): void {
     let state = this.rawInstructionPanelState;
@@ -3327,73 +2591,14 @@ export class PhaserComponent implements AfterViewInit {
     this.zone.run(() => this.claimPanelOverlay.set(state));
   }
 
-  /* OLDCODE
   public onInstructionPanelClick(action?: string): void {
     const state = this.instructionPanelOverlay();
     if (!state) return;
 
-    if (action === "pass") {
-      this.confirmStopCharleston.set(false);
-      this.gameState.publishCharlestoneSecondRoundVote(true);
-    } else if (action === "stop") {
-      this.confirmStopCharleston.set(true);
-      this.renderInstructionPanelOverlay();
-    } else if (action === "stop-confirm") {
-      this.confirmStopCharleston.set(false);
-      this.phaser?.events.emit("play-stop-charleston");
-      this.gameState.publishCharlestoneSecondRoundVote(false);
-    } else if (action === "stop-cancel") {
-      this.confirmStopCharleston.set(false);
-      this.renderInstructionPanelOverlay();
-    } else {
-      if (!state.button.enabled) return;
-      this.phaser?.events.emit("instruction-panel:primary-action");
-    }
-  }
-  OLDCODE */
-  /* NEWCODE */
-  /* OLDCODE
-  public onInstructionPanelClick(action?: string): void {
-    const state = this.instructionPanelOverlay();
-    if (!state) return;
 
-    const isSecondDecision = this.gameState.play_pass_stage() === GameCharlestoneStageEnum.SECOND_DECISION;
-
-    if (isSecondDecision && action === "pass") {
-      this.confirmStopCharleston.set(false);
-      this.rawInstructionPanelState = undefined;
-      this.instructionPanelOverlay.set(undefined);
-      this.gameState.publishCharlestoneSecondRoundVote(true);
-    } else if (action === "stop") {
-      this.confirmStopCharleston.set(true);
-      this.renderInstructionPanelOverlay();
-    } else if (action === "stop-confirm") {
-      this.confirmStopCharleston.set(false);
-      this.rawInstructionPanelState = undefined;
-      this.instructionPanelOverlay.set(undefined);
-      this.phaser?.events.emit("play-stop-charleston");
-      this.gameState.publishCharlestoneSecondRoundVote(false);
-    } else if (action === "stop-cancel") {
-      this.confirmStopCharleston.set(false);
-      this.renderInstructionPanelOverlay();
-    } else {
-      if (!state.button.enabled) return;
-      this.phaser?.events.emit("instruction-panel:primary-action");
-    }
-  }
-  OLDCODE */
-  /* NEWCODE */
-  public onInstructionPanelClick(action?: string): void {
-    const state = this.instructionPanelOverlay();
-    if (!state) return;
-
-    /* OLDCODE
-    const isSecondDecision = this.gameState.play_pass_stage() === GameCharlestoneStageEnum.SECOND_DECISION;
-    OLDCODE */
-    /* NEWCODE */
     const isSecondDecision = this.gameState.play_phase() === GamePhaseEnum.PASSING
       && this.gameState.play_pass_stage() === GameCharlestoneStageEnum.SECOND_DECISION;
-    /* NEWCODE */
+
 
     if (isSecondDecision && action === "pass") {
       // Chose NO: hide immediately and send vote
@@ -3425,8 +2630,8 @@ export class PhaserComponent implements AfterViewInit {
       this.phaser?.events.emit("instruction-panel:primary-action");
     }
   }
-  /* NEWCODE */
-  /* NEWCODE */
+
+
 
   /**
    * First Dead Hand step. Phaser resolves the exposure boxes from the layout
@@ -3508,18 +2713,7 @@ export class PhaserComponent implements AfterViewInit {
     this.deadHandClaimReason.set(reason);
   }
 
-  /* OLDCODE
-  // public onSubmitDeadHandClaim(targetSeat: Exclude<TableSeat, "bottom">, reason: DeadHandReason): void {
-  //   this.zone.run(() => this.deadHandClaimed.emit({ targetSeat, reason }));
-  //   this.setDeadHandPopup(null);
-  // }
-  // public onSubmitDeadHandClaim(targetSeat: Exclude<TableSeat, "bottom">, reason: DeadHandReason): void {
-  //   this.phaser?.events.emit("ui:dead-hand-claimed");
-  //   this.zone.run(() => this.deadHandClaimed.emit({ targetSeat, reason }));
-  //   this.setDeadHandPopup(null);
-  // }
-  OLDCODE */
-  /* NEWCODE */
+
   // Submits dead hand claim, plays SFX, emits UI event, and sends WebSocket mutation to backend
   public onSubmitDeadHandClaim(
     targetSeat: Exclude<TableSeat, "bottom">,
@@ -3537,19 +2731,13 @@ export class PhaserComponent implements AfterViewInit {
       void this.gameState.publishDeclareDead(targetSeatObj.id, reason);
     }
   }
-  /* NEWCODE */
+
 
   public onCancelDeadHandClaim(): void {
     this.setDeadHandPopup(null);
   }
 
-  /* OLDCODE
-    public onMahjongButtonClick(): void {
-      console.log("Mahjong button clicked!");
-      this.phaser?.events.emit("instruction-panel:mahjong");
-    }
-  OLDCODE */
-  /* NEWCODE */
+
   public onMahjongButtonClick(): void {
     console.log("Mahjong button clicked!");
     if (this.mahjongButtonProcessing()) return;
@@ -3574,9 +2762,9 @@ export class PhaserComponent implements AfterViewInit {
       }
     }, 1200);
   }
-  /* NEWCODE */
 
-  /* NEWCODE */
+
+
   /**
    * Emits unseen Joker exchange events to Phaser in ascending `seq` order.
    * No toast notifier is shown; Phaser handles sound and exposure flip visuals.
@@ -3644,7 +2832,7 @@ export class PhaserComponent implements AfterViewInit {
       });
     }
   }
-  /* NEWCODE */
+
 
   /**
    * Emits before the matching exposure event so Phaser can stage a bot's
@@ -3671,21 +2859,7 @@ export class PhaserComponent implements AfterViewInit {
     if (!claimKey || claimKey === this.lastResolvedClaimPresentationKey) return false;
     this.lastResolvedClaimPresentationKey = claimKey;
 
-    /* OLDCODE
-    const tileId = Number(tile!.tile_id);
-    const exposureContainsClaimedTile = Object.values(exposures).some((melds: any[]) =>
-      (melds ?? []).some((meld: any) => {
-        const meldTiles = meld?.tiles
-          ? (Array.isArray(meld.tiles) ? meld.tiles : Object.values(meld.tiles))
-          : (meld?.tile ? [meld.tile] : []);
-        return meldTiles.some((meldTile: any) => Number(meldTile?.tile_id) === tileId);
-      }),
-    );
-    const isMahjong = this.gameState.play_phase() === GamePhaseEnum.FINISHED
-      && this.gameState.play_finished_reason() === "MAHJONG";
-    if (!exposureContainsClaimedTile && !isMahjong) return false;
-    OLDCODE */
-    /* NEWCODE */
+
     // Skip blocking claim animation once the game has already finished
     if (this.gameState.play_phase() === GamePhaseEnum.FINISHED) {
       return false;
@@ -3701,16 +2875,7 @@ export class PhaserComponent implements AfterViewInit {
       }),
     );
     if (!exposureContainsClaimedTile) return false;
-    /* NEWCODE */
 
-    /* OLDCODE
-        const discardedBy = this.gameState.seat_position_by_gseat_id()(Number(fromSeatId));
-        if (!discardedBy || !this.phaser || !this.sceneReady()) return false;
-        const payload: ResolvedClaimPresentation = { key: claimKey, tile: tile!, discardedBy };
-        this.phaser.events.emit("claim:resolved", payload);
-        return true;
-    OLDCODE */
-    /* NEWCODE */
     const discardedBy = this.gameState.seat_position_by_gseat_id()(Number(fromSeatId));
     if (!discardedBy || !this.phaser || !this.sceneReady()) return false;
     let calledBy: TableSeat | undefined = undefined;
@@ -3729,7 +2894,7 @@ export class PhaserComponent implements AfterViewInit {
     const payload: ResolvedClaimPresentation = { key: claimKey, tile: tile!, discardedBy, calledBy };
     this.phaser.events.emit("claim:resolved", payload);
     return true;
-    /* NEWCODE */
+
   }
 
   /**
@@ -3738,46 +2903,7 @@ export class PhaserComponent implements AfterViewInit {
    * and claimed tile, which is sufficient for the same presentation flow.
    */
   private emitExposureClaimPresentationFallback(exposures: Record<TableSeat, any[]>, suppressPresentation: boolean): void {
-    /* OLDCODE
-        const candidates: Array<{ key: string; tile: GameTileEntityGSDto; fromSeatId: number }> = [];
-    
-        for (const [seat, melds] of Object.entries(exposures)) {
-          // The local player finalizes CALL into Pung/Kong/Quint after choosing a
-          // group. That is not a new discard and must never synthesize one.
-          // Immediate-resolution fallback is only needed for opponent bot melds.
-          if (seat === "bottom") continue;
-          for (const meld of melds ?? []) {
-            const tile = meld?.tile as GameTileEntityGSDto | undefined;
-            const fromSeatId = Number(meld?.from_seat);
-            if (!tile || tile.tile_id == null || !Number.isFinite(fromSeatId)) continue;
-    
-            // A manual CALL becomes Pung/Kong/Quint by changing `kind`; retain one
-            // identity across that lifecycle so it cannot be presented twice.
-            const key = `${fromSeatId}:${tile.tile_id}:${meld?.to_seat ?? ""}`;
-            const isNew = !this.knownExposurePresentationKeys.has(key);
-            this.knownExposurePresentationKeys.add(key);
-            if (this.exposurePresentationInitialized && isNew) {
-              candidates.push({ key, tile, fromSeatId });
-            }
-          }
-        }
-        if (!this.exposurePresentationInitialized) {
-          this.exposurePresentationInitialized = true;
-          return;
-        }
-        if (suppressPresentation) return;
-    
-        for (const candidate of candidates) {
-          const discardedBy = this.gameState.seat_position_by_gseat_id()(candidate.fromSeatId);
-          if (!discardedBy || !this.phaser || !this.sceneReady()) continue;
-          this.phaser.events.emit("claim:resolved", {
-            key: `exposure:${this.gameState.game_keyid()}:${candidate.key}`,
-            tile: candidate.tile,
-            discardedBy,
-          } satisfies ResolvedClaimPresentation);
-        }
-    OLDCODE */
-    /* NEWCODE */
+
     if (this.gameState.play_phase() === GamePhaseEnum.FINISHED) {
       return;
     }
@@ -3820,7 +2946,7 @@ export class PhaserComponent implements AfterViewInit {
         calledBy: candidate.calledBy,
       } satisfies ResolvedClaimPresentation);
     }
-    /* NEWCODE */
+
   }
 
   public onClaimPanelClick(action: "call" | "skip" | "mahjong" | "pick"): void {
@@ -3832,26 +2958,26 @@ export class PhaserComponent implements AfterViewInit {
     const claimTile = this.gameState.play_claim_tile();
     if (!claimTile) return;
 
-    /* NEWCODE */
+
     // Clear hint highlights when user makes a claim decision
     this.gameState.clearHintMode();
     this.phaser?.events.emit("hint:clear");
-    /* NEWCODE */
+
+    /* NEWCODE: mark this claim as locally submitted so WS updates don't re-open it while waiting */
+    const fromSeat = this.gameState.play_claim_from_seat();
+    this.locallySubmittedClaimKey.set(`${fromSeat ?? ""}:${claimTile.tile_id ?? ""}`);
+
 
     if (action === "call") {
       void this.gameState.publishClaimAction(GamePlayActionEnumAddon.CALL, claimTile.tile_id as number);
       this.phaser?.events.emit("ui:claim-submitted", { tile_id: claimTile.tile_id, action });
-      /* OLDCODE
-      } else if (action === "skip") {
-        void this.gameState.publishClaimAction(GamePlayActionEnumAddon.PASS, claimTile.tile_id as number);
-      }
-      OLDCODE */
-      /* NEWCODE */
+
+
     } else if (action === "skip") {
       this.phaser?.events.emit("ui:skip-clicked");
       void this.gameState.publishClaimAction(GamePlayActionEnumAddon.PASS, claimTile.tile_id as number);
     }
-    /* NEWCODE */ else if (action === "mahjong") {
+    else if (action === "mahjong") {
       void this.gameState.publishClaimAction(GamePlayActionEnumAddon.MAHJONG, claimTile.tile_id as number);
       this.phaser?.events.emit("ui:claim-submitted", { tile_id: claimTile.tile_id, action });
     }
@@ -3873,7 +2999,7 @@ export class PhaserComponent implements AfterViewInit {
    * overlay; the browser paints the card, confetti and all copy so the text
    * stays sharp at any device pixel ratio.
    */
-  /* NEWCODE */
+
   private getOpponentHandsFromSeats(skipSeat?: TableSeat): Record<string, number[]> {
     const opponentHands: Record<string, number[]> = {};
     const seats = this.gameState.play_seats();
@@ -3920,88 +3046,49 @@ export class PhaserComponent implements AfterViewInit {
 
     return opponentHands;
   }
-  /* NEWCODE */
 
-  /* OLDCODE
-  readonly mahjongConfetti = signal<any[]>([]);
-  OLDCODE */
-  /* NEWCODE */
   readonly mahjongConfetti = signal<MahjongConfettiPiece[]>([]);
-  /* NEWCODE */
+
 
   private setMahjongWinPopup(result: MahjongWinCelebration | null): void {
     this.mahjongWinResult.set(result);
     this.clearMahjongWinPopupTimer();
-    /* NEWCODE */
+
     // stop old confetti, a new win starts it again below
     this.clearMahjongConfetti();
-    /* NEWCODE */
-    /* NEWCODE */
+
+
     if (result) {
       this.clearMahjongCheckTimer();
       this.mahjongButtonProcessing.set(false);
       this.mahjongButtonShaking.set(false);
     }
-    /* NEWCODE */
+
     this.setTableOverlayBlocked(result ? "screen" : "none");
 
     if (!result) {
-      /* NEWCODE */
+
       this.winningOverlayData.set(null);
-      /* NEWCODE */
+
       return;
     }
 
-    /* NEWCODE */
+
     try {
       const winData = this.buildWinningOverlayData(result);
       this.winningOverlayData.set(winData);
     } catch (e) {
       console.warn("Error building winning overlay data:", e);
     }
-    /* NEWCODE */
+
 
     this.phaser?.events.emit("mahjong:win", result);
     void this.haptics.play("pass-submit" as any);
 
-    /* OLDCODE
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const particleCount = Math.max(36, Math.min(88, Math.round(vw / 13)));
-    const colors = ["#f6c542", "#B92A90", "#60a5fa", "#34d399", "#ffffff"];
-    const confettiList = [];
-
-    for (let i = 0; i < particleCount; i++) {
-      const size = 5 + Math.random() * 5;
-      const startX = Math.random() * vw;
-      const startY = -(Math.random() * vh * 0.25);
-      const startRotate = (Math.random() - 0.5) * 80;
-      const endRotate = startRotate + 240 + Math.random() * 300;
-      const duration = 1300 + Math.random() * 1100;
-      const delay = Math.random() * 450;
-
-      confettiList.push({
-        left: `${startX}px`,
-        top: `${startY}px`,
-        width: `${size}px`,
-        height: `${Math.round(size * 0.55)}px`,
-        background: colors[i % colors.length],
-        fallDuration: `${Math.round(duration)}ms`,
-        fallDelay: `${Math.round(delay)}ms`,
-        startRotate: `${startRotate}deg`,
-        endRotate: `${endRotate}deg`,
-        fallDistance: `${vh + 24 - startY}px`
-      });
-    }
-
-    this.mahjongConfetti.set(confettiList);
-    OLDCODE */
-    /* NEWCODE */
     this.playMahjongConfetti();
-    /* NEWCODE */
   }
 
-  /* NEWCODE */
+
   private readonly confettiColors = ["#f6c542", "#B92A90", "#60a5fa", "#34d399", "#ffffff"];
 
   // confetti on the whole game table, in waves
@@ -4106,37 +3193,12 @@ export class PhaserComponent implements AfterViewInit {
     }
     this.mahjongConfetti.set([]);
   }
-  /* NEWCODE */
 
-  /* NEWCODE */
+
+
   private buildWinningOverlayData(result: MahjongWinCelebration): WinningOverlayData {
     const winnerPos = result.winner;
 
-    /* OLDCODE
-    // 1. Resolve Winner Name
-    let winnerName = 'Player';
-    if (winnerPos === 'bottom') {
-      winnerName = 'YOU';
-    } else {
-      const seatsObj = this.gameState.play_seats();
-      let seatId = 0;
-      if (seatsObj) {
-        for (const [id, s] of Object.entries(seatsObj)) {
-          if (this.gameState.seat_position_by_gseat_id()(Number(id)) === winnerPos) {
-            seatId = Number(id);
-            break;
-          }
-        }
-      }
-      const profile = this.gameState.game_bot_profile() as any;
-      if (seatId && profile && profile[seatId]) {
-        winnerName = profile[seatId].name || `Computer (${winnerPos.toUpperCase()})`;
-      } else {
-        winnerName = `Computer (${winnerPos.charAt(0).toUpperCase() + winnerPos.slice(1)})`;
-      }
-    }
-    OLDCODE */
-    /* NEWCODE */
     // 1. Resolve Winner Name (Matching the player label on the table, or real player username)
     let winnerName = '';
     const labelState = this.playerLabelStates()?.find(s => s.key === winnerPos);
@@ -4145,258 +3207,7 @@ export class PhaserComponent implements AfterViewInit {
     } else {
       winnerName = this.getPlayerName(winnerPos);
     }
-    /* NEWCODE */
 
-    /* OLDCODE
-    // 2. Score Calculation
-    const baseScore = 25;
-    const bonus = 25;
-    const totalPoints = baseScore + bonus;
-
-    // 3. Extract Tiles & Melds
-    const winningHandGroups: WinningMeldGroup[] = [];
-    const allTilesMap = this.gameState.game_all_tiles();
-
-    const seatsObj = this.gameState.play_seats();
-    let winnerSeatData: any = null;
-    if (seatsObj) {
-      for (const [id, s] of Object.entries(seatsObj)) {
-        if (this.gameState.seat_position_by_gseat_id()(Number(id)) === winnerPos) {
-          winnerSeatData = s;
-          break;
-        }
-      }
-    }
-
-    const rack = winnerSeatData?.racks?.[1] || winnerSeatData?.racks?.[GameRackIDEnumAddon.RACK_FIRST];
-
-    // Process Exposed Melds
-    const exposures = rack?.exposures_meld || [];
-    const processedTileIds = new Set<number>();
-
-    /* OLDCODE
-    for (const exp of exposures) {
-      const tileIds: number[] = exp.tile_ids || exp.tiles || [];
-      const tilesData: WinningTileData[] = [];
-      for (const tid of tileIds) {
-        processedTileIds.add(tid);
-        const rawTile = allTilesMap?.[tid];
-        if (rawTile) {
-          tilesData.push(this.mapRawTileToWinningTile(rawTile, tid));
-        }
-      }
-      if (tilesData.length > 0) {
-        const combName = exp.combination || `${tilesData.length} Tiles`;
-        winningHandGroups.push({
-          combinationName: combName,
-          tiles: tilesData
-        });
-      }
-    }
-
-    // Process Concealed Hand Tiles
-    const handTileIds: number[] = [];
-    if (rack?.hand_order && Array.isArray(rack.hand_order)) {
-      for (const id of rack.hand_order) {
-        if (!processedTileIds.has(id)) handTileIds.push(id);
-      }
-    } else if (rack?.tiles && Array.isArray(rack.tiles)) {
-      for (const id of rack.tiles) {
-        if (!processedTileIds.has(id)) handTileIds.push(id);
-      }
-    } else if (rack?.hand && typeof rack.hand === 'object') {
-      for (const idStr of Object.keys(rack.hand)) {
-        const id = Number(idStr);
-        if (!processedTileIds.has(id)) handTileIds.push(id);
-      }
-    }
-    OLDCODE * /
-    /* NEWCODE * /
-    // Helper function to extract tile IDs from exposure meld using clean loops
-    const extractTileIdsFromExp = (exp: any): number[] => {
-      const resultIds: number[] = [];
-      if (!exp) return resultIds;
-
-      // Case 1: exp.tile_ids is an array of numbers
-      if (Array.isArray(exp.tile_ids)) {
-        for (const item of exp.tile_ids) {
-          if (typeof item === 'number') {
-            resultIds.push(item);
-          }
-        }
-        return resultIds;
-      }
-
-      // Case 2: exp.tiles is an array of tile objects
-      if (Array.isArray(exp.tiles)) {
-        for (const item of exp.tiles) {
-          if (typeof item === 'number') {
-            resultIds.push(item);
-          } else if (item && typeof item === 'object') {
-            const id = item.tile_id ?? item.id;
-            if (typeof id === 'number') {
-              resultIds.push(id);
-            }
-          }
-        }
-        return resultIds;
-      }
-
-      // Case 3: exp.tiles is an object dictionary
-      if (exp.tiles && typeof exp.tiles === 'object') {
-        for (const key of Object.keys(exp.tiles)) {
-          const item = exp.tiles[key];
-          if (typeof item === 'number') {
-            resultIds.push(item);
-          } else if (item && typeof item === 'object') {
-            const id = item.tile_id ?? item.id;
-            if (typeof id === 'number') {
-              resultIds.push(id);
-            }
-          }
-        }
-        return resultIds;
-      }
-
-      return resultIds;
-    };
-
-    for (const exp of exposures) {
-      const tileIds = extractTileIdsFromExp(exp);
-      const tilesData: WinningTileData[] = [];
-
-      for (const tid of tileIds) {
-        processedTileIds.add(tid);
-        const rawTile = allTilesMap?.[tid];
-        if (rawTile) {
-          tilesData.push(this.mapRawTileToWinningTile(rawTile, tid));
-        }
-      }
-
-      if (tilesData.length > 0) {
-        const combName = exp.combination || this.describeMeldGroup(tilesData);
-        winningHandGroups.push({
-          combinationName: combName,
-          tiles: tilesData
-        });
-      }
-    }
-
-    // Process Concealed Hand Tiles
-    const handTileIds: number[] = [];
-    if (rack?.hand_order && Array.isArray(rack.hand_order)) {
-      for (const id of rack.hand_order) {
-        if (!processedTileIds.has(id)) {
-          handTileIds.push(id);
-        }
-      }
-    } else if (rack?.tiles && Array.isArray(rack.tiles)) {
-      for (const id of rack.tiles) {
-        if (!processedTileIds.has(id)) {
-          handTileIds.push(id);
-        }
-      }
-    } else if (rack?.hand && typeof rack.hand === 'object') {
-      for (const idStr of Object.keys(rack.hand)) {
-        const handObj = rack.hand[idStr];
-        const id = typeof handObj === 'number' ? handObj : handObj?.tile_id ?? handObj?.id ?? Number(idStr);
-        if (typeof id === 'number' && !processedTileIds.has(id)) {
-          handTileIds.push(id);
-        }
-      }
-    }
-
-    // Fallback: If handTileIds is still empty, check all_seat_rack_hands()
-    if (handTileIds.length === 0) {
-      const seatHand = this.gameState.all_seat_rack_hands()?.[winnerPos] || [];
-      for (const t of seatHand) {
-        const tid = t?.tile_id ?? t?.id;
-        if (typeof tid === 'number' && !processedTileIds.has(tid)) {
-          handTileIds.push(tid);
-        }
-      }
-    }
-    /* NEWCODE * /
-
-    const concealedTiles: WinningTileData[] = [];
-    for (const tid of handTileIds) {
-      const rawTile = allTilesMap?.[tid];
-      if (rawTile) {
-        concealedTiles.push(this.mapRawTileToWinningTile(rawTile, tid));
-      }
-    }
-
-    /* OLDCODE
-    if (concealedTiles.length > 0) {
-      const groupedConcealed = this.groupConcealedTiles(concealedTiles);
-      winningHandGroups.push(...groupedConcealed);
-    }
-    OLDCODE * /
-    /* NEWCODE * /
-    if (concealedTiles.length > 0) {
-      const groupedConcealed = this.groupConcealedTiles(concealedTiles);
-      winningHandGroups.push(...groupedConcealed);
-    }
-
-    // Sort all winning hand groups as per canonical Mahjong card rule order:
-    // Flowers (FFF) -> Ascending suited ranks (55, 77, 999) -> Winds (NEWS) -> Dragons (DDDD)
-    winningHandGroups.sort((a, b) => {
-      const orderA = this.getWinningGroupSortOrder(a);
-      const orderB = this.getWinningGroupSortOrder(b);
-      return orderA - orderB;
-    });
-    /* NEWCODE * /
-
-    /* NEWCODE * /
-    if (winningHandGroups.length === 0) {
-      winningHandGroups.push(
-        {
-          combinationName: '3 Flowers',
-          tiles: [
-            { id: 1, assetName: 'f1', category: 'FLOWER', type: 'FLOWER', rank: 1, label: 'Flower 1' },
-            { id: 2, assetName: 'f2', category: 'FLOWER', type: 'FLOWER', rank: 2, label: 'Flower 2' },
-            { id: 3, assetName: 'f3', category: 'FLOWER', type: 'FLOWER', rank: 3, label: 'Flower 3' }
-          ]
-        },
-        {
-          combinationName: 'Pung 1-Bam',
-          tiles: [
-            { id: 4, assetName: 'b1', category: 'SUITED', type: 'BAM', rank: 1, label: '1 Bam' },
-            { id: 5, assetName: 'b1', category: 'SUITED', type: 'BAM', rank: 1, label: '1 Bam' },
-            { id: 6, assetName: 'b1', category: 'SUITED', type: 'BAM', rank: 1, label: '1 Bam' }
-          ]
-        },
-        {
-          combinationName: 'Kong 5-Crack',
-          tiles: [
-            { id: 7, assetName: 'c5', category: 'SUITED', type: 'CHAR', rank: 5, label: '5 Crack' },
-            { id: 8, assetName: 'c5', category: 'SUITED', type: 'CHAR', rank: 5, label: '5 Crack' },
-            { id: 9, assetName: 'c5', category: 'SUITED', type: 'CHAR', rank: 5, label: '5 Crack' },
-            { id: 10, assetName: 'c5', category: 'SUITED', type: 'CHAR', rank: 5, label: '5 Crack' }
-          ]
-        },
-        {
-          combinationName: 'Pair Jokers',
-          tiles: [
-            { id: 11, assetName: 'jk', category: 'JOKER', type: 'JOKER', rank: 0, label: 'Joker' },
-            { id: 12, assetName: 'jk', category: 'JOKER', type: 'JOKER', rank: 0, label: 'Joker' }
-          ]
-        }
-      );
-    }
-    /* NEWCODE * /
-
-    return {
-      winnerSeat: winnerPos,
-      winnerName,
-      isSelfPick: true,
-      baseScore,
-      bonus,
-      totalPoints,
-      winningHandGroups
-    };
-    OLDCODE */
-    /* NEWCODE */
     // 2. Locate the Winner's Authoritative Winning Hand Data from Backend (state.play.winning_hands)
     let winnerSeatId = 0;
     const seatsObj = this.gameState.play_seats();
@@ -4408,13 +3219,8 @@ export class PhaserComponent implements AfterViewInit {
         }
       }
     }
-
-    /* OLDCODE
-    const isSiamese = this.gameState.game_mode() === 'TWO_PLAYERS_SIAMESE' || this.gameState.game_mode() === 'SIAMESE';
-    OLDCODE */
-    /* NEWCODE */
     const isSiamese = (this.gameState.game_mode() as any) === 'TWO_PLAYERS_SIAMESE' || (this.gameState.game_mode() as any) === 'SIAMESE';
-    /* NEWCODE */
+
     const winningHands: any[] = this.gameState.play()?.winning_hands || (this.gameState as any).play_winning_hands?.() || [];
     const winningHand = winningHands.find(
       (entry: any) => Number(entry.seat_id) === winnerSeatId && (!isSiamese || entry.rack_id === 1)
@@ -4624,7 +3430,7 @@ export class PhaserComponent implements AfterViewInit {
       winningHandGroups,
       ruleLabel
     };
-    /* NEWCODE */
+
   }
 
   private mapRawTileToWinningTile(rawTile: any, tileId: number): WinningTileData {
@@ -4633,24 +3439,6 @@ export class PhaserComponent implements AfterViewInit {
     const type = String(rawTile.type || '');
     const rank = rawTile.rank;
 
-    /* OLDCODE
-    let label = '';
-    if ((category as any) === TileCategoryEnumAddon.JOKER || category === 'JOKER' || type.includes('JOKER')) {
-      label = 'Joker';
-    } else if ((category as any) === TileCategoryEnumAddon.FLOWER || category === 'FLOWER' || type.includes('FLOWER')) {
-      label = `Flower ${rank || ''}`.trim();
-    } else if ((category as any) === TileCategoryEnumAddon.WIND || category === 'WIND' || type.includes('WIND')) {
-      const windMap: Record<string, string> = { WIND_EAST: 'East', WIND_SOUTH: 'South', WIND_WEST: 'West', WIND_NORTH: 'North' };
-      label = windMap[type] || 'Wind';
-    } else if ((category as any) === TileCategoryEnumAddon.DRAGON || category === 'DRAGON' || type.includes('DRAGON')) {
-      const dragonMap: Record<string, string> = { DRAGON_RED: 'Red Dragon', DRAGON_GREEN: 'Green Dragon', DRAGON_WHITE: 'White Dragon' };
-      label = dragonMap[type] || 'Dragon';
-    } else {
-      const suitName = type === 'BAM' ? 'Bam' : type === 'CHAR' ? 'Crack' : type === 'DOT' ? 'Dot' : type;
-      label = `${rank || ''} ${suitName}`.trim();
-    }
-    OLDCODE */
-    /* NEWCODE */
     const isJoker = (category as any) === TileCategoryEnumAddon.JOKER || category === 'JOKER' || type.includes('JOKER') || (type as any) === TileTypeEnumAddon.JOKER || (type as any) === 15 || (type as any) === '15';
     const isFlower = (category as any) === TileCategoryEnumAddon.FLOWER || category === 'FLOWER' || type.includes('FLOWER') || ((type as any) >= 11 && (type as any) <= 14);
     const isWind = (category as any) === TileCategoryEnumAddon.WIND || category === 'WIND' || type.includes('WIND') || ((type as any) >= 4 && (type as any) <= 7);
@@ -4685,46 +3473,7 @@ export class PhaserComponent implements AfterViewInit {
       const rankText = rank ? `${rank} ` : '';
       label = `${rankText}${suitName}`;
     }
-    /* NEWCODE */
 
-    /* OLDCODE
-    return {
-      id: tileId,
-      assetName,
-      category,
-      type,
-      rank,
-      label
-    };
-    OLDCODE */
-    /* OLDCODE
-    let imageUrl: string | undefined;
-    const scene = this.phaser?.scene?.getScene("PhaserScene") as any;
-    if (scene && typeof scene.getTileDataUrl === 'function') {
-      imageUrl = scene.getTileDataUrl(rawTile);
-    }
-
-    return {
-      id: tileId,
-      assetName,
-      category,
-      type,
-      rank,
-      label,
-      imageUrl
-    };
-    OLDCODE */
-    /* NEWCODE */
-    /* OLDCODE
-    let imageUrl: string | undefined;
-    // The Phaser scene is registered under the key "table-scene"
-    const scene = (this.phaser?.scene?.getScene("table-scene") || this.phaser?.scene?.scenes?.[0]) as any;
-    if (scene && typeof scene.getTileDataUrl === 'function') {
-      const tileIdentifier = tileId ?? rawTile?.tile_id ?? rawTile?.id ?? rawTile;
-      imageUrl = scene.getTileDataUrl(tileIdentifier);
-    }
-    OLDCODE */
-    /* NEWCODE */
     let imageUrl: string | undefined;
     // The Phaser scene is registered under the key "table-scene"
     const scene = (this.phaser?.scene?.getScene("table-scene") || this.phaser?.scene?.scenes?.[0]) as any;
@@ -4735,7 +3484,7 @@ export class PhaserComponent implements AfterViewInit {
         imageUrl = scene.getTileDataUrl(tileObj);
       }
     }
-    /* NEWCODE */
+
 
     return {
       id: tileId,
@@ -4746,273 +3495,9 @@ export class PhaserComponent implements AfterViewInit {
       label,
       imageUrl
     };
-    /* NEWCODE */
+
   }
 
-  /* OLDCODE
-  private groupConcealedTiles(tiles: WinningTileData[]): WinningMeldGroup[] {
-    const melds: WinningMeldGroup[] = [];
-    let currentGroup: WinningTileData[] = [];
-
-    for (let i = 0; i < tiles.length; i++) {
-      const t = tiles[i];
-      if (currentGroup.length === 0) {
-        currentGroup.push(t);
-      } else {
-        const prev = currentGroup[currentGroup.length - 1];
-        const matches = (prev.category === t.category && prev.type === t.type && prev.rank === t.rank);
-        if (matches && currentGroup.length < 4) {
-          currentGroup.push(t);
-        } else {
-          const tag = this.describeMeldGroup(currentGroup);
-          melds.push({ combinationName: tag, tiles: currentGroup });
-          currentGroup = [t];
-        }
-      }
-    }
-
-    if (currentGroup.length > 0) {
-      const tag = this.describeMeldGroup(currentGroup);
-      melds.push({ combinationName: tag, tiles: currentGroup });
-    }
-
-    return melds;
-  }
-  OLDCODE */
-  /* OLDCODE
-  private groupConcealedTiles(tiles: WinningTileData[]): WinningMeldGroup[] {
-    const melds: WinningMeldGroup[] = [];
-    if (!tiles || tiles.length === 0) return melds;
-
-    const crackTiles: WinningTileData[] = [];
-    const bamTiles: WinningTileData[] = [];
-    const dotTiles: WinningTileData[] = [];
-    const honorTiles: WinningTileData[] = [];
-
-    // Separate tiles into suits and honors
-    for (const tile of tiles) {
-      const label = tile.label || '';
-      if (label.includes('Crack')) {
-        crackTiles.push(tile);
-      } else if (label.includes('Bam')) {
-        bamTiles.push(tile);
-      } else if (label.includes('Dot')) {
-        dotTiles.push(tile);
-      } else {
-        honorTiles.push(tile);
-      }
-    }
-
-    // Helper to build a suited meld group (e.g. 2488 Crack)
-    const addSuitedGroup = (list: WinningTileData[], suitName: string) => {
-      if (list.length === 0) return;
-      list.sort((a, b) => (a.rank || 0) - (b.rank || 0));
-
-      let ranksText = '';
-      for (const t of list) {
-        if (t.rank != null) {
-          ranksText += String(t.rank);
-        }
-      }
-      melds.push({
-        combinationName: ranksText ? `${ranksText} ${suitName}` : suitName,
-        tiles: list
-      });
-    };
-
-    addSuitedGroup(crackTiles, 'Crack');
-    addSuitedGroup(bamTiles, 'Bam');
-    addSuitedGroup(dotTiles, 'Dot');
-
-    // Add honor tiles (Green Dragon, White Dragon, etc.) as individual groups
-    for (const honor of honorTiles) {
-      melds.push({
-        combinationName: honor.label,
-        tiles: [honor]
-      });
-    }
-
-    return melds;
-  }
-
-  private describeMeldGroup(group: WinningTileData[]): string {
-    if (group.length === 0) return '';
-    const first = group[0];
-    const count = group.length;
-
-    if ((first.category as any) === TileCategoryEnumAddon.JOKER || first.category === 'JOKER' || first.type.includes('JOKER')) {
-      return `${count} ${count === 1 ? 'Joker' : 'Jokers'}`;
-    }
-    if ((first.category as any) === TileCategoryEnumAddon.FLOWER || first.category === 'FLOWER' || first.type.includes('FLOWER')) {
-      return `${count} ${count === 1 ? 'Flower' : 'Flowers'}`;
-    }
-
-    if (count === 3) return `Pung ${first.label}`;
-    if (count === 4) return `Kong ${first.label}`;
-    if (count === 5) return `Quint ${first.label}`;
-    if (count === 2) return `Pair ${first.label}`;
-
-    return `${count} ${first.label}s`;
-  }
-  OLDCODE */
-  /* NEWCODE */
-  /* OLDCODE
-  // Group concealed tiles into proper rule combinations (Flowers, Pairs, Pungs, Kongs)
-  private groupConcealedTiles(tiles: WinningTileData[]): WinningMeldGroup[] {
-    const melds: WinningMeldGroup[] = [];
-    if (!tiles || tiles.length === 0) return melds;
-
-    const flowerTiles: WinningTileData[] = [];
-    const jokerTiles: WinningTileData[] = [];
-    const naturalTiles: WinningTileData[] = [];
-
-    // 1. Separate into flowers, jokers, and natural tiles
-    for (const tile of tiles) {
-      const label = tile.label || '';
-      if (tile.category === 'FLOWER' || label.includes('Flower')) {
-        flowerTiles.push(tile);
-      } else if (label.includes('Joker')) {
-        jokerTiles.push(tile);
-      } else {
-        naturalTiles.push(tile);
-      }
-    }
-
-    // 2. All Flowers group together as FFF
-    if (flowerTiles.length > 0) {
-      const count = flowerTiles.length;
-      const countLabel = count === 1 ? '1 Flower' : `${count} Flowers`;
-      melds.push({
-        combinationName: countLabel,
-        tiles: flowerTiles
-      });
-    }
-
-    // 3. Group identical natural tiles into combinations (Pairs, Pungs, Kongs)
-    const naturalGroupsMap = new Map<string, WinningTileData[]>();
-    for (const tile of naturalTiles) {
-      const key = `${tile.type}_${tile.rank ?? ''}_${tile.label ?? ''}`;
-      const existing = naturalGroupsMap.get(key);
-      if (existing) {
-        existing.push(tile);
-      } else {
-        naturalGroupsMap.set(key, [tile]);
-      }
-    }
-
-    const groupedLists: WinningTileData[][] = [];
-    for (const list of naturalGroupsMap.values()) {
-      groupedLists.push(list);
-    }
-
-    // 4. Attach Jokers to incomplete melds (Pungs/Kongs that need Jokers)
-    for (const list of groupedLists) {
-      if (jokerTiles.length === 0) break;
-      if (list.length === 2 && jokerTiles.length >= 1) {
-        list.push(jokerTiles.pop()!);
-      } else if (list.length === 3 && jokerTiles.length >= 1) {
-        list.push(jokerTiles.pop()!);
-      }
-    }
-
-    // 5. Add each natural combination with its descriptive name
-    for (const list of groupedLists) {
-      const combName = this.describeMeldGroup(list);
-      melds.push({
-        combinationName: combName,
-        tiles: list
-      });
-    }
-
-    // 6. Any remaining Jokers form their own group
-    if (jokerTiles.length > 0) {
-      const count = jokerTiles.length;
-      melds.push({
-        combinationName: count === 1 ? '1 Joker' : `${count} Jokers`,
-        tiles: jokerTiles
-      });
-    }
-
-    return melds;
-  }
-
-  private describeMeldGroup(group: WinningTileData[]): string {
-    if (group.length === 0) return '';
-
-    // Pick a natural tile as representative if Jokers are present
-    let rep = group[0];
-    for (const t of group) {
-      if (!t.label?.includes('Joker')) {
-        rep = t;
-        break;
-      }
-    }
-
-    const count = group.length;
-    if (rep.category === 'FLOWER' || rep.label?.includes('Flower')) {
-      return count === 1 ? '1 Flower' : `${count} Flowers`;
-    }
-    if (rep.label?.includes('Joker')) {
-      return count === 1 ? '1 Joker' : `${count} Jokers`;
-    }
-
-    if (count === 2) return `Pair of ${rep.label}`;
-    if (count === 3) return `Pung of ${rep.label}`;
-    if (count === 4) return `Kong of ${rep.label}`;
-    if (count === 5) return `Quint of ${rep.label}`;
-    if (count === 6) return `Sextet of ${rep.label}`;
-
-    return `${count} ${rep.label}`;
-  }
-
-  // Canonical Mahjong rule sort order: Flowers (100) -> Suited Numbers (200 + rank * 10) -> Winds (400) -> Dragons (500)
-  private getWinningGroupSortOrder(group: WinningMeldGroup): number {
-    if (!group.tiles || group.tiles.length === 0) return 999;
-
-    let rep = group.tiles[0];
-    for (const t of group.tiles) {
-      if (!t.label?.includes('Joker')) {
-        rep = t;
-        break;
-      }
-    }
-
-    const label = rep.label || '';
-    const type = String(rep.type || '');
-    const rank = rep.rank || 0;
-
-    // 1. Flowers always first
-    if (rep.category === 'FLOWER' || label.includes('Flower')) {
-      return 100;
-    }
-
-    // 2. Numbered suited tiles (sorted by rank: 5s before 7s before 9s)
-    if (rank >= 1 && rank <= 9) {
-      let suitOffset = 0;
-      if (label.includes('Crack') || type === 'CHAR') suitOffset = 0;
-      else if (label.includes('Bam') || type === 'BAM') suitOffset = 1;
-      else if (label.includes('Dot') || type === 'DOT') suitOffset = 2;
-      return 200 + rank * 10 + suitOffset;
-    }
-
-    // 3. Winds (East, South, West, North)
-    if (label.includes('East') || type === 'WIND_EAST') return 410;
-    if (label.includes('South') || type === 'WIND_SOUTH') return 420;
-    if (label.includes('West') || type === 'WIND_WEST') return 430;
-    if (label.includes('North') || type === 'WIND_NORTH') return 440;
-
-    // 4. Dragons (Red Dragon, Green Dragon, White Dragon)
-    if (label.includes('Red Dragon') || type === 'DRAGON_RED') return 510;
-    if (label.includes('Green Dragon') || type === 'DRAGON_GREEN') return 520;
-    if (label.includes('White Dragon') || type === 'DRAGON_WHITE') return 530;
-
-    // 5. Jokers
-    if (label.includes('Joker')) return 600;
-
-    return 700;
-  }
-  OLDCODE */
-  /* NEWCODE */
   // Group winning hand tiles cleanly according to American Mahjongg card rules
   private groupConcealedTiles(tiles: WinningTileData[]): WinningMeldGroup[] {
     const melds: WinningMeldGroup[] = [];
@@ -5287,8 +3772,8 @@ export class PhaserComponent implements AfterViewInit {
     const minRank = Math.min(...group.tiles.map(t => t.rank || 9));
     return 200 + suitOffset * 5 + minRank;
   }
-  /* NEWCODE */
-  /* NEWCODE */
+
+
 
   public getTileCornerRank(tile: WinningTileData): string {
     if ((tile.category as any) === TileCategoryEnumAddon.JOKER || tile.category === 'JOKER' || tile.type.includes('JOKER')) return 'J';
@@ -5336,14 +3821,14 @@ export class PhaserComponent implements AfterViewInit {
     if ((tile.category as any) === TileCategoryEnumAddon.JOKER || tile.category === 'JOKER' || tile.type.includes('JOKER')) return 'JKR';
     return '';
   }
-  /* NEWCODE */
+
 
   public onDismissMahjongWinPopup(): void {
     this.setMahjongWinPopup(null);
     this.mahjongGameOver.set(true);
   }
 
-  /* NEWCODE */
+
   public testMahjongWin(winnerSeat: TableSeat = "bottom"): void {
     const allTilesMap = this.gameState.game_all_tiles();
     const tileIds = Object.keys(allTilesMap || {}).map(Number);
@@ -5447,44 +3932,15 @@ export class PhaserComponent implements AfterViewInit {
     this.wallGameOver.set(false);
     this.isResultPopupHidden.set(false);
   }
-  /* NEWCODE */
 
-  /* OLDCODE
-  public onExitGame(): void {
-    void this.router.navigate(["/"]);
-  }
-
-  public onStartNewGame(): void {
-    window.location.href = "/game";
-  }
-  OLDCODE */
-  /* NEWCODE */
-  /* OLDCODE
-  public onExitGame(): void {
-    // Redirect to home route
-    void this.router.navigate(["/home"]);
-    // ⚠ home renders at '/' now, there is no /home url (it would fall through to /404)
-    void this.router.navigate(BMHomeRoute.absolutePathArr());
-  }
-  OLDCODE */
-  /* NEWCODE */
   public async onExitGame(): Promise<void> {
     await this.gameState.publishExitGame();
     await this.router.navigate(BMDashboardRoute.absolutePathArr());
   }
 
-  /* NEWCODE */
+
   public async onConfirmQuitGame(): Promise<void> {
-    /* OLDCODE
-    const confirmed = await this.confirmationDialog.confirm({
-      titleKey: "Quit Game",
-      messageKey: "Are you sure you would like to leave this game?",
-      confirmLabelKey: "Yes",
-      cancelLabelKey: "No",
-      danger: true,
-    });
-    OLDCODE */
-    /* NEWCODE */
+
     const confirmed = await this.confirmationDialog.confirm(
       {
         titleKey: "Quit Game",
@@ -5497,19 +3953,19 @@ export class PhaserComponent implements AfterViewInit {
         panelClass: ["game-confirm-dialog"],
       },
     );
-    /* NEWCODE */
+
 
     if (confirmed) {
       await this.onExitGame();
     }
   }
-  /* NEWCODE */
+
 
   public onStartNewGame(): void {
     // Start a new game on /game route
     window.location.href = "/game";
   }
-  /* NEWCODE */
+
 
   private clearMahjongWinPopupTimer(): void {
     if (this.mahjongWinPopupTimer !== undefined) {
@@ -5518,7 +3974,7 @@ export class PhaserComponent implements AfterViewInit {
     }
   }
 
-  /* NEWCODE */
+
   private clearMahjongCheckTimer(): void {
     if (this.mahjongCheckTimer !== undefined) {
       window.clearTimeout(this.mahjongCheckTimer);
@@ -5538,19 +3994,8 @@ export class PhaserComponent implements AfterViewInit {
     this.mahjongButtonProcessing.set(false);
     this.mahjongButtonShaking.set(true);
 
-    /* OLDCODE
-    try {
-      const audio = new Audio("assets/sounds/error_01.wav");
-      void audio.play().catch((err) => {
-        console.warn("Could not play error_01.wav sound:", err);
-      });
-    } catch (e) {
-      console.warn("Error playing error_01.wav:", e);
-    }
-    OLDCODE */
-    /* NEWCODE */
     this.phaser?.events.emit("ui:error-sound");
-    /* NEWCODE */
+
 
     this.clearMahjongShakeTimer();
     this.mahjongShakeTimer = window.setTimeout(() => {
@@ -5558,9 +4003,10 @@ export class PhaserComponent implements AfterViewInit {
       this.mahjongShakeTimer = undefined;
     }, 600);
   }
-  /* NEWCODE */
 
-  /* NEWCODE */
+
+
+  /* OLDCODE
   private showActionErrorToast(message: string): void {
     const now = Date.now();
     if (this.lastErrorToastMessage === message && now - this.lastErrorToastAt < 1500) {
@@ -5570,6 +4016,18 @@ export class PhaserComponent implements AfterViewInit {
     this.lastErrorToastMessage = message;
     this.notify.error(message);
   }
+  OLDCODE */
+  /* NEWCODE */
+  private showActionErrorToast(message: string) {
+    const now = Date.now();
+    if (this.lastErrorToastMessage === message && now - this.lastErrorToastAt < 1500) {
+      return undefined;
+    }
+    this.lastErrorToastAt = now;
+    this.lastErrorToastMessage = message;
+    return this.notify.error(message);
+  }
+  /* NEWCODE */
 
   private resyncSceneFromAuthoritativeState(): void {
     if (!this.phaser || !this.sceneReady()) return;
@@ -5580,13 +4038,17 @@ export class PhaserComponent implements AfterViewInit {
       phaser.events.emit("table:phase", playPhase);
     }
 
-    const charleston = this.gameState.charlestonState();
-    phaser.events.emit("charleston:state", charleston);
+    /* NEWCODE: sync loading-sound state & emit pass:direction before charleston:state */
+    phaser.events.emit("ui:loading-sound-playing", this.isLoadingSoundPlaying());
 
     const direction = this.gameState.play_pass_direction();
     if (direction) {
       phaser.events.emit("pass:direction", direction);
     }
+
+    const charleston = this.gameState.charlestonState();
+    phaser.events.emit("charleston:state", charleston);
+    /* NEWCODE */
 
     const turnStage = this.gameState.play_turn_stage();
     if (turnStage) {
@@ -5631,18 +4093,27 @@ export class PhaserComponent implements AfterViewInit {
 
     const targets: number[] = this.gameState.play_claim_target_seat() || [];
     const submitted: Record<number, boolean> = this.gameState.play_claim_submissions() || {};
+    const myUid = this.gameState.personal_seat_u_id();
     const claimTile = this.gameState.play_claim_tile();
     const claimObj = this.gameState.play_claim();
     const fromSeat = this.gameState.play_claim_from_seat();
+    const currentClaimKey = claimObj && claimTile ? `${fromSeat ?? ""}:${claimTile.tile_id ?? ""}` : null;
     const isTargeted = personalSeatId !== undefined && (targets.length === 0 ? personalSeatId !== fromSeat : targets.includes(personalSeatId));
+    /* OLDCODE
     const hasSubmitted = personalSeatId !== undefined && !!submitted[personalSeatId];
+    OLDCODE */
+    /* NEWCODE */
+    const hasSubmitted =
+      (personalSeatId !== undefined && !!submitted[personalSeatId]) ||
+      (myUid > 0 && !!submitted[myUid]) ||
+      (currentClaimKey !== null && this.locallySubmittedClaimKey() === currentClaimKey);
     if (claimObj && claimTile && isTargeted && !hasSubmitted) {
       phaser.events.emit("ui:show-claim-window", { tile: claimTile });
     } else {
       phaser.events.emit("ui:hide-claim-window");
     }
   }
-  /* NEWCODE */
+
 
   /** Aligns the DOM logo to the exact Phaser hamburger HUD centre. */
   private setHeaderLogoLayout(state: HeaderLogoLayoutState): void {

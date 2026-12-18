@@ -16,34 +16,32 @@ OLDCODE -->
 
 <!-- NEWCODE: live join request prompt for host -->
 @if (service.state.pendingJoinRequests(); as joinRequests) {
-  @if (joinRequests.length > 0) {
-    <div class="tw:fixed tw:top-3 tw:left-1/2 tw:-translate-x-1/2 tw:z-50 tw:flex tw:flex-col tw:gap-2 tw:w-full tw:max-w-sm tw:px-3">
-      @for (req of joinRequests; track req.requester_u_id) {
-        <div class="tw:flex tw:items-center tw:justify-between tw:gap-3 tw:rounded-2xl tw:border tw:border-primary/30 tw:bg-surface tw:px-4 tw:py-3 tw:shadow-xl">
-          <div class="tw:min-w-0 tw:flex-1">
-            <p class="tw:m-0 tw:text-sm tw:font-semibold tw:text-secondary tw:truncate">{{ req.requester_name }}</p>
-            <p class="tw:m-0 tw:text-xs tw:text-on-surface/70">wants to join this game</p>
-          </div>
-          <div class="tw:flex tw:items-center tw:gap-2 tw:shrink-0">
-            <button
-              type="button"
-              class="tw:rounded-lg tw:border tw:border-error/40 tw:px-3 tw:py-1.5 tw:text-xs tw:font-semibold tw:text-error tw:cursor-pointer"
-              (click)="service.state.respondToJoinRequest(req.requester_u_id, 'DECLINE')"
-            >
-              Decline
-            </button>
-            <button
-              type="button"
-              class="tw:rounded-lg tw:bg-primary tw:px-3 tw:py-1.5 tw:text-xs tw:font-semibold tw:text-on-primary tw:cursor-pointer"
-              (click)="service.state.respondToJoinRequest(req.requester_u_id, 'ACCEPT')"
-            >
-              Accept
-            </button>
-          </div>
-        </div>
-      }
+@if (joinRequests.length > 0) {
+<div
+  class="tw:fixed tw:top-3 tw:left-1/2 tw:-translate-x-1/2 tw:z-50 tw:flex tw:flex-col tw:gap-2 tw:w-full tw:max-w-sm tw:px-3">
+  @for (req of joinRequests; track req.requester_u_id) {
+  <div
+    class="tw:flex tw:items-center tw:justify-between tw:gap-3 tw:rounded-2xl tw:border tw:border-primary/30 tw:bg-surface tw:px-4 tw:py-3 tw:shadow-xl">
+    <div class="tw:min-w-0 tw:flex-1">
+      <p class="tw:m-0 tw:text-sm tw:font-semibold tw:text-secondary tw:truncate">{{ req.requester_name }}</p>
+      <p class="tw:m-0 tw:text-xs tw:text-on-surface/70">wants to join this game</p>
     </div>
+    <div class="tw:flex tw:items-center tw:gap-2 tw:shrink-0">
+      <button type="button"
+        class="tw:rounded-lg tw:border tw:border-error/40 tw:px-3 tw:py-1.5 tw:text-xs tw:font-semibold tw:text-error tw:cursor-pointer"
+        (click)="service.state.respondToJoinRequest(req.requester_u_id, 'DECLINE')">
+        Decline
+      </button>
+      <button type="button"
+        class="tw:rounded-lg tw:bg-primary tw:px-3 tw:py-1.5 tw:text-xs tw:font-semibold tw:text-on-primary tw:cursor-pointer"
+        (click)="service.state.respondToJoinRequest(req.requester_u_id, 'ACCEPT')">
+        Accept
+      </button>
+    </div>
+  </div>
   }
+</div>
+}
 }
 
 <!-- NEWCODE -->
@@ -56,7 +54,12 @@ OLDCODE -->
   OLDCODE -->
   <!-- NEWCODE -->
   @if (boardVisible()) {
+  <!-- OLDCODE
   <app-phaser class="game-board debug-game-board" [debugSidebarOpen]="isDebugVisible()" />
+  OLDCODE -->
+  <!-- NEWCODE -->
+  <app-phaser class="game-board debug-game-board" [debugSidebarOpen]="isDebugVisible()" [isLoadingSoundPlaying]="isLoadingSoundPlaying()" />
+  <!-- NEWCODE -->
   } @else if (isLoading()) {
   <div class="tw:flex tw:h-full tw:w-full tw:items-center tw:justify-center tw:flex-col tw:gap-3 tw:text-white">
     <div class="tw:text-lg tw:font-semibold">{{ loadingMessage() }}</div>
@@ -120,105 +123,6 @@ OLDCODE -->
             service.state.play_action_error() | json }}</span></div>
       </div>
 
-      <!--  <div class="debug-section">
-        <div class="debug-section-title">Discards & Claims</div>
-        <div class="debug-row"><span class="debug-key">play_discards_tiles:</span> <span class="debug-val">{{ service.state.play_discards_tiles() | json }}</span></div>
-        <div class="debug-row"><span class="debug-key">play_claim_from_seat:</span> <span class="debug-val">{{ service.state.play_claim_from_seat() }}</span></div>
-        <div class="debug-row"><span class="debug-key">play_claim_tile:</span> <span class="debug-val">{{ service.state.play_claim_tile() | json }}</span></div>
-        <div class="debug-row"><span class="debug-key">active_claim:</span> <span class="debug-val">{{ service.state.active_claim() | json }}</span></div>
-        <div class="debug-row"><span class="debug-key">active_table_position:</span> <span class="debug-val">{{ service.state.active_table_position() }}</span></div>
-      </div> -->
-
-      <!-- <div class="debug-section">
-        <div class="debug-section-title">Charleston & Passing</div>
-        <div class="debug-row"><span class="debug-key">play_pass_count:</span> <span class="debug-val">{{
-            service.state.play_pass_count() }}</span></div>
-        <div class="debug-row"><span class="debug-key">play_pass_direction:</span> <span class="debug-val">{{
-            service.state.play_pass_direction() }}</span></div>
-        <div class="debug-row"><span class="debug-key">play_pass_round:</span> <span class="debug-val">{{
-            service.state.play_pass_round() }}</span></div>
-        <div class="debug-row"><span class="debug-key">play_pass_stage:</span> <span class="debug-val">{{
-            service.state.play_pass_stage() }}</span></div>
-        <div class="debug-row"><span class="debug-key">charlestonState:</span> <span class="debug-val">{{
-            service.state.charlestonState() | json }}</span></div>
-      </div> -->
-
-      <!-- <div class="debug-section">
-        <div class="debug-section-title">Seats & Mapping</div>
-        <div class="debug-row"><span class="debug-key">personal_seat_index:</span> <span class="debug-val">{{
-            service.state.personal_seat_index() }}</span></div>
-        <div class="debug-row"><span class="debug-key">personal_seat_id:</span> <span class="debug-val">{{
-            service.state.personal_seat_id() }}</span></div>
-        <div class="debug-row"><span class="debug-key">personal_seat_u_id:</span> <span class="debug-val">{{
-            service.state.personal_seat_u_id() }}</span></div>
-        <div class="debug-row"><span class="debug-key">seat_position_by_gseat_id:</span> <span class="debug-val">{{
-            service.state.seat_position_by_gseat_id() ? 'Active' : 'None' }}</span></div>
-        <div class="debug-row"><span class="debug-key">ordered_seats:</span> <span class="debug-val">{{
-            service.state.ordered_seats() | json }}</span></div>
-        <div class="debug-row"><span class="debug-key">seat_mapping:</span> <span class="debug-val">{{
-            service.state.seat_mapping() | json }}</span></div>
-        <div class="debug-row"><span class="debug-key">all_seat_dead_states:</span> <span class="debug-val">{{
-            service.state.all_seat_dead_states() | json }}</span></div>
-        <div class="debug-row"><span class="debug-key">all_seat_exposures:</span> <span class="debug-val">{{
-            service.state.all_seat_exposures() | json }}</span></div>
-        <div class="debug-row"><span class="debug-key">play_seats:</span> <span class="debug-val">{{
-            service.state.play_seats() | json }}</span></div>
-      </div> -->
-
-      <!-- <div class="debug-section">
-        <div class="debug-section-title">Personal Seat Actions</div>
-        <div class="debug-row"><span class="debug-key">personal_seat:</span> <span class="debug-val">{{
-            service.state.personal_seat() | json }}</span></div>
-        <div class="debug-row"><span class="debug-key">personal_pass:</span> <span class="debug-val">{{
-            service.state.personal_pass() | json }}</span></div>
-        <div class="debug-row"><span class="debug-key">personal_pass_submissions:</span> <span class="debug-val">{{
-            service.state.personal_pass_submissions() | json }}</span></div>
-        <div class="debug-row"><span class="debug-key">personal_pass_second_votes:</span> <span class="debug-val">{{
-            service.state.personal_pass_second_votes() | json }}</span></div>
-        <div class="debug-row"><span class="debug-key">personal_claim:</span> <span class="debug-val">{{
-            service.state.personal_claim() | json }}</span></div>
-        <div class="debug-row"><span class="debug-key">personal_claim_target_seat:</span> <span class="debug-val">{{
-            service.state.personal_claim_target_seat() | json }}</span></div>
-        <div class="debug-row"><span class="debug-key">personal_claim_submission:</span> <span class="debug-val">{{
-            service.state.personal_claim_submission() | json }}</span></div>
-      </div>
- -->
-      <!-- <div class="debug-section">
-        <div class="debug-section-title">Personal Rack 1</div>
-        <div class="debug-row"><span class="debug-key">is_mahjong:</span> <span class="debug-val">{{
-            service.state.personal_seat_rack_first_is_mahjong() }}</span></div>
-        <div class="debug-row"><span class="debug-key">is_locked:</span> <span class="debug-val">{{
-            service.state.personal_seat_rack_first_is_locked() }}</span></div>
-        <div class="debug-row"><span class="debug-key">is_dead:</span> <span class="debug-val">{{
-            service.state.personal_seat_rack_first_is_dead() }}</span></div>
-        <div class="debug-row"><span class="debug-key">dead_info:</span> <span class="debug-val">{{
-            service.state.personal_seat_rack_first_dead_info() | json }}</span></div>
-        <div class="debug-row"><span class="debug-key">hand_order:</span> <span class="debug-val">{{
-            service.state.personal_seat_rack_first_hand_order() | json }}</span></div>
-        <div class="debug-row"><span class="debug-key">hand:</span> <span class="debug-val">{{
-            service.state.personal_seat_rack_first_hand() | json }}</span></div>
-        <div class="debug-row"><span class="debug-key">exposures_meld:</span> <span class="debug-val">{{
-            service.state.personal_seat_rack_first_exposures_meld() | json }}</span></div>
-      </div> -->
-
-      <!--  <div class="debug-section">
-        <div class="debug-section-title">Personal Rack 2</div>
-        <div class="debug-row"><span class="debug-key">is_mahjong:</span> <span class="debug-val">{{
-            service.state.personal_seat_rack_second_is_mahjong() }}</span></div>
-        <div class="debug-row"><span class="debug-key">is_locked:</span> <span class="debug-val">{{
-            service.state.personal_seat_rack_second_is_locked() }}</span></div>
-        <div class="debug-row"><span class="debug-key">is_dead:</span> <span class="debug-val">{{
-            service.state.personal_seat_rack_second_is_dead() }}</span></div>
-        <div class="debug-row"><span class="debug-key">dead_info:</span> <span class="debug-val">{{
-            service.state.personal_seat_rack_second_dead_info() | json }}</span></div>
-        <div class="debug-row"><span class="debug-key">hand_order:</span> <span class="debug-val">{{
-            service.state.personal_seat_rack_second_hand_order() | json }}</span></div>
-        <div class="debug-row"><span class="debug-key">hand:</span> <span class="debug-val">{{
-            service.state.personal_seat_rack_second_hand() | json }}</span></div>
-        <div class="debug-row"><span class="debug-key">exposures_meld:</span> <span class="debug-val">{{
-            service.state.personal_seat_rack_second_exposures_meld() | json }}</span></div>
-      </div> -->
-
       <div class="debug-section">
         <div class="debug-section-title">Raw Payloads</div>
         <details>
@@ -258,9 +162,15 @@ OLDCODE -->
 OLDCODE -->
 <!-- NEWCODE -->
 @if (boardVisible()) {
+<!-- OLDCODE
 <app-phaser />
+OLDCODE -->
+<!-- NEWCODE -->
+<app-phaser [isLoadingSoundPlaying]="isLoadingSoundPlaying()" />
+<!-- NEWCODE -->
 } @else if (isLoading()) {
-<div class="tw:flex tw:h-screen tw:w-full tw:items-center tw:justify-center tw:flex-col tw:gap-3 tw:text-white tw:bg-[#2f4d99]">
+<div
+  class="tw:flex tw:h-screen tw:w-full tw:items-center tw:justify-center tw:flex-col tw:gap-3 tw:text-white tw:bg-[#2f4d99]">
   <div class="tw:text-lg tw:font-semibold">{{ loadingMessage() }}</div>
 </div>
 }

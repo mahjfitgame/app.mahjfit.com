@@ -47,14 +47,22 @@
 
 <!-- NEWCODE -->
 @for (btn of tileCloseButtonsOverlay(); track btn.kind + '-' + btn.tileId) {
+<!-- OLDCODE
 <button type="button" class="tile-close-btn" aria-label="Remove tile" [style.left.px]="btn.x" [style.top.px]="btn.y"
   [style.width.px]="btn.size" [style.height.px]="btn.size" [style.fontSize.px]="btn.size * 0.72"
+  (pointerdown)="$event.stopPropagation()" (click)="$event.stopPropagation(); onTileCloseButtonClick(btn)">
+  <span class="material-symbols-rounded">close</span>
+</button>
+OLDCODE -->
+<button type="button" class="tile-close-btn" aria-label="Remove tile" [style.left.px]="btn.x" [style.top.px]="btn.y"
+  [style.width.px]="btn.size" [style.height.px]="btn.size" [style.fontSize.px]="btn.size * 0.78"
   (pointerdown)="$event.stopPropagation()" (click)="$event.stopPropagation(); onTileCloseButtonClick(btn)">
   <span class="material-symbols-rounded">close</span>
 </button>
 }
 <!-- NEWCODE -->
 
+<!-- OLDCODE: hide game board HUD points for now
 @if (pointsState(); as state) {
 @if (state.visible) {
 <div class="hud-points" aria-hidden="false" [style.display]="'block'" [style.left.px]="state.x"
@@ -64,6 +72,7 @@
   [style.fontSize.px]="state.iconSize">database</div>
 }
 }
+OLDCODE -->
 
 @if (instructionPanelOverlay(); as state) {
 @if (state.visible) {
@@ -264,7 +273,8 @@
   @for (item of state.items; track $index; let i = $index) {
   @let actionKey = state.itemKeys?.[i] ?? item;
   <div class="mobile-drawer-overlay__item" (pointerdown)="onMobileDrawerItemPointerDown($event, actionKey)"
-    (pointerup)="onMobileDrawerItemPointerUp($event, actionKey)" (click)="onMobileDrawerItemDomClick($event, actionKey)">{{ item }}</div>
+    (pointerup)="onMobileDrawerItemPointerUp($event, actionKey)"
+    (click)="onMobileDrawerItemDomClick($event, actionKey)">{{ item }}</div>
   }
   <!-- NEWCODE -->
   <!-- NEWCODE -->
@@ -403,12 +413,19 @@ OLDCODE -->
     <header class="mahjong-win-header">
       <h1 class="mahjong-win-title">MAH JONGG!</h1>
       @if (winningOverlayData(); as winData) {
+        
         <div class="mahjong-win-subtext-score">
           Score: {{ winData.baseScore }} &nbsp;&bull;&nbsp; Self Picked Bonus: +{{ winData.bonus }}
         </div>
         <div class="mahjong-win-subtext-announcement">
           {{ winData.winnerName === 'YOU' ? 'YOU WIN!' : winData.winnerName }} earned {{ winData.totalPoints }} points
         </div>
+        
+        
+        <div class="mahjong-win-subtext-announcement">
+          {{ winData.winnerName === 'YOU' ? 'YOU WIN!' : (winData.winnerName + ' WINS!') }}
+        </div>
+        
       } @else {
         <div class="mahjong-win-subtext-announcement">
           {{ result.winner === 'bottom' ? 'YOU WIN!' : (result.winner.toUpperCase() + ' WINS!') }}
@@ -523,18 +540,17 @@ OLDCODE -->
     <!--  @if (winData.ruleLabel) {
     <div class="result-card-rule-label">{{ winData.ruleLabel }}</div>
     } -->
-    <!-- NEWCODE -->
+    <!-- OLDCODE: hide score and points on Mahjong result card for now
     <div class="result-card-score">
       Score: {{ winData.baseScore }} &nbsp;&bull;&nbsp; Bonus: +{{ winData.bonus }}
     </div>
-    <!-- OLDCODE
-          <div class="result-card-announcement">
-            {{ winData.winnerName === 'YOU' ? 'YOU WIN!' : winData.winnerName }} earned {{ winData.totalPoints }} points
-          </div>
-          OLDCODE -->
-    <!-- NEWCODE -->
     <div class="result-card-announcement">
       {{ winData.winnerName }} earned {{ winData.totalPoints }} points
+    </div>
+    OLDCODE -->
+    <!-- NEWCODE -->
+    <div class="result-card-announcement">
+      {{ winData.winnerName === 'YOU' ? 'YOU WIN!' : (winData.winnerName + ' WINS!') }}
     </div>
     <!-- NEWCODE -->
     } @else {

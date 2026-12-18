@@ -145,10 +145,19 @@
   background: #ff1f1f;
   color: #ffffff;
   transform: translate(-50%, -50%);
+  /* OLDCODE
   display: inline-flex;
   align-items: center;
   justify-content: center;
   line-height: 1;
+  OLDCODE */
+  /* NEWCODE */
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  /* NEWCODE */
   cursor: pointer;
   pointer-events: auto;
   z-index: 45;
@@ -162,12 +171,36 @@
     inset: -8px;
   }
 
+  /* NEWCODE */
+  .tile-close-icon {
+    width: 62%;
+    height: 62%;
+    display: block;
+    pointer-events: none;
+
+    path {
+      stroke: currentColor;
+      stroke-width: 3.2;
+      stroke-linecap: round;
+      fill: none;
+    }
+  }
+  /* NEWCODE */
+
   .material-symbols-rounded {
     font-family: "Material Symbols Rounded", "Material Icons";
     font-size: inherit;
     font-weight: 700;
     font-style: normal;
     line-height: 1;
+    /* NEWCODE */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    /* NEWCODE */
     pointer-events: none;
   }
 }
@@ -906,6 +939,7 @@
 
 /* NEWCODE */
 
+/* OLDCODE
 :host(.table-popup-center) .instruction-panel,
 :host(.table-popup-screen) .instruction-panel,
 :host(.table-popup-screen) .hud-wall-count,
@@ -915,6 +949,14 @@
 :host(.table-popup-screen) .hud-player-label,
 :host(.table-popup-screen) .hud-logo,
 :host(.table-popup-screen) .hud-hamburger-btn,
+:host(.table-popup-screen) .hud-mobile-action-btn,
+:host(.table-popup-screen) .tile-close-btn {
+  display: none !important;
+}
+OLDCODE */
+/* NEWCODE: keep hamburger, wall count, points, logo, and exposure player names visible during Mahjong */
+:host(.table-popup-center) .instruction-panel,
+:host(.table-popup-screen) .instruction-panel,
 :host(.table-popup-screen) .hud-mobile-action-btn,
 :host(.table-popup-screen) .tile-close-btn {
   display: none !important;

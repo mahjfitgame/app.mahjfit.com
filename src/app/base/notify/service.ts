@@ -1,6 +1,6 @@
 // file: src/app/base/notify/service.ts
 import { Service, Type, inject } from '@angular/core';
-import { GlobalConfig, IndividualConfig, ToastrService } from 'ngx-toastr';
+import { ActiveToast, GlobalConfig, IndividualConfig, ToastrService } from 'ngx-toastr';
 import { NotifyTypeEnum } from '@base/notify/enum';
 import { BreakpointObserverService } from '@libs/breakpoint/service';
 import { ConfService } from '@libs/conf/service';
@@ -49,6 +49,7 @@ export class NotifyService {
             ...options,
         };
     }
+    /* OLDCODE
     public success(
         message: string,
         title?:  string,
@@ -77,6 +78,37 @@ export class NotifyService {
     ): void {
         this.toastr.info(message, title, this.getDefaultOptions(options));
     }
+    OLDCODE */
+    /* NEWCODE: return ActiveToast so callers can dismiss specific toasts by toastId */
+    public success(
+        message: string,
+        title?:  string,
+        options?: NotifyOptions,
+    ): ActiveToast<unknown> {
+        return this.toastr.success(message, title, this.getDefaultOptions(options));
+    }
+    public error(
+        message: string,
+        title?:  string,
+        options?: NotifyOptions,
+    ): ActiveToast<unknown> {
+        return this.toastr.error(message, title, this.getDefaultOptions(options));
+    }
+    public warning(
+        message: string,
+        title?: string,
+        options?: NotifyOptions,
+    ): ActiveToast<unknown> {
+        return this.toastr.warning(message, title, this.getDefaultOptions(options));
+    }
+    public info(
+        message: string,
+        title?: string,
+        options?: NotifyOptions,
+    ): ActiveToast<unknown> {
+        return this.toastr.info(message, title, this.getDefaultOptions(options));
+    }
+    /* NEWCODE */
     public show(payload: NotifyPayload): void {
         const type = payload.type ?? NotifyTypeEnum.INFO;
         const opt = this.getDefaultOptions(payload.options);
@@ -100,7 +132,14 @@ export class NotifyService {
                 return;
         }
     }
+    /* OLDCODE
     public clear(): void {
         this.toastr.clear();
     }
+    OLDCODE */
+    /* NEWCODE */
+    public clear(toastId?: number): void {
+        this.toastr.clear(toastId);
+    }
+    /* NEWCODE */
 }

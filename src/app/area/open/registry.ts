@@ -88,7 +88,12 @@ export class OpenAreaRegistry {
 
             // BORROWED NAV OVERRIDES ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
             { ...BMDashboardRoute.nav(), ...account, sort_order: 10, css_class: OPEN_NAV_FEATURED_CSS },
+            /* OLDCODE
             { ...BMFriendsRoute.nav(), ...account, sort_order: 35, label: 'GL.MODULE.FRIENDS' },
+            OLDCODE */
+            /* NEWCODE: hide Friends menu item in logged-in user header menu for now */
+            { ...BMFriendsRoute.nav(), ...account, hidden: true, sort_order: 35, label: 'GL.MODULE.FRIENDS' },
+            /* NEWCODE */
             { ...BMProgressCardRoute.nav(), ...account, sort_order: 38, label: 'GL.MODULE.PROGRESS_CARD' },
             { ...BMProfileRoute.nav(), ...account, sort_order: 40, label: 'GL.MODULE.ONBOARDING.PROFILE' },
             { ...SignoutRoute.nav(), ...account, sort_order: 50, divider: true, css_class: 'tw:text-error!' },

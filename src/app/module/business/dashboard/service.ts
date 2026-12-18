@@ -56,12 +56,22 @@ export class BMDashboardService implements FoundationModuleServiceType, OnDestro
         // NEWCODE
         void this.state.initGamesWs();
 
-        effect(() => {
+        effect((onCleanup) => {
             const gruleId = this.state.selectedGruleId();
             const connected = this.state.wsConnected();
+            /* NEWCODE: re-run game.find when searchQuery changes (debounced 300ms while typing) */
+            const searchQuery = this.state.searchQuery();
             if (gruleId !== null && connected) {
-                untracked(() => void this.state.publishGameFind(gruleId));
+                if (searchQuery.trim().length === 0) {
+                    untracked(() => void this.state.publishGameFind(gruleId, searchQuery));
+                    return;
+                }
+                const timer = setTimeout(() => {
+                    untracked(() => void this.state.publishGameFind(gruleId, searchQuery));
+                }, 300);
+                onCleanup(() => clearTimeout(timer));
             }
+            /* NEWCODE */
         });
 
         // NEWCODE: navigate to /game/<keyid> when host accepts join request
@@ -69,9 +79,26 @@ export class BMDashboardService implements FoundationModuleServiceType, OnDestro
             const acceptedKeyid = this.state.joinAcceptedKeyid();
             if (acceptedKeyid) {
                 untracked(() => {
+                    /* NEWCODE */
+                    const isRejoin = this.state.joinIsRejoin();
+                    /* NEWCODE */
+                    /* OLDCODE
                     this.dialog.closeAll();
                     this.state.resetJoinState();
+                    OLDCODE */
+                    /* NEWCODE: reset joinState before closeAll so afterClosed does not cancel an accepted join */
+                    this.state.resetJoinState();
+                    this.dialog.closeAll();
+                    /* NEWCODE */
+                    /* OLDCODE
                     void this.router.navigateByUrl(BMGameInstanceRoute.absolutePath(acceptedKeyid));
+                    OLDCODE */
+                    /* NEWCODE */
+                    void this.router.navigateByUrl(
+                        BMGameInstanceRoute.absolutePath(acceptedKeyid),
+                        { state: { isRejoin } },
+                    );
+                    /* NEWCODE */
                 });
             }
         });
@@ -108,6 +135,12 @@ export class BMDashboardService implements FoundationModuleServiceType, OnDestro
             })
             .afterClosed()
             .subscribe(() => {
+                /* NEWCODE: cancel pending join request when requester closes the popup */
+                const joinStatus = this.state.joinStatus();
+                if (joinStatus === 'submitting' || joinStatus === 'pending') {
+                    void this.state.cancelJoinRequest(game);
+                }
+                /* NEWCODE */
                 this.state.setSelectedGame(null);
                 // NEWCODE
                 this.state.resetJoinState();
@@ -130,4 +163,10 @@ export class BMDashboardService implements FoundationModuleServiceType, OnDestro
     public onGruleChange(gruleId: number | null): void {
         this.state.setSelectedGruleId(gruleId);
     }
+
+    /* NEWCODE */
+    public onSearchChange(query: string): void {
+        this.state.setSearchQuery(query);
+    }
+    /* NEWCODE */
 }

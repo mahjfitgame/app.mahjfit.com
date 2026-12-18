@@ -1,5 +1,5 @@
 // file: src/app/module/business/game/game-shell/component.ts
-import { AfterViewInit, Component, effect, inject, input, OnInit, signal, computed } from "@angular/core";
+import { AfterViewInit, Component, effect, inject, input, OnDestroy, OnInit, signal, computed } from "@angular/core";
 import { JsonPipe } from "@angular/common";
 import { Router } from "@angular/router";
 import { BMGameService } from "./service";
@@ -8,6 +8,9 @@ import { PassDirection } from "./phaser/type";
 import { GamePhaseFirstRoundDirectionEnum } from "@bfw/api-sdk/graphql/endpoints/business";
 import { PhaserComponent } from "./phaser/component";
 import { MatIconModule } from '@angular/material/icon';
+/* NEWCODE */
+import { MatDialog } from '@angular/material/dialog';
+/* NEWCODE */
 import { environment } from "../../../../../env/env";
 import { NotifyService } from "@base/notify/service";
 import { BMNewGameRoute } from '@module/business/new-game/route';
@@ -29,7 +32,16 @@ import { BMHomeRoute } from "../home/route";
     BM_GAME_PROVIDER
   ]
 })
-export class BMGameComponent implements OnInit, AfterViewInit {
+export class BMGameComponent implements OnInit, AfterViewInit, OnDestroy {
+  /* OLDCODE
+  private loadingAudio?: HTMLAudioElement;
+  private loadingAudioTimer?: ReturnType<typeof setTimeout>;
+  OLDCODE */
+  /* NEWCODE */
+  private loadingAudioCtx?: AudioContext;
+  private loadingAudioSource?: AudioBufferSourceNode;
+  readonly isLoadingSoundPlaying = signal(false);
+  /* NEWCODE */
   public readonly gkeyid = input<string>();
   protected readonly service = inject(BMGameService);
   private readonly router = inject(Router);
@@ -38,6 +50,18 @@ export class BMGameComponent implements OnInit, AfterViewInit {
   readonly isLoading = signal(true);
   readonly loadingMessage = signal('Setting up game table...');
   private readonly notify = inject(NotifyService);
+  /* NEWCODE */
+  private readonly dialog = inject(MatDialog);
+  private visibilityListenerRegistered = false;
+  private readonly onVisibilityChange = (): void => {
+    if (typeof document === 'undefined') return;
+    if (document.hidden) {
+      void this.service.state.publishPlayerAway();
+    } else {
+      void this.service.state.publishPlayerBack();
+    }
+  };
+  /* NEWCODE */
   readonly passDirection = signal<PassDirection>(GamePhaseFirstRoundDirectionEnum.RIGHT);
   readonly isDebugVisible = signal(false);
   /** Debug UI is excluded from the rendered page unless the debug build enables it. */
@@ -80,6 +104,35 @@ export class BMGameComponent implements OnInit, AfterViewInit {
       this.service.state.setUrlGkeyid(this.gkeyid());
     });
 
+    /* NEWCODE: handle removal due to 2 minutes of inactivity */
+    effect(() => {
+      const removed = this.service.state.removedFromGame();
+      if (!removed) return;
+
+      this.cleanupVisibilityListener();
+      this.stopLoadingSound();
+      this.dialog.closeAll();
+      /* OLDCODE
+      this.notify.warning(
+        'You were removed from the game due to 2 minutes of inactivity.',
+        'Removed from Game',
+      );
+      OLDCODE */
+      /* NEWCODE */
+      if (removed.reason === 'USER_EXITED') {
+        this.notify.info('You exited the game on another device.', 'Exited Game');
+      } else {
+        this.notify.warning(
+          'You were removed from the game due to 2 minutes of inactivity.',
+          'Removed from Game',
+        );
+      }
+      /* NEWCODE */
+      void this.service.state.leaveGameRooms().finally(() => {
+        void this.router.navigate(BMDashboardRoute.absolutePathArr());
+      });
+    });
+    /* NEWCODE */
   }
 
   /* NEWCODE */
@@ -92,23 +145,73 @@ export class BMGameComponent implements OnInit, AfterViewInit {
 
     await this.service.state.whenReady();
     // the game runs from the url keyid only
+    /* OLDCODE
     this.service.state.setUrlGkeyid(this.gkeyid());
+
+    // NEWCODE: play Game_Loading sprite before table mounts if audio is enabled
+    if (this.service.state.game_audio_enabled()) {
+      this.startLoadingSound();
+    }
 
     // game key is always set here, empty key already went to /new-game above
     const gkeyid = this.gkeyid();
+    OLDCODE */
+    /* NEWCODE: play Game_Loading only on initial entry (skip on rejoin or browser refresh) */
+    const gkeyid = this.gkeyid();
+    this.service.state.setUrlGkeyid(gkeyid);
+
+    /* OLDCODE
+    const isRejoin = Boolean((typeof history !== 'undefined' ? history.state as { isRejoin?: boolean } | null : null)?.isRejoin);
+    const loadingSoundKey = gkeyid ? `bm_game_loading_played_${gkeyid}` : null;
+    const alreadyPlayed = Boolean(loadingSoundKey && typeof sessionStorage !== 'undefined' && sessionStorage.getItem(loadingSoundKey) === '1');
+    if (this.service.state.game_audio_enabled() && !isRejoin && !alreadyPlayed) {
+      if (loadingSoundKey && typeof sessionStorage !== 'undefined') {
+        try {
+          sessionStorage.setItem(loadingSoundKey, '1');
+        } catch {
+          // Ignore storage quota/privacy mode errors
+        }
+      }
+      this.startLoadingSound();
+    }
+    OLDCODE */
+    /* NEWCODE: play Game_Loading only when entering from /new-game (never on join, rejoin, or refresh) */
+    const navState = typeof history !== 'undefined' ? history.state as { isNewGameStart?: boolean; isRejoin?: boolean } | null : null;
+    const isNewGameStart = Boolean(navState?.isNewGameStart) && !navState?.isRejoin;
+    const loadingSoundKey = gkeyid ? `bm_game_loading_played_${gkeyid}` : null;
+    const alreadyPlayed = Boolean(loadingSoundKey && typeof sessionStorage !== 'undefined' && sessionStorage.getItem(loadingSoundKey) === '1');
+    if (this.service.state.game_audio_enabled() && isNewGameStart && !alreadyPlayed) {
+      if (loadingSoundKey && typeof sessionStorage !== 'undefined') {
+        try {
+          sessionStorage.setItem(loadingSoundKey, '1');
+        } catch {
+          // Ignore storage quota/privacy mode errors
+        }
+      }
+      void this.startLoadingSound();
+    }
+    /* NEWCODE */
+    /* NEWCODE */
     this.loadingMessage.set('Joining game session...');
     this.service.state.setUrlGkeyid(gkeyid);
     const gameStartedResp = await this.service.state.startGame(gkeyid);
 
     // game could not start (ended or wrong key), show error and go home
     if (!gameStartedResp) {
+      this.stopLoadingSound();
       this.notify.error('Unable to start game. The session may have expired.', 'Game Error');
       this.router.navigate(BMHomeRoute.absolutePathArr());
       /* NEWCODE */
       return;
     }
+    /* OLDCODE
+    this.stopLoadingSound();
+    OLDCODE */
+    /* NEWCODE: let Game_Loading finish its full sprite duration via loadingAudioTimer */
     this.isLoading.set(false);
     this.boardVisible.set(true);
+    /* NEWCODE */
+    this.registerVisibilityListener();
     /* NEWCODE */
   }
 
@@ -144,7 +247,140 @@ export class BMGameComponent implements OnInit, AfterViewInit {
   async quitGame(): Promise<void> {
     // The Start Game link lives on the home page, so leaving the board returns
     // there and destroys the Phaser game cleanly.
+    /* NEWCODE */
+    this.cleanupVisibilityListener();
+    /* NEWCODE */
+    this.stopLoadingSound();
     await this.service.state.leaveGameRooms();
     await this.router.navigate(BMDashboardRoute.absolutePathArr());
   }
+
+  public ngOnDestroy(): void {
+    /* NEWCODE */
+    this.cleanupVisibilityListener();
+    /* NEWCODE */
+    this.stopLoadingSound();
+  }
+
+  /* NEWCODE */
+  private registerVisibilityListener(): void {
+    if (this.visibilityListenerRegistered || typeof document === 'undefined') return;
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
+    this.visibilityListenerRegistered = true;
+  }
+
+  private cleanupVisibilityListener(): void {
+    if (!this.visibilityListenerRegistered || typeof document === 'undefined') return;
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    this.visibilityListenerRegistered = false;
+  }
+  /* NEWCODE */
+
+  /* OLDCODE
+  // NEWCODE: plays the Game_Loading segment (38s..46.978s) from effects sprite before Phaser mounts
+  private startLoadingSound(): void {
+    this.stopLoadingSound();
+    if (typeof Audio === "undefined") return;
+    try {
+      const probe = new Audio();
+      const src = probe.canPlayType('audio/webm; codecs="opus"')
+        ? "assets/sounds/effects.webm"
+        : "assets/sounds/effects.mp3";
+      const audio = new Audio(src);
+      audio.volume = 0.75;
+      this.loadingAudio = audio;
+      const playSegment = (): void => {
+        if (this.loadingAudio !== audio) return;
+        audio.currentTime = 38;
+        void audio.play().catch(() => undefined);
+        this.loadingAudioTimer = setTimeout(() => {
+          this.stopLoadingSound();
+        }, Math.round((46.97845804988662 - 38) * 1000));
+      };
+      if (audio.readyState >= 1) {
+        playSegment();
+      } else {
+        audio.addEventListener("loadedmetadata", playSegment, { once: true });
+      }
+    } catch {
+      // Ignore autoplay errors
+    }
+  }
+
+  private stopLoadingSound(): void {
+    if (this.loadingAudioTimer) {
+      clearTimeout(this.loadingAudioTimer);
+      this.loadingAudioTimer = undefined;
+    }
+    if (this.loadingAudio) {
+      this.loadingAudio.pause();
+      this.loadingAudio.src = "";
+      this.loadingAudio = undefined;
+    }
+  }
+  OLDCODE */
+  /* NEWCODE: decode effects sprite via Web Audio API and play exact Game_Loading slice (38s..46.978s) */
+  private async startLoadingSound(): Promise<void> {
+    this.stopLoadingSound();
+    if (typeof AudioContext === "undefined" || typeof fetch === "undefined") return;
+    this.isLoadingSoundPlaying.set(true);
+    try {
+      const probe = typeof Audio !== "undefined" ? new Audio() : null;
+      const src = probe?.canPlayType('audio/webm; codecs="opus"')
+        ? "assets/sounds/effects.webm"
+        : "assets/sounds/effects.mp3";
+
+      const ctx = new AudioContext();
+      this.loadingAudioCtx = ctx;
+      const res = await fetch(src);
+      const buf = await res.arrayBuffer();
+      if (this.loadingAudioCtx !== ctx) return;
+
+      const decoded = await ctx.decodeAudioData(buf);
+      if (this.loadingAudioCtx !== ctx) return;
+
+      if (ctx.state === "suspended") {
+        await ctx.resume().catch(() => undefined);
+      }
+
+      const gain = ctx.createGain();
+      gain.gain.value = 0.75;
+      gain.connect(ctx.destination);
+
+      const source = ctx.createBufferSource();
+      source.buffer = decoded;
+      source.connect(gain);
+      source.onended = () => {
+        if (this.loadingAudioSource === source) {
+          this.stopLoadingSound();
+        }
+      };
+      this.loadingAudioSource = source;
+
+      const start = 38;
+      const duration = 46.97845804988662 - 38;
+      source.start(0, start, duration);
+    } catch {
+      this.stopLoadingSound();
+    }
+  }
+
+  private stopLoadingSound(): void {
+    if (this.loadingAudioSource) {
+      this.loadingAudioSource.onended = null;
+      try {
+        this.loadingAudioSource.stop();
+      } catch {
+        // Ignore if already stopped
+      }
+      this.loadingAudioSource.disconnect();
+      this.loadingAudioSource = undefined;
+    }
+    if (this.loadingAudioCtx) {
+      void this.loadingAudioCtx.close().catch(() => undefined);
+      this.loadingAudioCtx = undefined;
+    }
+    this.isLoadingSoundPlaying.set(false);
+  }
+  /* NEWCODE */
 }

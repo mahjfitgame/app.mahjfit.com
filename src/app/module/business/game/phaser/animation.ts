@@ -79,27 +79,6 @@ export class PhaserAnimation {
     image.setPosition(x, y);
     image.setAngle(0);
   }
-
-  /* OLDCODE
-  animateDiscardDrop(
-    image: Phaser.GameObjects.Image,
-    x: number,
-    y: number,
-    duration: number = 160,
-    ease: string = "Sine.easeOut"
-  ): void {
-    this.scene.tweens.killTweensOf(image);
-    this.scene.tweens.add({
-      targets: image,
-      x,
-      y,
-      angle: 0,
-      duration,
-      ease,
-    });
-  }
-  OLDCODE */
-  /* NEWCODE */
   animateDiscardDrop(
     image: Phaser.GameObjects.Image,
     x: number,
@@ -254,19 +233,7 @@ export class PhaserAnimation {
       const tileBack = this.createTileBackClone(item.image.x, item.image.y, size.width, size.height, item.image.angle);
       onCloneCreated(tileBack);
       item.image.setDepth(181);
-      /* OLDCODE
-      this.scene.tweens.add({
-        targets: item.image, scaleX: 0, duration: 110, ease: "Sine.easeIn", onComplete: () => {
-          item.image?.setVisible(false);
-          this.scene.tweens.add({
-            targets: tileBack, scaleX: 1, duration: 110, ease: "Sine.easeOut", onComplete: () => {
-              this.scene.tweens.add({ targets: tileBack, x: target.x, y: target.y, angle: endAngle, alpha: 0, scaleX: 0.82, scaleY: 0.82, duration: 520, ease: "Cubic.easeInOut", onComplete: () => { tileBack.destroy(); completeOne(); } });
-            }
-          });
-        }
-      });
-      OLDCODE */
-      /* NEWCODE */
+
       this.scene.tweens.add({
         targets: item.image,
         scaleX: 0,
@@ -452,108 +419,6 @@ export class PhaserAnimation {
     this.previews.length = 0;
   }
 
-  // OLDCODE
-  /*
-  animateJokerExchange(
-    jokerClone: Phaser.GameObjects.Container | Phaser.GameObjects.Image,
-    naturalClone: Phaser.GameObjects.Container | Phaser.GameObjects.Image,
-    jokerTarget: { x: number, y: number, scale: number },
-    naturalTarget: { x: number, y: number, scale: number },
-    duration: number,
-    onFinished: () => void
-  ): void {
-    let completedCount = 0;
-    const checkDone = () => {
-      completedCount++;
-      if (completedCount === 2) {
-        jokerClone.destroy();
-        naturalClone.destroy();
-        onFinished();
-      }
-    };
-
-    // Tween Joker Clone to naturalTarget
-    this.scene.tweens.add({
-      targets: jokerClone,
-      x: Math.round(naturalTarget.x),
-      y: Math.round(naturalTarget.y),
-      scaleX: naturalTarget.scale,
-      scaleY: naturalTarget.scale,
-      duration: duration,
-      ease: "Cubic.easeInOut",
-      onComplete: checkDone
-    });
-
-    // Tween Natural Clone to jokerTarget
-    this.scene.tweens.add({
-      targets: naturalClone,
-      x: Math.round(jokerTarget.x),
-      y: Math.round(jokerTarget.y),
-      scaleX: jokerTarget.scale,
-      scaleY: jokerTarget.scale,
-      duration: duration,
-      ease: "Cubic.easeInOut",
-      onComplete: checkDone
-    });
-  }
-  */
-  /* OLDCODE
-  animateJokerExchange(
-    jokerClone: Phaser.GameObjects.Container | Phaser.GameObjects.Image,
-    naturalClone: Phaser.GameObjects.Container | Phaser.GameObjects.Image,
-    destJokerPos: { x: number, y: number, scale: number },
-    destNaturalPos: { x: number, y: number, scale: number },
-    duration: number,
-    onFinished: () => void
-  ): void {
-    let completedCount = 0;
-    const checkDone = () => {
-      completedCount++;
-      if (completedCount === 2) {
-        jokerClone.destroy();
-        naturalClone.destroy();
-        onFinished();
-      }
-    };
-
-    // Tween Joker Clone to destJokerPos
-    this.scene.tweens.add({
-      targets: jokerClone,
-      x: Math.round(destJokerPos.x),
-      y: Math.round(destJokerPos.y),
-      scaleX: destJokerPos.scale,
-      scaleY: destJokerPos.scale,
-      duration: duration,
-      ease: "Cubic.easeInOut",
-      onComplete: checkDone
-    });
-
-    // Tween Natural Clone to destNaturalPos with a tile-flip animation on arrival
-    this.scene.tweens.add({
-      targets: naturalClone,
-      x: Math.round(destNaturalPos.x),
-      y: Math.round(destNaturalPos.y),
-      scaleY: destNaturalPos.scale,
-      duration: duration,
-      ease: "Cubic.easeInOut",
-      onComplete: () => {
-        // Tile-flip effect in exposure area: flip along horizontal axis (scaleX 0 -> target scale)
-        this.scene.tweens.add({
-          targets: naturalClone,
-          scaleX: 0,
-          duration: 75,
-          ease: "Sine.easeIn",
-          yoyo: true,
-          onYoyo: () => {
-            naturalClone.setScale(destNaturalPos.scale);
-          },
-          onComplete: checkDone
-        });
-      }
-    });
-  }
-  OLDCODE */
-  /* NEWCODE */
   animateJokerExchange(
     jokerClone: Phaser.GameObjects.Container | Phaser.GameObjects.Image,
     naturalClone: Phaser.GameObjects.Container | Phaser.GameObjects.Image | null,
