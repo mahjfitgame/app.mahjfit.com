@@ -1,6 +1,9 @@
 // file: src/app/module/business/game/phaser/component.ts
 import { Router } from "@angular/router"; import {
   AfterViewInit,
+  /* NEWCODE */
+  ChangeDetectorRef,
+  /* NEWCODE */
   Component,
   DestroyRef,
   ElementRef,
@@ -198,6 +201,9 @@ export class PhaserComponent implements AfterViewInit {
 
   private readonly zone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
+  /* NEWCODE */
+  private readonly cdr = inject(ChangeDetectorRef);
+  /* NEWCODE */
   private readonly confirmationDialog = inject(ConfirmationDialogService);
   private readonly haptics = inject(GameHeptic);
   private readonly el = inject(ElementRef);
@@ -4304,6 +4310,7 @@ export class PhaserComponent implements AfterViewInit {
     }
   }
 
+  /* OLDCODE
   public closeCardPanel(): void {
     const active = document.activeElement;
     if (active instanceof HTMLElement) {
@@ -4311,6 +4318,22 @@ export class PhaserComponent implements AfterViewInit {
     }
     this.cardPanelOpen.set(false);
   }
+  OLDCODE */
+  /* NEWCODE */
+  public closeCardPanel(): void {
+    console.log("[CardPanel] closeCardPanel called at", Math.round(performance.now()), "open=", this.cardPanelOpen());
+    if (!this.cardPanelOpen()) return;
+    const active = document.activeElement;
+    if (active instanceof HTMLElement) {
+      active.blur();
+    }
+    this.cardPanelOpen.set(false);
+    this.cdr.detectChanges();
+    requestAnimationFrame(() => {
+      console.log("[CardPanel] next frame after close at", Math.round(performance.now()));
+    });
+  }
+  /* NEWCODE */
 
   public scrollCardSlider(direction: -1 | 1): void {
     const slider = this.cardSliderRef?.nativeElement;
