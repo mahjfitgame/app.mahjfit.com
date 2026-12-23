@@ -140,6 +140,9 @@ export class PhaserLayoutUi {
   /* NEWCODE */
   private gameAudioEnabled = true;
   /* NEWCODE */
+  private backgroundMusicEnabled = true;
+  /* NEWCODE */
+  /* NEWCODE */
   /* NEWCODE */
 
   private gtColorBlue: string = COLOR_BLUE;
@@ -167,6 +170,9 @@ export class PhaserLayoutUi {
       items: [
         "Turn On Microphone",
         "Turn On Game Audio",
+        /* NEWCODE */
+        "Turn Off Background Music",
+        /* NEWCODE */
         "Change Background",
         "Change Tiles",
         "Restart Game",
@@ -706,6 +712,12 @@ export class PhaserLayoutUi {
         this.callbacks.onToggleGameAudio?.(!this.gameAudioEnabled);
         this.closeMobileDrawers();
         return;
+      /* NEWCODE */
+      case SettingsSubmenuActionEnum.TOGGLE_BACKGROUND_MUSIC:
+        this.callbacks.onToggleBackgroundMusic?.(!this.backgroundMusicEnabled);
+        this.closeMobileDrawers();
+        return;
+      /* NEWCODE */
       case SettingsSubmenuActionEnum.RESTART_GAME:
         this.closeMobileDrawers();
         this.callbacks.onHamburgerMenuAction?.("restart-game");
@@ -852,10 +864,18 @@ export class PhaserLayoutUi {
      * - Restart Game
      * - Quit Game
      */
+    /* OLDCODE
     const maxMobileDrawerRows = Math.max(
       this.hudActions.length,
       7,
     );
+    OLDCODE */
+    /* NEWCODE */
+    const maxMobileDrawerRows = Math.max(
+      this.hudActions.length,
+      this.getSettingsSubmenuEntries().length + 1,
+    );
+    /* NEWCODE */
 
     const placeholderRows = Array.from({ length: maxMobileDrawerRows });
 
@@ -967,6 +987,15 @@ export class PhaserLayoutUi {
           this.renderOpenMenusNow();
           return;
         }
+        /* NEWCODE */
+        if (submenuKey === SettingsSubmenuActionEnum.TOGGLE_BACKGROUND_MUSIC) {
+          this.callbacks.onToggleBackgroundMusic?.(!this.backgroundMusicEnabled);
+          this.mobileActionMenuOpen = false;
+          this.mobileActionSubmenu = undefined;
+          this.renderOpenMenusNow();
+          return;
+        }
+        /* NEWCODE */
         /* NEWCODE */
 
         // Settings owns visual/game options, but Restart and Quit are real
@@ -3767,6 +3796,10 @@ export class PhaserLayoutUi {
           this.callbacks.onToggleAutoPick?.(!this.autoPickEnabled);
         } else if (submenuKey === SettingsSubmenuActionEnum.TOGGLE_GAME_AUDIO) {
           this.callbacks.onToggleGameAudio?.(!this.gameAudioEnabled);
+        /* NEWCODE */
+        } else if (submenuKey === SettingsSubmenuActionEnum.TOGGLE_BACKGROUND_MUSIC) {
+          this.callbacks.onToggleBackgroundMusic?.(!this.backgroundMusicEnabled);
+        /* NEWCODE */
         } else if (submenuKey === SettingsSubmenuActionEnum.CALL_DEAD_HAND || label === "Call Dead Hand") {
           this.callbacks.onHudAction?.("dead-hand");
         } else if (submenuKey === SettingsSubmenuActionEnum.HELP || label === "Help") {
@@ -3837,6 +3870,9 @@ export class PhaserLayoutUi {
       { key: SettingsSubmenuActionEnum.TOGGLE_AUTO_PICK, label: this.getAutoPickLabel() },
       { key: SettingsSubmenuActionEnum.TOGGLE_MICROPHONE, label: "Turn On Microphone" },
       { key: SettingsSubmenuActionEnum.TOGGLE_GAME_AUDIO, label: this.getGameAudioLabel() },
+      /* NEWCODE */
+      { key: SettingsSubmenuActionEnum.TOGGLE_BACKGROUND_MUSIC, label: this.getBackgroundMusicLabel() },
+      /* NEWCODE */
       { key: SettingsSubmenuActionEnum.CHANGE_BACKGROUND, label: "Change Background" },
       { key: SettingsSubmenuActionEnum.CHANGE_TILES, label: "Change Tiles" },
       { key: SettingsSubmenuActionEnum.RESTART_GAME, label: "Restart Game" },
@@ -3858,6 +3894,22 @@ export class PhaserLayoutUi {
       this.renderOpenMenusNow();
     }
   }
+  /* NEWCODE */
+  private getBackgroundMusicLabel(): string {
+    return this.backgroundMusicEnabled ? "Turn Off Background Music" : "Turn On Background Music";
+  }
+
+  setBackgroundMusicEnabled(enabled: boolean): void {
+    if (this.backgroundMusicEnabled === enabled) return;
+    this.backgroundMusicEnabled = enabled;
+    if (this.activeHudDropdown === "settings" && this.lastLayout) {
+      this.layoutHudDropdown(this.lastLayout);
+    }
+    if (this.mobileActionMenuOpen && this.mobileActionSubmenu === "settings") {
+      this.renderOpenMenusNow();
+    }
+  }
+  /* NEWCODE */
   setAutoPickEnabled(enabled: boolean): void {
     if (this.autoPickEnabled === enabled) return;
     this.autoPickEnabled = enabled;

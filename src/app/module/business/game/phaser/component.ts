@@ -208,6 +208,10 @@ export class PhaserComponent implements AfterViewInit {
 
   private phaser?: Phaser.Game;
   private readonly sceneReady = signal(false);
+  /* NEWCODE: local session-only background music toggle state (initialized from global User Preferences on load) */
+  private readonly localBackgroundMusicEnabled = signal<boolean | null>(null);
+  private backgroundMusicInitializedFromPrefs = false;
+  /* NEWCODE */
   private safeAreaRefreshTimer?: number;
   private debugViewportRefreshTimer?: number;
   private joinTablePopupTimer?: number;
@@ -1059,14 +1063,16 @@ export class PhaserComponent implements AfterViewInit {
       if (this.lastDiscardCount === -1) {
         this.phaser.events.emit("discards:set", discards);
         this.lastDiscardCount = count;
+        this.knownDiscardTileIds.clear();
         for (const tile of discards) {
           if (tile.tile_id != null) {
-            this.knownDiscardTileIds.add(tile.tile_id);
+            this.knownDiscardTileIds.add(Number(tile.tile_id));
           }
         }
         return;
       }
 
+      /* OLDCODE
       // A resolved claim removes a tile from the authoritative discard rack.
       // Forget removed physical IDs so an approved reverse-CALL update can
       // render that same tile back into the discard area later.
@@ -1131,17 +1137,6 @@ export class PhaserComponent implements AfterViewInit {
               seatPos = this.lastKnownTurnSeatPos;
             }
 
-            /* OLDCODE
-            if (seatPos && seatPos !== "bottom") {
-              this.phaser.events.emit("opponent:discard", { seat: seatPos, tile });
-            }
-            if (seatPos === "bottom") {
-              this.phaser.events.emit("discards:set", discards);
-            } else if (seatPos) {
-              this.phaser.events.emit("opponent:discard", { seat: seatPos, tile });
-            }
-            OLDCODE */
-            /* NEWCODE: never drop a discard when seatPos is unresolved, and reconcile any missed prior discards */
             if (seatPos === "bottom" || !seatPos) {
               this.phaser.events.emit("discards:set", discards);
             } else {
@@ -1150,11 +1145,68 @@ export class PhaserComponent implements AfterViewInit {
               }
               this.phaser.events.emit("opponent:discard", { seat: seatPos, tile });
             }
-            /* NEWCODE */
           }
         }
         this.lastDiscardCount = count;
       }
+      OLDCODE */
+      /* NEWCODE: ID-based discard sync so multi-device and background tabs never drift from server order */
+      const addedTiles = discards.filter(
+        (t) => t.tile_id != null && !this.knownDiscardTileIds.has(Number(t.tile_id)),
+      );
+
+      this.knownDiscardTileIds.clear();
+      for (const tile of discards) {
+        if (tile.tile_id != null) {
+          this.knownDiscardTileIds.add(Number(tile.tile_id));
+        }
+      }
+
+      // NEWCODE: temporary diagnostic log for multi-device discard sync
+      console.log('[DISCARD SYNC][component]', {
+        count,
+        lastDiscardCount: this.lastDiscardCount,
+        addedIds: addedTiles.map((t) => t.tile_id),
+        discardIds: discards.map((t) => t.tile_id),
+      });
+      // NEWCODE
+
+      if (addedTiles.length === 1 && count >= this.lastDiscardCount) {
+        const tile = addedTiles[0];
+        let seatPos: TableSeat | undefined | null = undefined;
+        if (tile.gseat_id) {
+          seatPos = this.gameState.seat_position_by_gseat_id()(tile.gseat_id);
+        }
+        if (!seatPos) {
+          const claimFromSeatId = this.gameState.play_claim_from_seat();
+          if (claimFromSeatId) {
+            seatPos = this.gameState.seat_position_by_gseat_id()(claimFromSeatId);
+          }
+        }
+        if (!seatPos) {
+          const currentActiveSeat = this.gameState.active_table_position();
+          if (currentActiveSeat) {
+            const order: TableSeat[] = ["bottom", "right", "top", "left"];
+            seatPos = order[(order.indexOf(currentActiveSeat) + 3) % 4];
+          }
+        }
+        if (!seatPos && this.lastKnownTurnSeatPos) {
+          seatPos = this.lastKnownTurnSeatPos;
+        }
+
+        if (seatPos && seatPos !== "bottom") {
+          const priorDiscards = discards.filter(
+            (t) => Number(t.tile_id) !== Number(tile.tile_id),
+          );
+          this.phaser.events.emit("discards:set", priorDiscards);
+          this.phaser.events.emit("opponent:discard", { seat: seatPos, tile });
+        } else {
+          this.phaser.events.emit("discards:set", discards);
+        }
+      } else {
+        this.phaser.events.emit("discards:set", discards);
+      }
+      /* NEWCODE */
 
       if (this.lastOptimisticDiscardTileId !== null) {
         const isConfirmed = discards.some(t => Number(t.tile_id) === this.lastOptimisticDiscardTileId);
@@ -1278,6 +1330,24 @@ export class PhaserComponent implements AfterViewInit {
       if (!this.phaser || !isReady) return;
       this.phaser.events.emit("settings:game-audio", gameAudioEnabled);
     });
+
+    /* NEWCODE: initialize local session Background Music state from global User Preferences once on load/reload */
+    effect(() => {
+      const prefs = this.gameState.personal_user_preferences();
+      if (!this.backgroundMusicInitializedFromPrefs && prefs !== undefined) {
+        this.backgroundMusicInitializedFromPrefs = true;
+        this.localBackgroundMusicEnabled.set(!Boolean(prefs.sound_off));
+      }
+    });
+
+    // Keep Phaser Settings menu label and background music playback synced with local session toggle
+    effect(() => {
+      const isReady = this.sceneReady();
+      const bgmEnabled = this.effectiveBackgroundMusicEnabled();
+      if (!this.phaser || !isReady) return;
+      this.phaser.events.emit("settings:background-music", bgmEnabled);
+    });
+    /* NEWCODE */
 
 
     // Automatically pick from wall when Auto Pick is On and it is the player's NEED_PICK turn
@@ -1888,6 +1958,14 @@ export class PhaserComponent implements AfterViewInit {
               void this.gameState.setGameAudio(enabled);
             });
           },
+          /* NEWCODE */
+          onToggleBackgroundMusic: (enabled: boolean) => {
+            this.zone.run(() => {
+              this.backgroundMusicInitializedFromPrefs = true;
+              this.localBackgroundMusicEnabled.set(enabled);
+            });
+          },
+          /* NEWCODE */
           onSortRequested: (mode) => {
             let enumMode = GameTileOrderEnumAddon.BY_RANK;
             if (mode === "suit") enumMode = GameTileOrderEnumAddon.BY_SUIT;
@@ -2046,6 +2124,7 @@ export class PhaserComponent implements AfterViewInit {
         OLDCODE */
         /* NEWCODE: sync audio mute and loading-sound state before table:phase drives BGM */
         this.phaser?.events.emit("settings:game-audio", this.gameState.game_audio_enabled());
+        this.phaser?.events.emit("settings:background-music", this.effectiveBackgroundMusicEnabled());
         this.phaser?.events.emit("ui:loading-sound-playing", this.isLoadingSoundPlaying());
 
         const playPhase = this.gameState.play_phase();
@@ -4241,4 +4320,11 @@ export class PhaserComponent implements AfterViewInit {
     slider.scrollBy({ left: direction * step, behavior: "smooth" });
   }
   // NEWCODE
+
+  /* NEWCODE */
+  private effectiveBackgroundMusicEnabled(): boolean {
+    const local = this.localBackgroundMusicEnabled();
+    return local !== null ? local : this.gameState.game_audio_enabled();
+  }
+  /* NEWCODE */
 }

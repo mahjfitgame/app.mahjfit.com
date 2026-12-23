@@ -172,6 +172,7 @@ export interface TableSceneCallbacks {
   readonly onToggleAutoPick?: (enabled: boolean) => void;
   /* NEWCODE */
   readonly onToggleGameAudio?: (enabled: boolean) => void;
+  readonly onToggleBackgroundMusic?: (enabled: boolean) => void;
   /* NEWCODE */
   readonly isWsConnected?: () => boolean;
   readonly onWsBlockedAction?: (actionLabel: string) => void;
@@ -334,6 +335,9 @@ export enum SettingsSubmenuActionEnum {
   TOGGLE_AUTO_PICK = "settings:toggle-auto-pick",
   TOGGLE_MICROPHONE = "settings:toggle-microphone",
   TOGGLE_GAME_AUDIO = "settings:toggle-game-audio",
+  /* NEWCODE */
+  TOGGLE_BACKGROUND_MUSIC = "settings:toggle-background-music",
+  /* NEWCODE */
   CHANGE_BACKGROUND = "settings:change-background",
   CHANGE_TILES = "settings:change-tiles",
   RESTART_GAME = "settings:restart-game",
@@ -369,6 +373,7 @@ export interface UiLayoutCallbacks {
   readonly onToggleAutoPick?: (enabled: boolean) => void;
   /* NEWCODE */
   readonly onToggleGameAudio?: (enabled: boolean) => void;
+  readonly onToggleBackgroundMusic?: (enabled: boolean) => void;
   /* NEWCODE */
   /** Applies the explicit sort mode chosen from the Sort dropdown. */
   readonly onSortRequested?: (mode: "rank" | "suit") => void;
