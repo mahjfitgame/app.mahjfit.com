@@ -1080,6 +1080,9 @@ export class PhaserComponent implements AfterViewInit {
         for (const tileId of currentDiscardIds) {
           this.knownDiscardTileIds.add(tileId);
         }
+        // NEWCODE: reconcile any remaining discards not yet rendered
+        this.phaser.events.emit("discards:set", discards);
+        // NEWCODE
         this.lastDiscardCount = count;
         return;
       }
@@ -1132,11 +1135,19 @@ export class PhaserComponent implements AfterViewInit {
             if (seatPos && seatPos !== "bottom") {
               this.phaser.events.emit("opponent:discard", { seat: seatPos, tile });
             }
-            OLDCODE */
-            /* NEWCODE: sync bottom-seat discards made from another device of the same user */
             if (seatPos === "bottom") {
               this.phaser.events.emit("discards:set", discards);
             } else if (seatPos) {
+              this.phaser.events.emit("opponent:discard", { seat: seatPos, tile });
+            }
+            OLDCODE */
+            /* NEWCODE: never drop a discard when seatPos is unresolved, and reconcile any missed prior discards */
+            if (seatPos === "bottom" || !seatPos) {
+              this.phaser.events.emit("discards:set", discards);
+            } else {
+              if (discards.length > 1) {
+                this.phaser.events.emit("discards:set", discards.slice(0, -1));
+              }
               this.phaser.events.emit("opponent:discard", { seat: seatPos, tile });
             }
             /* NEWCODE */
