@@ -85,8 +85,36 @@ export class PhaserSound {
   private tilesSprite?: Phaser.Sound.BaseSound | any;
   private effectsSprite?: Phaser.Sound.BaseSound | any;
   /* NEWCODE */
+  private readonly bgmKey = "bgm-paper-vinyl";
+  private readonly bgmUrl = "assets/sounds/bm-paper_vinyl.mp3";
+  private readonly bgmBaseVolume = 0.18;
+  private readonly bgmDuckVolume = 0.06;
+  private readonly duckingSfxIds = new Set<TableSfxId>([
+    "call",
+    "charleston-pass",
+    "pass",
+    "dead-hand",
+    "skip",
+    "sort-rank",
+    "sort-suit",
+    "wall-game",
+    "mahjong",
+    "joker-exchange",
+    "hint",
+    "error_01",
+    "join-game-request",
+  ]);
+  private bgmSound?: (Phaser.Sound.BaseSound & { setVolume?: (v: number) => unknown; volume?: number; isPaused?: boolean });
+  private bgmShouldPlay = false;
+  private bgmCurrentVolume = 0;
+  private bgmDuckCount = 0;
+  private bgmVolumeTween?: Phaser.Tweens.Tween;
+  private pendingBgmUnlockHandler?: () => void;
+  private readonly bgmDuckTimers = new Set<ReturnType<typeof setTimeout>>();
+  /* NEWCODE */
   private muted = false;
   private backgrounded = false;
+  /* OLDCODE
   private readonly handleVisibilityChange = (): void => {
     if (typeof document === "undefined") return;
     this.backgrounded = document.hidden;
@@ -100,6 +128,23 @@ export class PhaserSound {
       this.unlockAudioContext();
     }
   };
+  OLDCODE */
+  /* NEWCODE */
+  private readonly handleVisibilityChange = (): void => {
+    if (typeof document === "undefined") return;
+    this.backgrounded = document.hidden;
+    if (this.backgrounded) {
+      this.stopAllActiveAudio();
+      this.applyMuteState();
+      this.syncBackgroundMusic();
+      return;
+    }
+    this.applyMuteState();
+    if (!this.muted) {
+      this.unlockAudioContext();
+    }
+    this.syncBackgroundMusic();
+  };
   /* NEWCODE */
 
   constructor(private readonly scene: Phaser.Scene, private readonly onHaptic?: (type: GameHapticType) => void) { }
@@ -111,6 +156,11 @@ export class PhaserSound {
     if (!this.scene.cache.json.exists('effects')) {
       this.scene.load.audioSprite('effects', 'assets/sounds/effects.json', ['assets/sounds/effects.webm', 'assets/sounds/effects.mp3']);
     }
+    /* NEWCODE */
+    if (!this.scene.cache.audio.exists(this.bgmKey)) {
+      this.scene.load.audio(this.bgmKey, this.bgmUrl);
+    }
+    /* NEWCODE */
     /* OLDCODE
     this.scene.load.audio('joker_exchange', 'assets/sounds/joker_exchange.mp3');
     OLDCODE */
@@ -120,10 +170,18 @@ export class PhaserSound {
     this.tilesSprite = this.scene.sound.addAudioSprite('tiles');
     this.effectsSprite = this.scene.sound.addAudioSprite('effects');
     /* NEWCODE */
+    if (this.scene.cache.audio.exists(this.bgmKey)) {
+      this.bgmSound = this.scene.sound.add(this.bgmKey, { loop: true, volume: 0 }) as any;
+    }
+    /* NEWCODE */
+    /* NEWCODE */
     this.applyMuteState();
     if (typeof document !== "undefined") {
       document.addEventListener("visibilitychange", this.handleVisibilityChange);
     }
+    /* NEWCODE */
+    /* NEWCODE */
+    this.syncBackgroundMusic();
     /* NEWCODE */
   }
   destroy(): void {
@@ -131,6 +189,25 @@ export class PhaserSound {
     if (typeof document !== "undefined") {
       document.removeEventListener("visibilitychange", this.handleVisibilityChange);
     }
+    if (this.pendingBgmUnlockHandler) {
+      this.scene?.sound?.off(Phaser.Sound.Events.UNLOCKED, this.pendingBgmUnlockHandler);
+      this.pendingBgmUnlockHandler = undefined;
+    }
+    if (this.pendingCharlestonUnlockHandler) {
+      this.scene?.sound?.off(Phaser.Sound.Events.UNLOCKED, this.pendingCharlestonUnlockHandler);
+      this.pendingCharlestonUnlockHandler = undefined;
+    }
+    this.bgmShouldPlay = false;
+    this.clearBgmDuckState();
+    this.stopBgmVolumeTween();
+    if (this.bgmSound) {
+      if (this.bgmSound.isPlaying || this.bgmSound.isPaused) {
+        this.bgmSound.stop();
+      }
+      this.bgmSound.destroy();
+      this.bgmSound = undefined;
+    }
+    /* NEWCODE */
     this.stopAllActiveAudio();
     /* NEWCODE */
     if (this.tilesSprite?.isPlaying) this.tilesSprite.stop();
@@ -141,7 +218,7 @@ export class PhaserSound {
     this.currentTileVoiceKey = undefined;
   }
 
-  /* NEWCODE */
+  /* OLDCODE
   setMuted(muted: boolean): void {
     this.muted = muted;
     if (muted) {
@@ -152,6 +229,161 @@ export class PhaserSound {
       this.unlockAudioContext();
     }
   }
+  OLDCODE */
+  /* NEWCODE */
+  setMuted(muted: boolean): void {
+    this.muted = muted;
+    if (muted) {
+      this.stopAllActiveAudio();
+    }
+    this.applyMuteState();
+    if (!muted && !this.backgrounded) {
+      this.unlockAudioContext();
+    }
+    this.syncBackgroundMusic();
+  }
+
+  setBackgroundMusicActive(active: boolean): void {
+    this.bgmShouldPlay = active;
+    this.syncBackgroundMusic();
+  }
+
+  private targetBgmVolume(): number {
+    return this.bgmDuckCount > 0 ? this.bgmDuckVolume : this.bgmBaseVolume;
+  }
+
+  private applyBgmVolume(volume: number): void {
+    const clamped = Phaser.Math.Clamp(volume, 0, 1);
+    this.bgmCurrentVolume = clamped;
+    if (!this.bgmSound) return;
+    if (typeof this.bgmSound.setVolume === "function") {
+      this.bgmSound.setVolume(clamped);
+    } else {
+      this.bgmSound.volume = clamped;
+    }
+  }
+
+  private stopBgmVolumeTween(): void {
+    if (this.bgmVolumeTween) {
+      this.bgmVolumeTween.stop();
+      this.bgmVolumeTween = undefined;
+    }
+  }
+
+  private tweenBgmVolume(target: number, durationMs: number): void {
+    if (!this.bgmSound || !this.scene?.tweens) {
+      this.applyBgmVolume(target);
+      return;
+    }
+    this.stopBgmVolumeTween();
+    if (durationMs <= 0 || Math.abs(this.bgmCurrentVolume - target) < 0.005) {
+      this.applyBgmVolume(target);
+      return;
+    }
+    const proxy = { volume: this.bgmCurrentVolume };
+    this.bgmVolumeTween = this.scene.tweens.add({
+      targets: proxy,
+      volume: target,
+      duration: durationMs,
+      ease: "Sine.easeInOut",
+      onUpdate: () => {
+        this.applyBgmVolume(proxy.volume);
+      },
+      onComplete: () => {
+        this.bgmVolumeTween = undefined;
+        this.applyBgmVolume(target);
+      },
+    });
+  }
+
+  private syncBackgroundMusic(): void {
+    if (!this.bgmSound) return;
+
+    const shouldRun = this.bgmShouldPlay && !this.isAudioBlocked();
+    if (!shouldRun) {
+      if (this.pendingBgmUnlockHandler) {
+        this.scene?.sound?.off(Phaser.Sound.Events.UNLOCKED, this.pendingBgmUnlockHandler);
+        this.pendingBgmUnlockHandler = undefined;
+      }
+      this.stopBgmVolumeTween();
+      this.clearBgmDuckState();
+      if (!this.bgmShouldPlay) {
+        if (this.bgmSound.isPlaying || this.bgmSound.isPaused) {
+          this.bgmSound.stop();
+        }
+        this.applyBgmVolume(0);
+      } else if (this.bgmSound.isPlaying) {
+        this.bgmSound.pause();
+      }
+      return;
+    }
+
+    if (this.scene?.sound?.locked) {
+      if (this.pendingBgmUnlockHandler) {
+        this.scene.sound.off(Phaser.Sound.Events.UNLOCKED, this.pendingBgmUnlockHandler);
+      }
+      this.pendingBgmUnlockHandler = () => {
+        this.pendingBgmUnlockHandler = undefined;
+        this.syncBackgroundMusic();
+      };
+      this.scene.sound.once(Phaser.Sound.Events.UNLOCKED, this.pendingBgmUnlockHandler);
+      return;
+    }
+
+    const target = this.targetBgmVolume();
+    if (this.bgmSound.isPaused) {
+      this.applyBgmVolume(0);
+      this.bgmSound.resume();
+      this.tweenBgmVolume(target, 500);
+    } else if (!this.bgmSound.isPlaying) {
+      this.applyBgmVolume(0);
+      this.bgmSound.play({ loop: true, volume: 0 });
+      this.tweenBgmVolume(target, 650);
+    }
+  }
+
+  private clearBgmDuckState(): void {
+    for (const timer of this.bgmDuckTimers) {
+      clearTimeout(timer);
+    }
+    this.bgmDuckTimers.clear();
+    this.bgmDuckCount = 0;
+  }
+
+  private duckBgmForSound(sound?: Phaser.Sound.BaseSound, fallbackMs = 2000): void {
+    if (!this.bgmSound || !this.bgmSound.isPlaying || this.isAudioBlocked()) return;
+
+    this.bgmDuckCount += 1;
+    this.tweenBgmVolume(this.bgmDuckVolume, 90);
+
+    let released = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const release = (): void => {
+      if (released) return;
+      released = true;
+      if (timer !== undefined) {
+        clearTimeout(timer);
+        this.bgmDuckTimers.delete(timer);
+      }
+      sound?.off(Phaser.Sound.Events.COMPLETE, release);
+      sound?.off(Phaser.Sound.Events.STOP, release);
+      sound?.off(Phaser.Sound.Events.DESTROY, release);
+      if (this.bgmDuckCount > 0) {
+        this.bgmDuckCount -= 1;
+      }
+      if (this.bgmDuckCount === 0 && this.bgmSound?.isPlaying && !this.isAudioBlocked()) {
+        this.tweenBgmVolume(this.bgmBaseVolume, 400);
+      }
+    };
+
+    timer = setTimeout(release, fallbackMs);
+    this.bgmDuckTimers.add(timer);
+    sound?.once(Phaser.Sound.Events.COMPLETE, release);
+    sound?.once(Phaser.Sound.Events.STOP, release);
+    sound?.once(Phaser.Sound.Events.DESTROY, release);
+  }
+  /* NEWCODE */
 
   private isAudioBlocked(): boolean {
     return this.muted || this.backgrounded;
@@ -173,6 +405,13 @@ export class PhaserSound {
         if (sound.isPlaying) sound.stop();
       }
     }
+    /* NEWCODE */
+    this.clearBgmDuckState();
+    this.stopBgmVolumeTween();
+    if (this.bgmSound?.isPlaying) {
+      this.bgmSound.pause();
+    }
+    /* NEWCODE */
   }
 
   private unlockAudioContext(): void {
@@ -199,6 +438,9 @@ export class PhaserSound {
     if (this.currentTileVoice?.isPlaying) this.currentTileVoice.stop();
     this.currentTileVoice = this.tilesSprite;
     this.currentTileVoiceKey = soundKey;
+    /* NEWCODE */
+    this.duckBgmForSound(this.tilesSprite, 2000);
+    /* NEWCODE */
     this.tilesSprite.play(soundKey, { volume: this.tileVoiceVolume });
   }
 
@@ -255,6 +497,9 @@ export class PhaserSound {
       this.pendingCharlestonUnlockHandler = () => {
         this.pendingCharlestonUnlockHandler = undefined;
         if (this.currentTileVoiceKey === key && this.effectsSprite && !this.isAudioBlocked()) {
+          /* NEWCODE */
+          this.duckBgmForSound(this.effectsSprite, 2200);
+          /* NEWCODE */
           this.effectsSprite.play(key, { volume: 1.0 });
         }
       };
@@ -263,6 +508,9 @@ export class PhaserSound {
     }
     /* NEWCODE */
 
+    /* NEWCODE */
+    this.duckBgmForSound(this.effectsSprite, 2200);
+    /* NEWCODE */
     this.effectsSprite.play(key, { volume: 1.0 });
   }
   /* NEWCODE */
@@ -274,6 +522,9 @@ export class PhaserSound {
     if (this.currentTileVoice?.isPlaying) this.currentTileVoice.stop();
     this.currentTileVoice = this.effectsSprite;
     this.currentTileVoiceKey = "stop-the-chaleston";
+    /* NEWCODE */
+    this.duckBgmForSound(this.effectsSprite, 2200);
+    /* NEWCODE */
     this.effectsSprite.play("stop-the-chaleston", { volume: 1.0 });
   }
   /* OLDCODE
@@ -287,6 +538,9 @@ export class PhaserSound {
     if (this.isAudioBlocked()) return;
     /* NEWCODE */
     if (this.effectsSprite) {
+      /* NEWCODE */
+      this.duckBgmForSound(this.effectsSprite, 3200);
+      /* NEWCODE */
       this.effectsSprite.play('joker_exchange', { volume: 0.8 });
     }
   }
@@ -306,6 +560,12 @@ export class PhaserSound {
     const sound = pool[cursor] as any;
     this.sfxPoolCursor.set(id, (cursor + 1) % pool.length);
     if (sound.isPlaying) sound.stop();
+    /* NEWCODE */
+    if (this.duckingSfxIds.has(id)) {
+      const fallbackMs = id === "joker-exchange" || id === "join-game-request" || id === "mahjong" || id === "wall-game" ? 3000 : 1800;
+      this.duckBgmForSound(sound, fallbackMs);
+    }
+    /* NEWCODE */
     sound.play(config.key, { volume: config.volume });
   }
   playHaptic(type: GameHapticType): void { this.onHaptic?.(type); }

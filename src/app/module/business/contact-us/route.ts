@@ -25,6 +25,18 @@ export class BMContactUsRoute extends FoundationModuleRoute {
             resolve: this.resolve(),
             breadcrumbAlias: 'contactUs',
             actions: this.actionPrivilege(),
+            /* NEWCODE: Public SEO */
+            isPublic: true,
+            seo: {
+                description: 'Contact the Mahjfit team for support, feedback, or partnership inquiries.',
+                keywords: 'contact mahjfit, mahjfit support',
+                openGraph: {
+                    title: 'Contact Us | Mahjfit',
+                    description: 'Get in touch with the Mahjfit support team.',
+                    type: 'website',
+                },
+            },
+            /* NEWCODE */
         };
     }
 

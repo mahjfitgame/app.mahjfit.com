@@ -128,6 +128,36 @@ export class PhaserComponent implements AfterViewInit {
   // NEWCODE: prevents opening duplicate inactive-player dialogs for the same seat
   private activeInactiveAlertSeatId: number | null = null;
   // NEWCODE: tracks locally submitted claim key (fromSeat:tileId) until claim window clears
+  // NEWCODE: Sliding Rule Card Viewer Panel state
+  @ViewChild("cardSlider") private cardSliderRef?: ElementRef<HTMLDivElement>;
+  public readonly cardPanelOpen = signal<boolean>(false);
+  public readonly cardPanelLoading = signal<boolean>(false);
+  public readonly cardPanelPhotos = computed(() =>
+    this.gameState.rule_card_urls().map((url, idx, arr) => ({
+      url,
+      label: `${idx + 1}/${arr.length}`,
+    })),
+  );
+  public readonly cardPanelRackTiles = computed<WinningTileData[]>(() => {
+    if (!this.sceneReady()) return [];
+    const handMap = this.gameState.personal_seat_rack_first_hand() ?? {};
+    const order = this.gameState.personal_seat_rack_first_hand_order() ?? [];
+    const allTiles = this.gameState.game_all_tiles() ?? {};
+    const orderedIds = order.length > 0 ? order : Object.keys(handMap).map(Number);
+    const seen = new Set<number>();
+    const tiles: WinningTileData[] = [];
+
+    for (const rawId of orderedIds) {
+      const id = Number(rawId);
+      if (!Number.isFinite(id) || seen.has(id)) continue;
+      const handTile = (handMap as Record<string, any>)[id] ?? (handMap as Record<string, any>)[String(id)];
+      if (!handTile) continue;
+      seen.add(id);
+      const rawTile = (allTiles as Record<string, any>)[handTile.tile_id ?? id] ?? handTile;
+      tiles.push(this.mapRawTileToWinningTile(rawTile, handTile.tile_id ?? id));
+    }
+    return tiles;
+  });
   private readonly locallySubmittedClaimKey = signal<string | null>(null);
   // NEWCODE: tracks pending join request count to play Join_Game_Request sound on new requests
   private lastJoinRequestCount = 0;
@@ -1134,7 +1164,7 @@ export class PhaserComponent implements AfterViewInit {
       this.phaser.events.emit("charleston:state", charlestonState);
     });
 
-    /* NEWCODE: keep Phaser informed so Charleston voice waits for Game_Loading to finish */
+    /* NEWCODE: keep Phaser informed so Charleston voice waits for Shuffle to finish */
     effect(() => {
       const playing = this.isLoadingSoundPlaying();
       if (!this.phaser || !this.sceneReady()) return;
@@ -1406,11 +1436,16 @@ export class PhaserComponent implements AfterViewInit {
         );
       }
     });
-    // Send bot hand tiles to Phaser when in debug mode
+    // Send bot hand tiles to Phaser when in debug or teacher mode
     effect(() => {
 
       const isReady = this.sceneReady();
+      /* OLDCODE
       if (!environment.DEBUG) return;
+      OLDCODE */
+      // NEWCODE
+      if (!environment.DEBUG && this.gameState.game_botlvl_id() !== BotLevelModeEnum.TEACHER) return;
+      // NEWCODE
       const hands = this.gameState.all_seat_rack_hands();
       if (this.phaser && isReady) {
 
@@ -1847,6 +1882,13 @@ export class PhaserComponent implements AfterViewInit {
             if (mode === "suit") enumMode = GameTileOrderEnumAddon.BY_SUIT;
             void this.gameState.publishOderPersonalRackTiles(enumMode);
           },
+          // NEWCODE
+          onCardRequested: () => {
+            this.zone.run(() => {
+              void this.openCardPanel();
+            });
+          },
+          // NEWCODE
           onMahjongDeclare: () => {
             void this.gameState.publishMahjongDeclare();
           },
@@ -1982,13 +2024,24 @@ export class PhaserComponent implements AfterViewInit {
           this.phaser?.events.emit("table:bot-level", initialBotLevel);
         }
 
+        /* OLDCODE
         const playPhase = this.gameState.play_phase();
         if (playPhase) {
           this.phaser?.events.emit("table:phase", playPhase);
         }
 
-        /* NEWCODE: sync loading-sound state & emit pass:direction before charleston:state */
+        // NEWCODE: sync loading-sound state & emit pass:direction before charleston:state
         this.phaser?.events.emit("ui:loading-sound-playing", this.isLoadingSoundPlaying());
+        OLDCODE */
+        /* NEWCODE: sync audio mute and loading-sound state before table:phase drives BGM */
+        this.phaser?.events.emit("settings:game-audio", this.gameState.game_audio_enabled());
+        this.phaser?.events.emit("ui:loading-sound-playing", this.isLoadingSoundPlaying());
+
+        const playPhase = this.gameState.play_phase();
+        if (playPhase) {
+          this.phaser?.events.emit("table:phase", playPhase);
+        }
+        /* NEWCODE */
 
         const direction = this.gameState.play_pass_direction();
         if (direction) {
@@ -2183,7 +2236,14 @@ export class PhaserComponent implements AfterViewInit {
       "mobile-header-collapsed",
       collapsed,
     );
+    /* OLDCODE
     this.headerLogoRef.nativeElement.hidden = collapsed;
+    OLDCODE */
+    // NEWCODE
+    if (this.headerLogoRef?.nativeElement) {
+      this.headerLogoRef.nativeElement.hidden = collapsed;
+    }
+    // NEWCODE
 
   }
 
@@ -2551,7 +2611,7 @@ export class PhaserComponent implements AfterViewInit {
     const mySeatId = this.gameState.personal_seat_id();
     const hasServerVote = mySeatId != null && this.gameState.personal_pass_second_votes()?.[mySeatId] !== undefined;
     if (isSecondDecision && (this.hasVotedSecondDecision || hasServerVote)) {
-    /* NEWCODE */
+      /* NEWCODE */
       this.instructionPanelOverlay.set(undefined);
       this.phaser?.events.emit("instruction-panel:sync", { visible: false });
       return;
@@ -4117,9 +4177,17 @@ export class PhaserComponent implements AfterViewInit {
 
   /** Aligns the DOM logo to the exact Phaser hamburger HUD centre. */
   private setHeaderLogoLayout(state: HeaderLogoLayoutState): void {
+    /* OLDCODE
     const logo = this.headerLogoRef.nativeElement;
     logo.style.top = `${Math.round(state.top)}px`;
     logo.style.height = `${Math.round(state.height)}px`;
+    OLDCODE */
+    // NEWCODE
+    const logo = this.headerLogoRef?.nativeElement;
+    if (!logo) return;
+    logo.style.top = `${Math.round(state.top)}px`;
+    logo.style.height = `${Math.round(state.height)}px`;
+    // NEWCODE
   }
 
   public onHeaderLogoClick(): void {
@@ -4130,4 +4198,36 @@ export class PhaserComponent implements AfterViewInit {
     const parsed = Number.parseFloat(value);
     return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
   }
+
+  // NEWCODE: Sliding Rule Card Viewer Panel actions
+  public async openCardPanel(): Promise<void> {
+    this.cardPanelOpen.set(true);
+    const slider = this.cardSliderRef?.nativeElement;
+    if (slider) {
+      slider.scrollLeft = 0;
+    }
+    this.cardPanelLoading.set(true);
+    try {
+      await this.gameState.loadRuleCardUrls();
+    } finally {
+      this.cardPanelLoading.set(false);
+    }
+  }
+
+  public closeCardPanel(): void {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement) {
+      active.blur();
+    }
+    this.cardPanelOpen.set(false);
+  }
+
+  public scrollCardSlider(direction: -1 | 1): void {
+    const slider = this.cardSliderRef?.nativeElement;
+    if (!slider) return;
+    const isDesktop = slider.clientWidth >= 720;
+    const step = isDesktop ? Math.max(240, slider.clientWidth * 0.5) : Math.max(240, slider.clientWidth);
+    slider.scrollBy({ left: direction * step, behavior: "smooth" });
+  }
+  // NEWCODE
 }

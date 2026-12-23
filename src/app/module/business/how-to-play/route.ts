@@ -25,6 +25,30 @@ export class BMHowToPlayRoute extends FoundationModuleRoute {
             resolve: this.resolve(),
             breadcrumbAlias: 'howToPlay',
             actions: this.actionPrivilege(),
+            /* NEWCODE: Public SEO + HowTo JSON-LD for Google & AI */
+            isPublic: true,
+            seo: {
+                description: 'Learn how to play American Mahjong on Mahjfit: 152 tiles, Charleston passing rounds, calling tiles, Joker exchanges, and declaring Mah Jongg.',
+                keywords: 'how to play american mahjong, charleston mahjong rules, mahjong tile guide, mahjfit',
+                openGraph: {
+                    title: 'How to Play American Mahjong | Mahjfit',
+                    description: 'Step-by-step guide to American Mahjong rules, Charleston passing, and winning hands.',
+                    type: 'article',
+                    image: 'https://app.mahjfit.com/assets/seo/og-default.png',
+                },
+                jsonLd: {
+                    '@context': 'https://schema.org',
+                    '@type': 'HowTo',
+                    name: 'How to Play American Mahjong on Mahjfit',
+                    description: 'Learn the core phases of American Mahjong following NMJL rules.',
+                    step: [
+                        { '@type': 'HowToStep', name: 'Deal & Charleston', text: 'Receive your tiles and pass unwanted tiles during the Charleston rounds.' },
+                        { '@type': 'HowToStep', name: 'Pick, Call & Discard', text: 'Draw from the wall or claim discards to build Pungs, Kongs, Quints, or Sextets.' },
+                        { '@type': 'HowToStep', name: 'Declare Mah Jongg', text: 'Complete a valid NMJL hand and declare Mah Jongg to win.' },
+                    ],
+                },
+            },
+            /* NEWCODE */
         };
     }
 

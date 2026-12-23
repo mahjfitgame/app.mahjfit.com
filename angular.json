@@ -76,6 +76,55 @@
               ],
               "serviceWorker": false
             },
+            "ssr": {
+              "server": "src/main.server.ts",
+              "outputMode": "server",
+              "ssr": {
+                "entry": "src/server.ts"
+              },
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "3mb",
+                  "maximumError": "4MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "16kB",
+                  "maximumError": "32kB"
+                }
+              ],
+              "outputHashing": "all",
+              "optimization": true,
+              "namedChunks": false,
+              "extractLicenses": true,
+              "sourceMap": false,
+              "baseHref": "/",
+              "fileReplacements": [
+                {
+                  "replace": "env/env.ts",
+                  "with": "env/production.env.ts"
+                }
+              ],
+              "serviceWorker": false
+            },
+            "ssr.debug": {
+              "server": "src/main.server.ts",
+              "outputMode": "server",
+              "ssr": {
+                "entry": "src/server.ts"
+              },
+              "optimization": false,
+              "sourceMap": true,
+              "baseHref": "/",
+              "fileReplacements": [
+                {
+                  "replace": "env/env.ts",
+                  "with": "env/debug.env.ts"
+                }
+              ],
+              "serviceWorker": false
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,
@@ -125,7 +174,7 @@
               "proxyConfig": "proxy/development.json"
             },
             "debug": {
-              "buildTarget": "bfw-angular-pwa:build:debug",
+              "buildTarget": "bfw-angular-pwa:build:ssr.debug",
               "host": "0.0.0.0",
               "port": 20180,
               "proxyConfig": "proxy/debug.json"

@@ -27,7 +27,8 @@
     "SPEED": {
       "EASY": "Facile",
       "NORMAL": "Normale",
-      "FAST": "Rapide"
+      "FAST": "Rapide",
+      "TEACHER": "Professeur"
     }
   }
 }

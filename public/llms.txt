@@ -1,0 +1,10 @@
+# Mahjfit
+
+> Mahjfit is an online American Mahjong platform (NMJL rules) for playing with friends or AI bots, practicing Charleston, and tracking progress on Web, iOS, and Android.
+
+## Key Public Pages
+- [Home](https://app.mahjfit.com/): Overview of Mahjfit and American Mahjong gameplay.
+- [How to Play](https://app.mahjfit.com/how-to-play): Rules, Charleston passing, and tile guide.
+- [FAQ](https://app.mahjfit.com/faq): Frequently asked questions.
+- [Premium Plans](https://app.mahjfit.com/premium-plan): Subscription features and pricing.
+- [Contact Us](https://app.mahjfit.com/contact-us): Support and inquiries.

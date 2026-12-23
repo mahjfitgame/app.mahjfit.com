@@ -25,6 +25,41 @@ export class BMFaqRoute extends FoundationModuleRoute {
             resolve: this.resolve(),
             breadcrumbAlias: 'faq',
             actions: this.actionPrivilege(),
+            /* NEWCODE: Public SEO + FAQPage JSON-LD for Google & AI */
+            isPublic: true,
+            seo: {
+                description: 'Frequently asked questions about playing American Mahjong online on Mahjfit.',
+                keywords: 'american mahjong faq, nmjl rules, mahjfit help',
+                openGraph: {
+                    title: 'FAQ | Mahjfit',
+                    description: 'Answers to common questions about Mahjfit and American Mahjong.',
+                    type: 'website',
+                    image: 'https://app.mahjfit.com/assets/seo/og-default.png',
+                },
+                jsonLd: {
+                    '@context': 'https://schema.org',
+                    '@type': 'FAQPage',
+                    mainEntity: [
+                        {
+                            '@type': 'Question',
+                            name: 'Does Mahjfit follow official NMJL American Mahjong rules?',
+                            acceptedAnswer: {
+                                '@type': 'Answer',
+                                text: 'Yes, Mahjfit follows National Mah Jongg League (NMJL) rules including Charleston passing, calling, and Joker exchanges.',
+                            },
+                        },
+                        {
+                            '@type': 'Question',
+                            name: 'Can I play solo against AI bots or with friends?',
+                            acceptedAnswer: {
+                                '@type': 'Answer',
+                                text: 'Yes, you can practice solo against AI bots or create private tables to play live with friends.',
+                            },
+                        },
+                    ],
+                },
+            },
+            /* NEWCODE */
         };
     }
 

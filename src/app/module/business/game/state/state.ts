@@ -798,9 +798,16 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     // Returns hand tiles for each seat (bottom, right, top, left) when in debug mode
     public readonly all_seat_rack_hands = computed(() => {
         const result = { bottom: [] as any[], right: [] as any[], top: [] as any[], left: [] as any[] };
+        /* OLDCODE
         if (!environment.DEBUG) {
             return result;
         }
+        OLDCODE */
+        // NEWCODE
+        if (!environment.DEBUG && this.game_botlvl_id() !== BotLevelModeEnum.TEACHER) {
+            return result;
+        }
+        // NEWCODE
 
         const seats = this.ordered_seats();
         const mapping = this.seat_mapping();
@@ -1294,6 +1301,75 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         return this.personal()?.user_preferences;
     });
 
+    // NEWCODE: uploaded rule card URLs read directly from personal.user_preferences (no extra API call)
+    /* OLDCODE
+    private readonly _ruleCardUrls = signal<string[]>([]);
+    public readonly rule_card_urls = this._ruleCardUrls.asReadonly();
+    private ruleCardUrlsLoadedForKey: string | null = null;
+
+    public async loadRuleCardUrls(force = false): Promise<string[]> {
+        const prefs = this.personal_user_preferences();
+        const uid = this.personal_seat_u_id() || Number(this.ctxp.state.user_id ?? 0);
+        const cacheKey = prefs?.id ? `id:${prefs.id}` : uid ? `uid:${uid}` : null;
+        if (!cacheKey) return [];
+        if (!force && this.ruleCardUrlsLoadedForKey === cacheKey && this._ruleCardUrls().length > 0) {
+            return this._ruleCardUrls();
+        }
+
+        const where = prefs?.id
+            ? [{ id: { equal: String(prefs.id) } }]
+            : [{ u_id: { equal: String(uid) } }];
+
+        try {
+            const resp = await this.api.sdk.graphql.userGamePreferences.find({
+                selection: {
+                    rows: {
+                        id: true,
+                        file_rule_card_a_url: { direct: true, secure: true, thumb: true },
+                        file_rule_card_b_url: { direct: true, secure: true, thumb: true },
+                        file_rule_card_c_url: { direct: true, secure: true, thumb: true },
+                    },
+                },
+                filter: {
+                    where,
+                },
+            });
+            const row = resp.data?.rows?.[0];
+            const urls = [
+                row?.file_rule_card_a_url?.direct || row?.file_rule_card_a_url?.secure || null,
+                row?.file_rule_card_b_url?.direct || row?.file_rule_card_b_url?.secure || null,
+                row?.file_rule_card_c_url?.direct || row?.file_rule_card_c_url?.secure || null,
+            ].filter((url): url is string => Boolean(url));
+
+            this.ruleCardUrlsLoadedForKey = cacheKey;
+            this._ruleCardUrls.set(urls);
+            return urls;
+        } catch (error) {
+            this.log.warn('[BMGameState] loadRuleCardUrls failed', error);
+            return this._ruleCardUrls();
+        }
+    }
+    OLDCODE */
+    public readonly rule_card_urls = computed<string[]>(() => {
+        const prefs = this.personal_user_preferences() as any;
+        if (!prefs) return [];
+        const extractUrl = (val: any): string | null => {
+            if (!val) return null;
+            if (typeof val === 'string') return val;
+            return val.direct || val.secure || val.thumb || null;
+        };
+        return [
+            extractUrl(prefs.file_rule_card_a_url ?? prefs.file_rule_card_a),
+            extractUrl(prefs.file_rule_card_b_url ?? prefs.file_rule_card_b),
+            extractUrl(prefs.file_rule_card_c_url ?? prefs.file_rule_card_c),
+        ].filter((url): url is string => Boolean(url));
+    });
+
+    public async loadRuleCardUrls(_force = false): Promise<string[]> {
+        return this.rule_card_urls();
+    }
+    // NEWCODE
+
     public readonly auto_pick_enabled = computed<boolean>(() => {
         const override = this._autoPickOverride();
         if (override !== null) return override;
@@ -1738,6 +1814,9 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
                     u_id: true,
                     tilest_id: true,
                     auto_pick: true,
+                    file_rule_card_a_url: true,
+                    file_rule_card_b_url: true,
+                    file_rule_card_c_url: true,
                     sound_off: true,
                 },
 

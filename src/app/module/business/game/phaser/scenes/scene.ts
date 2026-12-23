@@ -587,11 +587,21 @@ export class PhaserScene extends Phaser.Scene {
       /* OLDCODE
       // Only apply server order if user has not manually arranged tiles, or if explicit sort was requested, or initial load
       const shouldApply = !this.hasUserManualRackOrder || isExplicitSort || isInitial;
-      OLDCODE */
-      /* NEWCODE: also apply server order on another device when server reordered the exact same tile set */
       const currentAllIds = [...this.rackOrder, ...this.passWaitingTileIds].map(Number).sort((a, b) => a - b).join(',');
       const incomingAllIds = order.map(Number).sort((a, b) => a - b).join(',');
       const isServerReorderSameTileSet = isServerOrderChanged && order.length > 0 && currentAllIds === incomingAllIds;
+      const shouldApply = !this.hasUserManualRackOrder || isExplicitSort || isInitial || isServerReorderSameTileSet;
+      OLDCODE */
+      /* NEWCODE: detect server-side sort by comparing previous server order vs incoming server order (never local rackOrder) */
+      const prevServerAllIds = this.lastServerOrder
+        ? this.lastServerOrder.split(',').map(Number).sort((a, b) => a - b).join(',')
+        : '';
+      const incomingAllIds = order.map(Number).sort((a, b) => a - b).join(',');
+      const isServerReorderSameTileSet =
+        isServerOrderChanged &&
+        prevServerAllIds.length > 0 &&
+        order.length > 0 &&
+        prevServerAllIds === incomingAllIds;
       const shouldApply = !this.hasUserManualRackOrder || isExplicitSort || isInitial || isServerReorderSameTileSet;
       /* NEWCODE */
 
@@ -599,9 +609,16 @@ export class PhaserScene extends Phaser.Scene {
         this.lastServerOrder = orderStr;
         this.isExplicitSortRequested = false;
         this.hasAppliedInitialRackOrder = true;
+        /* OLDCODE
         if (isExplicitSort) {
           this.hasUserManualRackOrder = false;
         }
+        OLDCODE */
+        // NEWCODE
+        if (isExplicitSort || isServerReorderSameTileSet) {
+          this.hasUserManualRackOrder = false;
+        }
+        // NEWCODE
 
         if (order && order.length > 0) {
           // Follow the exact rack tile order received from API response, excluding tiles staged for Charleston pass
@@ -625,7 +642,11 @@ export class PhaserScene extends Phaser.Scene {
           this.reindexRackRuntimeSlots();
           this.layoutRackTiles(true);
         }
+      /* NEWCODE: keep lastServerOrder current even when preserving manual rack order */
+      } else if (isServerOrderChanged) {
+        this.lastServerOrder = orderStr;
       }
+      /* NEWCODE */
     }, this);
     this.game.events.on("pass:direction", this.setPassDirection, this);
     this.game.events.on("table:resize", (width: number, height: number, dpr?: number) => {
@@ -725,10 +746,21 @@ export class PhaserScene extends Phaser.Scene {
     this.game.events.on("ui:error-sound", () => this.playSfx("error_01"), this);
     /* NEWCODE: play Join_Game_Request when a player asks to join */
     this.game.events.on("ui:join-request-sound", () => this.playSfx("join-game-request"), this);
-    /* NEWCODE: defer Charleston voice while Game_Loading plays, then play when it finishes */
+    /* OLDCODE
+    // NEWCODE: defer Charleston voice while Shuffle plays, then play when it finishes
     this.game.events.on("ui:loading-sound-playing", (playing: boolean) => {
       const wasPlaying = this.isLoadingSoundPlaying;
       this.isLoadingSoundPlaying = Boolean(playing);
+      if (wasPlaying && !this.isLoadingSoundPlaying) {
+        this.playCharlestonSoundIfNeeded();
+      }
+    }, this);
+    OLDCODE */
+    /* NEWCODE: defer Charleston voice & BGM fade-in while Shuffle plays, then start when it finishes */
+    this.game.events.on("ui:loading-sound-playing", (playing: boolean) => {
+      const wasPlaying = this.isLoadingSoundPlaying;
+      this.isLoadingSoundPlaying = Boolean(playing);
+      this.syncBackgroundMusicState();
       if (wasPlaying && !this.isLoadingSoundPlaying) {
         this.playCharlestonSoundIfNeeded();
       }
@@ -1069,6 +1101,13 @@ export class PhaserScene extends Phaser.Scene {
       return;
     }
 
+    // NEWCODE
+    if (action === "card") {
+      this.callbacks.onCardRequested?.();
+      return;
+    }
+    // NEWCODE
+
     if (action === "settings") {
       // Menu open/close is owned by UiLayoutManager.
       return;
@@ -1137,6 +1176,9 @@ export class PhaserScene extends Phaser.Scene {
     }
 
     this.updatePhaseUi();
+    /* NEWCODE */
+    this.syncBackgroundMusicState();
+    /* NEWCODE */
     if (phase === GamePhaseEnum.PASSING) {
       this.playCharlestonSoundIfNeeded();
     }
@@ -1539,12 +1581,19 @@ export class PhaserScene extends Phaser.Scene {
   private isLoadingSoundPlaying = false;
   /* NEWCODE */
 
+  /* NEWCODE */
+  private syncBackgroundMusicState(): void {
+    const active = !this.isLoadingSoundPlaying && this.tablePhase !== GamePhaseEnum.FINISHED;
+    this.soundManager.setBackgroundMusicActive(active);
+  }
+  /* NEWCODE */
+
   private playCharlestonSoundIfNeeded(): void {
     if (this.tablePhase !== GamePhaseEnum.PASSING) {
       this.lastCharlestonSoundKey = undefined;
       return;
     }
-    /* NEWCODE: wait until Game_Loading finishes before playing Charleston voice */
+    /* NEWCODE: wait until Shuffle finishes before playing Charleston voice */
     if (this.isLoadingSoundPlaying) return;
     /* NEWCODE */
 
@@ -9478,6 +9527,9 @@ export class PhaserScene extends Phaser.Scene {
   private setBotLevelAnimationSpeed(botLevel: BotLevelModeEnum): void {
     switch (botLevel) {
       case BotLevelModeEnum.EASY:
+      // NEWCODE
+      case BotLevelModeEnum.TEACHER:
+      // NEWCODE
         this.animationDuration = 1000;
         break;
       case BotLevelModeEnum.NORMAL:

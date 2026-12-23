@@ -34,7 +34,8 @@
       "BOTLVL_ID": {
         "EASY": "Facile",
         "NORMAL": "Normale",
-        "FAST": "Rapide"
+        "FAST": "Rapide",
+        "TEACHER": "Professeur"
       },
       "MODE": {
         "FOUR_PLAYERS": "4 joueurs",

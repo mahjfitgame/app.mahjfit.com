@@ -144,6 +144,9 @@ export interface TableSceneCallbacks {
   readonly onPassWaitingStateChanged?: (payload: { readonly tileIds: readonly number[]; }) => void;
   onHaptic?: (type: GameHapticType) => void;
   onSortRequested?: (mode: "rank" | "suit") => void;
+  // NEWCODE
+  onCardRequested?: () => void;
+  // NEWCODE
   onMahjongDeclare?: () => void;
   onHudAction?: (action: HudActionKey) => void;
   readonly getDeviceLayout: (width: number, height: number) => DeviceLayoutState;

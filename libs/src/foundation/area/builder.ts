@@ -367,6 +367,9 @@ export class FoundationAreaBuilder {
         const {
             registryKey: _registryKey, component, breadcrumbAlias, actions: _actions,
             canMatch, canActivate, canActivateChild, canDeactivate, resolve, loadChildren,
+            /* NEWCODE */
+            isPublic, seo,
+            /* NEWCODE */
             ...passThrough
         } = definition;
 
@@ -393,6 +396,10 @@ export class FoundationAreaBuilder {
 
         const data = {
             title: row.label,
+            /* NEWCODE */
+            ...(isPublic !== undefined ? { isPublic } : {}),
+            ...(seo ? { seo } : {}),
+            /* NEWCODE */
             breadcrumb: {
                 label: row.label,
                 alias: breadcrumbAlias,

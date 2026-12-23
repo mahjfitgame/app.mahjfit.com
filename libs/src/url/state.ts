@@ -142,15 +142,33 @@ export class UrlState extends SignalStateService implements FoundationModuleStat
      */
 
     /** zero tracked dependencies — this computed runs once and is memoised forever */
+    /* OLDCODE
     private readonly origin = computed<Omit<UrlHostInfoType, 'path'>>(
         () => UrlState.parseOrigin(window.location.href, this.tldLabelCount),
     );
+    OLDCODE */
+    /* NEWCODE */
+    private readonly origin = computed<Omit<UrlHostInfoType, 'path'>>(
+        () => {
+            const href = typeof window !== 'undefined' ? window.location.href : 'https://app.mahjfit.com/';
+            return UrlState.parseOrigin(href, this.tldLabelCount);
+        },
+    );
+    /* NEWCODE */
 
     /** the only field that moves as the user navigates */
+    /* OLDCODE
     public readonly path = computed<string>(() => {
         this.activatedRouteSnapshot(); // re-derive once per navigation
         return window.location.pathname || '';
     });
+    OLDCODE */
+    /* NEWCODE */
+    public readonly path = computed<string>(() => {
+        this.activatedRouteSnapshot(); // re-derive once per navigation
+        return typeof window !== 'undefined' ? (window.location.pathname || '') : '';
+    });
+    /* NEWCODE */
 
     public readonly protocol  = computed(() => this.origin().protocol);
     public readonly domain    = computed(() => this.origin().domain);
@@ -423,10 +441,20 @@ export class UrlState extends SignalStateService implements FoundationModuleStat
      * belongs next to the computed.
      */
     public getCurrentHostInfo(): UrlHostInfoType {
+        /* OLDCODE
         return {
             ...UrlState.parseOrigin(window.location.href, this.tldLabelCount),
             path: window.location.pathname || '',
         };
+        OLDCODE */
+        /* NEWCODE */
+        const href = typeof window !== 'undefined' ? window.location.href : 'https://app.mahjfit.com/';
+        const path = typeof window !== 'undefined' ? (window.location.pathname || '') : '';
+        return {
+            ...UrlState.parseOrigin(href, this.tldLabelCount),
+            path,
+        };
+        /* NEWCODE */
     }
 
     /**

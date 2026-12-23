@@ -1,4 +1,10 @@
+/* OLDCODE
 import { Service } from '@angular/core';
+OLDCODE */
+/* NEWCODE */
+import { isPlatformBrowser } from '@angular/common';
+import { inject, PLATFORM_ID, Service } from '@angular/core';
+/* NEWCODE */
 import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 import { PlatformType } from '@libs/platform/type';
@@ -7,6 +13,9 @@ import { PreferencesLocalStorageMigrationKeyList } from './migration';
 
 @Service()
 export class PreferencesLocalStorageService {
+  /* NEWCODE */
+  private readonly platformId = inject(PLATFORM_ID);
+  /* NEWCODE */
   private readonly pslug = 'als';
   private readonly preferenceGroup = 'NativeStorage';
   private readonly legacyPreferenceGroup = 'CapacitorStorage';
@@ -124,6 +133,11 @@ export class PreferencesLocalStorageService {
   }
 
   private async configurePreferences(): Promise<void> {
+    /* NEWCODE: Skip Capacitor Preferences (window.localStorage) on SSR server */
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    /* NEWCODE */
     await this.migratePreferenceGroup(this.legacyPreferenceGroup, this.preferenceGroup);
 
     await Preferences.configure({

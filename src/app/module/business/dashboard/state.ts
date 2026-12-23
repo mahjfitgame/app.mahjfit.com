@@ -728,6 +728,7 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
     }
 
     private normalizeBotLevelMode(raw: unknown): BotLevelModeEnum {
+        /* OLDCODE
         if (raw === BotLevelModeEnum.EASY || raw === BotLevelModeEnum.NORMAL || raw === BotLevelModeEnum.FAST) {
             return raw;
         }
@@ -735,6 +736,26 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
         if (mapped === BotLevelModeEnum.EASY || mapped === BotLevelModeEnum.NORMAL || mapped === BotLevelModeEnum.FAST) {
             return mapped;
         }
+        OLDCODE */
+        // NEWCODE
+        if (
+            raw === BotLevelModeEnum.EASY ||
+            raw === BotLevelModeEnum.NORMAL ||
+            raw === BotLevelModeEnum.FAST ||
+            raw === BotLevelModeEnum.TEACHER
+        ) {
+            return raw;
+        }
+        const mapped: unknown = raw != null ? BotLevelModeEnumAddon[Number(raw)] : undefined;
+        if (
+            mapped === BotLevelModeEnum.EASY ||
+            mapped === BotLevelModeEnum.NORMAL ||
+            mapped === BotLevelModeEnum.FAST ||
+            mapped === BotLevelModeEnum.TEACHER
+        ) {
+            return mapped;
+        }
+        // NEWCODE
         return BotLevelModeEnum.NORMAL;
     }
 

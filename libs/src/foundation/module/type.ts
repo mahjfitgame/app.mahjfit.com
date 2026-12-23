@@ -20,6 +20,9 @@ import { ContextProfileService } from "@libs/context-profile/service";
 import { LogService } from "@libs/log/service";
 import { BfwApiService } from "@libs/third-party-apis/bfw-api/service";
 import { GlobalProgressBarService } from "src/app/base/global-progress-bar/service";
+/* NEWCODE */
+import { OnPageSeoType } from "@libs/web-page/on-page-seo/type";
+/* NEWCODE */
 
 /**
  * █████████████████████████████████████████████████████████████
@@ -292,6 +295,11 @@ export interface FoundationModuleRouteDefinitionType {
     /** breadcrumb alias, kept out of the row because xng-breadcrumb is a code concern */
     breadcrumbAlias?: string;
 
+    /* NEWCODE: Optional SEO metadata for public pages */
+    isPublic?: boolean;
+    seo?: OnPageSeoType;
+    /* NEWCODE */
+
     /**
      * what this module CAN do
      *
@@ -409,6 +417,10 @@ export interface FoundationModuleRouteAccessType {
 export interface FoundationModuleRouteDataType extends Data {
     breadcrumb?: FoundationModuleRouteBreadcrumbType;
     access?: FoundationModuleRouteAccessType;
+    /* NEWCODE */
+    isPublic?: boolean;
+    seo?: OnPageSeoType;
+    /* NEWCODE */
 
     /**
      * Browser tab title for this route, resolved by WebPageTitleStrategy.

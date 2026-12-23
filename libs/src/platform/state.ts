@@ -1,5 +1,11 @@
 // file: libs/src/platform/state.ts
+/* OLDCODE
 import { computed, inject, Service, signal } from '@angular/core';
+OLDCODE */
+/* NEWCODE */
+import { isPlatformBrowser } from '@angular/common';
+import { computed, inject, PLATFORM_ID, Service, signal } from '@angular/core';
+/* NEWCODE */
 import { LogService } from '@libs/log/service';
 import { SignalStateService } from '@libs/signal-state/service';
 
@@ -32,6 +38,9 @@ export class PlatformState extends SignalStateService {
   // ████ DEPENDENCIES ████████████████████████████████████████████████
 
   private readonly adapter: PlatformAdapter = inject(PLATFORM_ADAPTER);
+  /* NEWCODE */
+  private readonly platformId = inject(PLATFORM_ID);
+  /* NEWCODE */
   
   public readonly conf = inject(ConfService);
   public readonly log = inject(LogService);
@@ -142,6 +151,11 @@ export class PlatformState extends SignalStateService {
   }
 
   private async initializeRuntime(): Promise<void> {
+    /* NEWCODE: Skip browser/Capacitor runtime checks on SSR server */
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    /* NEWCODE */
     this.setScreenSize(this.adapter.screenSize());
 
     await this.initializeRuntimeListeners();
@@ -347,6 +361,11 @@ export class PlatformState extends SignalStateService {
     operation: () => Promise<T>,
     operationName: string,
   ): Promise<T | null> {
+    /* NEWCODE: Skip Capacitor/browser plugin calls on SSR server */
+    if (!isPlatformBrowser(this.platformId)) {
+      return null;
+    }
+    /* NEWCODE */
     try {
       return await operation();
     } catch (error) {

@@ -45,6 +45,9 @@ export class BMDashboardService implements FoundationModuleServiceType, OnDestro
         [BotLevelModeEnum.EASY]: { label: 'BM_DASHBOARD.SPEED.EASY', icon: 'self_improvement', chip: 'tw:bg-tertiary/15 tw:text-tertiary' },
         [BotLevelModeEnum.NORMAL]: { label: 'BM_DASHBOARD.SPEED.NORMAL', icon: 'directions_walk', chip: 'tw:bg-secondary/15 tw:text-secondary' },
         [BotLevelModeEnum.FAST]: { label: 'BM_DASHBOARD.SPEED.FAST', icon: 'directions_run', chip: 'tw:bg-primary/15 tw:text-primary' },
+        // NEWCODE
+        [BotLevelModeEnum.TEACHER]: { label: 'BM_DASHBOARD.SPEED.TEACHER', icon: 'school', chip: 'tw:bg-info/15 tw:text-info' },
+        // NEWCODE
     };
 
     constructor() {

@@ -25,6 +25,12 @@ export class BMCookiePolicyRoute extends FoundationModuleRoute {
             resolve: this.resolve(),
             breadcrumbAlias: 'cookie-policy',
             actions: this.actionPrivilege(),
+            /* NEWCODE: Public SEO */
+            isPublic: true,
+            seo: {
+                description: 'Learn how Mahjfit uses essential cookies and storage for authentication and preferences.',
+            },
+            /* NEWCODE */
         };
     }
 

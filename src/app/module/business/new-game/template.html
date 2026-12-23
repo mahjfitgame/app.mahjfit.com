@@ -136,7 +136,12 @@
             [formField]="service.state.mutationForm.allow_join"
           >
             @for (opt of $any(fo_aj.option) | keyvalue: service.keepOrder; track opt.key) {
-              <mat-radio-button [class]="radioCardClass" [value]="opt.key">
+              @let ajDisabled = !!opt.value.disabled || service.isAllowJoinOptionDisabled(opt.key);
+              <mat-radio-button
+                [class]="radioCardClass + (ajDisabled ? ' tw:opacity-50 tw:pointer-events-none' : '')"
+                [value]="opt.key"
+                [disabled]="ajDisabled"
+              >
                 <span class="tw:block tw:text-sm tw:font-semibold tw:text-secondary">{{ opt.value.label | transloco }}</span>
                 @if (opt.value.hint) {
                   <span class="tw:block tw:text-xs tw:text-on-surface/70">{{ opt.value.hint | transloco }}</span>

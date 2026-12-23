@@ -34,6 +34,28 @@ export class BMHomeRoute extends FoundationModuleRoute {
             resolve: this.resolve(),
             breadcrumbAlias: 'home',
             actions: this.actionPrivilege(),
+            /* NEWCODE: Public SEO + SoftwareApplication JSON-LD for Google & AI */
+            isPublic: true,
+            seo: {
+                description: 'Play American Mahjong online with friends or AI bots following NMJL rules. Practice Charleston, get hand suggestions, and track your Mahjfit progress.',
+                keywords: 'american mahjong online, nmjl mahjong, play mahjong with friends, mahjong bot, mahjfit',
+                openGraph: {
+                    title: 'Mahjfit — Play American Mahjong Online',
+                    description: 'Play American Mahjong online with friends or AI bots following NMJL rules.',
+                    type: 'website',
+                    image: 'https://app.mahjfit.com/assets/seo/og-default.png',
+                },
+                jsonLd: {
+                    '@context': 'https://schema.org',
+                    '@type': 'SoftwareApplication',
+                    name: 'Mahjfit',
+                    applicationCategory: 'GameApplication',
+                    operatingSystem: 'Web, iOS, Android',
+                    description: 'Online American Mahjong platform following NMJL rules with multiplayer tables and AI bots.',
+                    url: 'https://app.mahjfit.com/',
+                },
+            },
+            /* NEWCODE */
         };
     }
 
