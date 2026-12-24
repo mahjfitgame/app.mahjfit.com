@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T05:53:00.327Z",
+  "generated_at": "2026-12-24T11:33:38.705Z",
   "items": [
     {
       "key": "global",
@@ -14,6 +14,34 @@
         "hi"
       ],
       "global": true
+    },
+    {
+      "key": "app.area.open",
+      "source": "src/app/area/open/i18n",
+      "path": "/i18n-runtime/app/area/open",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.base.cookie-consent",
+      "source": "src/app/base/cookie-consent/i18n",
+      "path": "/i18n-runtime/app/base/cookie-consent",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
     },
     {
       "key": "app.base.crud",
@@ -44,9 +72,37 @@
       "global": false
     },
     {
+      "key": "app.module.business.contact-us",
+      "source": "src/app/module/business/contact-us/i18n",
+      "path": "/i18n-runtime/app/module/business/contact-us",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
       "key": "app.module.business.dashboard",
       "source": "src/app/module/business/dashboard/i18n",
       "path": "/i18n-runtime/app/module/business/dashboard",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.business.faq",
+      "source": "src/app/module/business/faq/i18n",
+      "path": "/i18n-runtime/app/module/business/faq",
       "langs": [
         "ar",
         "en",
@@ -89,6 +145,20 @@
       "key": "app.module.business.profile",
       "source": "src/app/module/business/profile/i18n",
       "path": "/i18n-runtime/app/module/business/profile",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.business.progress-card",
+      "source": "src/app/module/business/progress-card/i18n",
+      "path": "/i18n-runtime/app/module/business/progress-card",
       "langs": [
         "ar",
         "en",

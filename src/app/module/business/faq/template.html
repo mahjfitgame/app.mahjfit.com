@@ -1,6 +1,126 @@
 <!-- file: src/app/module/business/faq/template.html -->
-<section class="tw:w-full tw:max-w-7xl tw:mx-auto tw:px-3 tw:sm:px-4 tw:py-3 tw:sm:py-4">
-  <h1 class="tw:text-2xl tw:font-semibold tw:text-primary {{ openUi.lgAndUp }}">{{ 'GL.MODULE.FAQ' | transloco }}</h1>
-</section>
+<section class="tw:w-full tw:max-w-3xl tw:mx-auto tw:px-3 tw:sm:px-4 tw:py-4 tw:sm:py-6 tw:flex tw:flex-col tw:gap-5">
 
+  <!-- ██ [1] ██ HERO: brand strip + surface card (same pattern as profile) -->
+  <header class="tw:overflow-hidden tw:rounded-3xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-md tw:text-center">
+    <div class="bfw-brand-gradient-bar tw:h-16 tw:sm:h-20" aria-hidden="true"></div>
+    <div class="tw:px-5 tw:pb-6 tw:sm:px-10 tw:sm:pb-8">
+      <!-- round badge overlapping the strip, same idea as the profile photo -->
+      <span class="tw:relative tw:mx-auto tw:mb-3 tw:-mt-6 tw:sm:-mt-7 tw:grid tw:size-12 tw:sm:size-14 tw:place-items-center tw:rounded-full tw:bg-primary tw:text-on-primary tw:shadow-md tw:ring-4 tw:ring-surface" aria-hidden="true">
+        <mat-icon class="material-symbols-rounded tw:size-6! tw:text-[24px]! tw:leading-none! tw:sm:size-7! tw:sm:text-[28px]!">help_outline</mat-icon>
+      </span>
+      <p class="tw:text-xs tw:sm:text-sm tw:font-bold tw:uppercase tw:tracking-wide tw:text-primary">
+        {{ 'BM_FAQ.EYEBROW' | transloco }}
+      </p>
+      <h1 class="tw:mt-1 tw:text-3xl tw:sm:text-4xl tw:font-semibold tw:tracking-tight tw:text-secondary">
+        {{ 'BM_FAQ.TITLE' | transloco }}
+      </h1>
+      <p class="tw:mt-2 tw:mx-auto tw:max-w-xl tw:text-sm tw:sm:text-base tw:text-on-surface">
+        {{ 'BM_FAQ.SUBTITLE' | transloco }}
+      </p>
+    </div>
+  </header>
+
+  @if (service.state.loading()) {
+    <!-- ██ LOADING -->
+    <div class="tw:flex tw:flex-col tw:gap-3" aria-busy="true">
+      @for (item of [1, 2, 3, 4]; track item) {
+        <div class="tw:h-16 tw:rounded-2xl tw:bg-surface-container tw:animate-pulse"></div>
+      }
+    </div>
+  } @else if (service.state.error()) {
+    <!-- ██ ERROR -->
+    <div class="tw:flex tw:flex-col tw:items-center tw:gap-2 tw:rounded-2xl tw:bg-surface-container tw:p-8 tw:text-center">
+      <mat-icon class="material-symbols-rounded tw:text-error">error</mat-icon>
+      <h2 class="tw:text-lg tw:font-semibold tw:text-on-surface">{{ 'BM_FAQ.ERROR_TITLE' | transloco }}</h2>
+      <p class="tw:text-sm tw:text-on-surface">{{ 'BM_FAQ.ERROR_TEXT' | transloco }}</p>
+      <button mat-flat-button type="button" class="tw:mt-2" (click)="service.state.reload()">{{ 'BM_FAQ.RETRY' | transloco }}</button>
+    </div>
+  } @else if (!service.state.hasFaqWithCategories()) {
+    <!-- ██ EMPTY -->
+    <div class="tw:flex tw:flex-col tw:items-center tw:gap-2 tw:rounded-2xl tw:bg-surface-container tw:p-8 tw:text-center">
+      <mat-icon class="material-symbols-rounded tw:text-primary">help_outline</mat-icon>
+      <h2 class="tw:text-lg tw:font-semibold tw:text-on-surface">{{ 'BM_FAQ.EMPTY_TITLE' | transloco }}</h2>
+      <p class="tw:text-sm tw:text-on-surface">{{ 'BM_FAQ.EMPTY_TEXT' | transloco }}</p>
+    </div>
+  } @else {
+    <!-- ██ [2] ██ CATEGORY CHIPS -->
+    <nav class="faq-chips tw:flex tw:gap-2 tw:overflow-x-auto tw:py-1" aria-label="FAQ categories">
+      <button
+        type="button"
+        class="faq-chip"
+        [class.faq-chip-active]="!service.state.activeCategoryKeyid()"
+        (click)="service.selectCategory('')"
+      >{{ 'BM_FAQ.ALL' | transloco }}</button>
+      @for (category of service.state.faqWithCategories(); track category.keyid) {
+        <button
+          type="button"
+          class="faq-chip"
+          [class.faq-chip-active]="service.state.activeCategoryKeyid() === category.keyid"
+          (click)="service.selectCategory(category.keyid)"
+        >{{ category.title }}</button>
+      }
+    </nav>
+
+    <!-- ██ [3] ██ CATEGORY SECTIONS -->
+    @for (category of service.state.visibleFaqWithCategories(); track category.keyid) {
+      <section class="tw:flex tw:flex-col tw:gap-3">
+        <div class="tw:flex tw:items-baseline tw:justify-between tw:gap-3 tw:px-1">
+          <div>
+            <h2 class="tw:text-xl tw:font-semibold tw:text-secondary">{{ category.title }}</h2>
+            @if (category.desc) {
+              <p class="tw:text-sm tw:text-on-surface">{{ category.desc }}</p>
+            }
+          </div>
+          <span class="tw:shrink-0 tw:rounded-full tw:bg-primary/10 tw:px-3 tw:py-0.5 tw:text-xs tw:font-semibold tw:text-primary">
+            {{ category.faqs.length }} {{ 'BM_FAQ.QUESTIONS' | transloco }}
+          </span>
+        </div>
+
+        @for (faq of category.faqs; track faq.keyid) {
+          <article class="faq-item tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:hover:shadow-md tw:transition-shadow" [class.faq-item-open]="service.state.openFaqKeyid() === faq.keyid">
+            <!-- OLDCODE
+            <button
+              type="button"
+              class="tw:flex tw:w-full tw:items-center tw:justify-between tw:gap-3 tw:px-4 tw:py-4 tw:text-left"
+            -->
+            <!-- NEWCODE: hand cursor so users know the question title opens its section -->
+            <button
+              type="button"
+              class="tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:justify-between tw:gap-3 tw:px-4 tw:py-4 tw:text-left"
+              [attr.aria-expanded]="service.state.openFaqKeyid() === faq.keyid"
+              [attr.aria-controls]="'faq-answer-' + faq.keyid"
+              (click)="service.toggleFaq(faq.keyid)"
+            >
+              <span class="tw:font-semibold tw:text-on-surface">{{ faq.question }}</span>
+              <mat-icon class="faq-chevron material-symbols-rounded tw:shrink-0 tw:text-primary" aria-hidden="true">expand_more</mat-icon>
+            </button>
+            <!-- grid 0fr -> 1fr gives a smooth open/close (see style.scss) -->
+            <div class="faq-answer" [id]="'faq-answer-' + faq.keyid">
+              <div class="tw:overflow-hidden">
+                <p class="tw:px-4 tw:pb-4 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface tw:whitespace-pre-line">{{ faq.answer }}</p>
+              </div>
+            </div>
+          </article>
+        }
+      </section>
+    }
+  }
+
+  <!-- ██ [4] ██ CONTACT CTA: light brand tint so it stands out from the question cards -->
+  <aside class="tw:relative tw:overflow-hidden tw:flex tw:flex-col tw:items-center tw:gap-2 tw:rounded-3xl tw:bg-primary/10 tw:border tw:border-primary/30 tw:shadow-md tw:px-6 tw:py-8 tw:text-center">
+    <!-- soft glow, same trick as the join dialog -->
+    <div class="tw:pointer-events-none tw:absolute tw:-top-20 tw:-right-20 tw:size-52 tw:rounded-full tw:bg-primary/15 tw:blur-3xl" aria-hidden="true"></div>
+    <span class="tw:relative tw:grid tw:size-12 tw:place-items-center tw:rounded-full tw:bg-primary tw:text-on-primary" aria-hidden="true">
+      <mat-icon class="material-symbols-rounded">forum</mat-icon>
+    </span>
+    <h2 class="tw:relative tw:text-xl tw:font-semibold tw:text-secondary">{{ 'BM_FAQ.CTA_TITLE' | transloco }}</h2>
+    <div class="tw:h-1 tw:w-14 tw:rounded-full tw:bg-primary/70" aria-hidden="true"></div>
+    <p class="tw:relative tw:max-w-md tw:text-sm tw:text-on-surface">{{ 'BM_FAQ.CTA_TEXT' | transloco }}</p>
+    <a mat-flat-button color="primary" class="tw:relative tw:mt-2" [routerLink]="service.contactUrl">
+      <mat-icon class="material-symbols-rounded" aria-hidden="true">mail</mat-icon>
+      {{ 'BM_FAQ.CTA_BUTTON' | transloco }}
+    </a>
+  </aside>
+</section>
 <open-header-slot-component title="GL.MODULE.FAQ" [backUrl]="backUrl" />

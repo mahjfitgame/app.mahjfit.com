@@ -1,0 +1,17 @@
+{
+  "BM_FAQ": {
+    "EYEBROW": "Centre d'aide",
+    "TITLE": "Questions fréquentes",
+    "SUBTITLE": "Réponses rapides sur le jeu, les comptes et la prise en main de MahjFit.",
+    "ALL": "Toutes",
+    "QUESTIONS": "questions",
+    "EMPTY_TITLE": "Aucune question pour le moment",
+    "EMPTY_TEXT": "Nous ajoutons encore des réponses. Revenez bientôt.",
+    "ERROR_TITLE": "Impossible de charger la FAQ",
+    "ERROR_TEXT": "Veuillez réessayer.",
+    "RETRY": "Réessayer",
+    "CTA_TITLE": "Une autre question ?",
+    "CTA_TEXT": "Envoyez-nous un message et une vraie personne vous répondra.",
+    "CTA_BUTTON": "Nous contacter"
+  }
+}

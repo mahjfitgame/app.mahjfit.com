@@ -1,0 +1,19 @@
+{
+  "OPEN_AREA": {
+    "NEWSLETTER": {
+      "TITLE": "Sigue en el juego",
+      "TEXT": "Suscríbete para recibir consejos exclusivos de mahjong, acceso anticipado y recompensas premium.",
+      "EMAIL": "Correo electrónico",
+      "EMAIL_PLACEHOLDER": "Introduce tu correo electrónico",
+      "SUBMIT": "Suscribirme",
+      "SENDING": "Suscribiendo...",
+      "SUCCESS": "¡Ya estás dentro! 🎉 Gracias por suscribirte a Mahjfit. Revisa tu bandeja de entrada: te enviaremos consejos de Mahjong, acceso anticipado y recompensas.",
+      "FAILED": "No pudimos suscribirte en este momento. Revisa tu correo electrónico e inténtalo de nuevo."
+    },
+    "SOCIAL": {
+      "TITLE": "Mantente conectado",
+      "TEXT": "Conecta con nuestras redes sociales para obtener consejos exclusivos de Mahjong y recompensas premium.",
+      "FOLLOW": "Síguenos"
+    }
+  }
+}

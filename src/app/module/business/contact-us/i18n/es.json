@@ -1,0 +1,37 @@
+{
+  "BM_CONTACT_US": {
+    "EYEBROW": "Ponte en contacto",
+    "TITLE": "Contáctanos",
+    "SUBTITLE": "¿Preguntas, comentarios o un problema con tu partida? Envíanos un mensaje y te responderemos.",
+    "FORM": {
+      "TITLE": "Envíanos un mensaje",
+      "FNAME": "Nombre",
+      "FNAME_PLACEHOLDER": "Tu nombre",
+      "LNAME": "Apellido",
+      "LNAME_PLACEHOLDER": "Tu apellido",
+      "EMAIL": "Correo electrónico",
+      "EMAIL_PLACEHOLDER": "tu@ejemplo.com",
+      "PHONE": "Número de teléfono",
+      "PHONE_PLACEHOLDER": "+34 600 000 000",
+      "PHONE_HINT": "Podríamos llamarte si necesitamos más detalles.",
+      "COMMENT": "Mensaje",
+      "COMMENT_PLACEHOLDER": "Cuéntanos cómo podemos ayudarte...",
+      "SUBMIT": "Enviar mensaje",
+      "SENDING": "Enviando..."
+    },
+    "SIDE": {
+      "TITLE": "¿Necesitas una respuesta rápida?",
+      "HOW_TO_PLAY_TITLE": "Cómo jugar",
+      "HOW_TO_PLAY_TEXT": "Aprende las reglas, las fichas y la puntuación.",
+      "FAQ_TITLE": "Preguntas frecuentes",
+      "FAQ_TEXT": "Respuestas rápidas a dudas comunes."
+    },
+    "AD": {
+      "LABEL": "Publicidad"
+    },
+    "MESSAGE": {
+      "SENT_SUCCESS": "¡Gracias! Tu mensaje ha sido enviado. Te responderemos pronto.",
+      "SEND_FAILED": "No pudimos enviar tu mensaje. Inténtalo de nuevo."
+    }
+  }
+}

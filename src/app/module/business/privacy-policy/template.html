@@ -1,6 +1,336 @@
 <!-- file: src/app/module/business/privacy-policy/template.html -->
-<section class="tw:w-full tw:max-w-7xl tw:mx-auto tw:px-3 tw:sm:px-4 tw:py-3 tw:sm:py-4">
-  <h1 class="tw:text-2xl tw:font-semibold tw:text-primary {{ openUi.lgAndUp }}">{{ 'GL.MODULE.PRIVACY_POLICY' | transloco }}</h1>
+<section class="tw:w-full tw:max-w-5xl tw:mx-auto tw:px-3 tw:sm:px-4 tw:py-4 tw:sm:py-6 tw:flex tw:flex-col tw:gap-5">
+
+  <!-- ██ [1] ██ HERO: brand strip + surface card (same pattern as faq / profile) -->
+  <header class="tw:overflow-hidden tw:rounded-3xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-md tw:text-center">
+    <div class="bfw-brand-gradient-bar tw:h-16 tw:sm:h-20" aria-hidden="true"></div>
+    <div class="tw:px-5 tw:pb-6 tw:sm:px-10 tw:sm:pb-8">
+      <!-- round badge overlapping the strip, same idea as the profile photo -->
+      <span class="tw:relative tw:mx-auto tw:mb-3 tw:-mt-6 tw:sm:-mt-7 tw:grid tw:size-12 tw:sm:size-14 tw:place-items-center tw:rounded-full tw:bg-primary tw:text-on-primary tw:shadow-md tw:ring-4 tw:ring-surface" aria-hidden="true">
+        <mat-icon class="material-symbols-rounded tw:size-6! tw:text-[24px]! tw:leading-none! tw:sm:size-7! tw:sm:text-[28px]!">privacy_tip</mat-icon>
+      </span>
+      <p class="tw:text-xs tw:sm:text-sm tw:font-bold tw:uppercase tw:tracking-wide tw:text-primary">Legal</p>
+      <h1 class="tw:mt-1 tw:text-3xl tw:sm:text-4xl tw:font-semibold tw:tracking-tight tw:text-secondary">
+        {{ 'GL.MODULE.PRIVACY_POLICY' | transloco }}
+      </h1>
+      <p class="tw:mt-2 tw:mx-auto tw:max-w-xl tw:text-sm tw:sm:text-base tw:text-on-surface">
+        Your privacy matters to us. Here is what we collect, why we collect it and the choices you have.
+      </p>
+      <span class="tw:mt-4 tw:inline-block tw:rounded-full tw:bg-primary/10 tw:px-3 tw:py-1 tw:text-xs tw:font-semibold tw:text-primary">
+        Last updated: December 19, 2026
+      </span>
+    </div>
+  </header>
+
+  <div class="tw:flex tw:flex-col tw:gap-5 tw:lg:flex-row tw:lg:items-start">
+
+    <!-- ██ [2] ██ TABLE OF CONTENTS: card on top (phone), sticky on the left (desktop) -->
+    <nav class="tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-4 tw:lg:sticky tw:lg:top-24 tw:lg:w-64 tw:lg:shrink-0" aria-label="Privacy policy contents">
+      <h2 class="tw:mb-2 tw:text-sm tw:font-bold tw:uppercase tw:tracking-wide tw:text-secondary">Contents</h2>
+      <ol class="tw:grid tw:gap-1 tw:sm:grid-cols-2 tw:lg:grid-cols-1">
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('about')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">1</span>
+            <span>About this policy</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('collect')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">2</span>
+            <span>Information we collect</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('use')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">3</span>
+            <span>How we use your information</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('log-data')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">4</span>
+            <span>Log data</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('cookies')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">5</span>
+            <span>Cookies and device storage</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('sharing')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">6</span>
+            <span>Who can see your information</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('retention')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">7</span>
+            <span>How long we keep it</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('security')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">8</span>
+            <span>Security</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('rights')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">9</span>
+            <span>Your choices and rights</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('changes')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">10</span>
+            <span>Changes to this policy</span>
+          </button>
+        </li>
+      </ol>
+    </nav>
+
+    <!-- ██ [3] ██ SECTIONS -->
+    <div class="tw:flex tw:min-w-0 tw:flex-1 tw:flex-col tw:gap-4">
+      <!-- static sections -->
+      <article id="about" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">info</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">1. About this policy</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">MahjFit is a daily workout for American mahjong players. This policy explains what personal information we collect when you use the MahjFit website and apps, why we collect it and the choices you have.</p>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">By using MahjFit you agree to the practices described here. If you do not agree, please do not use the service.</p>
+      </article>
+
+      <article id="collect" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">database</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">2. Information we collect</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">We only collect what we need to run your account and your games.</p>
+
+        <ul class="tw:mt-3 tw:flex tw:flex-col tw:gap-2">
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>Account details: your name, username, email address and, if you add them, your phone numbers.</span>
+          </li>
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>Profile details: your profile photo and the country or region you choose.</span>
+          </li>
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>Game data: the games you create or join, your moves, scores and progress.</span>
+          </li>
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>Preferences: your tile style, sound and auto-pick settings, and any rule card images you upload.</span>
+          </li>
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>Messages you send us through the Contact Us form.</span>
+          </li>
+        </ul>
+      </article>
+
+      <article id="use" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">tune</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">3. How we use your information</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">We use your information to:</p>
+
+        <ul class="tw:mt-3 tw:flex tw:flex-col tw:gap-2">
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>create and secure your account and sign you in;</span>
+          </li>
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>run games, show your progress and let you play with friends;</span>
+          </li>
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>remember your preferences on each device;</span>
+          </li>
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>reply to your questions and send service messages such as password resets;</span>
+          </li>
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>find and fix problems, and keep MahjFit safe from misuse.</span>
+          </li>
+        </ul>
+      </article>
+
+      <article id="log-data" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">receipt_long</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">4. Log data</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">Like most online services, our servers record basic technical information each time you use MahjFit. This can include your IP address, browser and device type, the pages or screens you open, and the time and date of your visit.</p>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">We use log data to keep the service running, to understand how it is used and to investigate abuse.</p>
+      </article>
+
+      <article id="cookies" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">cookie</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">5. Cookies and device storage</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">Cookies are small files that a website stores in your browser. MahjFit also uses similar browser storage to keep you signed in and to remember settings such as your language and theme.</p>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">You can block or delete cookies and site data in your browser settings. If you do, parts of MahjFit, such as staying signed in, may stop working.</p>
+      </article>
+
+      <article id="sharing" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">group</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">6. Who can see your information</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">Other players in your games can see the name or username and profile photo you choose to show. We do not sell your personal information.</p>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">We share information only with trusted companies that help us run MahjFit (for example hosting and email delivery), and only as needed for that work. We may also share information if the law requires it or to protect the safety of our users.</p>
+      </article>
+
+      <article id="retention" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">schedule</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">7. How long we keep it</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">We keep your information while your account is active and for as long as needed to provide the service. When you ask us to delete your account we remove or anonymise your personal information, except where we must keep some of it to meet legal duties or to resolve disputes.</p>
+      </article>
+
+      <article id="security" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">lock</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">8. Security</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">We use reasonable technical and organisational measures to protect your information. No method of storing or sending data is completely secure, so we cannot promise absolute security. Please choose a strong password and keep it private.</p>
+      </article>
+
+      <article id="rights" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">verified_user</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">9. Your choices and rights</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">You are in control of your information. You can:</p>
+
+        <ul class="tw:mt-3 tw:flex tw:flex-col tw:gap-2">
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>view and update your profile details from your account;</span>
+          </li>
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>ask us for a copy of the personal information we hold about you;</span>
+          </li>
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>ask us to correct or delete your information, or to close your account;</span>
+          </li>
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>ask us to stop sending you non-essential messages.</span>
+          </li>
+        </ul>
+      </article>
+
+      <article id="changes" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">update</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">10. Changes to this policy</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">We may update this policy from time to time. When we do, we change the "Last updated" date at the top of this page. If you keep using MahjFit after a change, you accept the updated policy.</p>
+      </article>
+
+      <!-- ██ [4] ██ CONTACT CTA -->
+      <aside class="tw:relative tw:overflow-hidden tw:flex tw:flex-col tw:items-center tw:gap-2 tw:rounded-3xl tw:bg-primary/10 tw:border tw:border-primary/30 tw:shadow-md tw:px-6 tw:py-8 tw:text-center">
+        <div class="tw:pointer-events-none tw:absolute tw:-top-20 tw:-right-20 tw:size-52 tw:rounded-full tw:bg-primary/15 tw:blur-3xl" aria-hidden="true"></div>
+        <h2 class="tw:relative tw:text-xl tw:font-semibold tw:text-secondary">Questions about your privacy?</h2>
+        <p class="tw:relative tw:max-w-md tw:text-sm tw:text-on-surface">
+          To ask about your information, or to ask us to correct or delete it, send us a message and we will get back to you.
+        </p>
+        <a mat-flat-button color="primary" class="tw:relative tw:mt-2" [routerLink]="service.contactUrl">
+          <mat-icon class="material-symbols-rounded" aria-hidden="true">mail</mat-icon>
+          Contact us
+        </a>
+      </aside>
+    </div>
+  </div>
 </section>
 
 <open-header-slot-component title="GL.MODULE.PRIVACY_POLICY" [backUrl]="backUrl" />

@@ -1,0 +1,12 @@
+{
+  "BM_PROGRESS_CARD": {
+    "BADGE": "Coming Soon",
+    "TITLE": "Progress Card",
+    "HEADLINE": "We are working on it",
+    "TEXT": "Your Fit Tracker and Fit Meter, with your streaks, wins, challenges and points, will live here. We need a little more time to build it. Thanks for your patience.",
+    "FEATURE_TRACKER": "Fit Tracker",
+    "FEATURE_METER": "Fit Meter",
+    "FEATURE_CHALLENGES": "Challenges",
+    "BACK": "Back to Dashboard"
+  }
+}

@@ -82,6 +82,13 @@ export class BMProfileGamePreferenceState extends SignalStateService {
                     auto_pick: true,
                     sound_off: true,
                     fr_tile_style: { title: true },
+                    // NEWCODE
+                    file_rule_card_a: true,
+                    file_rule_card_a_url: { direct: true, secure: true, thumb: true },
+                    file_rule_card_b: true,
+                    file_rule_card_b_url: { direct: true, secure: true, thumb: true },
+                    file_rule_card_c: true,
+                    file_rule_card_c_url: { direct: true, secure: true, thumb: true },
                 },
             },
             signal: abortSignal,
@@ -118,17 +125,11 @@ export class BMProfileGamePreferenceState extends SignalStateService {
     };
 
     public readonly RULE_CARD_FIELD_OBJ: UiInputObjType = {
-        file_rule_card_a: this.ruleCardField('BM_PROFILE.GAME_PREFERENCE.FIELD.RULE_CARD_A', 'file_rule_card_a_url'),
-        file_rule_card_b: this.ruleCardField('BM_PROFILE.GAME_PREFERENCE.FIELD.RULE_CARD_B', 'file_rule_card_b_url'),
-        file_rule_card_c: this.ruleCardField('BM_PROFILE.GAME_PREFERENCE.FIELD.RULE_CARD_C', 'file_rule_card_c_url'),
-    };
-
-    private ruleCardField(label: string, fr_field: string): UiInputInfoType {
-        return {
-            label,
+        file_rule_card_a: {
+            label: 'BM_PROFILE.GAME_PREFERENCE.FIELD.RULE_CARD_A',
             type: UiInputTypeEnum.FILE,
             colspan: 4,
-            fr_field,
+            fr_field: 'file_rule_card_a_url',
             validation: {
                 file_extension: { value: this.conf.fileFormatImage, message: 'GL.VALIDATION.FILE_EXTENSION' },
                 file_size: { value: 5 * 1024 * 1024, message: 'GL.VALIDATION.FILE_SIZE' },
@@ -139,8 +140,40 @@ export class BMProfileGamePreferenceState extends SignalStateService {
                 advance: { image_editor: true, compressor: true },
             },
             slideshow: {},
-        };
-    }
+        },
+        file_rule_card_b: {
+            label: 'BM_PROFILE.GAME_PREFERENCE.FIELD.RULE_CARD_B',
+            type: UiInputTypeEnum.FILE,
+            colspan: 4,
+            fr_field: 'file_rule_card_b_url',
+            validation: {
+                file_extension: { value: this.conf.fileFormatImage, message: 'GL.VALIDATION.FILE_EXTENSION' },
+                file_size: { value: 5 * 1024 * 1024, message: 'GL.VALIDATION.FILE_SIZE' },
+                max_files: { value: 1, message: 'GL.VALIDATION.MAX_FILES' },
+            },
+            file: {
+                is_image: true,
+                advance: { image_editor: true, compressor: true },
+            },
+            slideshow: {},
+        },
+        file_rule_card_c: {
+            label: 'BM_PROFILE.GAME_PREFERENCE.FIELD.RULE_CARD_C',
+            type: UiInputTypeEnum.FILE,
+            colspan: 4,
+            fr_field: 'file_rule_card_c_url',
+            validation: {
+                file_extension: { value: this.conf.fileFormatImage, message: 'GL.VALIDATION.FILE_EXTENSION' },
+                file_size: { value: 5 * 1024 * 1024, message: 'GL.VALIDATION.FILE_SIZE' },
+                max_files: { value: 1, message: 'GL.VALIDATION.MAX_FILES' },
+            },
+            file: {
+                is_image: true,
+                advance: { image_editor: true, compressor: true },
+            },
+            slideshow: {},
+        },
+    };
 
     /** active and not deleted, id → title */
     public async loadTileStyleOption(abortSignal?: AbortSignal): Promise<Map<number, string>> {
@@ -195,11 +228,17 @@ export class BMProfileGamePreferenceState extends SignalStateService {
 
     public readonly viewRuleCard = computed<BMProfileGamePreferenceRuleCardType[]>(() => {
         const record = this.record();
-        return this.uploadKeys.map((key) => ({
-            key,
-            label: this.RULE_CARD_FIELD_OBJ[key].label,
-            url: record?.[`${key}_url`] ?? null,
-        }));
+        return this.uploadKeys.map((key) => {
+            // OLDCODE
+            // return { key, label: this.RULE_CARD_FIELD_OBJ[key].label, url: record?.[`${key}_url`] ?? null };
+            // NEWCODE: like profile's heroPhotoUrl, test the url strings, not the object (it can be set with empty strings)
+            const url = record?.[`${key}_url`];
+            return {
+                key,
+                label: this.RULE_CARD_FIELD_OBJ[key].label,
+                url: url && (url.thumb || url.direct) ? url : null,
+            };
+        });
     });
 
     // ██████████████████████████████████████████████████████████████████

@@ -116,7 +116,7 @@
           <figure class="tw:m-0 tw:flex tw:flex-col tw:gap-2">
             @if (card.url; as url) {
               <button type="button" (click)="service.ruleCardOpen(card.key)" [attr.aria-label]="'GL.SLIDESHOW.OPEN' | transloco" class="tw:block tw:aspect-[3/4] tw:w-full tw:cursor-zoom-in tw:overflow-hidden tw:rounded-xl tw:border-0 tw:bg-transparent tw:p-0 tw:focus-visible:outline-2 tw:focus-visible:outline-primary">
-                <img [src]="url.thumb || url.direct" alt="" class="tw:size-full tw:object-cover" />
+                <img [src]="url.direct || url.thumb" alt="" class="tw:size-full tw:object-cover" />
               </button>
             } @else {
               <div class="tw:grid tw:aspect-[3/4] tw:w-full tw:place-items-center tw:rounded-xl tw:border tw:border-dashed tw:border-primary/30 tw:text-on-surface/40">
