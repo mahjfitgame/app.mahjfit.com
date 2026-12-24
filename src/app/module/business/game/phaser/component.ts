@@ -22,6 +22,12 @@ import { Router } from "@angular/router"; import {
   untracked,
 } from "@angular/core";
 import Phaser from "phaser";
+/* NEWCODE */
+import { Overlay, OverlayRef } from "@angular/cdk/overlay";
+import { ComponentPortal } from "@angular/cdk/portal";
+import { Subscription } from "rxjs";
+import { RULE_CARD_VIEWER_DATA, RuleCardViewerComponent } from "./rule-card-viewer.component";
+/* NEWCODE */
 import { Capacitor } from "@capacitor/core";
 import { GameWsConnectionState } from "../state/ws-action-coordinator";
 import { BMDashboardRoute } from "@module/business/dashboard/route";
@@ -132,7 +138,14 @@ export class PhaserComponent implements AfterViewInit {
   private activeInactiveAlertSeatId: number | null = null;
   // NEWCODE: tracks locally submitted claim key (fromSeat:tileId) until claim window clears
   // NEWCODE: Sliding Rule Card Viewer Panel state
+  /* OLDCODE
   @ViewChild("cardSlider") private cardSliderRef?: ElementRef<HTMLDivElement>;
+  OLDCODE */
+  /* NEWCODE */
+  private readonly overlay = inject(Overlay);
+  private cardOverlayRef?: OverlayRef;
+  private cardOverlayEscSub?: Subscription;
+  /* NEWCODE */
   public readonly cardPanelOpen = signal<boolean>(false);
   public readonly cardPanelLoading = signal<boolean>(false);
   public readonly cardPanelPhotos = computed(() =>
@@ -302,7 +315,12 @@ export class PhaserComponent implements AfterViewInit {
   private readonly gameState = inject(BMGameState);
 
   private phaser?: Phaser.Game;
+  /* OLDCODE
   private readonly sceneReady = signal(false);
+  OLDCODE */
+  /* NEWCODE */
+  public readonly sceneReady = signal(false);
+  /* NEWCODE */
   /* NEWCODE: local session-only background music toggle state (initialized from global User Preferences on load) */
   private readonly localBackgroundMusicEnabled = signal<boolean | null>(null);
   private backgroundMusicInitializedFromPrefs = false;
@@ -970,7 +988,16 @@ export class PhaserComponent implements AfterViewInit {
     effect(() => {
       const err = this.gameState.play_action_error();
       const ready = this.sceneReady();
+      /* OLDCODE
       if (!this.phaser || !ready || !err) return;
+      OLDCODE */
+      /* NEWCODE */
+      if (!this.phaser || !ready || !err) return;
+      if (this.gameState.is_exiting_game()) {
+        queueMicrotask(() => this.gameState.clearActionError());
+        return;
+      }
+      /* NEWCODE */
 
       untracked(() => {
         const phaser = this.phaser!;
@@ -2150,7 +2177,9 @@ export class PhaserComponent implements AfterViewInit {
         width: Math.max(1, host.clientWidth) * dpr,
         height: Math.max(1, host.clientHeight) * dpr,
         transparent: true,
+        /* OLDCODE
         backgroundColor: "#2f4d99",
+        OLDCODE */
 
         // Use Scale.NONE so Phaser does not overwrite the DPR-scaled canvas buffer via its internal interval
         scale: {
@@ -2354,6 +2383,9 @@ export class PhaserComponent implements AfterViewInit {
       this.clearMahjongCheckTimer();
       this.clearMahjongShakeTimer();
       this.hideHintTooltip();
+      /* NEWCODE */
+      this.closeCardPanel();
+      /* NEWCODE */
       this.phaser?.destroy(true);
       this.phaser = undefined;
       this.tableScene = null;
@@ -4407,6 +4439,7 @@ export class PhaserComponent implements AfterViewInit {
   }
 
   // NEWCODE: Sliding Rule Card Viewer Panel actions
+  /* OLDCODE
   public async openCardPanel(): Promise<void> {
     this.cardPanelOpen.set(true);
     const slider = this.cardSliderRef?.nativeElement;
@@ -4421,16 +4454,6 @@ export class PhaserComponent implements AfterViewInit {
     }
   }
 
-  /* OLDCODE
-  public closeCardPanel(): void {
-    const active = document.activeElement;
-    if (active instanceof HTMLElement) {
-      active.blur();
-    }
-    this.cardPanelOpen.set(false);
-  }
-  OLDCODE */
-  /* NEWCODE */
   @HostListener("document:keydown.escape")
   public onEscapeKeyDown(): void {
     if (this.cardPanelOpen()) {
@@ -4447,7 +4470,6 @@ export class PhaserComponent implements AfterViewInit {
     this.cardPanelOpen.set(false);
     this.cdr.detectChanges();
   }
-  /* NEWCODE */
 
   public scrollCardSlider(direction: -1 | 1): void {
     const slider = this.cardSliderRef?.nativeElement;
@@ -4456,6 +4478,57 @@ export class PhaserComponent implements AfterViewInit {
     const step = isDesktop ? Math.max(240, slider.clientWidth * 0.5) : Math.max(240, slider.clientWidth);
     slider.scrollBy({ left: direction * step, behavior: "smooth" });
   }
+  OLDCODE */
+  /* NEWCODE */
+  public async openCardPanel(): Promise<void> {
+    if (!this.cardOverlayRef) {
+      const overlayRef = this.overlay.create({
+        hasBackdrop: false,
+        positionStrategy: this.overlay.position().global().width("100%").height("100%"),
+        scrollStrategy: this.overlay.scrollStrategies.noop(),
+      });
+      const portalInjector = Injector.create({
+        parent: this.injector,
+        providers: [
+          {
+            provide: RULE_CARD_VIEWER_DATA,
+            useValue: {
+              photos: this.cardPanelPhotos,
+              rackItems: this.cardPanelRackItems,
+              loading: this.cardPanelLoading,
+              onClose: () => this.closeCardPanel(),
+            },
+          },
+        ],
+      });
+      overlayRef.attach(new ComponentPortal(RuleCardViewerComponent, null, portalInjector));
+      this.cardOverlayEscSub = overlayRef.keydownEvents().subscribe((event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          this.closeCardPanel();
+        }
+      });
+      this.cardOverlayRef = overlayRef;
+    }
+
+    this.cardPanelOpen.set(true);
+    this.cardPanelLoading.set(true);
+    try {
+      await this.gameState.loadRuleCardUrls();
+    } finally {
+      this.cardPanelLoading.set(false);
+    }
+  }
+
+  public closeCardPanel(): void {
+    if (!this.cardOverlayRef && !this.cardPanelOpen()) return;
+    this.cardOverlayEscSub?.unsubscribe();
+    this.cardOverlayEscSub = undefined;
+    this.cardOverlayRef?.dispose();
+    this.cardOverlayRef = undefined;
+    this.cardPanelOpen.set(false);
+  }
+  /* NEWCODE */
   // NEWCODE
 
   /* NEWCODE */

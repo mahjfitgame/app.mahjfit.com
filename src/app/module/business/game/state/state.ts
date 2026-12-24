@@ -79,6 +79,12 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     private hasJoinedRoomsOnce = false;
     private isResyncingAfterReconnect = false;
     private reconnectAttemptInFlight = false;
+    /* NEWCODE */
+    private isExitingGame = false;
+    public is_exiting_game(): boolean {
+        return this.isExitingGame;
+    }
+    /* NEWCODE */
     private readonly WS_ACTION_TIMEOUT_MS = 7000;
 
 
@@ -2477,6 +2483,9 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     }
 
     public async afterGameStart(): Promise<void> {
+        /* NEWCODE */
+        this.isExitingGame = false;
+        /* NEWCODE */
         const ws = this.api.sdk.graphql.ws;
 
         await this.subscribeErrorCleanup();
@@ -2516,6 +2525,15 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         this.unsubscribeError = ws.subscribeError({
             response: (err) => {
                 console.warn('[WS Error]', err.event, err.message);
+                /* NEWCODE: suppress expected session-ended errors when player is intentionally exiting */
+                const rawMsg = String(err.message || '');
+                if (
+                    this.isExitingGame &&
+                    /session expired|no game found|game not found|already exited/i.test(rawMsg)
+                ) {
+                    return;
+                }
+                /* NEWCODE */
                 this.emitActionFailure({
                     event: err.event || '',
                     rawMessage: err.message || 'Bad request',
@@ -3044,6 +3062,9 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
             return;
         }
 
+        /* NEWCODE */
+        this.isExitingGame = true;
+        /* NEWCODE */
         try {
             await this.reconnectWsIfNeeded();
             await this.api.sdk.graphql.ws.gameEngine?.publishActionExitGame({

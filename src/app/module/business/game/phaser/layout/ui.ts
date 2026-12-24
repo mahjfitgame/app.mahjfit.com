@@ -2072,6 +2072,7 @@ export class PhaserLayoutUi {
       };
     }
 
+    /* OLDCODE
     // Compact / mobile phone layout (unchanged)
     const tileGap = hasTile ? gap : 0;
     const availableSpace = layout.rightExposure.x - (layout.leftExposure.x + layout.leftExposure.width);
@@ -2115,6 +2116,55 @@ export class PhaserLayoutUi {
       shadowY: Math.max(1, Math.round(buttonHeight * 0.05)),
       shadowBlur: Math.max(1, Math.round(buttonHeight * 0.1)),
     };
+    OLDCODE */
+    /* NEWCODE: Mobile layout aligned with desktop — MAHJONG | CALL | SKIP | PICK with discarded tile above PICK on the right */
+    const availableSpace = layout.rightExposure.x - (layout.leftExposure.x + layout.leftExposure.width);
+    const maxWidth = Math.min(layout.canvas.width, availableSpace) - 24;
+    let totalWidth = 3 * buttonWidth + mahjongButtonWidth + 3 * gap;
+
+    if (totalWidth > maxWidth) {
+      const excess = totalWidth - maxWidth;
+      const gapReduction = Math.min(Math.max(0, gap - 2), excess / 3);
+      gap -= gapReduction;
+      totalWidth -= gapReduction * 3;
+
+      if (totalWidth > maxWidth) {
+        const fixedWidth = 3 * gap;
+        buttonWidth = Math.max(36, (maxWidth - fixedWidth) / 4.35);
+        mahjongButtonWidth = buttonWidth * 1.35;
+        totalWidth = 3 * buttonWidth + mahjongButtonWidth + fixedWidth;
+      }
+    }
+
+    const startX = layout.canvas.x + layout.canvas.width / 2 - totalWidth / 2;
+    const mahjongX = startX;
+    const claimX = mahjongX + mahjongButtonWidth + gap;
+    const skipX = claimX + buttonWidth + gap;
+    const pickX = skipX + buttonWidth + gap;
+    const tileX = pickX + (buttonWidth - tileWidth) / 2;
+    const tileY = buttonY - tileHeight - 8;
+
+    return {
+      buttonWidth,
+      mahjongButtonWidth,
+      buttonHeight,
+      tileWidth,
+      tileHeight,
+      gap,
+      buttonY,
+      tileY,
+      claimX,
+      skipX,
+      tileX,
+      pickX,
+      mahjongX,
+      radius: Math.round(buttonHeight * 0.25),
+      fontSize: Math.round(Math.min(buttonHeight * 0.4, buttonWidth * 0.19)),
+      mahjongFontSize: Math.round(Math.min(buttonHeight * 0.4, mahjongButtonWidth * 0.17)),
+      shadowY: Math.max(1, Math.round(buttonHeight * 0.05)),
+      shadowBlur: Math.max(1, Math.round(buttonHeight * 0.1)),
+    };
+    /* NEWCODE */
   }
   private getPlayerName(seat: TableSeat): string {
     if (this.callbacks.getPlayerName) {

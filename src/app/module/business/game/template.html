@@ -169,10 +169,20 @@ OLDCODE -->
 <app-phaser [isLoadingSoundPlaying]="isLoadingSoundPlaying()" />
 <!-- NEWCODE -->
 } @else if (isLoading()) {
+<!-- OLDCODE
 <div
   class="tw:flex tw:h-screen tw:w-full tw:items-center tw:justify-center tw:flex-col tw:gap-3 tw:text-white tw:bg-[#2f4d99]">
   <div class="tw:text-lg tw:font-semibold">{{ loadingMessage() }}</div>
 </div>
+OLDCODE -->
+<!-- NEWCODE -->
+<div
+  class="tw:relative tw:flex tw:h-screen tw:w-full tw:items-center tw:justify-center tw:flex-col tw:gap-3 tw:bg-transparent">
+  <img src="assets/majhfit-logo-blue.png" alt="" aria-hidden="true"
+    class="tw:pointer-events-none tw:select-none tw:w-56 tw:sm:w-72 tw:md:w-80 tw:h-auto tw:opacity-[0.12]" />
+  <div class="tw:relative tw:text-lg tw:font-semibold tw:text-[#264089] tw:bg-white/75 tw:px-5 tw:py-2.5 tw:rounded-xl">{{ loadingMessage() }}</div>
+</div>
+<!-- NEWCODE -->
 }
 <!-- NEWCODE -->
 }

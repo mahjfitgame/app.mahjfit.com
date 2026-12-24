@@ -20,11 +20,35 @@ Now when user manually drag the tile and set the order it must stay as it is unt
 
 Check with the same user and multiple devices or browser and check the discard area tiles are shown proper on both devices.
 
+Run dev app in local network
+npm run dev.web -- --host 0.0.0.0 --port 20180
+
+============== Next Meeting ============== 
+1]
+Change the game startup background color and make same as game table.
+2]
+Adjust the background sound volum and game action sounds volume.
+3]
+Display the exposure tiles as well in the card view side panel top rack.
+4]
+Play the game with the multiplayer to test the all changes and update.
+2 Computer device.
+1 Real mobile device.
+5]
+Run in the mobile app to test the all changes and updates.
+Mobile device test with below config.
+Model - iPhone 16 Pro
+ios - 27.1.2 (19A309)
+6]
+Test app with the developent enviroment to check the teacher mode and other normal game play speed, and it works fine and only show the all seats rack tiles in teacher mode.
+7]
+Changed background black transperent and text white and make the red blonk dot.
+for "Reconnecting to game server..." alert in the center when cerver disconnected while game play.
 
 
 
 
-
+#########
 ============== Next Meeting ============== 
 
 Game Play - Play game with real human connect and disconnect
