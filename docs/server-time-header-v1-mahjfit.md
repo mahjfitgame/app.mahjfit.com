@@ -3,6 +3,9 @@
 > Port of the parent plan `docs/server-time-header-v1.md` (from the `bfw.*` parent codebase) to the three Mahjfit projects.
 > Status: **plan only, nothing implemented yet.** Every file path, line number and quoted line below was checked against
 > the Mahjfit working trees on 2026-12-24 (before any edit).
+> **Re-verified 2026-12-24 after the frontend pull** (`dceda75` session revoke on signin routes, `3726868`, merges up to
+> `b478543`; backend and SDK unchanged). The pull touched none of the 11 files in this plan. See
+> [Final check (dry run)](#final-check-dry-run-2026-12-24) and [Preconditions](#preconditions-blocking-resolve-before-implementing).
 
 | Layer | Mahjfit project | Parent project (in the parent plan) |
 |---|---|---|
@@ -66,6 +69,35 @@ Pre-existing uncommitted work to keep untouched:
 - backend: `apps/app/src/graphql/business-app/{bot/level/enum.ts,game-engine/bot.ts,game-engine/service.ts}`, `apps/seeder/*.sql`, `schema.gql`, `todo/phase-32-…md`;
 - SDK: `bfw-api-sdk-1.0.0.tgz`, `src/graphql/endpoints/business/bot/level/{addon.ts,enum.ts}`.
   (The SDK tgz is rebuilt by S5 anyway.)
+
+## Preconditions (blocking, resolve before implementing)
+Neither one is caused by this plan, but both sit in its path and would be blamed on it.
+
+**P1. `TEACHER` removed from `BotLevelModeEnum` in backend + SDK, while the frontend still uses it.**
+(Now committed: backend `89ac7cf` "Update teacher mode", SDK `79cc478` "Removed teached mode from the bot level".
+Teacher Mode moves to `GameAllowJoinEnum.TEACHER`, see backend `todo/phase-32-after-before-plan-teacher-mode-allow-join.md`,
+which covers the backend only.)
+- Backend: `apps/app/src/graphql/business-app/bot/level/enum.ts` removes `TEACHER = 4` from
+  `BotLevelModeEnum`, its resolver entry and its GraphQL description; `schema.gql` drops `TEACHER`.
+- SDK: `src/graphql/endpoints/business/bot/level/enum.ts` removes `TEACHER = 'TEACHER'`, and `addon.ts` drops 2 lines.
+- Frontend (committed) still uses `BotLevelModeEnum.TEACHER` in 9 places: `game/state/state.ts:807`,
+  `dashboard/state.ts:745, 754`, `dashboard/service.ts:49`, `game/phaser/scenes/scene.ts:9694`, `new-game/state.ts:65`,
+  `new-game/service.ts:47, 81`, `game/phaser/component.ts:1528`.
+- Why it blocks: S5 builds the SDK **from the working tree**, so the new tgz ships the removal, and after `npm run bfw`
+  the frontend fails with `TS2339: Property 'TEACHER' does not exist on type 'typeof BotLevelModeEnum'`
+  (confirmed in the dry run). Restarting the backend in step 1 also serves a schema without `TEACHER`.
+- Decide first: migrate the frontend's 9 uses to `GameAllowJoinEnum.TEACHER` (a separate frontend task, before or after
+  this plan), **or** implement this plan now and accept that `npm run build.debug` fails only on these `TEACHER` errors
+  until that migration lands. The dry run shows they are independent of this plan.
+
+**P2. The frontend's installed SDK and packages are stale.**
+- `node_modules/@bfw/api-sdk` dates from 2026-09-05, while both newer tarballs (`app.mahjfit.com/bfw-api-sdk-1.0.0.tgz`
+  2026-12-24 18:33, SDK repo tgz 18:07) were never installed. Against it the untouched frontend has 204 type errors
+  (`ptoken`, `FC_401_P1`, `NEED_EXPOSURE`, `GameEngineWs.publish*`, …).
+- `swiper`, `@uppy/core`, `@uppy/dashboard` and `@angular/ssr` are in `package.json` but missing from `node_modules`.
+- Effect: S5's `npm run bfw` installs **every** SDK change since September, not only `servertime`. That is wanted (the
+  app already needs it), but a build error after S5 is not automatically this plan's. Run `npm install` in
+  `app.mahjfit.com` first, then take a baseline `npm run build.debug` **before** F1, so errors can be compared.
 
 ---
 
@@ -658,6 +690,27 @@ After:
 - Only the success interceptor is touched. The error interceptor (line 444) says in its own comment that the success one
   also runs for errors, so nothing is duplicated there.
 
+### F-note. Interaction with the signin-route session revoke (pulled commit `dceda75`)
+`dceda75` made `AreaGuard.CanMatchUnauthenticated` (`src/app/area/guard.ts:13-45`) revoke the stored session on the
+server when `authenticated()` is false but a token is still present (`sessionRemnant()`, `state.ts:725`):
+```ts
+        // signed out, but an old token is left: end it on the server and drop it here
+        if (ctxp.state.sessionRemnant()) {
+            await signout.revokeSession();
+        }
+```
+It guards the signin, signup, forgot-password and recover-password pages (`canMatch` in each `src/app/module/shared/preboarding/*/route.ts`). `authenticated()`
+(`state.ts:680`) returns false whenever `localContextAuthenticated` is false, and that is the line F2 changes. So:
+- **Today, without this plan:** a device clock that runs ahead past `exp` makes a **valid** session read as expired, and
+  opening any of those four pages now revokes it **on the server** (`userAuthentication.signOut`), not only locally.
+  The device clock now does more damage than when the parent plan was written, so this plan matters more after the pull.
+- **With this plan:** F2 judges expiry by server time, so the valid session stays `authenticated()` and the guard redirects
+  to the dashboard. A token that has really expired by server time still counts as a remnant and is revoked, as `dceda75` intends.
+- **Timing is safe:** the guard first runs on the initial navigation. That waits for `provideAppModule()`'s initializer
+  (`app.config.ts:86` → `app.provider.ts:9` `app.initialize()`, router left at its default initial navigation), which
+  includes the handshake, so `setServerTime()` (F4) has run before the guard reads `authenticated()`.
+- No change to `guard.ts` or `signout/service.ts` is needed.
+
 ### F5. `state.ts:779-799` `debugState`
 Add both values next to `handshaked` (line 794), the same way every other signal is listed there.
 
@@ -706,11 +759,38 @@ After:
    ```
    Repeat on a REST path (`/rest/...`) and on a failing call (e.g. 401): both must carry `servertime`.
 2. SDK: `npm run build` passes; `npx tsx trial.mjs` (`npm run trial` is the same in watch mode) prints `servertime: <number close to now>`.
-3. Frontend: `npm run build.debug` passes after `npm run bfw`.
+3. Frontend: after P1 and P2, `npm run build.debug` after `npm run bfw` shows **no error that the pre-F1 baseline build
+   did not have** (expected: passes, once P1 and P2 are resolved).
 4. Frontend: sign in **without** "keep me logged in", move the device clock ahead past `exp`, reload. You stay signed in, the dashboard opens, and no signin bounce happens. `debugState` shows a large negative `serverTimeOffset`.
+4a. Frontend (`dceda75` path): with the clock still ahead, open the signin page URL directly (`SigninRoute.absolutePath()`). It redirects to the dashboard, and the
+   Network tab shows **no** `signOut` GraphQL call. (Without this plan, the same steps revoke the session.)
 5. Frontend: with the clock **behind**, sign in with "keep me logged in" and check in DevTools that the cookie expiry lands at the right device time.
 6. Regression: normal signin and signout; host-token 401 reload path (`app.service.ts:502-516`) still works; `git diff` in
    all three repos matches the After snippets above and touches no other file.
+
+## Final check (dry run, 2026-12-24)
+Run after the frontend pull, on scratch copies of all three working trees (uncommitted work included). The real repos
+were not modified. Every Before→After pair of this plan was applied in plan order, then each copy was built and compared
+with an untouched copy built the same way.
+
+| Check | Without plan | With plan | Result |
+|---|---|---|---|
+| Before snippets: each matches its file exactly once, at the stated lines | 23 / 23 | — | ✅ |
+| Files changed by applying the plan | — | exactly the 11 in "Files touched" | ✅ |
+| Backend `nest build app -b webpack` | compiled successfully | compiled successfully | ✅ |
+| Backend `nest build ws-app -b webpack` | compiled successfully | compiled successfully | ✅ |
+| Backend `tsc --noEmit` (root `tsconfig.json`) | 5 errors | the same 5 | ✅ none new |
+| SDK `tsc --noEmit` | 0 errors | 0 errors | ✅ |
+| SDK `npm run build` + `npm pack` | ok | ok, `bfw-api-sdk-1.0.0.tgz` | ✅ |
+| Packed SDK `.d.ts` has `getResHeaderServerTime(): number \| undefined`, `SERVER_TIME: "servertime"`, `servertime?`, `csrft?` | — | yes | ✅ |
+| Frontend `tsc -p tsconfig.app.json`, each copy on a fresh SDK build of its own source | 82 errors | the same 82 | ✅ none new |
+| Frontend `ng build --configuration debug`, same setup | 99 errors | the same 99 (file, line and message) | ✅ none new |
+| Build errors in `state.ts`, `app.service.ts`, `guard.ts` | — | 0 | ✅ |
+
+The 82 / 99 errors that both copies share are P1 (`TEACHER`) and P2 (packages missing from `node_modules`: `swiper`,
+`@uppy/*`, `@angular/ssr`; `src/server.ts` node typings). None is in a file this plan touches. Once P1 and P2 are
+resolved, verification step 3 is expected to pass.
+Not covered by the dry run: the runtime checks (verification 1, 2, 4-6) need the running backend and a browser.
 
 ## After implementation (AI_TASK_WORKFLOW step 9)
 Record the verified change in `docs/ai/WORK_LOG.md` (date, root cause, files per repo, verification results, remaining
