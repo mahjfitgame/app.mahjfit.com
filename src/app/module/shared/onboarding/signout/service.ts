@@ -160,6 +160,17 @@ export class SignoutService implements FoundationModuleServiceType {
      * the caller owns the progress bar, and the user never reached their target page.
      */
     public async signoutAndForbid(): Promise<void> {
+        await this.revokeSession();
+
+        await this.route.router.navigateByUrl(HttpStatusForbiddenRoute.absolutePath(), {
+            replaceUrl: true,
+        });
+    }
+    /**
+     * End the stored token's session on the server, then always wipe it locally.
+     * Also used by AreaGuard.CanMatchUnauthenticated for a token left after the app counts the user signed out.
+     */
+    public async revokeSession(): Promise<void> {
         const ctxs = this.ctxp.state.ctxs();
         const stoken = this.ctxp.state.statefulToken();
 
@@ -188,12 +199,8 @@ export class SignoutService implements FoundationModuleServiceType {
         } catch (e: any | BfwApiSdkError) {
             // revoke failed, the local wipe below still runs
         } finally {
-            // never keep a credential for a session with no usable role
+            // never keep a credential the server no longer stands behind
             this.ctxp.state.clearSession();
         }
-
-        await this.route.router.navigateByUrl(HttpStatusForbiddenRoute.absolutePath(), {
-            replaceUrl: true,
-        });
     }
 }
