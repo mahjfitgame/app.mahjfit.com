@@ -28,6 +28,8 @@ This document provides a comprehensive inventory of all major features implement
 | `FEAT-018` | **Area Routing & Authentication**| `AreaRoute` / `AreaGuard` | `ContextProfileService` | Router, Auth API |
 | `FEAT-019` | **Open Area Layout & Home Page** | `OpenAreaLayoutComponent` / `BMHomeComponent` (`/`) | `OpenAreaLayoutState` / `OpenNavState` / `BMHomeState` | `UrlState`, `ContextProfileService`, Angular Material menu |
 | `FEAT-020` | **Profile (Overview + Account)** | `BMProfileComponent` (`/account/profile`) | `BMProfileState` / `BMProfileAccountState` | `user.find/update/upload`, `countryPhoneCode.find`, `ui-input`, Uppy |
+| `FEAT-021` | **FAQ Page** | `BMFaqComponent` (`/faq`) | `BMFaqState` | `faqCategory.find` (nested `fr_faqs`) |
+| `FEAT-022` | **Cookie Consent Banner** | `CookieConsentComponent` (`app.template.html`) | `CookieConsentState` (local storage field `cookiec.c`) | `PlatformService.isWeb`, `BMCookiePolicyRoute` |
 
 ---
 

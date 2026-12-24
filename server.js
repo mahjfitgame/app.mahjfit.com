@@ -4,6 +4,15 @@ const browserSync = require('browser-sync').create();
 const path = require('path');
 const fs = require('fs');
 const { execSync } = require('child_process');
+// NEWCODE: reverse proxy so the PWA on :20180 can reach the API (same behaviour as proxy/debug.json for ng serve)
+const httpProxy = require('http-proxy');
+const API_HTTP_TARGET = 'https://192.168.0.200:20178';
+const API_WS_TARGET = 'https://192.168.0.200:20179';
+const apiProxy = httpProxy.createProxyServer({ target: API_HTTP_TARGET, secure: false, changeOrigin: true, xfwd: true });
+const wsProxy = httpProxy.createProxyServer({ target: API_WS_TARGET, secure: false, changeOrigin: true, ws: true, xfwd: true });
+apiProxy.on('error', (err, req, res) => { console.error('[API proxy]', req.url, err.message); if (res.writeHead) { res.writeHead(502); res.end('API proxy error: ' + err.message); } });
+wsProxy.on('error', (err, req) => console.error('[WS proxy]', req.url, err.message));
+// NEWCODE END
 
 console.log("Preparing Angular build and service worker before startup...");
 
@@ -59,6 +68,12 @@ browserSync.init({
   ui: false,
   logLevel: "info", // Optional: Cleans up default browser-sync terminal outputs
   middleware: [
+    // NEWCODE: forward /graphql and /rest to the API, /socket.io to the websocket server
+    function apiProxyMiddleware(req, res, next) {
+      if (req.url.startsWith('/graphql') || req.url.startsWith('/rest')) return apiProxy.web(req, res);
+      if (req.url.startsWith('/socket.io')) return wsProxy.web(req, res);
+      next();
+    },
     function serviceWorkerHeaders(req, res, next) {
       if (req.url === '/service.worker.js') {
         // Make Chrome re-check the generated worker on every F5 session and
@@ -98,6 +113,10 @@ browserSync.init({
         console.error("Failed to start the PWA local server:", err);
         return;
       }
+      // NEWCODE: websocket upgrade for socket.io
+      bs.server.on('upgrade', (req, socket, head) => {
+        if (req.url.startsWith('/socket.io')) wsProxy.ws(req, socket, head);
+      });
       // Your custom teal logging string prints cleanly here on success
       console.log(`\x1b[36m%s\x1b[0m`, `[PWA Server] Running securely at: https://${CONFIG.host}:${CONFIG.port}`);
     }

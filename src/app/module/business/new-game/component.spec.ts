@@ -135,7 +135,9 @@ describe('BMNewGameComponent form submission', () => {
         clickToggle('BM_NEW_GAME.OPTION.BOTLVL_ID.EASY');
 
         const radios = [...el.querySelectorAll<HTMLInputElement>('mat-radio-button input[type=radio]')];
-        radios.find((r) => r.value === GameAllowJoinEnum.ONLY_FRIEND)!.click();
+        // OLDCODE: radios.find((r) => r.value === GameAllowJoinEnum.ONLY_FRIEND)!.click();
+        // NEWCODE: Friends only is disabled for now, pick Public instead
+        radios.find((r) => r.value === GameAllowJoinEnum.PUBLIC)!.click();
 
         el.querySelector<HTMLButtonElement>('mat-slide-toggle button[role=switch]')!.click();
         await settle();
@@ -146,7 +148,9 @@ describe('BMNewGameComponent form submission', () => {
             grule_id: 4,
             botlvl_id: BotLevelModeEnum.EASY,
             mode: GameModeEnum.FOUR_PLAYERS,
-            allow_join: GameAllowJoinEnum.ONLY_FRIEND,
+            // OLDCODE: allow_join: GameAllowJoinEnum.ONLY_FRIEND,
+            // NEWCODE
+            allow_join: GameAllowJoinEnum.PUBLIC,
             hint: null,
             tilest_id: 1,
             owner_u_id: 42,
@@ -165,6 +169,18 @@ describe('BMNewGameComponent form submission', () => {
         siamese.click();
         await submit();
         expect(sentInput()['mode']).toBe(GameModeEnum.FOUR_PLAYERS);
+    });
+
+    // NEWCODE
+    it('keeps Friends only disabled with a coming soon tag', async () => {
+        const friend = el.querySelector<HTMLInputElement>(`mat-radio-button input[type=radio][value="${GameAllowJoinEnum.ONLY_FRIEND}"]`)!;
+
+        expect(friend.disabled).toBe(true);
+        expect(friend.closest('mat-radio-button')!.textContent).toContain('BM_NEW_GAME.BADGE.COMING_SOON');
+
+        friend.click();
+        await submit();
+        expect(sentInput()['allow_join']).toBe(GameAllowJoinEnum.ONLY_BOT);
     });
 
     it('does not create a game without a signed-in user id', async () => {

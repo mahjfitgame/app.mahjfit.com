@@ -4,6 +4,9 @@ import { NgTemplateOutlet } from "@angular/common";
 import { RouterLink, RouterOutlet } from "@angular/router";
 import { PortalModule } from "@angular/cdk/portal";
 import { MatButtonModule } from "@angular/material/button";
+import { TranslocoModule } from "@jsverse/transloco";
+import { NotifyBannerComponent } from '@base/notify-banner/component'; // NEWCODE
+import { UiInputFormComponent } from "@base/ui-input/form/component";
 import { OpenAreaLayoutService } from "@area/open/service";
 import { OpenAreaLayoutState } from "@area/open/state";
 import { OpenNavComponent } from "@area/open/nav/component";
@@ -21,6 +24,9 @@ import { OPEN_NAV_PROVIDER } from "./nav/provider";
         PortalModule,
 
         MatButtonModule,
+        TranslocoModule,
+        UiInputFormComponent,
+        NotifyBannerComponent, // NEWCODE
 
         OpenNavComponent,
     ],

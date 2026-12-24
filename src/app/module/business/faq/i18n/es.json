@@ -1,0 +1,17 @@
+{
+  "BM_FAQ": {
+    "EYEBROW": "Centro de ayuda",
+    "TITLE": "Preguntas frecuentes",
+    "SUBTITLE": "Respuestas rápidas sobre cómo jugar, las cuentas y cómo empezar con MahjFit.",
+    "ALL": "Todas",
+    "QUESTIONS": "preguntas",
+    "EMPTY_TITLE": "Aún no hay preguntas",
+    "EMPTY_TEXT": "Seguimos añadiendo respuestas. Vuelve pronto.",
+    "ERROR_TITLE": "No pudimos cargar las preguntas frecuentes",
+    "ERROR_TEXT": "Inténtalo de nuevo.",
+    "RETRY": "Reintentar",
+    "CTA_TITLE": "¿Todavía tienes una pregunta?",
+    "CTA_TEXT": "Envíanos un mensaje y una persona real te responderá.",
+    "CTA_BUTTON": "Contáctanos"
+  }
+}

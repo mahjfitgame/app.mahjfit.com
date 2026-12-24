@@ -1,6 +1,47 @@
 <!-- file: src/app/module/business/progress-card/template.html -->
-<section class="tw:w-full tw:max-w-7xl tw:mx-auto tw:px-3 tw:sm:px-4 tw:py-3 tw:sm:py-4">
+<section class="tw:w-full tw:max-w-3xl tw:mx-auto tw:px-3 tw:sm:px-4 tw:py-4 tw:sm:py-6">
+  <!-- OLDCODE
   <h1 class="tw:text-2xl tw:font-semibold tw:text-primary {{ openUi.lgAndUp }}">{{ 'GL.MODULE.PROGRESS_CARD' | transloco }}</h1>
+  -->
+
+  <!-- NEWCODE: simple coming soon notice (page kept, content not released yet) -->
+  <div class="tw:relative tw:overflow-hidden tw:rounded-3xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-md tw:text-center">
+    <div class="bfw-brand-gradient-bar tw:h-16 tw:sm:h-20" aria-hidden="true"></div>
+    <div class="tw:pointer-events-none tw:absolute tw:-bottom-24 tw:-left-24 tw:size-60 tw:rounded-full tw:bg-primary/10 tw:blur-3xl" aria-hidden="true"></div>
+
+    <div class="tw:relative tw:px-5 tw:pb-8 tw:sm:px-10 tw:sm:pb-10 tw:flex tw:flex-col tw:items-center tw:gap-3">
+      <span class="tw:-mt-8 tw:sm:-mt-9 tw:grid tw:size-16 tw:sm:size-[72px] tw:place-items-center tw:rounded-full tw:bg-primary tw:text-on-primary tw:shadow-md tw:ring-4 tw:ring-surface" aria-hidden="true">
+        <mat-icon class="material-symbols-rounded tw:size-8! tw:text-[32px]! tw:leading-none!">military_tech</mat-icon>
+      </span>
+      <span class="tw:inline-flex tw:items-center tw:gap-1.5 tw:rounded-full tw:bg-primary/10 tw:px-3 tw:py-1 tw:text-xs tw:sm:text-sm tw:font-bold tw:uppercase tw:tracking-wide tw:text-primary">
+        <mat-icon class="material-symbols-rounded tw:size-4! tw:text-[16px]! tw:leading-none!" aria-hidden="true">schedule</mat-icon>
+        {{ 'BM_PROGRESS_CARD.BADGE' | transloco }}
+      </span>
+
+      <h1 class="tw:text-3xl tw:sm:text-4xl tw:font-semibold tw:tracking-tight tw:text-secondary">{{ 'BM_PROGRESS_CARD.TITLE' | transloco }}</h1>
+      <div class="tw:h-1 tw:w-14 tw:rounded-full tw:bg-primary/70" aria-hidden="true"></div>
+      <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-on-surface">{{ 'BM_PROGRESS_CARD.HEADLINE' | transloco }}</h2>
+      <p class="tw:max-w-md tw:text-sm tw:sm:text-base tw:text-on-surface">{{ 'BM_PROGRESS_CARD.TEXT' | transloco }}</p>
+
+      <!-- teaser of what is coming -->
+      <ul class="tw:mt-3 tw:flex tw:flex-wrap tw:justify-center tw:gap-2">
+        <li class="tw:inline-flex tw:items-center tw:gap-1.5 tw:rounded-full tw:border tw:border-primary/20 tw:bg-surface-container tw:px-3 tw:py-1.5 tw:text-sm tw:font-semibold tw:text-on-surface">
+          <mat-icon class="material-symbols-rounded tw:text-primary tw:size-5! tw:text-[20px]! tw:leading-none!" aria-hidden="true">local_fire_department</mat-icon>{{ 'BM_PROGRESS_CARD.FEATURE_TRACKER' | transloco }}
+        </li>
+        <li class="tw:inline-flex tw:items-center tw:gap-1.5 tw:rounded-full tw:border tw:border-primary/20 tw:bg-surface-container tw:px-3 tw:py-1.5 tw:text-sm tw:font-semibold tw:text-on-surface">
+          <mat-icon class="material-symbols-rounded tw:text-primary tw:size-5! tw:text-[20px]! tw:leading-none!" aria-hidden="true">speed</mat-icon>{{ 'BM_PROGRESS_CARD.FEATURE_METER' | transloco }}
+        </li>
+        <li class="tw:inline-flex tw:items-center tw:gap-1.5 tw:rounded-full tw:border tw:border-primary/20 tw:bg-surface-container tw:px-3 tw:py-1.5 tw:text-sm tw:font-semibold tw:text-on-surface">
+          <mat-icon class="material-symbols-rounded tw:text-primary tw:size-5! tw:text-[20px]! tw:leading-none!" aria-hidden="true">emoji_events</mat-icon>{{ 'BM_PROGRESS_CARD.FEATURE_CHALLENGES' | transloco }}
+        </li>
+      </ul>
+
+      <a mat-flat-button color="primary" class="tw:mt-4" [routerLink]="backUrl">
+        <mat-icon class="material-symbols-rounded" aria-hidden="true">arrow_back</mat-icon>
+        {{ 'BM_PROGRESS_CARD.BACK' | transloco }}
+      </a>
+    </div>
+  </div>
 </section>
 
 <open-header-slot-component title="GL.MODULE.PROGRESS_CARD" [backUrl]="backUrl" />

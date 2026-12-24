@@ -1,6 +1,114 @@
 <!-- file: src/app/module/business/contact-us/template.html -->
-<section class="tw:w-full tw:max-w-7xl tw:mx-auto tw:px-3 tw:sm:px-4 tw:py-3 tw:sm:py-4">
-  <h1 class="tw:text-2xl tw:font-semibold tw:text-primary {{ openUi.lgAndUp }}">{{ 'GL.MODULE.CONTACT_US' | transloco }}</h1>
+@let sideCardClass = 'tw:group tw:flex tw:items-center tw:gap-3 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-4 tw:transition tw:hover:-translate-y-0.5 tw:hover:shadow-md tw:hover:border-primary/50';
+
+<section class="tw:w-full tw:max-w-6xl tw:mx-auto tw:px-3 tw:sm:px-4 tw:py-4 tw:sm:py-6 tw:flex tw:flex-col tw:gap-5">
+
+  <!-- ██ [1] ██ HERO: brand strip + surface card (same pattern as FAQ) -->
+  <header class="tw:overflow-hidden tw:rounded-3xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-md tw:text-center">
+    <div class="bfw-brand-gradient-bar tw:h-16 tw:sm:h-20" aria-hidden="true"></div>
+    <div class="tw:px-5 tw:pb-6 tw:sm:px-10 tw:sm:pb-8">
+      <span class="tw:relative tw:mx-auto tw:mb-3 tw:-mt-6 tw:sm:-mt-7 tw:grid tw:size-12 tw:sm:size-14 tw:place-items-center tw:rounded-full tw:bg-primary tw:text-on-primary tw:shadow-md tw:ring-4 tw:ring-surface" aria-hidden="true">
+        <mat-icon class="material-symbols-rounded tw:size-6! tw:text-[24px]! tw:leading-none! tw:sm:size-7! tw:sm:text-[28px]!">mail</mat-icon>
+      </span>
+      <p class="tw:text-xs tw:sm:text-sm tw:font-bold tw:uppercase tw:tracking-wide tw:text-primary">
+        {{ 'BM_CONTACT_US.EYEBROW' | transloco }}
+      </p>
+      <h1 class="tw:mt-1 tw:text-3xl tw:sm:text-4xl tw:font-semibold tw:tracking-tight tw:text-secondary">
+        {{ 'BM_CONTACT_US.TITLE' | transloco }}
+      </h1>
+      <p class="tw:mt-2 tw:mx-auto tw:max-w-xl tw:text-sm tw:sm:text-base tw:text-on-surface">
+        {{ 'BM_CONTACT_US.SUBTITLE' | transloco }}
+      </p>
+    </div>
+  </header>
+
+  <!-- ██ [2] ██ TOP AD: 320x50 mobile, 728x90 tablet and up -->
+  <aside class="tw:md:hidden" [attr.aria-label]="'BM_CONTACT_US.AD.LABEL' | transloco">
+    <ng-container *ngTemplateOutlet="AdSlot; context: { label: '320 × 50', src: '/assets/beach.webp', box: 'tw:max-w-80 tw:aspect-32/5' }" />
+  </aside>
+  <aside class="tw:hidden tw:md:block" [attr.aria-label]="'BM_CONTACT_US.AD.LABEL' | transloco">
+    <ng-container *ngTemplateOutlet="AdSlot; context: { label: '728 × 90', src: '/assets/beach.webp', box: 'tw:max-w-182 tw:aspect-728/90' }" />
+  </aside>
+
+  <!-- ██ [3] ██ MAIN: form on the left, side column on the right (stacked on mobile) -->
+  <div class="tw:grid tw:gap-5 tw:lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] tw:lg:items-start">
+
+    <!-- ██ [3a] ██ CONTACT FORM (design only, logic comes next) -->
+    <form
+      class="tw:rounded-3xl tw:border tw:border-primary/20 tw:bg-surface tw:shadow-md tw:p-4 tw:sm:p-6 tw:flex tw:flex-col tw:gap-4"
+      (submit)="$event.preventDefault(); service.submit()"
+      novalidate
+    >
+      <h2 class="tw:text-xl tw:font-semibold tw:text-secondary">{{ 'BM_CONTACT_US.FORM.TITLE' | transloco }}</h2>
+
+      <!-- NEWCODE: all contact-us messages (success and error) show here -->
+      <notify-banner-component></notify-banner-component>
+      <!-- NEWCODE -->
+
+      <ui-input-form-component [withForm]="false" [uiInputObj]="service.state.FORM_FIELD_OBJ" [formState]="service.state.form" />
+
+      <!-- OLDCODE
+      <button mat-flat-button color="primary" type="submit" class="tw:self-stretch tw:sm:self-end" [disabled]="service.state.form().invalid()">
+        <mat-icon class="material-symbols-rounded" aria-hidden="true">send</mat-icon>
+        {{ 'BM_CONTACT_US.FORM.SUBMIT' | transloco }}
+      </button>
+      OLDCODE -->
+      <!-- OLDCODE
+      <button mat-flat-button color="primary" type="submit" class="tw:self-stretch tw:sm:self-end" [disabled]="service.state.form().invalid() || service.state.formIsSaving()">
+      OLDCODE -->
+      <!-- OLDCODE
+      <button mat-flat-button color="primary" type="submit" class="tw:self-stretch tw:sm:self-end" [disabled]="service.state.formIsSaving()">
+      OLDCODE -->
+      <!-- NEWCODE: disabled while the form is invalid or sending (same as the other forms) -->
+      <button mat-flat-button color="primary" type="submit" class="tw:self-stretch tw:sm:self-end" [disabled]="service.state.form().invalid() || service.state.formIsSaving()">
+        <mat-icon class="material-symbols-rounded" aria-hidden="true">{{ service.state.formIsSaving() ? 'hourglass_top' : 'send' }}</mat-icon>
+        {{ (service.state.formIsSaving() ? 'BM_CONTACT_US.FORM.SENDING' : 'BM_CONTACT_US.FORM.SUBMIT') | transloco }}
+      </button>
+    </form>
+
+    <!-- ██ [3b] ██ SIDE COLUMN: two quick links + ad -->
+    <div class="tw:flex tw:flex-col tw:gap-4">
+      <p class="tw:px-1 tw:text-sm tw:font-bold tw:uppercase tw:tracking-wide tw:text-primary">{{ 'BM_CONTACT_US.SIDE.TITLE' | transloco }}</p>
+
+      <!-- how to play -->
+      <a [class]="sideCardClass" [routerLink]="howToPlayUrl">
+        <span class="tw:grid tw:size-11 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+          <mat-icon class="material-symbols-rounded">sports_esports</mat-icon>
+        </span>
+        <span class="tw:min-w-0 tw:flex-1">
+          <span class="tw:block tw:font-semibold tw:text-secondary">{{ 'BM_CONTACT_US.SIDE.HOW_TO_PLAY_TITLE' | transloco }}</span>
+          <span class="tw:block tw:text-sm tw:text-on-surface">{{ 'BM_CONTACT_US.SIDE.HOW_TO_PLAY_TEXT' | transloco }}</span>
+        </span>
+        <mat-icon class="material-symbols-rounded tw:shrink-0 tw:text-primary tw:transition-transform tw:group-hover:translate-x-1" aria-hidden="true">arrow_forward</mat-icon>
+      </a>
+
+      <!-- faq -->
+      <a [class]="sideCardClass" [routerLink]="faqUrl">
+        <span class="tw:grid tw:size-11 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+          <mat-icon class="material-symbols-rounded">help_outline</mat-icon>
+        </span>
+        <span class="tw:min-w-0 tw:flex-1">
+          <span class="tw:block tw:font-semibold tw:text-secondary">{{ 'BM_CONTACT_US.SIDE.FAQ_TITLE' | transloco }}</span>
+          <span class="tw:block tw:text-sm tw:text-on-surface">{{ 'BM_CONTACT_US.SIDE.FAQ_TEXT' | transloco }}</span>
+        </span>
+        <mat-icon class="material-symbols-rounded tw:shrink-0 tw:text-primary tw:transition-transform tw:group-hover:translate-x-1" aria-hidden="true">arrow_forward</mat-icon>
+      </a>
+
+      <!-- side ad: 300x250 -->
+      <aside [attr.aria-label]="'BM_CONTACT_US.AD.LABEL' | transloco">
+        <ng-container *ngTemplateOutlet="AdSlot; context: { label: '300 × 250', src: '/assets/home/beta-features-lifestyle-800.webp', box: 'tw:max-w-75 tw:aspect-6/5' }" />
+      </aside>
+    </div>
+  </div>
 </section>
+
+<!-- ad placeholder: image stands in for the real ad unit (same as new-game) -->
+<ng-template #AdSlot let-label="label" let-src="src" let-box="box">
+  <p class="tw:mb-1.5 tw:text-center tw:text-[10px] tw:font-medium tw:uppercase tw:tracking-widest tw:text-on-surface/60">{{ 'BM_CONTACT_US.AD.LABEL' | transloco }}</p>
+  <div [class]="'tw:relative tw:w-full tw:mx-auto tw:overflow-hidden tw:rounded-xl tw:border tw:border-dashed tw:border-black/20 tw:dark:border-white/20 tw:bg-surface/60 ' + box">
+    <img [src]="src" alt="" loading="lazy" decoding="async" class="tw:size-full tw:object-cover" />
+    <span class="tw:absolute tw:left-2 tw:top-2 tw:rounded tw:bg-black/60 tw:px-1.5 tw:py-0.5 tw:text-[10px] tw:font-medium tw:text-white">AD {{ label }}</span>
+  </div>
+</ng-template>
 
 <open-header-slot-component title="GL.MODULE.CONTACT_US" [backUrl]="backUrl" />

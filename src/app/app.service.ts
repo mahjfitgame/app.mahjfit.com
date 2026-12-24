@@ -350,7 +350,8 @@ export class AppService {
         this.ctxp.state.clearSession();
         this.ctxp.state.clearCsrfToken();
 
-        this.notifyBanner.error(this.i18n.translate(messageKey), 30);
+        // OLDCODE: this.notifyBanner.error(this.i18n.translate(messageKey), 30);
+        this.notifyBanner.error(this.i18n.translate(messageKey), 30, true); // NEWCODE: shown on the signin page we redirect to
 
         /**
          * ⚠ signin, NOT signout. SignoutService's job is to ask the server to end a

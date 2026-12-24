@@ -50,6 +50,18 @@ need to define css variable not SCSS variable and use in this file
   --color-on-error: var(--mat-sys-on-error);
 
   --color-field-highlight: var(--bfw-field-highlight);
+
+  /* NEWCODE: notify / notify-banner status colors, values in src/theme/open/_variable.scss */
+  --color-notify-success: var(--bfw-notify-success-bg);
+  --color-notify-on-success: var(--bfw-notify-success-fg);
+  --color-notify-error: var(--bfw-notify-error-bg);
+  --color-notify-on-error: var(--bfw-notify-error-fg);
+  --color-notify-warning: var(--bfw-notify-warning-bg);
+  --color-notify-on-warning: var(--bfw-notify-warning-fg);
+  --color-notify-info: var(--bfw-notify-info-bg);
+  --color-notify-on-info: var(--bfw-notify-info-fg);
+  --color-notify-border: var(--bfw-notify-border);
+  /* NEWCODE */
 }
 @utility bfw-bg-gradient-a {
   background-image: var(--bfw-body-gradient);

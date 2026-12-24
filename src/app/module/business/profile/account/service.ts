@@ -2,7 +2,8 @@
 import { effect, inject, Service, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { BfwApiSdkDefaultRequestHeaders, BfwApiSdkError } from '@bfw/api-sdk/core';
-import { UserUploadFileFieldEnum } from '@bfw/api-sdk/graphql/endpoints/shared';
+// OLDCODE
+// import { UserUploadFileFieldEnum } from '@bfw/api-sdk/graphql/endpoints/shared';
 import type { UserUpdateInputSetsDto } from '@bfw/api-sdk/graphql/endpoints/shared';
 import { TranslocoService } from '@jsverse/transloco';
 import { BfwApiService } from '@libs/third-party-apis/bfw-api/service';
@@ -12,14 +13,11 @@ import { ConfirmationDialogService } from '@base/confirmation-dialog/service';
 import { GeoCountryPhoneCodeUtility } from '@module/shared/geo/country-phone-code/utility';
 
 import { BM_PROFILE_UI } from '@module/business/profile/const';
+import { BM_PROFILE_ACCOUNT_UPLOAD_FILE_FIELD } from '@module/business/profile/account/const';
 import { BMProfileService } from '@module/business/profile/service';
 import { BMProfileAccountState } from '@module/business/profile/account/state';
 import type { BMProfileAccountFormModelType, BMProfileAccountUploadKeyType } from '@module/business/profile/account/type';
 
-/** the form's upload keys → the sdk's file_field */
-const UPLOAD_FILE_FIELD: Record<BMProfileAccountUploadKeyType, UserUploadFileFieldEnum> = {
-    file_profile_photo: UserUploadFileFieldEnum.FILE_PROFILE_PHOTO,
-};
 
 @Service({ autoProvided: false })
 export class BMProfileAccountService {
@@ -127,7 +125,7 @@ export class BMProfileAccountService {
                     // ⚠ the primary key, not the keyid
                     id: String(id),
                     ref_id: String(id),
-                    file_field: UPLOAD_FILE_FIELD[fkey],
+                    file_field: BM_PROFILE_ACCOUNT_UPLOAD_FILE_FIELD[fkey], // NEWCODE
                 },
                 selection: { file_name: true },
                 headers: {
@@ -175,7 +173,7 @@ export class BMProfileAccountService {
                 input: [{
                     id: String(id),
                     ref_id: String(id),
-                    file_field: UPLOAD_FILE_FIELD[fkey],
+                    file_field: BM_PROFILE_ACCOUNT_UPLOAD_FILE_FIELD[fkey], // NEWCODE
                     rmdir_record: false,
                 }],
                 selection: { affected: true },

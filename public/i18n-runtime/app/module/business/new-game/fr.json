@@ -44,14 +44,16 @@
       "ALLOW_JOIN": {
         "ONLY_BOT": "Bots uniquement",
         "ONLY_FRIEND": "Amis uniquement",
-        "PUBLIC": "Table ouverte"
+        "PUBLIC": "Table ouverte",
+        "TEACHER": "Professeur"
       }
     },
     "OPTION_HINT": {
       "ALLOW_JOIN": {
         "ONLY_BOT": "Entraînez-vous seul contre des bots.",
         "ONLY_FRIEND": "Invitez des amis à une table privée.",
-        "PUBLIC": "Tout membre MahjFit peut rejoindre."
+        "PUBLIC": "Tout membre MahjFit peut rejoindre.",
+        "TEACHER": "Jouez avec des bots et voyez les tuiles de tous."
       }
     },
     "AD": {

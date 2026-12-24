@@ -53,7 +53,10 @@ export class ProtectedAreaRegistry {
         // BUSINESS MODULES
         [BMDashboardRoute.registryKey]: BMDashboardRoute, // NEWCODE: renders at /account
         // NEWCODE
+        /* OLDCODE
         [BMFriendsRoute.registryKey]: BMFriendsRoute,
+        OLDCODE */
+        /* NEWCODE: Friends switched off for now, so /account/friends has no route. to re-enable, restore the line above */
         [BMProgressCardRoute.registryKey]: BMProgressCardRoute,
         [BMProfileRoute.registryKey]: BMProfileRoute,
         [BMProfileOverviewRoute.registryKey]: BMProfileOverviewRoute, // NEWCODE

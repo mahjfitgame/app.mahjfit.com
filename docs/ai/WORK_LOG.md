@@ -2556,3 +2556,52 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 - **Solution**: `dashboard/template.html` rebuilt with Tailwind only (style.scss stays empty). New `dashboard/type.ts` (`BMDashboardGameType`). `BMDashboardState` holds `selectedGame` and a temporary `mockGames` list (12 games). `BMDashboardService` holds `speedOption` (EASY/NORMAL/FAST, same icons as new-game) and `onGameOpen` (opens `join-dialog/` via MatDialog, same as the CRUD view dialog: scroll lock, Esc, backdrop, focus trap built in) and `onAskToJoin` (empty). New `BM_DASHBOARD.*` keys in 6 languages.
 - **Step 2 (pending)**: replace `mockGames` with live data, wire search + card select (game rules, ui-input if it becomes a form), points value and Ask to join.
 - **Verification**: `ng build --configuration debug` (clean), IDE diagnostics clean. Not yet checked in the browser.
+
+---
+
+## [2026-12-19] FAQ Page
+
+- **Agent**: Claude Code
+- **Task**: Build `/faq` (`module/business/faq`) with dynamic data from the API's faq category and faq.
+- **Solution**: `BMFaqState` loads once with `faqCategory.find` and the nested `fr_faqs` (no second request). Categories and questions with `deleted`/`active` set are dropped (null = live, same as dashboard rule filter); categories with no live question are hidden. Page = hero, category chips (filter, not scroll), one-open-at-a-time accordion (CSS grid 0fr/1fr in `style.scss`), loading/empty/error states, Contact Us CTA. Answers are rendered as plain text. New `BM_FAQ.*` keys in 6 languages.
+- **Verification**: `tsc -p tsconfig.app.json --noEmit` and `ng build --configuration debug` clean. Not yet checked in the browser; anonymous API access to faq/faqCategory unverified.
+
+---
+
+## [2026-12-19] Privacy Policy Page
+
+- **Agent**: Claude Code
+- **Task**: Build the static `/privacy-policy` page (`module/business/privacy-policy`).
+- **Solution**: Own MahjFit-specific text (11 sections), kept in `const.ts` as a typed list (`type.ts`) and rendered by one `@for` in `template.html`. Same look as the FAQ page: brand-strip hero, sticky table of contents (card on phone), section cards, Contact Us CTA. English only, no service/state. `BM_PRIVACY_POLICY_LAST_UPDATED` must be changed with the text.
+- **Verification**: `tsc -p tsconfig.app.json --noEmit` and `ng build --configuration debug` clean. Not yet checked in the browser. Legal wording needs owner/legal review.
+
+---
+
+## [2026-12-19] Terms of Service + Cookie Policy Pages
+
+- **Agent**: Claude Code
+- **Task**: Same static legal page as Privacy Policy for `module/business/terms-of-service` and `module/business/cookie-policy`.
+- **Solution**: Each module has its own `type.ts`, `const.ts` (text list + `LAST_UPDATED`) and the same template/component pattern as `privacy-policy` (hero, contents, section cards, Contact CTA). Terms: 11 sections. Cookie: 7 sections, no analytics/ads claimed (none found in the app; Firebase is push only). Routes, slugs and nav untouched.
+- **Verification**: `tsc -p tsconfig.app.json --noEmit` and `ng build --configuration debug` clean. Not checked in the browser. Legal wording needs owner/legal review.
+
+---
+
+## [2026-12-19] Cookie Consent Banner
+
+- **Agent**: Claude Code
+- **Task**: Show a cookie notice with an Accept all button on the website.
+- **Solution**: New `base/cookie-consent` (component, service, state, enum, const, style, i18n in 6 languages), mounted once in `app.template.html` / `app.component.ts`. Two buttons: Accept all and Deny, plus a link to `/cookie-policy`. The choice (`all` / `essential`) is saved in local storage (persisted signal, no scope) so it shows once per browser; it waits for `ready()` to avoid a flash. Web only (`PlatformService.isWeb`), not in the native apps. `CookieConsentState.optionalAllowed` is for future analytics; nothing reads it yet because the app uses no optional cookies. Cookie Policy text got one line about the banner.
+- **Verification**: `tsc -p tsconfig.app.json --noEmit` and `ng build --configuration debug` clean. Not checked in the browser.
+
+---
+
+## [2026-12-22] Legal Pages Static Text, Footer Newsletter Form, Cookie Banner Buttons
+
+- **Agent**: Claude Code
+- **Task**: (1) Move the text of cookie-policy, privacy-policy and terms-of-service into plain HTML and remove the unused code. (2) Make the footer newsletter use the standard form structure. (3) Replace the Deny button in the cookie banner.
+- **Solution**:
+  - **Legal pages**: the contents list, section cards and "Last updated" date are written directly in each `template.html` (no `@for`). `const.ts` keeps only `*_STATE_STORE_KEY`; `service.ts` keeps `contactUrl` and `goTo()`. The unused section types are gone, `type.ts` stays as `export {};` for the standard module structure. All `OLDCODE`/`NEWCODE` markers in these three modules were removed on request (clean code, git has the history). The "Last updated" date is now changed by hand in the template.
+  - **Footer newsletter** (`area/open`): `OpenAreaLayoutState` holds `NEWSLETTER_FIELD_OBJ` (email: required, email, max 128), the signal form, `newsletterIsSaving` and `newsletterReset()`, and initializes `Lead`. `OpenAreaLayoutService.subscribe()` marks the form touched (errors show on click), checks it, creates the Lead (subject `Newsletter`) and notifies. The footer uses `ui-input-form-component` instead of a raw `<input>`; the button is disabled only while saving, so a click on an empty or wrong email shows the validation error. Old `subscribeEmail`/`subscribeSaving`/regex code removed. Texts moved to new i18n bundle `app.area.open` (`OPEN_AREA.NEWSLETTER.*`, 6 languages); `OPEN_AREA_I18N_KEY` added.
+  - **Cookie banner**: the Deny button is now "Essential only" (`BASE_COOKIE_CONSENT.ESSENTIAL_ONLY`, replaces `DENY` in 6 languages); banner text and the Cookie Policy "Your choices" line updated to match. Logic unchanged (`essentialOnly()` already existed). This supersedes the "Accept all and Deny" wording in the Cookie Consent Banner entry above.
+  - `npm run sync.i18n` re-run, so `public/i18n-runtime/` and `registry.json` are updated.
+- **Verification**: `tsc -p tsconfig.app.json --noEmit` clean; `ngc --noEmit` shows only an unrelated `DecimalPipe` warning in the dashboard join dialog. Not checked in the browser (footer form height/alignment on phone and desktop still to check). The non-English translations were written by the agent and need a native review.
