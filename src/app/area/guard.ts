@@ -7,6 +7,7 @@ import { ContextProfileService } from "@libs/context-profile/service";
 import { BMDashboardRoute } from "@module/business/dashboard/route"; // NEWCODE
 import { SigninRoute } from "@module/shared/preboarding/signin/route";
 import { SLUG_SIGNOUT } from "@module/shared/onboarding/signout/slug";
+import { SignoutService } from "@module/shared/onboarding/signout/service";
 
 export class AreaGuard {
     public static CanMatchUnauthenticated: CanMatchFn = async (
@@ -16,6 +17,7 @@ export class AreaGuard {
     ): Promise<GuardResult> => {
         const ctxp = inject(ContextProfileService);
         const router = inject(Router);
+        const signout = inject(SignoutService);
 
         // if already authenticated then use the saved destination or redirect to dashboard
         if (ctxp.state.authenticated()) {
@@ -31,6 +33,11 @@ export class AreaGuard {
                     replaceUrl: true 
                 }
             );
+        }
+
+        // signed out, but an old token is left: end it on the server and drop it here
+        if (ctxp.state.sessionRemnant()) {
+            await signout.revokeSession();
         }
 
         // if not authenticated then return true
