@@ -26,6 +26,19 @@ export class BMPremiumPlanRoute extends FoundationModuleRoute {
             resolve: this.resolve(),
             breadcrumbAlias: 'premiumPlan',
             actions: this.actionPrivilege(),
+            /* NEWCODE: Public SEO */
+            isPublic: true,
+            seo: {
+                description: 'Compare Mahjfit plans and unlock unlimited American Mahjong games, advanced AI bots, and progress tracking.',
+                keywords: 'mahjfit pricing, mahjfit premium, american mahjong subscription',
+                openGraph: {
+                    title: 'Premium Plans | Mahjfit',
+                    description: 'Explore Mahjfit membership plans for unlimited American Mahjong.',
+                    type: 'website',
+                    image: 'https://app.mahjfit.com/assets/seo/og-default.png',
+                },
+            },
+            /* NEWCODE */
         };
     }
 

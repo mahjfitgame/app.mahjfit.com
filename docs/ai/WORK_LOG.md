@@ -4,6 +4,46 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 
 ---
 
+## [2026-12-23] Add Looping Background Music (bm-paper_vinyl.mp3) with Audio Ducking & Preferences Sync
+
+- **Agent**: Antigravity
+- **Task**:
+  - Added looping background music (`public/assets/sounds/bm-paper_vinyl.mp3`) throughout active gameplay, synchronized with user preferences (`game_audio_enabled` / `sound_off`), waiting for the `Shuffle` intro sound on new-game start, pausing/stopping when the game ends (`GamePhaseEnum.FINISHED`), and automatically ducking volume whenever tile voices, Charleston voices, or action SFX play.
+- **Implementation**:
+  - `src/app/module/business/game/phaser/sound.ts`:
+    - Preloaded `bm-paper_vinyl.mp3` separately from the `effects` audio sprite under key `"bgm-paper-vinyl"` and initialized a looping `Phaser.Sound.BaseSound`.
+    - Configured balanced gain staging (`bgmBaseVolume = 0.18`, `bgmDuckVolume = 0.06`) with smooth volume tweens (`Sine.easeInOut`) and reference-counted `duckBgmForSound()` leases across `playTileDiscardVoice()`, `playCharlestonVoice()`, `playCharlestonStopVoice()`, `playJokerExchange()`, and prominent `playSfx()` cues (`call`, `charleston-pass`, `pass`, `dead-hand`, `skip`, `sort-rank`, `sort-suit`, `wall-game`, `mahjong`, `joker-exchange`, `hint`, `error_01`, `join-game-request`).
+    - Integrated BGM start/pause/resume/stop cleanly with `setMuted()`, `document` `visibilitychange`, `Phaser.Sound.Events.UNLOCKED`, and `destroy()`.
+  - `src/app/module/business/game/phaser/scenes/scene.ts`:
+    - Added `syncBackgroundMusicState()` triggered on `ui:loading-sound-playing` and `setTablePhase()` so BGM fades in after `Shuffle` completes and stops immediately when `tablePhase === GamePhaseEnum.FINISHED`.
+  - `src/app/module/business/game/phaser/component.ts`:
+    - Emitted `settings:game-audio` and `ui:loading-sound-playing` before `table:phase` inside `table:ready` so initial mute and intro-loading state are applied before BGM starts.
+- **Invariants Upheld**:
+  - Adhered strictly to `OLDCODE` / `NEWCODE` invariants with 0 active code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - Verified TypeScript compilation (`npx tsc --noEmit`) exited with code 0.
+
+---
+
+## [2026-12-23] Replace Game_Loading Audio with Shuffle.wav & Regenerate Effects Sprite
+
+- **Agent**: Antigravity
+- **Task**:
+  - Removed `Game_Loading.wav` and replaced it with `Shuffle.wav` in the `effects` audio sprite and codebase.
+- **Implementation**:
+  - `public/assets/sounds/`:
+    - Deleted `Game_Loading.wav` (and `dist/bfw-angular-pwa/browser/assets/sounds/Game_Loading.wav`).
+    - Updated `generate-effects.js` to replace `Game_Loading.wav` with `Shuffle.wav` and regenerated `effects.json`, `effects.mp3`, and `effects.webm` (32 sound files; `"Shuffle"` / `"shuffle"` at `38s..46.98s`), synced to `android/app/src/main/assets/public/assets/sounds/` and `dist/bfw-angular-pwa/browser/assets/sounds/`.
+  - `src/app/module/business/game/component.ts`:
+    - Updated `startLoadingSound()` to fetch `assets/sounds/effects.json` dynamically alongside the audio sprite and play the `"Shuffle"` / `"shuffle"` spritemap slice (with fallback to `38..46.980000000000004`), and updated session tracking key to `bm_shuffle_played_${gkeyid}`.
+  - Updated comments referencing `Game_Loading` to `Shuffle` in `src/app/module/business/game/component.ts`, `src/app/module/business/game/phaser/component.ts`, `src/app/module/business/game/phaser/scenes/scene.ts`, and `src/app/module/business/new-game/service.ts`.
+- **Invariants Upheld**:
+  - Adhered strictly to `OLDCODE` / `NEWCODE` invariants with 0 active code deletions.
+  - Did not access `todo/Frontend Development.txt`.
+  - Verified TypeScript compilation (`npx tsc --noEmit`) exited with code 0.
+
+---
+
 ## [2026-12-04] Fix Bottom Seat Mahjong Win Opponent Exposure Reveal & Bottom Rack/Exposure Cleanup
 
 - **Agent**: Antigravity

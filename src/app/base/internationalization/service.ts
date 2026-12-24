@@ -1,6 +1,12 @@
 // file: src/app/base/internationalization/service.ts
 
+/* OLDCODE
 import { Service, inject } from '@angular/core';
+OLDCODE */
+/* NEWCODE */
+import { isPlatformBrowser } from '@angular/common';
+import { PLATFORM_ID, Service, inject } from '@angular/core';
+/* NEWCODE */
 import { HttpClient } from '@angular/common/http';
 
 import { TranslocoService } from '@jsverse/transloco';
@@ -31,6 +37,9 @@ export class I18nService {
     private readonly log = inject(LogService);
     private readonly http = inject(HttpClient);
     private readonly transloco = inject(TranslocoService);
+    /* NEWCODE */
+    private readonly platformId = inject(PLATFORM_ID);
+    /* NEWCODE */
 
     public readonly state = inject(I18nState);
 
@@ -161,6 +170,11 @@ export class I18nService {
     }
 
     public loadModule(moduleKey: string): Observable<boolean> {
+        /* NEWCODE: On SSR server, ServerI18nLoader already loads all registry bundles from disk */
+        if (!isPlatformBrowser(this.platformId)) {
+            return of(true);
+        }
+        /* NEWCODE */
         this.requestedModules.add(moduleKey);
 
         const lang = this.currentLang();

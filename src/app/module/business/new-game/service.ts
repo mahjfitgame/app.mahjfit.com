@@ -1,5 +1,9 @@
 // file: src/app/module/business/new-game/service.ts
-import { inject, Service } from "@angular/core";
+// OLDCODE
+// import { inject, Service } from "@angular/core";
+// NEWCODE
+import { effect, inject, Service } from "@angular/core";
+import { BotLevelModeEnum, GameAllowJoinEnum } from "@bfw/api-sdk/graphql/endpoints/business";
 import { KeyValue } from "@angular/common";
 import { Router } from "@angular/router";
 import { BMGameInstanceRoute } from "@module/business/game/route";
@@ -35,6 +39,18 @@ export class BMNewGameService implements FoundationModuleServiceType {
         this.initI18n();
         this.setModuleInfo();
         this.alterBreadcrumb();
+
+        // NEWCODE: Teacher mode is bots-only; reset allow_join if Friends/Open was selected first
+        effect(() => {
+            const model = this.state.mutationFormModel();
+            if (
+                model.botlvl_id === BotLevelModeEnum.TEACHER &&
+                model.allow_join !== GameAllowJoinEnum.ONLY_BOT
+            ) {
+                this.state.updateMutationFormModel({ allow_join: GameAllowJoinEnum.ONLY_BOT });
+            }
+        });
+        // NEWCODE
     }
 
     // ████ MODULE METHODS ██████████████████████████████████████████████
@@ -58,6 +74,15 @@ export class BMNewGameService implements FoundationModuleServiceType {
     public onHintChange(checked: boolean): void {
         this.state.updateMutationFormModel({ hint: checked ? new Date().toISOString() : null });
     }
+
+    // NEWCODE: disable Friends Only and Open Table options when Teacher speed is selected
+    public isAllowJoinOptionDisabled(key: unknown): boolean {
+        return (
+            this.state.mutationFormModel().botlvl_id === BotLevelModeEnum.TEACHER &&
+            key !== GameAllowJoinEnum.ONLY_BOT
+        );
+    }
+    // NEWCODE
 
     // ████ SUBMIT ██████████████████████████████████████████████████████
 
@@ -88,7 +113,7 @@ export class BMNewGameService implements FoundationModuleServiceType {
                 /* OLDCODE
                 await this.router.navigateByUrl(BMGameInstanceRoute.absolutePath(game.keyid));
                 OLDCODE */
-                /* NEWCODE: mark fresh game start so Game_Loading plays only on new game creation */
+                /* NEWCODE: mark fresh game start so Shuffle plays only on new game creation */
                 await this.router.navigateByUrl(
                     BMGameInstanceRoute.absolutePath(game.keyid),
                     { state: { isNewGameStart: true } },

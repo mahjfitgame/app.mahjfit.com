@@ -25,6 +25,12 @@ export class BMTermsOfServiceRoute extends FoundationModuleRoute {
             resolve: this.resolve(),
             breadcrumbAlias: 'terms-of-service',
             actions: this.actionPrivilege(),
+            /* NEWCODE: Public SEO */
+            isPublic: true,
+            seo: {
+                description: 'Review the Mahjfit Terms of Service governing platform access, subscriptions, and fair play.',
+            },
+            /* NEWCODE */
         };
     }
 

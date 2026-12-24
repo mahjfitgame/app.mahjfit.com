@@ -1,10 +1,16 @@
 // file: src/app/base/splash-screen/provider.ts
+/* OLDCODE
 import { DOCUMENT } from '@angular/common';
+OLDCODE */
+/* NEWCODE */
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+/* NEWCODE */
 import {
   ApplicationRef,
   ComponentRef,
   EnvironmentInjector,
   EnvironmentProviders,
+  PLATFORM_ID,
   provideEnvironmentInitializer,
   createComponent,
   inject,
@@ -13,6 +19,12 @@ import { SplashScreenComponent } from '@base/splash-screen/component';
 import { SplashScreenService } from '@base/splash-screen/service';
 
 function provideSplashScreenComponent(): void {
+    /* NEWCODE: Skip splash screen DOM injection during SSR */
+    if (!isPlatformBrowser(inject(PLATFORM_ID))) {
+        return;
+    }
+    /* NEWCODE */
+
     let splashScreenComponentRef: ComponentRef<SplashScreenComponent> | null = null;
 
     const splash = inject(SplashScreenService);

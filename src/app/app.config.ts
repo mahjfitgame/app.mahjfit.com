@@ -1,5 +1,5 @@
 // file: src/app/app.config.ts
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { OVERLAY_DEFAULT_CONFIG } from '@angular/cdk/overlay';
 import {
     provideRouter,
@@ -22,6 +22,9 @@ import { provideAppModule } from '@app/app.provider';
 import { provideNavigationProgressModule } from '@base/global-progress-bar/provider';
 import { provideUrlModule } from '@libs/url/provider';
 import { provideWebPageTitleModule } from '@libs/web-page/title/provider';
+/* NEWCODE */
+import { RouteSeoService } from '@libs/web-page/on-page-seo/route-seo.service';
+/* NEWCODE */
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -67,6 +70,11 @@ export const appConfig: ApplicationConfig = {
     // document.title from data.title — overrides the router's DefaultTitleStrategy,
     // so it must come after provideRouter(...) above
     provideWebPageTitleModule(),
+    /* NEWCODE: Automatically update meta/OG/canonical/JSON-LD on every route change */
+    provideAppInitializer(() => {
+      inject(RouteSeoService).startListening();
+    }),
+    /* NEWCODE */
 
     provideSqliteModule(),
     provideLogModule(),

@@ -156,7 +156,7 @@ export class BMGameComponent implements OnInit, AfterViewInit, OnDestroy {
     // game key is always set here, empty key already went to /new-game above
     const gkeyid = this.gkeyid();
     OLDCODE */
-    /* NEWCODE: play Game_Loading only on initial entry (skip on rejoin or browser refresh) */
+    /* NEWCODE: play Shuffle only on initial entry (skip on rejoin or browser refresh) */
     const gkeyid = this.gkeyid();
     this.service.state.setUrlGkeyid(gkeyid);
 
@@ -175,10 +175,16 @@ export class BMGameComponent implements OnInit, AfterViewInit, OnDestroy {
       this.startLoadingSound();
     }
     OLDCODE */
-    /* NEWCODE: play Game_Loading only when entering from /new-game (never on join, rejoin, or refresh) */
+    /* NEWCODE: play Shuffle only when entering from /new-game (never on join, rejoin, or refresh) */
     const navState = typeof history !== 'undefined' ? history.state as { isNewGameStart?: boolean; isRejoin?: boolean } | null : null;
     const isNewGameStart = Boolean(navState?.isNewGameStart) && !navState?.isRejoin;
+    /* OLDCODE
+    // NEWCODE: play Shuffle only when entering from /new-game (never on join, rejoin, or refresh)
     const loadingSoundKey = gkeyid ? `bm_game_loading_played_${gkeyid}` : null;
+    OLDCODE */
+    /* NEWCODE: play Shuffle only when entering from /new-game (never on join, rejoin, or refresh) */
+    const loadingSoundKey = gkeyid ? `bm_shuffle_played_${gkeyid}` : null;
+    /* NEWCODE */
     const alreadyPlayed = Boolean(loadingSoundKey && typeof sessionStorage !== 'undefined' && sessionStorage.getItem(loadingSoundKey) === '1');
     if (this.service.state.game_audio_enabled() && isNewGameStart && !alreadyPlayed) {
       if (loadingSoundKey && typeof sessionStorage !== 'undefined') {
@@ -319,7 +325,8 @@ export class BMGameComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
   OLDCODE */
-  /* NEWCODE: decode effects sprite via Web Audio API and play exact Game_Loading slice (38s..46.978s) */
+  /* OLDCODE
+  // NEWCODE: decode effects sprite via Web Audio API and play exact Game_Loading slice (38s..46.978s)
   private async startLoadingSound(): Promise<void> {
     this.stopLoadingSound();
     if (typeof AudioContext === "undefined" || typeof fetch === "undefined") return;
@@ -364,6 +371,67 @@ export class BMGameComponent implements OnInit, AfterViewInit, OnDestroy {
       this.stopLoadingSound();
     }
   }
+  OLDCODE */
+  /* NEWCODE: decode effects sprite via Web Audio API and play exact Shuffle slice from effects.json */
+  private async startLoadingSound(): Promise<void> {
+    this.stopLoadingSound();
+    if (typeof AudioContext === "undefined" || typeof fetch === "undefined") return;
+    this.isLoadingSoundPlaying.set(true);
+    try {
+      const probe = typeof Audio !== "undefined" ? new Audio() : null;
+      const src = probe?.canPlayType('audio/webm; codecs="opus"')
+        ? "assets/sounds/effects.webm"
+        : "assets/sounds/effects.mp3";
+
+      const ctx = new AudioContext();
+      this.loadingAudioCtx = ctx;
+      const [metaRes, audioRes] = await Promise.all([
+        fetch("assets/sounds/effects.json").catch(() => null),
+        fetch(src),
+      ]);
+      const buf = await audioRes.arrayBuffer();
+      if (this.loadingAudioCtx !== ctx) return;
+
+      const spriteMeta = metaRes?.ok ? await metaRes.json().catch(() => null) : null;
+      if (this.loadingAudioCtx !== ctx) return;
+
+      const shuffleSprite = spriteMeta?.spritemap?.Shuffle ?? spriteMeta?.spritemap?.shuffle;
+      const start = typeof shuffleSprite?.start === "number" ? shuffleSprite.start : 38;
+      /* OLDCODE
+      const end = typeof shuffleSprite?.end === "number" ? shuffleSprite.end : 46.980000000000004;
+      OLDCODE */
+      /* NEWCODE */
+      const end = typeof shuffleSprite?.end === "number" ? shuffleSprite.end : 42.092721088435376;
+      /* NEWCODE */
+      const duration = Math.max(0, end - start);
+
+      const decoded = await ctx.decodeAudioData(buf);
+      if (this.loadingAudioCtx !== ctx) return;
+
+      if (ctx.state === "suspended") {
+        await ctx.resume().catch(() => undefined);
+      }
+
+      const gain = ctx.createGain();
+      gain.gain.value = 0.75;
+      gain.connect(ctx.destination);
+
+      const source = ctx.createBufferSource();
+      source.buffer = decoded;
+      source.connect(gain);
+      source.onended = () => {
+        if (this.loadingAudioSource === source) {
+          this.stopLoadingSound();
+        }
+      };
+      this.loadingAudioSource = source;
+
+      source.start(0, start, duration);
+    } catch {
+      this.stopLoadingSound();
+    }
+  }
+  /* NEWCODE */
 
   private stopLoadingSound(): void {
     if (this.loadingAudioSource) {

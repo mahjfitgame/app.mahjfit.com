@@ -1,5 +1,13 @@
 // file: src/app/app.service.ts
+/* OLDCODE
 import { DOCUMENT, inject, Service } from "@angular/core";
+OLDCODE */
+/* NEWCODE */
+import { DOCUMENT, isPlatformBrowser } from "@angular/common";
+import { inject, PLATFORM_ID, Service } from "@angular/core";
+import { firstValueFrom } from "rxjs";
+import { TranslocoService } from "@jsverse/transloco";
+/* NEWCODE */
 import { BfwApiService } from "@libs/third-party-apis/bfw-api/service";
 import { ConfService } from "@libs/conf/service";
 import { CookieService } from "@libs/cookie/service";
@@ -28,6 +36,10 @@ export class AppService {
     private apiInterceptorsRegistered = false;
 
     public readonly document = inject(DOCUMENT);
+    /* NEWCODE */
+    private readonly platformId = inject(PLATFORM_ID);
+    private readonly transloco = inject(TranslocoService);
+    /* NEWCODE */
     private readonly router = inject(Router);
 
     public readonly state = inject(AppState);
@@ -57,6 +69,14 @@ export class AppService {
     }
 
     private async initializeOnce(): Promise<boolean> {
+        /* NEWCODE: On SSR server, load 'en' translations from disk and skip browser-only init */
+        if (!isPlatformBrowser(this.platformId)) {
+            await firstValueFrom(this.transloco.load('en'));
+            this.state.setStartupSucceeded(true);
+            return true;
+        }
+        /* NEWCODE */
+
         this.splash.stream = 10;
 
         try {

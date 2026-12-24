@@ -25,6 +25,12 @@ export class BMPrivacyPolicyRoute extends FoundationModuleRoute {
             resolve: this.resolve(),
             breadcrumbAlias: 'privacy-policy',
             actions: this.actionPrivilege(),
+            /* NEWCODE: Public SEO */
+            isPublic: true,
+            seo: {
+                description: 'Read the Mahjfit Privacy Policy to understand how we protect your account and gameplay data.',
+            },
+            /* NEWCODE */
         };
     }
 

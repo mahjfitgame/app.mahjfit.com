@@ -128,6 +128,36 @@ export class PhaserComponent implements AfterViewInit {
   // NEWCODE: prevents opening duplicate inactive-player dialogs for the same seat
   private activeInactiveAlertSeatId: number | null = null;
   // NEWCODE: tracks locally submitted claim key (fromSeat:tileId) until claim window clears
+  // NEWCODE: Sliding Rule Card Viewer Panel state
+  @ViewChild("cardSlider") private cardSliderRef?: ElementRef<HTMLDivElement>;
+  public readonly cardPanelOpen = signal<boolean>(false);
+  public readonly cardPanelLoading = signal<boolean>(false);
+  public readonly cardPanelPhotos = computed(() =>
+    this.gameState.rule_card_urls().map((url, idx, arr) => ({
+      url,
+      label: `${idx + 1}/${arr.length}`,
+    })),
+  );
+  public readonly cardPanelRackTiles = computed<WinningTileData[]>(() => {
+    if (!this.sceneReady()) return [];
+    const handMap = this.gameState.personal_seat_rack_first_hand() ?? {};
+    const order = this.gameState.personal_seat_rack_first_hand_order() ?? [];
+    const allTiles = this.gameState.game_all_tiles() ?? {};
+    const orderedIds = order.length > 0 ? order : Object.keys(handMap).map(Number);
+    const seen = new Set<number>();
+    const tiles: WinningTileData[] = [];
+
+    for (const rawId of orderedIds) {
+      const id = Number(rawId);
+      if (!Number.isFinite(id) || seen.has(id)) continue;
+      const handTile = (handMap as Record<string, any>)[id] ?? (handMap as Record<string, any>)[String(id)];
+      if (!handTile) continue;
+      seen.add(id);
+      const rawTile = (allTiles as Record<string, any>)[handTile.tile_id ?? id] ?? handTile;
+      tiles.push(this.mapRawTileToWinningTile(rawTile, handTile.tile_id ?? id));
+    }
+    return tiles;
+  });
   private readonly locallySubmittedClaimKey = signal<string | null>(null);
   // NEWCODE: tracks pending join request count to play Join_Game_Request sound on new requests
   private lastJoinRequestCount = 0;
@@ -178,6 +208,10 @@ export class PhaserComponent implements AfterViewInit {
 
   private phaser?: Phaser.Game;
   private readonly sceneReady = signal(false);
+  /* NEWCODE: local session-only background music toggle state (initialized from global User Preferences on load) */
+  private readonly localBackgroundMusicEnabled = signal<boolean | null>(null);
+  private backgroundMusicInitializedFromPrefs = false;
+  /* NEWCODE */
   private safeAreaRefreshTimer?: number;
   private debugViewportRefreshTimer?: number;
   private joinTablePopupTimer?: number;
@@ -1029,14 +1063,16 @@ export class PhaserComponent implements AfterViewInit {
       if (this.lastDiscardCount === -1) {
         this.phaser.events.emit("discards:set", discards);
         this.lastDiscardCount = count;
+        this.knownDiscardTileIds.clear();
         for (const tile of discards) {
           if (tile.tile_id != null) {
-            this.knownDiscardTileIds.add(tile.tile_id);
+            this.knownDiscardTileIds.add(Number(tile.tile_id));
           }
         }
         return;
       }
 
+      /* OLDCODE
       // A resolved claim removes a tile from the authoritative discard rack.
       // Forget removed physical IDs so an approved reverse-CALL update can
       // render that same tile back into the discard area later.
@@ -1050,6 +1086,9 @@ export class PhaserComponent implements AfterViewInit {
         for (const tileId of currentDiscardIds) {
           this.knownDiscardTileIds.add(tileId);
         }
+        // NEWCODE: reconcile any remaining discards not yet rendered
+        this.phaser.events.emit("discards:set", discards);
+        // NEWCODE
         this.lastDiscardCount = count;
         return;
       }
@@ -1098,22 +1137,76 @@ export class PhaserComponent implements AfterViewInit {
               seatPos = this.lastKnownTurnSeatPos;
             }
 
-            /* OLDCODE
-            if (seatPos && seatPos !== "bottom") {
-              this.phaser.events.emit("opponent:discard", { seat: seatPos, tile });
-            }
-            OLDCODE */
-            /* NEWCODE: sync bottom-seat discards made from another device of the same user */
-            if (seatPos === "bottom") {
+            if (seatPos === "bottom" || !seatPos) {
               this.phaser.events.emit("discards:set", discards);
-            } else if (seatPos) {
+            } else {
+              if (discards.length > 1) {
+                this.phaser.events.emit("discards:set", discards.slice(0, -1));
+              }
               this.phaser.events.emit("opponent:discard", { seat: seatPos, tile });
             }
-            /* NEWCODE */
           }
         }
         this.lastDiscardCount = count;
       }
+      OLDCODE */
+      /* NEWCODE: ID-based discard sync so multi-device and background tabs never drift from server order */
+      const addedTiles = discards.filter(
+        (t) => t.tile_id != null && !this.knownDiscardTileIds.has(Number(t.tile_id)),
+      );
+
+      this.knownDiscardTileIds.clear();
+      for (const tile of discards) {
+        if (tile.tile_id != null) {
+          this.knownDiscardTileIds.add(Number(tile.tile_id));
+        }
+      }
+
+      // NEWCODE: temporary diagnostic log for multi-device discard sync
+      console.log('[DISCARD SYNC][component]', {
+        count,
+        lastDiscardCount: this.lastDiscardCount,
+        addedIds: addedTiles.map((t) => t.tile_id),
+        discardIds: discards.map((t) => t.tile_id),
+      });
+      // NEWCODE
+
+      if (addedTiles.length === 1 && count >= this.lastDiscardCount) {
+        const tile = addedTiles[0];
+        let seatPos: TableSeat | undefined | null = undefined;
+        if (tile.gseat_id) {
+          seatPos = this.gameState.seat_position_by_gseat_id()(tile.gseat_id);
+        }
+        if (!seatPos) {
+          const claimFromSeatId = this.gameState.play_claim_from_seat();
+          if (claimFromSeatId) {
+            seatPos = this.gameState.seat_position_by_gseat_id()(claimFromSeatId);
+          }
+        }
+        if (!seatPos) {
+          const currentActiveSeat = this.gameState.active_table_position();
+          if (currentActiveSeat) {
+            const order: TableSeat[] = ["bottom", "right", "top", "left"];
+            seatPos = order[(order.indexOf(currentActiveSeat) + 3) % 4];
+          }
+        }
+        if (!seatPos && this.lastKnownTurnSeatPos) {
+          seatPos = this.lastKnownTurnSeatPos;
+        }
+
+        if (seatPos && seatPos !== "bottom") {
+          const priorDiscards = discards.filter(
+            (t) => Number(t.tile_id) !== Number(tile.tile_id),
+          );
+          this.phaser.events.emit("discards:set", priorDiscards);
+          this.phaser.events.emit("opponent:discard", { seat: seatPos, tile });
+        } else {
+          this.phaser.events.emit("discards:set", discards);
+        }
+      } else {
+        this.phaser.events.emit("discards:set", discards);
+      }
+      /* NEWCODE */
 
       if (this.lastOptimisticDiscardTileId !== null) {
         const isConfirmed = discards.some(t => Number(t.tile_id) === this.lastOptimisticDiscardTileId);
@@ -1134,7 +1227,7 @@ export class PhaserComponent implements AfterViewInit {
       this.phaser.events.emit("charleston:state", charlestonState);
     });
 
-    /* NEWCODE: keep Phaser informed so Charleston voice waits for Game_Loading to finish */
+    /* NEWCODE: keep Phaser informed so Charleston voice waits for Shuffle to finish */
     effect(() => {
       const playing = this.isLoadingSoundPlaying();
       if (!this.phaser || !this.sceneReady()) return;
@@ -1237,6 +1330,24 @@ export class PhaserComponent implements AfterViewInit {
       if (!this.phaser || !isReady) return;
       this.phaser.events.emit("settings:game-audio", gameAudioEnabled);
     });
+
+    /* NEWCODE: initialize local session Background Music state from global User Preferences once on load/reload */
+    effect(() => {
+      const prefs = this.gameState.personal_user_preferences();
+      if (!this.backgroundMusicInitializedFromPrefs && prefs !== undefined) {
+        this.backgroundMusicInitializedFromPrefs = true;
+        this.localBackgroundMusicEnabled.set(!Boolean(prefs.sound_off));
+      }
+    });
+
+    // Keep Phaser Settings menu label and background music playback synced with local session toggle
+    effect(() => {
+      const isReady = this.sceneReady();
+      const bgmEnabled = this.effectiveBackgroundMusicEnabled();
+      if (!this.phaser || !isReady) return;
+      this.phaser.events.emit("settings:background-music", bgmEnabled);
+    });
+    /* NEWCODE */
 
 
     // Automatically pick from wall when Auto Pick is On and it is the player's NEED_PICK turn
@@ -1406,11 +1517,16 @@ export class PhaserComponent implements AfterViewInit {
         );
       }
     });
-    // Send bot hand tiles to Phaser when in debug mode
+    // Send bot hand tiles to Phaser when in debug or teacher mode
     effect(() => {
 
       const isReady = this.sceneReady();
+      /* OLDCODE
       if (!environment.DEBUG) return;
+      OLDCODE */
+      // NEWCODE
+      if (!environment.DEBUG && this.gameState.game_botlvl_id() !== BotLevelModeEnum.TEACHER) return;
+      // NEWCODE
       const hands = this.gameState.all_seat_rack_hands();
       if (this.phaser && isReady) {
 
@@ -1842,11 +1958,26 @@ export class PhaserComponent implements AfterViewInit {
               void this.gameState.setGameAudio(enabled);
             });
           },
+          /* NEWCODE */
+          onToggleBackgroundMusic: (enabled: boolean) => {
+            this.zone.run(() => {
+              this.backgroundMusicInitializedFromPrefs = true;
+              this.localBackgroundMusicEnabled.set(enabled);
+            });
+          },
+          /* NEWCODE */
           onSortRequested: (mode) => {
             let enumMode = GameTileOrderEnumAddon.BY_RANK;
             if (mode === "suit") enumMode = GameTileOrderEnumAddon.BY_SUIT;
             void this.gameState.publishOderPersonalRackTiles(enumMode);
           },
+          // NEWCODE
+          onCardRequested: () => {
+            this.zone.run(() => {
+              void this.openCardPanel();
+            });
+          },
+          // NEWCODE
           onMahjongDeclare: () => {
             void this.gameState.publishMahjongDeclare();
           },
@@ -1982,13 +2113,25 @@ export class PhaserComponent implements AfterViewInit {
           this.phaser?.events.emit("table:bot-level", initialBotLevel);
         }
 
+        /* OLDCODE
         const playPhase = this.gameState.play_phase();
         if (playPhase) {
           this.phaser?.events.emit("table:phase", playPhase);
         }
 
-        /* NEWCODE: sync loading-sound state & emit pass:direction before charleston:state */
+        // NEWCODE: sync loading-sound state & emit pass:direction before charleston:state
         this.phaser?.events.emit("ui:loading-sound-playing", this.isLoadingSoundPlaying());
+        OLDCODE */
+        /* NEWCODE: sync audio mute and loading-sound state before table:phase drives BGM */
+        this.phaser?.events.emit("settings:game-audio", this.gameState.game_audio_enabled());
+        this.phaser?.events.emit("settings:background-music", this.effectiveBackgroundMusicEnabled());
+        this.phaser?.events.emit("ui:loading-sound-playing", this.isLoadingSoundPlaying());
+
+        const playPhase = this.gameState.play_phase();
+        if (playPhase) {
+          this.phaser?.events.emit("table:phase", playPhase);
+        }
+        /* NEWCODE */
 
         const direction = this.gameState.play_pass_direction();
         if (direction) {
@@ -2183,7 +2326,14 @@ export class PhaserComponent implements AfterViewInit {
       "mobile-header-collapsed",
       collapsed,
     );
+    /* OLDCODE
     this.headerLogoRef.nativeElement.hidden = collapsed;
+    OLDCODE */
+    // NEWCODE
+    if (this.headerLogoRef?.nativeElement) {
+      this.headerLogoRef.nativeElement.hidden = collapsed;
+    }
+    // NEWCODE
 
   }
 
@@ -2551,7 +2701,7 @@ export class PhaserComponent implements AfterViewInit {
     const mySeatId = this.gameState.personal_seat_id();
     const hasServerVote = mySeatId != null && this.gameState.personal_pass_second_votes()?.[mySeatId] !== undefined;
     if (isSecondDecision && (this.hasVotedSecondDecision || hasServerVote)) {
-    /* NEWCODE */
+      /* NEWCODE */
       this.instructionPanelOverlay.set(undefined);
       this.phaser?.events.emit("instruction-panel:sync", { visible: false });
       return;
@@ -4117,9 +4267,17 @@ export class PhaserComponent implements AfterViewInit {
 
   /** Aligns the DOM logo to the exact Phaser hamburger HUD centre. */
   private setHeaderLogoLayout(state: HeaderLogoLayoutState): void {
+    /* OLDCODE
     const logo = this.headerLogoRef.nativeElement;
     logo.style.top = `${Math.round(state.top)}px`;
     logo.style.height = `${Math.round(state.height)}px`;
+    OLDCODE */
+    // NEWCODE
+    const logo = this.headerLogoRef?.nativeElement;
+    if (!logo) return;
+    logo.style.top = `${Math.round(state.top)}px`;
+    logo.style.height = `${Math.round(state.height)}px`;
+    // NEWCODE
   }
 
   public onHeaderLogoClick(): void {
@@ -4130,4 +4288,43 @@ export class PhaserComponent implements AfterViewInit {
     const parsed = Number.parseFloat(value);
     return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
   }
+
+  // NEWCODE: Sliding Rule Card Viewer Panel actions
+  public async openCardPanel(): Promise<void> {
+    this.cardPanelOpen.set(true);
+    const slider = this.cardSliderRef?.nativeElement;
+    if (slider) {
+      slider.scrollLeft = 0;
+    }
+    this.cardPanelLoading.set(true);
+    try {
+      await this.gameState.loadRuleCardUrls();
+    } finally {
+      this.cardPanelLoading.set(false);
+    }
+  }
+
+  public closeCardPanel(): void {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement) {
+      active.blur();
+    }
+    this.cardPanelOpen.set(false);
+  }
+
+  public scrollCardSlider(direction: -1 | 1): void {
+    const slider = this.cardSliderRef?.nativeElement;
+    if (!slider) return;
+    const isDesktop = slider.clientWidth >= 720;
+    const step = isDesktop ? Math.max(240, slider.clientWidth * 0.5) : Math.max(240, slider.clientWidth);
+    slider.scrollBy({ left: direction * step, behavior: "smooth" });
+  }
+  // NEWCODE
+
+  /* NEWCODE */
+  private effectiveBackgroundMusicEnabled(): boolean {
+    const local = this.localBackgroundMusicEnabled();
+    return local !== null ? local : this.gameState.game_audio_enabled();
+  }
+  /* NEWCODE */
 }

@@ -3,8 +3,8 @@ import { defaultEnvironment } from "./default.env";
 const developmentEnvironment: any = {
     NODE_ENV: 'development',
 
-    BFW_API_SDK_GRAPHQL_URL: 'https://bfw-nestjs-microservice-api.thatsend.app/graphql',
-    BFW_API_SDK_REST_URL: 'https://bfw-nestjs-microservice-api.thatsend.app/rest',
-    BFW_API_SDK_WS_URL: 'https://bfw-nestjs-microservice-ws.thatsend.app',
+    BFW_API_SDK_GRAPHQL_URL: 'https://api-mahjfit-com.thatsend.dev/graphql',
+    BFW_API_SDK_REST_URL: 'https://api-mahjfit-com.thatsend.dev/rest',
+    BFW_API_SDK_WS_URL: 'https://ws-mahjfit-com.thatsend.dev',
 };
-export const environment: any = {...defaultEnvironment, ...developmentEnvironment};
+export const environment: any = { ...defaultEnvironment, ...developmentEnvironment };

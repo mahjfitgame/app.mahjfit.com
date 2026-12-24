@@ -1,24 +1,9 @@
 // file: src/app/module/business/game/phaser/scenes/managers/ui-layout.ts
 import Phaser from "phaser";
-/* OLDCODE
-import { COLOR_AVOCADO, COLOR_BLUE, COLOR_BLUE_NUM, COLOR_FUSHIA, COLOR_FUSHIA_NUM, COLOR_GRAY, FONT_FAMILY, ICON_DEADHAND_HOVER, ICON_DEADHAND_NORMAL, ICON_DEADHAND_PRESSED, ICON_HELP_HOVER, ICON_HELP_NORMAL, ICON_HELP_PRESSED, ICON_HINT_HOVER, ICON_HINT_NORMAL, ICON_HINT_PRESSED, ICON_SETTINGS_HOVER, ICON_SETTINGS_NORMAL, ICON_SETTINGS_PRESSED, ICON_SORT_HOVER, ICON_SORT_NORMAL, ICON_SORT_PRESSED } from "../const";
-OLDCODE */
-/* NEWCODE */
 import { COLOR_AVOCADO, COLOR_BLUE, COLOR_BLUE_NUM, COLOR_FUSHIA, COLOR_FUSHIA_NUM, COLOR_GRAY, FONT_FAMILY, ICON_CARD_SVG, ICON_DEADHAND_HOVER, ICON_DEADHAND_NORMAL, ICON_DEADHAND_PRESSED, ICON_EXITGAME_SVG, ICON_HELP_HOVER, ICON_HELP_NORMAL, ICON_HELP_PRESSED, ICON_HINT_HOVER, ICON_HINT_NORMAL, ICON_HINT_PRESSED, ICON_HINT_SVG, ICON_MORE_SVG, ICON_SETTINGS_HOVER, ICON_SETTINGS_NORMAL, ICON_SETTINGS_PRESSED, ICON_SORT_HOVER, ICON_SORT_NORMAL, ICON_SORT_PRESSED, ICON_SORT_SVG } from "../const";
-/* NEWCODE */
 import { PassDirection, TableLayout } from "../type";
-/* OLDCODE
-import { GameCharlestoneStageEnum, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum } from "@bfw/api-sdk/graphql/endpoints/business";
-OLDCODE */
-/* NEWCODE */
 import { GameCharlestoneStageEnum, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseSecondRoundDirectionEnum } from "@bfw/api-sdk/graphql/endpoints/business";
-/* NEWCODE */
-/* OLDCODE
-import { HamburgerMenuActionKey, HudActionKey, HudImageButton, InstructionPanelButtonState, LayoutStaticUiOptions, PassButtonStateOptions, PlayerLabelOverlayState, PointsOverlayState, TableSeat, UiLayoutCallbacks, WallCountOverlayState } from "../scenes/type";
-OLDCODE */
-/* NEWCODE */
 import { HamburgerMenuActionKey, HudActionKey, HudImageButton, InstructionPanelButtonState, LayoutStaticUiOptions, PassButtonStateOptions, PlayerLabelOverlayState, PointsOverlayState, SettingsSubmenuActionEnum, TableSeat, UiLayoutCallbacks, WallCountOverlayState } from "../scenes/type";
-/* NEWCODE */
 
 
 /**
@@ -37,20 +22,10 @@ export class PhaserLayoutUi {
   hudMenuOpen = false;
   hudMenuItems: Phaser.GameObjects.Text[] = [];
   hudBg?: Phaser.GameObjects.Rectangle;
-  /* OLDCODE
-  private lastActiveSeat?: TableSeat | null;
-  private lastCalledSeat?: TableSeat | null;
-  private lastExposureStatus?: "building" | "complete" | null;
-  OLDCODE */
-  /* NEWCODE */
   private lastActiveSeat?: TableSeat | null;
   private lastCalledSeat?: TableSeat | null;
   private lastExposureStatus?: "building" | "complete" | null;
   private isCurrentTurnSeat: boolean = false;
-  /* NEWCODE */
-
-
-
   private hamburgerMenuOpen = false;
   private hamburgerMenuBg?: Phaser.GameObjects.Graphics;
   private hamburgerMenuItems: Phaser.GameObjects.Text[] = [];
@@ -93,14 +68,9 @@ export class PhaserLayoutUi {
    * These use the same normal/pressed PNG textures as the desktop HUD action buttons.
    */
   private mobileActionMenuIcons: Phaser.GameObjects.Image[] = [];
-
-
-
   hamburgerIcon?: Phaser.GameObjects.Text;
   logoText?: Phaser.GameObjects.Text;
-
   logoImage?: Phaser.GameObjects.Image;
-
   wallCountText?: Phaser.GameObjects.Text;
   pointsText?: Phaser.GameObjects.Text;
   private wallCountOverlayState?: WallCountOverlayState;
@@ -117,22 +87,9 @@ export class PhaserLayoutUi {
   private instructionMessage = "";
   private instructionPhase?: GamePhaseEnum;
   private charlestonStage?: GameCharlestoneStageEnum;
-  /* OLDCODE
-    private isClaimWindowVisible: boolean = false;
-  OLDCODE */
-  /* NEWCODE */
   private isClaimWindowVisible: boolean = false;
   private isManualCallOfferVisible: boolean = false;
 
-  public isCallOptionAvailable(): boolean {
-    return this.isClaimWindowVisible || this.isManualCallOfferVisible;
-  }
-
-  public setManualCallOfferVisible(visible: boolean): void {
-    this.isManualCallOfferVisible = visible;
-    this.publishInstructionPanel();
-  }
-  /* NEWCODE */
   private passButtonLabel: string = "PASS";
 
   public claimTileRect?: { x: number, y: number, width: number, height: number };
@@ -183,6 +140,9 @@ export class PhaserLayoutUi {
   /* NEWCODE */
   private gameAudioEnabled = true;
   /* NEWCODE */
+  private backgroundMusicEnabled = true;
+  /* NEWCODE */
+  /* NEWCODE */
   /* NEWCODE */
 
   private gtColorBlue: string = COLOR_BLUE;
@@ -191,183 +151,61 @@ export class PhaserLayoutUi {
   private gtnumColorFushia: number = COLOR_FUSHIA_NUM;
 
 
-  /* OLDCODE
-  private readonly hudActions = [
-    {
-      key: "sort" as const,
-      icon: "↻",
-      label: "Sort",
-      tooltip: "Sort Tiles",
-    },
-    {
-      key: "hint" as const,
-      icon: "💡",
-      label: "Hint",
-      tooltip: "Get A Hint",
-      items: ["Get A Hint"],
-    },
-    {
-      key: "dead-hand" as const,
-      icon: "✋",
-      label: "Dead Hand",
-      tooltip: "Call Dead Hand",
-      items: ["Call Dead Hand"],
-    },
-    {
-      key: "settings" as const,
-      icon: "⚙",
-      label: "Settings",
-      tooltip: "Settings",
-      items: [
-        "Turn On Microphone",
-        "Turn On Game Audio",
-        "Change Background",
-        "Change Tiles",
-        "Restart Game",
-        "Quit Game",
-      ],
-    },
-    {
-      key: "help" as const,
-      icon: "?",
-      label: "Help",
-      tooltip: "Help",
-      items: ["Help"],
-    },
-  ];
-  OLDCODE */
-  /* OLDCODE
-  private readonly hudActions = [
-    {
-      key: "exit-game" as const,
-      icon: "🚪",
-      label: "Quit Game",
-      tooltip: "Quit Game",
-    },
-    {
-      key: "settings" as const,
-      icon: "⋯",
-      label: "Settings",
-      tooltip: "Settings",
-      items: [
-        "Turn On Microphone",
-        "Turn On Game Audio",
-        "Change Background",
-        "Change Tiles",
-        "Restart Game",
-        "Call Dead Hand",
-        "Help",
-      ],
-    },
-    {
-      key: "hint" as const,
-      icon: "💡",
-      label: "Hint",
-      tooltip: "Get A Hint",
-      items: ["Get A Hint"],
-    },
-    {
-      key: "card" as const,
-      icon: "🃏",
-      label: "Card",
-      tooltip: "Card",
-    },
-    {
-      key: "sort" as const,
-      icon: "↻",
-      label: "Sort",
-      tooltip: "Sort Tiles",
-    },
-  ];
-  OLDCODE */
-  /* NEWCODE */
-  private readonly hudActions = [
-    {
-      key: "settings" as const,
-      icon: "⋯",
-      label: "Settings",
-      tooltip: "Settings",
-      items: [
-        "Turn On Microphone",
-        "Turn On Game Audio",
-        "Change Background",
-        "Change Tiles",
-        "Restart Game",
-        "Call Dead Hand",
-        "Help",
-      ],
-    },
-    {
-      key: "exit-game" as const,
-      icon: "🚪",
-      label: "Quit Game",
-      tooltip: "Quit Game",
-    },
-    {
-      key: "hint" as const,
-      icon: "💡",
-      label: "Hint",
-      tooltip: "Get A Hint",
-      items: ["Get A Hint"],
-    },
-    {
-      key: "card" as const,
-      icon: "🃏",
-      label: "Card",
-      tooltip: "Card",
-    },
-    {
-      key: "sort" as const,
-      icon: "↻",
-      label: "Sort",
-      tooltip: "Sort Tiles",
-    },
-  ];
-  /* NEWCODE */
+  public isCallOptionAvailable(): boolean {
+    return this.isClaimWindowVisible || this.isManualCallOfferVisible;
+  }
 
-  /**
-   * Texture keys for the PNG HUD action buttons.
-   *
-   * These keys must match the images loaded in TableScene.preload().
-   * The action keys match HudActionKey, so the dropdown logic can stay simple.
-   */
-  /* OLDCODE
-  private readonly hudActionTextures: Record<
-    HudActionKey,
+  public setManualCallOfferVisible(visible: boolean): void {
+    this.isManualCallOfferVisible = visible;
+    this.publishInstructionPanel();
+  }
+
+
+  private readonly hudActions = [
     {
-      readonly normal: string;
-      readonly hover: string;
-      readonly active: string;
-    }
-  > = {
-      sort: {
-        normal: ICON_SORT_NORMAL,
-        hover: ICON_SORT_HOVER,
-        active: ICON_SORT_PRESSED,
-      },
-      hint: {
-        normal: ICON_HINT_NORMAL,
-        hover: ICON_HINT_HOVER,
-        active: ICON_HINT_PRESSED,
-      },
-      "dead-hand": {
-        normal: ICON_DEADHAND_NORMAL,
-        hover: ICON_DEADHAND_HOVER,
-        active: ICON_DEADHAND_PRESSED,
-      },
-      settings: {
-        normal: ICON_SETTINGS_NORMAL,
-        hover: ICON_SETTINGS_HOVER,
-        active: ICON_SETTINGS_PRESSED,
-      },
-      help: {
-        normal: ICON_HELP_NORMAL,
-        hover: ICON_HELP_HOVER,
-        active: ICON_HELP_PRESSED,
-      },
-    };
-  OLDCODE */
-  /* NEWCODE */
+      key: "settings" as const,
+      icon: "⋯",
+      label: "Settings",
+      tooltip: "Settings",
+      items: [
+        "Turn On Microphone",
+        "Turn On Game Audio",
+        /* NEWCODE */
+        "Turn Off Background Music",
+        /* NEWCODE */
+        "Change Background",
+        "Change Tiles",
+        "Restart Game",
+        "Call Dead Hand",
+        "Help",
+      ],
+    },
+    {
+      key: "exit-game" as const,
+      icon: "🚪",
+      label: "Quit Game",
+      tooltip: "Quit Game",
+    },
+    {
+      key: "hint" as const,
+      icon: "💡",
+      label: "Hint",
+      tooltip: "Get A Hint",
+      items: ["Get A Hint"],
+    },
+    {
+      key: "card" as const,
+      icon: "🃏",
+      label: "Card",
+      tooltip: "Card",
+    },
+    {
+      key: "sort" as const,
+      icon: "↻",
+      label: "Sort",
+      tooltip: "Sort Tiles",
+    },
+  ];
   private readonly hudActionTextures: Record<
     HudActionKey,
     {
@@ -412,18 +250,12 @@ export class PhaserLayoutUi {
         active: ICON_CARD_SVG,
       },
     };
-  /* NEWCODE */
   constructor(private readonly callbacks: UiLayoutCallbacks = {}) { }
 
-  /* OLDCODE
-  createStaticUi(scene: Phaser.Scene): void {
-  OLDCODE */
-  /* NEWCODE */
   private scene?: Phaser.Scene;
 
   createStaticUi(scene: Phaser.Scene): void {
     this.scene = scene;
-    /* NEWCODE */
     /**
      * New explicit PSD HUD.
      * Keep hudTextObjects empty so old array-based HUD cannot duplicate.
@@ -444,74 +276,11 @@ export class PhaserLayoutUi {
 
     this.mobileHeaderBackground = scene.add.graphics().setDepth(20);
 
-    /* this.hamburgerIcon.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
-      pointer.event?.stopPropagation?.();
-
-      /**
-       * Temporary until full hamburger drawer is wired.
-       * Do not open settings dropdown here.
-       */
-    /*this.callbacks.onHudAction?.("settings");
-  }); */
-    /* this.hamburgerIcon.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
-      pointer.event?.stopPropagation?.();
-
-      /**
-       * Mobile portrait:
-       * hamburger acts as compact overflow menu for hidden HUD actions.
-       *
-       * Desktop hamburger drawer can be implemented later as a separate PSD menu.
-       */
-    /*this.hudMenuOpen = !this.hudMenuOpen;
-    this.activeHudDropdown = undefined;
-
-    if (this.lastLayout) {
-      this.layoutMobileHud(this.lastLayout);
-      this.layoutHudDropdown(this.lastLayout);
-    }
-  }); */
 
     this.hamburgerIcon.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
       pointer.event?.stopPropagation?.();
-      /* OLDCODE
-      this.hamburgerMenuOpen = !this.hamburgerMenuOpen;
-      this.mobileActionMenuOpen = false;
-      this.activeHudDropdown = undefined;
-      this.notifyMobileDrawerVisibility();
-
-      if (this.lastLayout) {
-        this.layoutHamburgerDrawer(this.lastLayout);
-        this.layoutMobileActionDrawer(this.lastLayout);
-        this.layoutHudDropdown(this.lastLayout);
-      }
-      OLDCODE */
-      /* NEWCODE */
       this.toggleHamburgerMenu();
-      /* NEWCODE */
     });
-
-    /* this.logoText = scene.add
-      .text(0, 0, "MAJHFIT", {
-        fontFamily: FONT_FAMILY,
-        fontSize: "36px",
-        fontStyle: "700",
-        color: "#ffffff",
-      })
-      .setOrigin(0, 0.5); */
-
-    // PNG LOGO
-    /* this.logoImage = scene.add
-    .image(0, 0, this.callbacks.logoTextureKey ?? "majhfit-logo")
-    .setOrigin(0, 0.5)
-    .setDepth(25); */
-
-
-    // SVG LOGO
-    /* this.logoImage = scene.add
-    .image(0, 0, this.callbacks.logoTextureKey ?? "majhfit-logo")
-    .setOrigin(0, 0.5)
-    .setDepth(25); */
-
 
     this.hudWallIcon = this.createHudWallIcon(scene);
     this.wallTileBox = this.hudWallIcon;
@@ -536,12 +305,6 @@ export class PhaserLayoutUi {
      * Created once and only repositioned/redrawn on hover.
      */
     this.createHudActionTooltip(scene);
-
-    /* this.createHamburgerDrawer(scene);
-    this.createMobileActionMenu(scene);
-    this.createSettingsMenu(scene);
-    this.createMobileActionButton(scene); */
-
     this.createHamburgerDrawer(scene);
     this.createMobileActionButton(scene);
     this.createMobileActionDrawer(scene);
@@ -560,7 +323,6 @@ export class PhaserLayoutUi {
     // this.pickSeatSelector = this.createPickSeatSelector(scene);
   }
 
-  /* NEWCODE */
   public toggleHamburgerMenu(): void {
     this.hamburgerMenuOpen = !this.hamburgerMenuOpen;
     this.mobileActionMenuOpen = false;
@@ -573,7 +335,6 @@ export class PhaserLayoutUi {
       this.layoutHudDropdown(this.lastLayout);
     }
   }
-  /* NEWCODE */
 
   /** The mobile HUD overlays the table and can be hidden without relayout. */
   setMobileHeaderVisible(visible: boolean): void {
@@ -587,20 +348,13 @@ export class PhaserLayoutUi {
       return;
     }
 
-    /* OLDCODE
-    this.hamburgerIcon?.setVisible(false);
-    OLDCODE */
-    /* NEWCODE */
     this.hamburgerIcon?.setVisible(true).setDepth(45);
-    /* NEWCODE */
     this.mobileHeaderBackground?.setVisible(false);
     // The wall indicator and points indicator live beside the top exposure, rather than in the
     // collapsible mobile header, so they stay available while that header is closed.
     this.hudWallIcon?.setDepth(25);
     this.hudPointsIcon?.setDepth(25);
-    /* OLDCODE
-    this.hudActionsContainer?.setVisible(false);
-    OLDCODE */
+
     /* NEWCODE */
     // On desktop & iPad, hudActionsContainer lives above bottomExposure (outside the collapsible top header).
     // Only hide it on compact/mobile screens when the top header is collapsed.
@@ -613,7 +367,6 @@ export class PhaserLayoutUi {
     this.mobileActionButton?.setVisible(
       this.lastLayout ? this.isCompactHud(this.lastLayout) : false,
     );
-    /* NEWCODE */
   }
 
   private createHudActionTooltip(scene: Phaser.Scene): void {
@@ -640,18 +393,11 @@ export class PhaserLayoutUi {
       .setVisible(false);
   }
   private tooltipLabelForAction(actionKey: HudActionKey): string {
-    /* OLDCODE
-    const action = this.hudActions.find((item) => item.key === actionKey);
-
-    return action?.tooltip ?? "";
-    OLDCODE */
-    /* NEWCODE */
     if (actionKey === "sort") {
       return this.lastSortMode === "rank" ? "Sort By Suit" : "Sort By Rank";
     }
     const action = this.hudActions.find((item) => item.key === actionKey);
     return action?.tooltip ?? "";
-    /* NEWCODE */
   }
   private createHamburgerDrawer(scene: Phaser.Scene): void {
     this.hamburgerMenuBg = scene.add.graphics().setDepth(260);
@@ -668,15 +414,6 @@ export class PhaserLayoutUi {
       .setInteractive({ useHandCursor: true })
       .setDepth(261);
 
-    /* this.hamburgerMenuLogoText = scene.add
-      .text(0, 0, "MAJHFIT", {
-        fontFamily: FONT_FAMILY,
-        fontSize: "28px",
-        fontStyle: "700",
-        color: "#27428a",
-      })
-      .setOrigin(0, 0.5)
-      .setDepth(261); */
 
     const logoTextureKey =
       this.callbacks.logoTextureKey ?? "majhfit-logo";
@@ -797,10 +534,6 @@ export class PhaserLayoutUi {
     this.layoutMobileActionDrawer(layout);
 
     // The instruction card, its copy, and its primary button are native HTML.
-    /* OLDCODE
-        this.updateInstruction(tablePhase, options.charlestonStage, options.isPersonalTurn, passDirection, options.canDiscard ?? false);
-    OLDCODE */
-    /* NEWCODE */
     this.updateInstruction(
       tablePhase,
       options.charlestonStage,
@@ -860,23 +593,10 @@ export class PhaserLayoutUi {
 
     this.mobileActionButton.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
       pointer.event?.stopPropagation?.();
-      /* OLDCODE
-      this.mobileActionMenuOpen = !this.mobileActionMenuOpen;
-
-      this.hamburgerMenuOpen = false;
-      this.activeHudDropdown = undefined;
-      this.hudMenuOpen = false;
-      this.notifyMobileDrawerVisibility();
-
-      this.renderOpenMenusNow();
-      OLDCODE */
-      /* NEWCODE */
       this.toggleMobileActionMenu();
-      /* NEWCODE */
     });
   }
 
-  /* NEWCODE */
   public toggleMobileActionMenu(): void {
     this.mobileActionMenuOpen = !this.mobileActionMenuOpen;
 
@@ -887,7 +607,7 @@ export class PhaserLayoutUi {
 
     this.renderOpenMenusNow();
   }
-  /* NEWCODE */
+
   private renderOpenMenusNow(): void {
     if (!this.lastLayout) return;
 
@@ -905,30 +625,6 @@ export class PhaserLayoutUi {
     );
   }
 
-  /** Closes either mobile drawer from its native HTML close control. */
-  /* OLDCODE
-  closeMobileDrawers(): void {
-    this.hamburgerMenuOpen = false;
-    this.mobileActionMenuOpen = false;
-    this.mobileActionSubmenu = undefined;
-    this.renderOpenMenusNow();
-  }
-  OLDCODE */
-  /* OLDCODE
-  closeMobileDrawers(): void {
-    this.hamburgerMenuOpen = false;
-    this.mobileActionMenuOpen = false;
-    this.mobileActionSubmenu = undefined;
-    // Cleanly reset any lingering touch/pointer states so Phaser never thinks a drag is active
-    try {
-      this.scene?.input?.activePointer?.reset();
-    } catch {
-      // Safe fallback
-    }
-    this.renderOpenMenusNow();
-  }
-  OLDCODE */
-  /* NEWCODE */
   closeMobileDrawers(): void {
     this.hamburgerMenuOpen = false;
     this.mobileActionMenuOpen = false;
@@ -942,31 +638,18 @@ export class PhaserLayoutUi {
     }
     this.renderOpenMenusNow();
   }
-  /* NEWCODE */
+
 
   handleHtmlDrawerItem(label: string): void {
-    /* OLDCODE
-    const actions: Record<string, HamburgerMenuActionKey> = {
-      "Gameplay Settings": "gameplay-settings", "Your level/play history": "play-history",
-      "Account/billing": "account-billing", "Restart Game": "restart-game",
-      "Quit/exit": "quit-exit", "Log out": "log-out",
-    };
-    OLDCODE */
-    /* NEWCODE */
     const actions: Record<string, HamburgerMenuActionKey> = {
       "Gameplay Settings": "gameplay-settings", "Your level/play history": "play-history",
       "Account/billing": "account-billing", "Restart Game": "restart-game",
       "Quit Game": "quit-exit", "Quit/exit": "quit-exit", "Log out": "log-out",
     };
-    /* NEWCODE */
     const action = actions[label];
     if (action) {
       this.closeMobileDrawers();
       this.callbacks.onHamburgerMenuAction?.(action);
-      return;
-    }
-    if (label === "Card") {
-      this.closeMobileDrawers();
       return;
     }
     if (label === "Sort") {
@@ -988,34 +671,19 @@ export class PhaserLayoutUi {
     const immediateAction: Record<string, HudActionKey> = {
       "Hint": "hint",
       "Get A Hint": "hint",
+      "Card": "card",
       "Dead Hand": "dead-hand",
-      /* NEWCODE */
       "Call Dead Hand": "dead-hand",
-      /* NEWCODE */
-      "Call DEAD Hand": "dead-hand",
       "Help": "help",
     };
     const hudAction = immediateAction[label];
     if (hudAction) {
-      /* NEWCODE */
       this.activeHudDropdown = undefined;
       if (this.lastLayout) this.layoutHudDropdown(this.lastLayout);
-      /* NEWCODE */
       this.callbacks.onHudAction?.(hudAction);
       this.closeMobileDrawers();
       return;
     }
-    /* OLDCODE
-    const sortMode = label === "Sort By Rank" ? "rank" : label === "Sort By Suit" ? "suit" : undefined;
-    if (sortMode) {
-      this.activeHudDropdown = undefined;
-      if (this.lastLayout) this.layoutHudDropdown(this.lastLayout);
-      this.callbacks.onSortRequested?.(sortMode);
-      this.closeMobileDrawers();
-      return;
-    }
-    OLDCODE */
-    /* NEWCODE */
     const normalizedLabel = label.toLowerCase();
     const sortMode = normalizedLabel === "sort by rank"
       ? "rank"
@@ -1030,22 +698,7 @@ export class PhaserLayoutUi {
       this.closeMobileDrawers();
       return;
     }
-    /* NEWCODE */
-    /* OLDCODE
-    if (label === "Turn On Auto Pick" || label === "Turn Off Auto Pick") {
-      const nextEnabled = label === "Turn On Auto Pick";
-      this.callbacks.onToggleAutoPick?.(nextEnabled);
-      this.closeMobileDrawers();
-      return;
-    }
-    if (label === "Turn On Game Audio" || label === "Turn Off Game Audio") {
-      const nextEnabled = label === "Turn On Game Audio";
-      this.callbacks.onToggleGameAudio?.(nextEnabled);
-      this.closeMobileDrawers();
-      return;
-    }
-    OLDCODE */
-    /* NEWCODE */
+
     switch (label) {
       case SettingsSubmenuActionEnum.BACK:
         this.mobileActionSubmenu = undefined;
@@ -1059,6 +712,12 @@ export class PhaserLayoutUi {
         this.callbacks.onToggleGameAudio?.(!this.gameAudioEnabled);
         this.closeMobileDrawers();
         return;
+      /* NEWCODE */
+      case SettingsSubmenuActionEnum.TOGGLE_BACKGROUND_MUSIC:
+        this.callbacks.onToggleBackgroundMusic?.(!this.backgroundMusicEnabled);
+        this.closeMobileDrawers();
+        return;
+      /* NEWCODE */
       case SettingsSubmenuActionEnum.RESTART_GAME:
         this.closeMobileDrawers();
         this.callbacks.onHamburgerMenuAction?.("restart-game");
@@ -1072,7 +731,7 @@ export class PhaserLayoutUi {
         this.callbacks.onHudAction?.("help");
         return;
     }
-    /* NEWCODE */
+
     const settingsAction = this.settingsMenuActionForLabel(label);
     this.activeHudDropdown = undefined;
     if (this.lastLayout) this.layoutHudDropdown(this.lastLayout);
@@ -1205,10 +864,18 @@ export class PhaserLayoutUi {
      * - Restart Game
      * - Quit Game
      */
+    /* OLDCODE
     const maxMobileDrawerRows = Math.max(
       this.hudActions.length,
       7,
     );
+    OLDCODE */
+    /* NEWCODE */
+    const maxMobileDrawerRows = Math.max(
+      this.hudActions.length,
+      this.getSettingsSubmenuEntries().length + 1,
+    );
+    /* NEWCODE */
 
     const placeholderRows = Array.from({ length: maxMobileDrawerRows });
 
@@ -1321,6 +988,15 @@ export class PhaserLayoutUi {
           return;
         }
         /* NEWCODE */
+        if (submenuKey === SettingsSubmenuActionEnum.TOGGLE_BACKGROUND_MUSIC) {
+          this.callbacks.onToggleBackgroundMusic?.(!this.backgroundMusicEnabled);
+          this.mobileActionMenuOpen = false;
+          this.mobileActionSubmenu = undefined;
+          this.renderOpenMenusNow();
+          return;
+        }
+        /* NEWCODE */
+        /* NEWCODE */
 
         // Settings owns visual/game options, but Restart and Quit are real
         // navigation actions. Send them through the hamburger callback so
@@ -1424,12 +1100,7 @@ export class PhaserLayoutUi {
      */
     if (this.mobileActionSubmenu === "settings") {
       const settingsTextures = this.hudActionTextures.settings;
-      /* OLDCODE
-      const settingsItems = this.getSettingsItems();
-      OLDCODE */
-      /* NEWCODE */
       const settingsEntries = this.getSettingsSubmenuEntries();
-      /* NEWCODE */
 
       return [
         {
@@ -1438,20 +1109,8 @@ export class PhaserLayoutUi {
           normalTexture: settingsTextures.normal,
           activeTexture: settingsTextures.active,
           isSubmenuItem: true,
-          /* NEWCODE */
           submenuKey: SettingsSubmenuActionEnum.BACK,
-          /* NEWCODE */
         },
-        /* OLDCODE
-        ...settingsItems.map((label) => ({
-          label,
-          action: "settings" as const,
-          normalTexture: settingsTextures.normal,
-          activeTexture: settingsTextures.active,
-          isSubmenuItem: true,
-        })),
-        OLDCODE */
-        /* NEWCODE */
         ...settingsEntries.map((entry) => ({
           label: entry.label,
           action: "settings" as const,
@@ -1460,27 +1119,9 @@ export class PhaserLayoutUi {
           isSubmenuItem: true,
           submenuKey: entry.key,
         })),
-        /* NEWCODE */
       ];
     }
 
-    /**
-     * Root mobile action drawer.
-     */
-    /* OLDCODE
-    return this.hudActions.map((action) => {
-      const textures = this.hudActionTextures[action.key];
-
-      return {
-        label: action.label,
-        action: action.key,
-        normalTexture: textures.normal,
-        activeTexture: textures.active,
-        isSubmenuItem: false,
-      };
-    });
-    OLDCODE */
-    /* NEWCODE */
     const mobileOrder: readonly HudActionKey[] = [
       "sort",
       "hint",
@@ -1503,7 +1144,6 @@ export class PhaserLayoutUi {
         isSubmenuItem: false,
       };
     });
-    /* NEWCODE */
   }
 
   private drawOverlayDrawerBackground(
@@ -1541,33 +1181,18 @@ export class PhaserLayoutUi {
 
     if (!this.hamburgerMenuOpen) {
       this.hamburgerMenuContainer.setVisible(false);
-      /* OLDCODE
-      if (!this.mobileActionMenuOpen) {
-        this.callbacks.onMobileDrawerOverlay?.({ visible: false, x: 0, y: 0, width: 0, height: 0, title: "", items: [] });
-      }
-      OLDCODE */
-      /* NEWCODE */
       if (!this.mobileActionMenuOpen && !this.activeHudDropdown) {
         this.callbacks.onMobileDrawerOverlay?.({ visible: false, x: 0, y: 0, width: 0, height: 0, title: "", items: [] });
       }
-      /* NEWCODE */
       return;
     }
 
     const hud = layout.hud;
 
-    /* OLDCODE
-    const width = Math.round(
-      Phaser.Math.Clamp(layout.canvas.width * 0.46, 250, 360),
-    );
-    OLDCODE */
-    /* NEWCODE */
     const width = Math.min(
       Math.round(Phaser.Math.Clamp(layout.canvas.width * 0.46, 250, 360)),
       Math.max(200, layout.canvas.width - 16),
     );
-    /* NEWCODE */
-
     const headerY = 36;
     const rowStartY = 88;
     const rowGap = 26;
@@ -1590,12 +1215,6 @@ export class PhaserLayoutUi {
       .setPosition(26, headerY)
       .setFontSize(Math.round(Phaser.Math.Clamp(hud.height * 0.42, 22, 34)))
       .setColor(this.gtColorFushia);
-    //.setColor("#cb2aa3");
-
-    /* this.hamburgerMenuLogoText
-      .setPosition(72, headerY)
-      .setFontSize(Math.round(Phaser.Math.Clamp(hud.height * 0.42, 24, 38)))
-      .setColor("#27428a"); */
 
     const logoHeight = Math.round(
       Phaser.Math.Clamp(hud.height * 0.58, 32, 54),
@@ -1618,54 +1237,12 @@ export class PhaserLayoutUi {
       item.setPosition(26, rowStartY + index * (itemFont + rowGap));
     });
 
-    /* OLDCODE
-    this.hamburgerMenuContainer
-      .setPosition(
-        Math.round(hud.x + 12),
-        Math.round(hud.y + hud.height + 4),
-      )
-      // Native HTML owns the visual drawer. This transparent container keeps
-      // the existing Phaser menu-item interactions without duplicate UI.
-      .setAlpha(0.001)
-      .setVisible(true);
-    this.callbacks.onMobileDrawerOverlay?.({
-      visible: true,
-      x: Math.round(hud.x + 12),
-      y: Math.round(hud.y + hud.height + 4),
-      width,
-      height,
-      title: "",
-      items: this.hamburgerMenuItems.map((item) => item.text),
-    });
-    OLDCODE */
-    /* NEWCODE */
     const hamburgerCenterX = this.hamburgerIcon?.x ?? (layout.topExposure.x + 18);
     const hamburgerCenterY =
       this.hamburgerIcon?.y ?? (layout.topExposure.y + layout.topExposure.height + 22);
     const hamburgerHalfW = Math.round((this.hamburgerIcon?.width || 24) / 2);
     const hamburgerHalfH = Math.round((this.hamburgerIcon?.height || 24) / 2);
-    /* OLDCODE
-    // Match native drawer height (getMobileDrawerHeight in component.ts) for responsive clamping.
-    const nativeOverlayHeight = Math.max(
-      height,
-      72 + this.hamburgerMenuItems.length * 44,
-    );
-    const drawerX = Math.round(
-      Phaser.Math.Clamp(
-        hamburgerCenterX - hamburgerHalfW,
-        8,
-        Math.max(8, layout.canvas.width - width - 8),
-      ),
-    );
-    const drawerY = Math.round(
-      Phaser.Math.Clamp(
-        hamburgerCenterY + hamburgerHalfH + 8,
-        8,
-        Math.max(8, layout.canvas.height - nativeOverlayHeight - 8),
-      ),
-    );
-    OLDCODE */
-    /* NEWCODE */
+
     const drawerX = Math.round(
       Phaser.Math.Clamp(
         hamburgerCenterX - hamburgerHalfW,
@@ -1680,8 +1257,6 @@ export class PhaserLayoutUi {
         Math.max(8, layout.canvas.height - 128),
       ),
     );
-    /* NEWCODE */
-
     this.hamburgerMenuContainer
       .setPosition(drawerX, drawerY)
       // Native HTML owns the visual drawer. This transparent container keeps
@@ -1697,7 +1272,6 @@ export class PhaserLayoutUi {
       title: "",
       items: this.hamburgerMenuItems.map((item) => item.text),
     });
-    /* NEWCODE */
   }
 
   private layoutMobileActionDrawer(layout: TableLayout): void {
@@ -1713,44 +1287,20 @@ export class PhaserLayoutUi {
 
     const compact = this.isCompactHud(layout);
 
-    /* OLDCODE
-    if (!compact || !this.mobileActionMenuOpen) {
-      this.mobileActionMenuContainer.setVisible(false);
-      this.mobileActionMenuBg.setVisible(false);
-      if (!this.hamburgerMenuOpen) this.callbacks.onMobileDrawerOverlay?.({ visible: false, x: 0, y: 0, width: 0, height: 0, title: "", items: [] });
-      return;
-    }
-    OLDCODE */
-    /* NEWCODE */
     if (!compact || !this.mobileActionMenuOpen) {
       this.mobileActionMenuContainer.setVisible(false);
       this.mobileActionMenuBg.setVisible(false);
       // Disable interactivity on all Phaser drawer rows so invisible objects never intercept touches
       this.mobileActionMenuItems.forEach((label) => label.disableInteractive());
       this.mobileActionMenuIcons.forEach((icon) => icon.disableInteractive());
-      /* OLDCODE
-      if (!this.hamburgerMenuOpen) this.callbacks.onMobileDrawerOverlay?.({ visible: false, x: 0, y: 0, width: 0, height: 0, title: "", items: [] });
-      OLDCODE */
-      /* NEWCODE */
       if (!this.hamburgerMenuOpen && !this.activeHudDropdown) {
         this.callbacks.onMobileDrawerOverlay?.({ visible: false, x: 0, y: 0, width: 0, height: 0, title: "", items: [] });
       }
-      /* NEWCODE */
       return;
     }
-    /* NEWCODE */
 
     const hud = layout.hud;
     const isPortrait = layout.canvas.height >= layout.canvas.width;
-
-    /* const width = Math.round(
-      Phaser.Math.Clamp(
-        isPortrait ? layout.canvas.width * 0.54 : layout.canvas.width * 0.34,
-        isPortrait ? 190 : 220,
-        isPortrait ? 250 : 300,
-      ),
-    ); */
-
     /**
      * Settings submenu has longer labels:
      * - Turn On Microphone
@@ -1761,34 +1311,6 @@ export class PhaserLayoutUi {
      */
     const isSettingsSubmenu = this.mobileActionSubmenu === "settings";
 
-    /* OLDCODE
-    const width = Math.round(
-      Phaser.Math.Clamp(
-        isSettingsSubmenu
-          ? isPortrait
-            ? layout.canvas.width * 0.72
-            : layout.canvas.width * 0.44
-          : isPortrait
-            ? layout.canvas.width * 0.54
-            : layout.canvas.width * 0.34,
-        isSettingsSubmenu
-          ? isPortrait
-            ? 250
-            : 300
-          : isPortrait
-            ? 190
-            : 220,
-        isSettingsSubmenu
-          ? isPortrait
-            ? 340
-            : 420
-          : isPortrait
-            ? 250
-            : 300,
-      ),
-    );
-    OLDCODE */
-    /* NEWCODE */
     const width = Math.min(
       Math.round(
         Phaser.Math.Clamp(
@@ -1817,8 +1339,6 @@ export class PhaserLayoutUi {
       ),
       Math.max(200, layout.canvas.width - 16),
     );
-    /* NEWCODE */
-
     const headerY = Math.round(
       Phaser.Math.Clamp(hud.height * 0.62, 30, 42),
     );
@@ -1897,14 +1417,6 @@ export class PhaserLayoutUi {
        * Root menu uses 5 rows.
        * Settings submenu uses 7 rows.
        */
-      /* OLDCODE
-      if (!item || !icon) {
-        label.setVisible(false).setActive(false);
-        icon?.setVisible(false).setActive(false);
-        return;
-      }
-      OLDCODE */
-      /* NEWCODE */
       if (!item || !icon) {
         label.setVisible(false).setActive(false).disableInteractive();
         icon?.setVisible(false).setActive(false)?.disableInteractive();
@@ -1912,7 +1424,6 @@ export class PhaserLayoutUi {
       }
       if (!icon.input?.enabled) icon.setInteractive({ useHandCursor: true });
       if (!label.input?.enabled) label.setInteractive({ useHandCursor: true });
-      /* NEWCODE */
 
       const rowY = rowStartY + index * (drawerRowFont + rowGap);
 
@@ -1944,9 +1455,7 @@ export class PhaserLayoutUi {
         .setData("action", item.action)
         .setData("label", item.label)
         .setData("isSubmenuItem", item.isSubmenuItem)
-        /* NEWCODE */
         .setData("submenuKey", item.submenuKey);
-        /* NEWCODE */
 
       /**
        * Same PNG icon as desktop HUD action bar.
@@ -1961,20 +1470,6 @@ export class PhaserLayoutUi {
           rowY + drawerRowFont / 2,
         );
 
-      /**
-       * Drawer row label.
-       */
-      /* label
-        .setVisible(true)
-        .setActive(true)
-        .setText(item.label)
-        .setFontSize(itemFont)
-        .setFontStyle("600")
-        .setColor("#cb63b2")
-        .setPosition(
-          24 + iconSize + 12,
-          rowY,
-        ); */
       /** Settings rows use the larger readable size calculated above. */
       label
         .setVisible(true)
@@ -1989,25 +1484,6 @@ export class PhaserLayoutUi {
         );
     });
 
-    /* OLDCODE
-    this.mobileActionMenuContainer
-      .setPosition(
-        Math.round(hud.x + hud.width - width - 12),
-        Math.round(hud.y + hud.height + 4),
-      )
-      .setDepth(260)
-      .setVisible(true);
-    this.callbacks.onMobileDrawerOverlay?.({
-      visible: true,
-      x: Math.round(hud.x + hud.width - width - 12),
-      y: Math.round(hud.y + hud.height + 4),
-      width,
-      height,
-      title: isSettingsSubmenu ? "SETTINGS" : "",
-      items: drawerItems.map((item) => item.label),
-    });
-    OLDCODE */
-    /* NEWCODE */
     const drawerTitle = isSettingsSubmenu ? "SETTINGS" : "";
     const actionButtonCenterX =
       this.mobileActionButton?.x ?? (hud.x + hud.width - 18);
@@ -2015,30 +1491,7 @@ export class PhaserLayoutUi {
       this.mobileActionButton?.y ?? (layout.topExposure.y + layout.topExposure.height + 22);
     const actionButtonHalfW = Math.round((this.mobileActionButton?.width || 24) / 2);
     const actionButtonHalfH = Math.round((this.mobileActionButton?.height || 24) / 2);
-    /* OLDCODE
-    // Match native drawer height (getMobileDrawerHeight in component.ts) for responsive clamping.
-    const nativeTitleHeight = drawerTitle ? 38 : 0;
-    const nativePaddingHeight = drawerTitle ? 30 : 72;
-    const nativeOverlayHeight = Math.max(
-      height,
-      nativeTitleHeight + nativePaddingHeight + drawerItems.length * 44,
-    );
-    const drawerX = Math.round(
-      Phaser.Math.Clamp(
-        actionButtonCenterX + actionButtonHalfW - width,
-        8,
-        Math.max(8, layout.canvas.width - width - 8),
-      ),
-    );
-    const drawerY = Math.round(
-      Phaser.Math.Clamp(
-        actionButtonCenterY + actionButtonHalfH + 8,
-        8,
-        Math.max(8, layout.canvas.height - nativeOverlayHeight - 8),
-      ),
-    );
-    OLDCODE */
-    /* NEWCODE */
+
     const drawerX = Math.round(
       Phaser.Math.Clamp(
         actionButtonCenterX + actionButtonHalfW - width,
@@ -2053,8 +1506,6 @@ export class PhaserLayoutUi {
         Math.max(8, layout.canvas.height - 128),
       ),
     );
-    /* NEWCODE */
-
     this.mobileActionMenuContainer
       .setPosition(drawerX, drawerY)
       .setDepth(260)
@@ -2067,13 +1518,10 @@ export class PhaserLayoutUi {
       height,
       title: drawerTitle,
       items: drawerItems.map((item) => item.label),
-      /* NEWCODE */
       itemKeys: isSettingsSubmenu
         ? drawerItems.map((item) => item.submenuKey ?? item.label)
         : undefined,
-      /* NEWCODE */
     });
-    /* NEWCODE */
   }
   private layoutPsdHud(layout: TableLayout, wallTileCount: number): void {
     const hud = layout.hud;
@@ -2081,14 +1529,7 @@ export class PhaserLayoutUi {
 
     if (this.mobileHeaderBackground) {
       this.mobileHeaderBackground.clear();
-      /* OLDCODE
-      this.mobileHeaderBackground.setVisible(true);
-      this.mobileHeaderBackground.fillStyle(COLOR_BLUE_NUM, 1);
-      this.mobileHeaderBackground.fillRect(hud.x, hud.y, hud.width, hud.height);
-      OLDCODE */
-      /* NEWCODE */
       this.mobileHeaderBackground.setVisible(false);
-      /* NEWCODE */
     }
 
     const iconY = Math.round(hud.y + hud.height / 2);
@@ -2109,47 +1550,13 @@ export class PhaserLayoutUi {
       ? Math.round(Phaser.Math.Clamp(hud.height * 0.08, 4, 7))
       : Math.round(Phaser.Math.Clamp(hud.height * 0.14, 8, 13));
 
-    /**
-     * Left hamburger (placed directly at the old arrow position below topExposure for all devices).
-     */
-    /* OLDCODE
-    this.hamburgerIcon
-      ?.setVisible(true)
-      .setFontSize(
-        layout.metrics.isMobile
-          ? Math.round(Phaser.Math.Clamp(hud.height * 0.62, 28, 32))
-          : compact
-            ? Math.round(Phaser.Math.Clamp(hud.height * 0.30, 18, 24))
-            : Math.round(Phaser.Math.Clamp(hud.height * 0.38, 26, 34)),
-      )
-      .setFontStyle("600")
-      .setColor(this.gtColorFushia)
-      .setPosition(
-        Math.round(
-          hud.x + (layout.metrics.isMobile
-            ? mobileHeaderEdgePadding + mobileTouchTarget / 2
-            : Math.max(14, hud.height * 0.30)),
-        ),
-        mobileHeaderControlY,
-      );
-    OLDCODE */
-    /* NEWCODE */
+
     const isMobilePortraitForHamburger = layout.metrics.isMobile && layout.metrics.isPortrait;
     const hamburgerX = isMobilePortraitForHamburger && layout.leftExposure
       ? layout.leftExposure.x + layout.leftExposure.width + 18
       : layout.topExposure.x + 18;
     const hamburgerY = layout.topExposure.y + layout.topExposure.height + 22;
 
-    /* OLDCODE
-    this.hamburgerIcon
-      ?.setVisible(true)
-      .setDepth(45)
-      .setFontSize(compact ? 32 : 42)
-      .setFontStyle("600")
-      .setColor(this.gtColorFushia)
-      .setPosition(Math.round(hamburgerX), Math.round(hamburgerY));
-    OLDCODE */
-    /* NEWCODE */
     const hamburgerFontSize = compact ? 32 : 42;
     this.hamburgerIcon
       ?.setVisible(true)
@@ -2168,92 +1575,6 @@ export class PhaserLayoutUi {
       fontSize: hamburgerFontSize,
       color: this.gtColorFushia,
     });
-    /* NEWCODE */
-
-    /* NEWCODE */
-    /* OLDCODE
-    if (layout.metrics.isMobile && this.hamburgerIcon) {
-      const hitWidth = Math.max(mobileTouchTarget, this.hamburgerIcon.width);
-      const hitHeight = Math.max(mobileTouchTarget, this.hamburgerIcon.height);
-      this.hamburgerIcon.setInteractive(
-        new Phaser.Geom.Rectangle(
-          -(hitWidth - this.hamburgerIcon.width) / 2,
-          -(hitHeight - this.hamburgerIcon.height) / 2,
-          hitWidth,
-          hitHeight,
-        ),
-        Phaser.Geom.Rectangle.Contains,
-      );
-    }
-    OLDCODE */
-
-    /**
-     * Logo: visible on mobile too, but smaller.
-     */
-    /* this.logoText
-      ?.setVisible(true)
-      .setFontSize(
-        compact
-          ? Math.round(Phaser.Math.Clamp(hud.height * 0.28, 15, 20))
-          : Math.round(Phaser.Math.Clamp(hud.height * 0.43, 28, 38)),
-      )
-      .setFontStyle("700")
-      .setColor("#ffffff")
-      .setPosition(
-        compactdd 
-          ? Math.round(hud.x + Math.max(30, hud.height * 0.58))
-          : Math.round(hud.x + Math.max(64, hud.height * 0.94)),
-        iconY,
-      ); */
-
-    // this.logoImage = scene.add.image(400, 300, 'logoKey')
-    /**
-   * Logo Image: visible on mobile too, but scaled dynamically.
-   */
-    /* if (this.logoImage) {
-      // 1. Calculate the dynamic scale based on the HUD height
-      const targetHeight = compact ? hud.height * 0.28 : hud.height * 0.43;
-      const clampedHeight = Phaser.Math.Clamp(targetHeight, compact ? 15 : 28, compact ? 20 : 38);
-      const scaleFactor = clampedHeight / this.logoImage.height;
-
-      // 2. Apply transformations matching your original text layouts
-      this.logoImage
-        .setVisible(true)
-        .setScale(scaleFactor)
-        .setOrigin(0, 0.5) // Aligns with text-style positioning behavior
-        .setPosition(
-          compact
-            ? Math.round(hud.x + Math.max(30, hud.height * 0.58))
-            : Math.round(hud.x + Math.max(64, hud.height * 0.94)),
-          iconY
-        );
-    } */
-    /* const logoX = compact
-     ? Math.round(hud.x + Math.max(30, hud.height * 0.58))
-     : Math.round(hud.x + Math.max(64, hud.height * 0.94));
- 
-   const logoHeight = compact
-     ? Math.round(Phaser.Math.Clamp(hud.height * 0.34, 16, 24))
-     : Math.round(Phaser.Math.Clamp(hud.height * 0.52, 34, 48));
- 
-   if (this.logoImage) {
-     const source = this.logoImage.texture.getSourceImage() as HTMLImageElement;
-     const sourceWidth = source.width || 1;
-     const sourceHeight = source.height || 1;
- 
-     const logoWidth = Math.round((sourceWidth / sourceHeight) * logoHeight);
- 
-     this.logoImage
-       .setVisible(true)
-       .setOrigin(0, 0.5)
-       .setDisplaySize(logoWidth, logoHeight)
-       .setPosition(Math.round(logoX), Math.round(iconY));
-   } */
-
-
-
-
-
     /**
      * Wall count.
      */
@@ -2278,46 +1599,14 @@ export class PhaserLayoutUi {
       : layout.tableOuter.x + layout.tableOuter.width;
     const wallGroupWidth =
       wallIconSize.width + metricGap + (this.wallCountText?.width ?? 0);
-    /* OLDCODE
-    const isMobilePortrait = layout.metrics.isMobile && layout.metrics.isPortrait;
-    const placeBelowTopExposure = isMobilePortrait || layout.metrics.isTablet;
-    const wallGroupCenter = (wallGroupLeft + wallGroupRight) / 2;
-    const wallIconX = placeBelowTopExposure
-      // The widened mobile top tray has no reliable right-side lane. Place
-      // the counter just below its right edge instead of covering the tray.
-      ? layout.topExposure.x + layout.topExposure.width - wallGroupWidth + wallIconSize.width / 2
-      : wallGroupCenter - wallGroupWidth / 2 + wallIconSize.width / 2;
-    const wallY = placeBelowTopExposure
-      ? layout.topExposure.y + layout.topExposure.height + wallIconSize.height / 2 + 8
-      : layout.topExposure.y + layout.topExposure.height / 2;
-    OLDCODE */
-    /* OLDCODE
-    const isMobilePortrait = layout.metrics.isMobile && layout.metrics.isPortrait;
-    const availableRightLane = wallGroupRight - wallGroupLeft;
-    const placeBelowTopExposure =
-      isMobilePortrait || availableRightLane < wallGroupWidth + 8;
-    const wallGroupCenter = (wallGroupLeft + wallGroupRight) / 2;
-    const wallIconX = placeBelowTopExposure
-      // Full-width portrait top tray has no right-side lane; place below its right edge.
-      ? layout.topExposure.x + layout.topExposure.width - wallGroupWidth + wallIconSize.width / 2
-      : wallGroupCenter - wallGroupWidth / 2 + wallIconSize.width / 2;
-    const wallY = placeBelowTopExposure
-      ? layout.topExposure.y + layout.topExposure.height + wallIconSize.height / 2 + 8
-      : layout.topExposure.y + layout.topExposure.height / 2;
-    OLDCODE */
-    /* NEWCODE */
+
     const availableRightLane = wallGroupRight - wallGroupLeft;
     // Keep portrait (including iPad portrait) and narrow right lanes aligned below the right edge
     // of topExposure, matching desktop and mirroring the hamburger icon on the bottom-left.
     const placeBelowTopExposure =
       layout.metrics.isPortrait || availableRightLane < wallGroupWidth + 8;
     const wallGroupCenter = (wallGroupLeft + wallGroupRight) / 2;
-    /* OLDCODE
-    const wallIconX = placeBelowTopExposure
-      ? layout.topExposure.x + layout.topExposure.width - wallGroupWidth - 8 + wallIconSize.width / 2
-      : wallGroupCenter - wallGroupWidth / 2 + wallIconSize.width / 2;
-    OLDCODE */
-    /* NEWCODE */
+
     const isMobilePortrait = layout.metrics.isMobile && layout.metrics.isPortrait;
     const rightAnchor = isMobilePortrait
       ? layout.rightExposure.x
@@ -2326,11 +1615,9 @@ export class PhaserLayoutUi {
     const wallIconX = placeBelowTopExposure
       ? rightAnchor - wallGroupWidth - 8 - mobileActionReserve + wallIconSize.width / 2
       : wallGroupCenter - wallGroupWidth / 2 - (compact ? mobileActionReserve / 2 : 0) + wallIconSize.width / 2;
-    /* NEWCODE */
     const wallY = placeBelowTopExposure
       ? layout.topExposure.y + layout.topExposure.height + wallIconSize.height / 2 + 8
       : layout.topExposure.y + layout.topExposure.height / 2;
-    /* NEWCODE */
 
     // Native overlays keep the counter and its icon sharp at every viewport.
     const useHtmlWallCount = true;
@@ -2703,79 +1990,6 @@ export class PhaserLayoutUi {
     this.wallCountText?.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
   }
 
-
-  /* OLDCODE
-  getActionButtonsConfig(layout: TableLayout, hasTile: boolean = true) {
-    const exposure = layout.bottomExposure;
-    const isSmallMobile = layout.metrics.isMobile && !layout.metrics.isTablet;
-
-    // Use smaller ratios for narrow mobile screens, original ratios for tablet/desktop
-    let buttonWidth = isSmallMobile
-      ? Math.round(Phaser.Math.Clamp(exposure.width * 0.17, 38, 80))
-      : Math.round(Phaser.Math.Clamp(exposure.width * 0.22, 50, 110));
-
-    let mahjongButtonWidth = Math.round(buttonWidth * 1.35); // 35% wider for the long text
-    const buttonHeight = Math.round(Phaser.Math.Clamp(layout.canvas.height * 0.045, 24, 36));
-
-    const panelHeight = Math.round(Phaser.Math.Clamp(layout.metrics.passButtonHeight * 3.5, 90, 160));
-    const tileHeight = Math.round(panelHeight * 0.7);
-    const tileWidth = hasTile ? Math.round(tileHeight * (layout.bottomTileLayout.width / layout.bottomTileLayout.height)) : 0;
-
-    // Apply the proportional tight gap for ALL devices, as requested
-    let gap = Math.round(buttonWidth * 0.12);
-    const tileGap = hasTile ? gap : 0;
-
-    // Prevent horizontal overflow on small screens and narrow tablet portraits
-    const availableSpace = layout.rightExposure.x - (layout.leftExposure.x + layout.leftExposure.width);
-    const maxWidth = Math.min(layout.canvas.width, availableSpace) - 24; // 12px padding on each side
-    let totalWidth = 3 * buttonWidth + mahjongButtonWidth + tileWidth + 3 * gap + tileGap;
-
-    if (totalWidth > maxWidth) {
-      const excess = totalWidth - maxWidth;
-      const gapReduction = Math.min(gap - 2, excess / (3 + (hasTile ? 1 : 0)));
-      gap -= gapReduction;
-      totalWidth -= gapReduction * (3 + (hasTile ? 1 : 0));
-
-      if (totalWidth > maxWidth) {
-        const fixedWidth = tileWidth + 3 * gap + tileGap;
-        buttonWidth = (maxWidth - fixedWidth) / 4.35; // 3 normal + 1.35 for mahjong
-        mahjongButtonWidth = buttonWidth * 1.35;
-        totalWidth = 3 * buttonWidth + mahjongButtonWidth + fixedWidth;
-      }
-    }
-
-    const startX = layout.canvas.x + layout.canvas.width / 2 - totalWidth / 2;
-
-    // Guarantee that the bottom of the buttons and tile sits completely above the yellow strip on ALL devices
-    const bottomEdge = exposure.y - 8;
-    const tileY = bottomEdge - tileHeight;
-    const buttonY = bottomEdge - buttonHeight;
-
-    return {
-      buttonWidth,
-      mahjongButtonWidth,
-      buttonHeight,
-      tileWidth,
-      tileHeight,
-      gap,
-      buttonY,
-      tileY,
-      // Expected Order: CALL, SKIP, [TILE], PICK, MAHJONG
-      claimX: startX,
-      skipX: startX + buttonWidth + gap,
-      tileX: startX + 2 * buttonWidth + 2 * gap,
-      pickX: startX + 2 * buttonWidth + tileWidth + 2 * gap + tileGap,
-      mahjongX: startX + 3 * buttonWidth + tileWidth + 3 * gap + tileGap,
-      radius: Math.round(buttonHeight * 0.25),
-      // Scale font down if buttonWidth becomes very small
-      fontSize: Math.round(Math.min(buttonHeight * 0.4, buttonWidth * 0.19)),
-      mahjongFontSize: Math.round(Math.min(buttonHeight * 0.4, mahjongButtonWidth * 0.17)),
-      shadowY: Math.max(1, Math.round(buttonHeight * 0.05)),
-      shadowBlur: Math.max(1, Math.round(buttonHeight * 0.1)),
-    };
-  }
-  OLDCODE */
-  /* NEWCODE */
   getActionButtonsConfig(layout: TableLayout, hasTile: boolean = true) {
     const exposure = layout.bottomExposure;
     const compact = this.isCompactHud(layout);
@@ -2902,35 +2116,6 @@ export class PhaserLayoutUi {
       shadowBlur: Math.max(1, Math.round(buttonHeight * 0.1)),
     };
   }
-  /* NEWCODE */
-
-  /* OLDCODE
-    updateInstruction(
-      phase: GamePhaseEnum,
-      charlestonStage: GameCharlestoneStageEnum | undefined,
-      isPersonalTurn: boolean,
-      passDirection: PassDirection,
-      canDiscard: boolean,
-      isBlindPassAllowed: boolean = false,
-      isOptionalPassAllowed: boolean = false,
-    ): void {
-      this.instructionPhase = phase;
-      this.charlestonStage = charlestonStage;
-  
-      if (phase !== GamePhaseEnum.PASSING && phase !== GamePhaseEnum.LOBBY) {
-        const isGameplay = phase === GamePhaseEnum.PLAYING || phase === GamePhaseEnum.CLAIM;
-        if (isGameplay && !canDiscard && isPersonalTurn) {
-          this.instructionMessage = "Pick a tile";
-        } else if (isGameplay && canDiscard && isPersonalTurn) {
-          this.instructionMessage = "Discard A Tile";
-        } else {
-          this.instructionMessage = "";
-        }
-        this.publishInstructionPanel();
-        return;
-      }
-  OLDCODE */
-  /* NEWCODE */
   private getPlayerName(seat: TableSeat): string {
     if (this.callbacks.getPlayerName) {
       return this.callbacks.getPlayerName(seat);
@@ -2965,44 +2150,7 @@ export class PhaserLayoutUi {
     this.instructionPhase = phase;
     this.charlestonStage = charlestonStage;
 
-    /* OLDCODE
-        if (activeSeat !== undefined) {
-          this.lastActiveSeat = activeSeat;
-        }
-    
-        const effectiveActiveSeat = activeSeat !== undefined ? activeSeat : this.lastActiveSeat;
-        const effectiveCalledSeat = (calledSeat !== undefined && calledSeat !== null) ? calledSeat : null;
-    
-        if (phase !== GamePhaseEnum.PASSING && phase !== GamePhaseEnum.LOBBY) {
-          const isGameplay = phase === GamePhaseEnum.PLAYING || phase === GamePhaseEnum.CLAIM;
-          if (isGameplay) {
-            if (effectiveCalledSeat) {
-              if (effectiveCalledSeat === "bottom") {
-                this.instructionMessage = "Discard a Tile";
-              } else {
-                const callerName = this.getPlayerName(effectiveCalledSeat);
-                this.instructionMessage = `${callerName} Called`;
-              }
-            } else if (isPersonalTurn) {
-              if (!canDiscard) {
-                this.instructionMessage = "Pick a tile";
-              } else {
-                this.instructionMessage = "Discard a Tile";
-              }
-            } else if (effectiveActiveSeat && effectiveActiveSeat !== "bottom") {
-              const playerName = this.getPlayerName(effectiveActiveSeat);
-              this.instructionMessage = `${playerName}’s Turn`;
-            } else {
-              this.instructionMessage = "";
-            }
-          } else {
-            this.instructionMessage = "";
-          }
-          this.publishInstructionPanel();
-          return;
-        }
-    OLDCODE */
-    /* NEWCODE */
+
     if (activeSeat !== undefined) {
       this.lastActiveSeat = activeSeat;
     }
@@ -3014,115 +2162,6 @@ export class PhaserLayoutUi {
     const effectiveCalledSeat = (calledSeat !== undefined && calledSeat !== null) ? calledSeat : null;
     const effectiveExposureStatus = exposureStatus !== undefined ? exposureStatus : this.lastExposureStatus;
 
-    /* OLDCODE
-        if (phase !== GamePhaseEnum.PASSING && phase !== GamePhaseEnum.LOBBY) {
-          const isGameplay = phase === GamePhaseEnum.PLAYING || phase === GamePhaseEnum.CLAIM;
-          if (isGameplay) {
-            if (effectiveCalledSeat && effectiveCalledSeat !== "bottom") {
-              const callerName = this.getPlayerName(effectiveCalledSeat);
-              this.instructionMessage = `${callerName} Called`;
-            } else if (isPersonalTurn) {
-              if (effectiveExposureStatus === "building") {
-                this.instructionMessage = "Complete the exposure, then discard a tile";
-              } else if (effectiveExposureStatus === "complete") {
-                this.instructionMessage = "Discard a tile";
-              } else if (!canDiscard) {
-                this.instructionMessage = "Pick a tile";
-              } else {
-                this.instructionMessage = "Discard a tile";
-              }
-            } else if (effectiveActiveSeat && effectiveActiveSeat !== "bottom") {
-              const playerName = this.getPlayerName(effectiveActiveSeat);
-              this.instructionMessage = `${playerName}’s Turn`;
-            } else {
-              this.instructionMessage = "";
-            }
-          } else {
-            this.instructionMessage = "";
-          }
-          this.publishInstructionPanel();
-          return;
-        }
-    OLDCODE */
-    /* NEWCODE */
-    /* OLDCODE
-        if (phase !== GamePhaseEnum.PASSING && phase !== GamePhaseEnum.LOBBY) {
-          const isGameplay = phase === GamePhaseEnum.PLAYING || phase === GamePhaseEnum.CLAIM;
-          if (isGameplay) {
-            if (effectiveCalledSeat && effectiveCalledSeat !== "bottom") {
-              const callerName = this.getPlayerName(effectiveCalledSeat);
-              this.instructionMessage = `${callerName} Called`;
-              this.isCurrentTurnSeat = false;
-            } else if (isPersonalTurn) {
-              if (effectiveExposureStatus === "building") {
-                this.instructionMessage = "Complete the exposure, then discard a tile";
-              } else if (effectiveExposureStatus === "complete") {
-                this.instructionMessage = "Discard a tile";
-              } else if (!canDiscard) {
-                this.instructionMessage = "Pick a tile";
-              } else {
-                this.instructionMessage = "Discard a tile";
-              }
-              this.isCurrentTurnSeat = true;
-            } else if (effectiveActiveSeat && effectiveActiveSeat !== "bottom") {
-              const playerName = this.getPlayerName(effectiveActiveSeat);
-              this.instructionMessage = `${playerName}’s Turn`;
-              this.isCurrentTurnSeat = false;
-            } else {
-              this.instructionMessage = "";
-              this.isCurrentTurnSeat = false;
-            }
-          } else {
-            this.instructionMessage = "";
-            this.isCurrentTurnSeat = false;
-          }
-          this.publishInstructionPanel();
-          return;
-        }
-        this.isCurrentTurnSeat = false;
-    OLDCODE */
-    /* NEWCODE */
-    /* OLDCODE
-        if (phase !== GamePhaseEnum.PASSING && phase !== GamePhaseEnum.LOBBY) {
-          const isGameplay = phase === GamePhaseEnum.PLAYING || phase === GamePhaseEnum.CLAIM;
-          if (isGameplay) {
-            if (effectiveCalledSeat && effectiveCalledSeat !== "bottom") {
-              const callerName = this.getPlayerName(effectiveCalledSeat);
-              this.instructionMessage = `${callerName} Called`;
-              this.isCurrentTurnSeat = false;
-              this.lastExposureStatus = null;
-            } else if (isPersonalTurn) {
-              if (!canDiscard) {
-                this.instructionMessage = "Pick a tile";
-                this.lastExposureStatus = null;
-              } else if (effectiveExposureStatus === "building") {
-                this.instructionMessage = "Complete the exposure, then discard a tile";
-              } else if (effectiveExposureStatus === "complete") {
-                this.instructionMessage = "Discard a tile";
-              } else {
-                this.instructionMessage = "Discard a tile";
-              }
-              this.isCurrentTurnSeat = true;
-            } else if (effectiveActiveSeat && effectiveActiveSeat !== "bottom") {
-              const playerName = this.getPlayerName(effectiveActiveSeat);
-              this.instructionMessage = `${playerName}’s Turn`;
-              this.isCurrentTurnSeat = false;
-              this.lastExposureStatus = null;
-            } else {
-              this.instructionMessage = "";
-              this.isCurrentTurnSeat = false;
-              this.lastExposureStatus = null;
-            }
-          } else {
-            this.instructionMessage = "";
-            this.isCurrentTurnSeat = false;
-            this.lastExposureStatus = null;
-          }
-          this.publishInstructionPanel();
-          return;
-        }
-    OLDCODE */
-    /* NEWCODE */
     if (phase !== GamePhaseEnum.PASSING && phase !== GamePhaseEnum.LOBBY) {
       const isGameplay = phase === GamePhaseEnum.PLAYING || phase === GamePhaseEnum.CLAIM;
       if (isGameplay) {
@@ -3166,30 +2205,14 @@ export class PhaserLayoutUi {
       this.publishInstructionPanel();
       return;
     }
-    /* NEWCODE */
+
     this.isCurrentTurnSeat = false;
     this.lastExposureStatus = null;
-    /* NEWCODE */
-    /* NEWCODE */
-    /* NEWCODE */
 
-    /* OLDCODE
-    if (charlestonStage === GameCharlestoneStageEnum.SECOND_DECISION) {
-      this.instructionMessage = "Would you like to \nstop the Charleston?";
-    } else {
-      const directionTitle =
-        passDirection === GamePhaseFirstRoundDirectionEnum.RIGHT ? "Right" :
-          passDirection === GamePhaseFirstRoundDirectionEnum.LEFT ? "Left" :
-            "Across";
-      const tileCountText = (isBlindPassAllowed || isOptionalPassAllowed) ? "0-3" : "3";
-      this.instructionMessage = `${directionTitle}|Select ${tileCountText} tiles to pass`;
-    }
-    OLDCODE */
-    /* NEWCODE */
+
     if (isWaitingOtherHumansPass) {
       this.instructionMessage = "Waiting for other players to pass...";
     } else if (charlestonStage === GameCharlestoneStageEnum.SECOND_DECISION) {
-    /* NEWCODE */
       this.instructionMessage = "Would you like to \nstop the Charleston?";
     } else {
       let directionTitle = "Across";
@@ -3213,26 +2236,6 @@ export class PhaserLayoutUi {
         (passDirection as any) === "ACROSS" ||
         (passDirection as any) === 1;
 
-      /* OLDCODE
-      if (isSecondRound) {
-        if (isAcross) {
-          directionTitle = "Second Across";
-        } else if (isRight || isBlindPassAllowed) {
-          directionTitle = "Final Right";
-        } else if (isLeft) {
-          directionTitle = "Second Left";
-        }
-      } else {
-        if (isRight) {
-          directionTitle = "Right";
-        } else if (isLeft) {
-          directionTitle = "Left";
-        } else {
-          directionTitle = "Across";
-        }
-      }
-      OLDCODE */
-      /* NEWCODE */
       if (charlestonStage === GameCharlestoneStageEnum.COURTESY || (isOptionalPassAllowed && isAcross)) {
         directionTitle = "Optional Across";
       } else if (isSecondRound) {
@@ -3252,18 +2255,9 @@ export class PhaserLayoutUi {
           directionTitle = "Across";
         }
       }
-      /* NEWCODE */
-
       const tileCountText = (isBlindPassAllowed || isOptionalPassAllowed) ? "0-3" : "3";
-      /* OLDCODE
-      this.instructionMessage = `${directionTitle}|Select ${tileCountText} tiles to pass`;
-      OLDCODE */
-      /* NEWCODE */
       this.instructionMessage = `Select ${tileCountText} tiles to pass (${directionTitle})`;
-      /* NEWCODE */
     }
-    /* NEWCODE */
-
     this.publishInstructionPanel();
   }
 
@@ -3277,35 +2271,6 @@ export class PhaserLayoutUi {
     const layout = this.lastLayout;
     if (!layout) return;
 
-    /* OLDCODE
-        if (!this.instructionMessage) {
-          this.callbacks.onInstructionPanelOverlay?.({
-            visible: false,
-            x: 0, y: 0, width: 0, height: 0, radius: 0, borderWidth: 0,
-            shadowY: 0, shadowBlur: 0, title: "", titleFontSize: 0, body: "", bodyFontSize: 0,
-            contentTop: 0, contentBottom: 0, titleGap: 0,
-            button: { label: "", enabled: false, action: "pass", x: 0, y: 0, width: 0, height: 0, radius: 0, fontSize: 0, shadowY: 0, shadowBlur: 0 }
-          });
-          return;
-        }
-    OLDCODE */
-    /* OLDCODE
-        if (!this.instructionMessage) {
-          this.callbacks.onInstructionPanelOverlay?.({
-            visible: false,
-            x: 0, y: 0, width: 0, height: 0, radius: 0, borderWidth: 0,
-            shadowY: 0, shadowBlur: 0, title: "", titleFontSize: 0, body: "", bodyFontSize: 0,
-            contentTop: 0, contentBottom: 0, titleGap: 0,
-            button: { label: "", enabled: false, action: "pass", x: 0, y: 0, width: 0, height: 0, radius: 0, fontSize: 0, shadowY: 0, shadowBlur: 0 },
-            isPersonalTurn: false,
-            pulse: false,
-            backgroundColor: "transparent",
-            textColor: COLOR_BLUE,
-          });
-          return;
-        }
-    OLDCODE */
-    /* NEWCODE */
     const isGameplay = this.instructionPhase === GamePhaseEnum.PLAYING || this.instructionPhase === GamePhaseEnum.CLAIM;
     const isCallAvailable = isGameplay && this.isCallOptionAvailable();
 
@@ -3323,20 +2288,15 @@ export class PhaserLayoutUi {
       });
       return;
     }
-    /* NEWCODE */
 
     const card = layout.instructionBar;
     const button = layout.passButton;
     const compact = this.isCompactHud(layout);
     const compactLandscape = layout.metrics.isMobile && !layout.metrics.isPortrait;
-    /* OLDCODE
-    const isPassing = this.instructionPhase === GamePhaseEnum.PASSING;
-    OLDCODE */
-    /* NEWCODE */
+
     const isPassing = this.instructionPhase === GamePhaseEnum.PASSING || Boolean(this.charlestonStage);
     const isSecondDecision = this.charlestonStage === GameCharlestoneStageEnum.SECOND_DECISION;
     const isCenteredPopup = isSecondDecision || this.instructionPhase === GamePhaseEnum.LOBBY;
-    /* NEWCODE */
 
     let cardX = card.x;
     let cardY = card.y;
@@ -3348,14 +2308,8 @@ export class PhaserLayoutUi {
     let buttonWidth = button.width;
     let buttonHeight = button.height;
 
-    /* OLDCODE
-    // Use the central popup for passing (Charleston) and lobby phases
-    if (isPassing || this.instructionPhase === GamePhaseEnum.LOBBY) {
-    OLDCODE */
-    /* NEWCODE */
     // Use the central popup only for SECOND_DECISION (YES/NO) and lobby phases
     if (isCenteredPopup) {
-      /* NEWCODE */
       // Tighter dimensions to perfectly match the provided design mockups
       cardHeight = Math.round(Phaser.Math.Clamp(layout.metrics.passButtonHeight * 2.6, 75, 120));
       cardWidth = Math.round(Phaser.Math.Clamp(cardHeight * 2.3, 190, 280));
@@ -3377,12 +2331,7 @@ export class PhaserLayoutUi {
       buttonHeight = cfg.buttonHeight;
     }
 
-    /* OLDCODE
-    if (isPassing && compact) {
-    OLDCODE */
-    /* NEWCODE */
     if (isCenteredPopup && compact) {
-      /* NEWCODE */
       const shrinkFactor = 0.80; // 20% smaller
 
       const newCardWidth = cardWidth * shrinkFactor;
@@ -3400,16 +2349,8 @@ export class PhaserLayoutUi {
       buttonHeight = newButtonHeight;
     }
 
-    /* OLDCODE
-    let radius = isPassing ? Math.round(Phaser.Math.Clamp(cardHeight * 0.22, 16, 34)) : 0;
-    // The reference card carries a heavier olive rim than the old Phaser
-    // stroke, held to a sane range so phone-sized cards keep their inner room.
-    let borderWidth = isPassing ? Math.round(Phaser.Math.Clamp(cardHeight * 0.026, 3, 7)) : 0;
-    OLDCODE */
-    /* NEWCODE */
     let radius = isCenteredPopup ? Math.round(Phaser.Math.Clamp(cardHeight * 0.22, 16, 34)) : 0;
     let borderWidth = isCenteredPopup ? Math.round(Phaser.Math.Clamp(cardHeight * 0.026, 3, 7)) : 0;
-    /* NEWCODE */
 
     let bodyFontSize = compactLandscape
       ? Math.round(Phaser.Math.Clamp(layout.hud.height * 0.11, 7, 9))
@@ -4375,7 +3316,12 @@ export class PhaserLayoutUi {
         } else if (action.key === "exit-game") {
           this.callbacks.onHamburgerMenuAction?.("quit-exit");
         } else if (action.key === "card") {
+          /* OLDCODE
           // No action for Card icon yet
+          OLDCODE */
+          // NEWCODE
+          this.callbacks.onHudAction?.("card");
+          // NEWCODE
         } else {
           this.callbacks.onHudAction?.(action.key);
         }
@@ -4846,31 +3792,14 @@ export class PhaserLayoutUi {
         const settingsMenuAction = this.settingsMenuActionForLabel(label);
         this.activeHudDropdown = undefined;
         this.layoutHudDropdown(layout);
-        /* OLDCODE
-        if (settingsMenuAction) {
-          this.callbacks.onHamburgerMenuAction?.(settingsMenuAction);
-        }
-        OLDCODE */
-        /* OLDCODE
-        if (label === "Turn On Auto Pick" || label === "Turn Off Auto Pick") {
-          const nextEnabled = label === "Turn On Auto Pick";
-          this.callbacks.onToggleAutoPick?.(nextEnabled);
-        } else if (label === "Turn On Game Audio" || label === "Turn Off Game Audio") {
-          const nextEnabled = label === "Turn On Game Audio";
-          this.callbacks.onToggleGameAudio?.(nextEnabled);
-        } else if (label === "Call Dead Hand") {
-          this.callbacks.onHudAction?.("dead-hand");
-        } else if (label === "Help") {
-          this.callbacks.onHudAction?.("help");
-        } else if (settingsMenuAction) {
-          this.callbacks.onHamburgerMenuAction?.(settingsMenuAction);
-        }
-        OLDCODE */
-        /* NEWCODE */
         if (submenuKey === SettingsSubmenuActionEnum.TOGGLE_AUTO_PICK) {
           this.callbacks.onToggleAutoPick?.(!this.autoPickEnabled);
         } else if (submenuKey === SettingsSubmenuActionEnum.TOGGLE_GAME_AUDIO) {
           this.callbacks.onToggleGameAudio?.(!this.gameAudioEnabled);
+        /* NEWCODE */
+        } else if (submenuKey === SettingsSubmenuActionEnum.TOGGLE_BACKGROUND_MUSIC) {
+          this.callbacks.onToggleBackgroundMusic?.(!this.backgroundMusicEnabled);
+        /* NEWCODE */
         } else if (submenuKey === SettingsSubmenuActionEnum.CALL_DEAD_HAND || label === "Call Dead Hand") {
           this.callbacks.onHudAction?.("dead-hand");
         } else if (submenuKey === SettingsSubmenuActionEnum.HELP || label === "Help") {
@@ -4897,26 +3826,6 @@ export class PhaserLayoutUi {
     return Math.round(Phaser.Math.Clamp(fontSize * 4.8 + paddingX * 2, 75, 110));
   }
 
-  /* NEWCODE */
-  // Returns screen coordinates of the bulb icon for popup positioning
-  /* OLDCODE
-  getHintButtonPosition(): { x: number; y: number; width: number; height: number } | null {
-    const hintButton = this.hudActionButtons.find((btn) => btn.key === "hint");
-    if (!hintButton || !hintButton.image || !this.hudActionsContainer) return null;
-
-    const buttonX = this.hudActionsContainer.x + hintButton.image.x;
-    const buttonY = this.hudActionsContainer.y + hintButton.image.y;
-    const size = hintButton.image.displayWidth || 40;
-
-    return {
-      x: buttonX,
-      y: buttonY,
-      width: size,
-      height: size,
-    };
-  }
-  OLDCODE */
-  /* NEWCODE */
   // Returns screen coordinates of the bulb icon for popup positioning
   getHintButtonPosition(): { x: number; y: number; width: number; height: number } | null {
     const hintButton = this.hudActionButtons.find((btn) => btn.key === "hint");
@@ -4934,8 +3843,6 @@ export class PhaserLayoutUi {
       height: size,
     };
   }
-  /* NEWCODE */
-  /* NEWCODE */
 
   /** Maps Settings labels that change the game page to their real menu action. */
   private settingsMenuActionForLabel(label: string): HamburgerMenuActionKey | undefined {
@@ -4963,6 +3870,9 @@ export class PhaserLayoutUi {
       { key: SettingsSubmenuActionEnum.TOGGLE_AUTO_PICK, label: this.getAutoPickLabel() },
       { key: SettingsSubmenuActionEnum.TOGGLE_MICROPHONE, label: "Turn On Microphone" },
       { key: SettingsSubmenuActionEnum.TOGGLE_GAME_AUDIO, label: this.getGameAudioLabel() },
+      /* NEWCODE */
+      { key: SettingsSubmenuActionEnum.TOGGLE_BACKGROUND_MUSIC, label: this.getBackgroundMusicLabel() },
+      /* NEWCODE */
       { key: SettingsSubmenuActionEnum.CHANGE_BACKGROUND, label: "Change Background" },
       { key: SettingsSubmenuActionEnum.CHANGE_TILES, label: "Change Tiles" },
       { key: SettingsSubmenuActionEnum.RESTART_GAME, label: "Restart Game" },
@@ -4970,27 +3880,6 @@ export class PhaserLayoutUi {
       { key: SettingsSubmenuActionEnum.HELP, label: "Help" },
     ];
   }
-  /* NEWCODE */
-
-  private getSettingsItems(): readonly string[] {
-    /* OLDCODE
-    return [
-      this.getAutoPickLabel(),
-      "Turn On Microphone",
-      this.getGameAudioLabel(),
-      "Change Background",
-      "Change Tiles",
-      "Restart Game",
-      "Call Dead Hand",
-      "Help",
-    ];
-    OLDCODE */
-    /* NEWCODE */
-    return this.getSettingsSubmenuEntries().map((entry) => entry.label);
-    /* NEWCODE */
-  }
-
-  /* NEWCODE */
   private getGameAudioLabel(): string {
     return this.gameAudioEnabled ? "Turn Off Game Audio" : "Turn On Game Audio";
   }
@@ -5006,7 +3895,21 @@ export class PhaserLayoutUi {
     }
   }
   /* NEWCODE */
+  private getBackgroundMusicLabel(): string {
+    return this.backgroundMusicEnabled ? "Turn Off Background Music" : "Turn On Background Music";
+  }
 
+  setBackgroundMusicEnabled(enabled: boolean): void {
+    if (this.backgroundMusicEnabled === enabled) return;
+    this.backgroundMusicEnabled = enabled;
+    if (this.activeHudDropdown === "settings" && this.lastLayout) {
+      this.layoutHudDropdown(this.lastLayout);
+    }
+    if (this.mobileActionMenuOpen && this.mobileActionSubmenu === "settings") {
+      this.renderOpenMenusNow();
+    }
+  }
+  /* NEWCODE */
   setAutoPickEnabled(enabled: boolean): void {
     if (this.autoPickEnabled === enabled) return;
     this.autoPickEnabled = enabled;

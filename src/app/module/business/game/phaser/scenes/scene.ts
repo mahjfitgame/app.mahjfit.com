@@ -204,6 +204,9 @@ export class PhaserScene extends Phaser.Scene {
   private activeOpponentJokerCleanup?: () => void;
   private opponentJokerPickWaitTimer?: Phaser.Time.TimerEvent;
   private opponentDiscardWaitTimer?: Phaser.Time.TimerEvent;
+  // NEWCODE: FIFO queue so fast consecutive opponent discards never cancel each other
+  private pendingOpponentDiscardQueue: Array<{ seat: TableSeat; tile: GameTileEntityGSDto }> = [];
+  // NEWCODE
   private claimWindowWaitTimer?: Phaser.Time.TimerEvent;
   private pendingPostJokerExposures?: { bottom: any[], right: any[], top: any[], left: any[] };
   private activeExposureBuildTileIds: number[] = [];
@@ -315,6 +318,9 @@ export class PhaserScene extends Phaser.Scene {
       onHudAction: (action) => this.handleHudAction(action),
       onToggleAutoPick: (enabled) => this.callbacks.onToggleAutoPick?.(enabled),
       onToggleGameAudio: (enabled) => this.callbacks.onToggleGameAudio?.(enabled),
+      /* NEWCODE */
+      onToggleBackgroundMusic: (enabled) => this.callbacks.onToggleBackgroundMusic?.(enabled),
+      /* NEWCODE */
       onSortRequested: (mode) => {
         // Clear active hint highlights when user sorts rack
         this.clearHintHighlights();
@@ -587,11 +593,21 @@ export class PhaserScene extends Phaser.Scene {
       /* OLDCODE
       // Only apply server order if user has not manually arranged tiles, or if explicit sort was requested, or initial load
       const shouldApply = !this.hasUserManualRackOrder || isExplicitSort || isInitial;
-      OLDCODE */
-      /* NEWCODE: also apply server order on another device when server reordered the exact same tile set */
       const currentAllIds = [...this.rackOrder, ...this.passWaitingTileIds].map(Number).sort((a, b) => a - b).join(',');
       const incomingAllIds = order.map(Number).sort((a, b) => a - b).join(',');
       const isServerReorderSameTileSet = isServerOrderChanged && order.length > 0 && currentAllIds === incomingAllIds;
+      const shouldApply = !this.hasUserManualRackOrder || isExplicitSort || isInitial || isServerReorderSameTileSet;
+      OLDCODE */
+      /* NEWCODE: detect server-side sort by comparing previous server order vs incoming server order (never local rackOrder) */
+      const prevServerAllIds = this.lastServerOrder
+        ? this.lastServerOrder.split(',').map(Number).sort((a, b) => a - b).join(',')
+        : '';
+      const incomingAllIds = order.map(Number).sort((a, b) => a - b).join(',');
+      const isServerReorderSameTileSet =
+        isServerOrderChanged &&
+        prevServerAllIds.length > 0 &&
+        order.length > 0 &&
+        prevServerAllIds === incomingAllIds;
       const shouldApply = !this.hasUserManualRackOrder || isExplicitSort || isInitial || isServerReorderSameTileSet;
       /* NEWCODE */
 
@@ -599,9 +615,16 @@ export class PhaserScene extends Phaser.Scene {
         this.lastServerOrder = orderStr;
         this.isExplicitSortRequested = false;
         this.hasAppliedInitialRackOrder = true;
+        /* OLDCODE
         if (isExplicitSort) {
           this.hasUserManualRackOrder = false;
         }
+        OLDCODE */
+        // NEWCODE
+        if (isExplicitSort || isServerReorderSameTileSet) {
+          this.hasUserManualRackOrder = false;
+        }
+        // NEWCODE
 
         if (order && order.length > 0) {
           // Follow the exact rack tile order received from API response, excluding tiles staged for Charleston pass
@@ -625,7 +648,11 @@ export class PhaserScene extends Phaser.Scene {
           this.reindexRackRuntimeSlots();
           this.layoutRackTiles(true);
         }
+      /* NEWCODE: keep lastServerOrder current even when preserving manual rack order */
+      } else if (isServerOrderChanged) {
+        this.lastServerOrder = orderStr;
       }
+      /* NEWCODE */
     }, this);
     this.game.events.on("pass:direction", this.setPassDirection, this);
     this.game.events.on("table:resize", (width: number, height: number, dpr?: number) => {
@@ -725,10 +752,21 @@ export class PhaserScene extends Phaser.Scene {
     this.game.events.on("ui:error-sound", () => this.playSfx("error_01"), this);
     /* NEWCODE: play Join_Game_Request when a player asks to join */
     this.game.events.on("ui:join-request-sound", () => this.playSfx("join-game-request"), this);
-    /* NEWCODE: defer Charleston voice while Game_Loading plays, then play when it finishes */
+    /* OLDCODE
+    // NEWCODE: defer Charleston voice while Shuffle plays, then play when it finishes
     this.game.events.on("ui:loading-sound-playing", (playing: boolean) => {
       const wasPlaying = this.isLoadingSoundPlaying;
       this.isLoadingSoundPlaying = Boolean(playing);
+      if (wasPlaying && !this.isLoadingSoundPlaying) {
+        this.playCharlestonSoundIfNeeded();
+      }
+    }, this);
+    OLDCODE */
+    /* NEWCODE: defer Charleston voice & BGM fade-in while Shuffle plays, then start when it finishes */
+    this.game.events.on("ui:loading-sound-playing", (playing: boolean) => {
+      const wasPlaying = this.isLoadingSoundPlaying;
+      this.isLoadingSoundPlaying = Boolean(playing);
+      this.syncBackgroundMusicState();
       if (wasPlaying && !this.isLoadingSoundPlaying) {
         this.playCharlestonSoundIfNeeded();
       }
@@ -778,6 +816,13 @@ export class PhaserScene extends Phaser.Scene {
       this.uiLayoutManager.setGameAudioEnabled(enabled);
       this.soundManager.setMuted(!enabled);
     }, this);
+    /* NEWCODE */
+    this.game.events.on("settings:background-music", (enabled: boolean) => {
+      this.backgroundMusicEnabled = enabled;
+      this.uiLayoutManager.setBackgroundMusicEnabled(enabled);
+      this.syncBackgroundMusicState();
+    }, this);
+    /* NEWCODE */
     this.game.events.on("tile-close:click", (payload: { tileId: number; kind: "pass" | "exposure" }) => {
       if (payload.kind === "pass") {
         this.returnPassTileToRack(payload.tileId);
@@ -1069,6 +1114,13 @@ export class PhaserScene extends Phaser.Scene {
       return;
     }
 
+    // NEWCODE
+    if (action === "card") {
+      this.callbacks.onCardRequested?.();
+      return;
+    }
+    // NEWCODE
+
     if (action === "settings") {
       // Menu open/close is owned by UiLayoutManager.
       return;
@@ -1137,6 +1189,9 @@ export class PhaserScene extends Phaser.Scene {
     }
 
     this.updatePhaseUi();
+    /* NEWCODE */
+    this.syncBackgroundMusicState();
+    /* NEWCODE */
     if (phase === GamePhaseEnum.PASSING) {
       this.playCharlestonSoundIfNeeded();
     }
@@ -1537,6 +1592,22 @@ export class PhaserScene extends Phaser.Scene {
   private lastCharlestonSoundKey?: string;
   /* NEWCODE */
   private isLoadingSoundPlaying = false;
+  private backgroundMusicEnabled = true;
+  /* NEWCODE */
+
+  /* NEWCODE */
+  private syncBackgroundMusicState(): void {
+    /* OLDCODE
+    const active = !this.isLoadingSoundPlaying && this.tablePhase !== GamePhaseEnum.FINISHED;
+    OLDCODE */
+    /* NEWCODE */
+    const active =
+      this.backgroundMusicEnabled &&
+      !this.isLoadingSoundPlaying &&
+      this.tablePhase !== GamePhaseEnum.FINISHED;
+    /* NEWCODE */
+    this.soundManager.setBackgroundMusicActive(active);
+  }
   /* NEWCODE */
 
   private playCharlestonSoundIfNeeded(): void {
@@ -1544,7 +1615,7 @@ export class PhaserScene extends Phaser.Scene {
       this.lastCharlestonSoundKey = undefined;
       return;
     }
-    /* NEWCODE: wait until Game_Loading finishes before playing Charleston voice */
+    /* NEWCODE: wait until Shuffle finishes before playing Charleston voice */
     if (this.isLoadingSoundPlaying) return;
     /* NEWCODE */
 
@@ -1755,7 +1826,9 @@ export class PhaserScene extends Phaser.Scene {
         this.tileMap.delete(id);
         this.selectedIds.delete(id);
         this.removeFromRackOrder(id);
+        /* OLDCODE: never remove from discardSlotOrder when a rack tile is discarded from another device
         this.removeFromDiscardOrder(id);
+        OLDCODE */
       }
     }
 
@@ -6050,6 +6123,7 @@ export class PhaserScene extends Phaser.Scene {
   private handleOpponentDiscard(payload: { seat: TableSeat, tile: GameTileEntityGSDto }): void {
     if (this.deferClaimVisualUpdate({ type: "opponent-discard", payload })) return;
 
+    /* OLDCODE
     if (this.isOpponentJokerExchangeBusy()) {
       this.opponentDiscardWaitTimer?.remove(false);
       this.opponentDiscardWaitTimer = this.time.delayedCall(120, () => {
@@ -6070,7 +6144,52 @@ export class PhaserScene extends Phaser.Scene {
     } else {
       this.processOpponentDiscard(payload);
     }
+    OLDCODE */
+    /* NEWCODE: process immediately when tab is hidden; otherwise queue without cancelling prior pending discards */
+    const isTabHidden = typeof document !== "undefined" && document.hidden;
+    if (isTabHidden) {
+      this.flushPendingOpponentDiscards();
+      this.processOpponentDiscard(payload);
+      return;
+    }
+
+    const waitMs = this.isOpponentJokerExchangeBusy()
+      ? 120
+      : Math.max(0, this.animationDuration - (Date.now() - this.lastOpponentPickTime));
+
+    if (waitMs > 0) {
+      this.pendingOpponentDiscardQueue.push(payload);
+      if (!this.opponentDiscardWaitTimer) {
+        this.opponentDiscardWaitTimer = this.time.delayedCall(waitMs, () => {
+          this.opponentDiscardWaitTimer = undefined;
+          this.flushPendingOpponentDiscards();
+        });
+      }
+    } else {
+      this.flushPendingOpponentDiscards();
+      this.processOpponentDiscard(payload);
+    }
+    /* NEWCODE */
   }
+
+  /* NEWCODE */
+  private flushPendingOpponentDiscards(): void {
+    if (this.pendingOpponentDiscardQueue.length === 0) return;
+    if (this.isOpponentJokerExchangeBusy()) {
+      if (!this.opponentDiscardWaitTimer) {
+        this.opponentDiscardWaitTimer = this.time.delayedCall(120, () => {
+          this.opponentDiscardWaitTimer = undefined;
+          this.flushPendingOpponentDiscards();
+        });
+      }
+      return;
+    }
+    const queued = this.pendingOpponentDiscardQueue.splice(0);
+    for (const item of queued) {
+      this.processOpponentDiscard(item);
+    }
+  }
+  /* NEWCODE */
   private handleJokerExchange(payload: any): void {
     if (!payload || !this.layout) return;
 
@@ -6092,6 +6211,9 @@ export class PhaserScene extends Phaser.Scene {
     this.opponentJokerPickWaitTimer = undefined;
     this.opponentDiscardWaitTimer?.remove(false);
     this.opponentDiscardWaitTimer = undefined;
+    // NEWCODE
+    this.pendingOpponentDiscardQueue = [];
+    // NEWCODE
     this.claimWindowWaitTimer?.remove(false);
     this.claimWindowWaitTimer = undefined;
     this.activeOpponentJokerCleanup?.();
@@ -6657,6 +6779,9 @@ export class PhaserScene extends Phaser.Scene {
     // exposure meld. `id` is a different game-tile record identifier and
     // must never be used for discard visual lookup/removal.
     const discardId = payload.tile.tile_id ?? (9999000 + ++this.demoDiscardSequence);
+    // NEWCODE: avoid duplicate discard sprite if discards:set already rendered this tile
+    if (this.findDiscardImage(discardId)) return;
+    // NEWCODE
 
     this.addDiscardSlot(discardId);
     const discardSlot = this.discardSlotFor(
@@ -6744,6 +6869,7 @@ export class PhaserScene extends Phaser.Scene {
     if (!this.layout) return;
     const grid = this.discardGrid();
 
+    /* OLDCODE
     for (const tile of tiles) {
       const discardId = tile.tile_id ?? (9999000 + ++this.demoDiscardSequence);
       if (this.discardSlotOrder.includes(discardId)) continue; // Already rendered
@@ -6772,6 +6898,92 @@ export class PhaserScene extends Phaser.Scene {
     }
 
     this.scrollToBottomDiscard(false);
+    OLDCODE */
+    /* NEWCODE: reconcile discardSlotOrder and sprites strictly against authoritative server order */
+    const authoritativeIds: number[] = [];
+    const authoritativeTileMap = new Map<number, GameTileEntityGSDto>();
+    for (const tile of tiles) {
+      if (tile?.tile_id == null) continue;
+      const discardId = Number(tile.tile_id);
+      if (this.isTileInAnyExposure(discardId)) continue;
+      if (!authoritativeTileMap.has(discardId)) {
+        authoritativeIds.push(discardId);
+        authoritativeTileMap.set(discardId, tile);
+      }
+    }
+
+    // Preserve any locally in-flight discard at the end until server confirms it
+    const inFlightLocalIds = [...this.animatingDiscardTileIds].filter(
+      (id) => !authoritativeTileMap.has(id) && !this.isTileInAnyExposure(id),
+    );
+    const nextSlotOrder = [...authoritativeIds, ...inFlightLocalIds];
+
+    this.discardSlotOrder.length = 0;
+    this.discardSlotOrder.push(...nextSlotOrder);
+
+    const validSlotSet = new Set<number>(nextSlotOrder);
+
+    // Remove stale opponent discard sprites no longer in authoritative list
+    for (let i = this.opponentDiscardTiles.length - 1; i >= 0; i -= 1) {
+      const img = this.opponentDiscardTiles[i];
+      const rawId = img.getData("discard-id");
+      const discardId = rawId != null ? Number(rawId) : undefined;
+      if (discardId == null || !validSlotSet.has(discardId)) {
+        img.destroy();
+        this.opponentDiscardTiles.splice(i, 1);
+      }
+    }
+
+    // Remove stale local discard sprites no longer in authoritative list (unless animating)
+    for (let i = this.discardedTileIds.length - 1; i >= 0; i -= 1) {
+      const id = Number(this.discardedTileIds[i]);
+      if (!validSlotSet.has(id) && !this.animatingDiscardTileIds.has(id)) {
+        this.discardedTileIds.splice(i, 1);
+        const runtime = this.tileMap.get(id);
+        if (runtime && runtime.zone === "discard") {
+          runtime.image.destroy();
+          this.tileMap.delete(id);
+        }
+      }
+    }
+
+    // Add any missing discard tiles from authoritative list
+    for (const discardId of authoritativeIds) {
+      const existingSprite = this.findDiscardImage(discardId);
+      if (existingSprite) continue;
+
+      const tile = authoritativeTileMap.get(discardId);
+      if (!tile) continue;
+      const texture = this.gameService.resolve(tile as any, grid.tileWidth);
+      if (!texture || !this.textures.exists(texture.atlasKey) || !this.textures.get(texture.atlasKey).has(texture.frameKey)) continue;
+
+      const discardSlot = this.discardSlotFor(
+        this.discardSlotIndex(discardId, this.opponentDiscardTiles.length),
+        grid,
+      );
+
+      const image = this.add
+        .image(discardSlot.x, discardSlot.y, texture.atlasKey, texture.frameKey)
+        .setDisplaySize(grid.tileWidth, grid.tileHeight);
+
+      this.applyTileTextureFilter(image);
+      image.disableInteractive();
+      image.setData("discard-id", discardId);
+      this.discardContainer.add(image);
+      this.opponentDiscardTiles.push(image);
+    }
+
+    // Snap all discard sprites to their exact authoritative slot indices
+    this.layoutDiscardTiles(false);
+    // NEWCODE: temporary diagnostic log for multi-device discard sync
+    console.log('[DISCARD SYNC][renderDiscardsSet]', {
+      incomingIds: tiles.map((t) => t?.tile_id),
+      discardSlotOrder: [...this.discardSlotOrder],
+      opponentDiscardCount: this.opponentDiscardTiles.length,
+      localDiscardCount: this.discardedTileIds.length,
+    });
+    // NEWCODE
+    /* NEWCODE */
   }
 
   /** Returns the current HUD wall-counter size for responsive positioning. */
@@ -9478,6 +9690,9 @@ export class PhaserScene extends Phaser.Scene {
   private setBotLevelAnimationSpeed(botLevel: BotLevelModeEnum): void {
     switch (botLevel) {
       case BotLevelModeEnum.EASY:
+      // NEWCODE
+      case BotLevelModeEnum.TEACHER:
+      // NEWCODE
         this.animationDuration = 1000;
         break;
       case BotLevelModeEnum.NORMAL:

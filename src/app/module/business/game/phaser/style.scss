@@ -1807,3 +1807,207 @@ OLDCODE */
     }
   }
 }
+
+/* OLDCODE: replaced by Tailwind + theme tokens in template.html
+.card-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #e7d9e5 0%, #decbe0 100%);
+  color: #264089;
+  transform: translateX(100%);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 280ms;
+
+  &--open {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0s;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: max(12px, env(safe-area-inset-top)) 16px 10px;
+    flex-shrink: 0;
+  }
+
+  &__nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 40px;
+    border: 1.5px solid #961e73;
+    border-radius: 10px;
+    background: #b92a90;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(185, 42, 144, 0.28);
+    transition: background 150ms ease, transform 120ms ease;
+
+    &:hover {
+      background: #a1227d;
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+  }
+
+  &__back-btn {
+    padding: 0 14px 0 8px;
+    flex-shrink: 0;
+  }
+
+  &__arrows {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  &__arrow-btn {
+    width: 40px;
+    padding: 0;
+  }
+
+  &__rack {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+    padding: 6px 10px;
+    border-radius: 12px;
+    background: rgba(38, 64, 137, 0.08);
+    border: 1px solid rgba(38, 64, 137, 0.16);
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &__rack-tile {
+    height: 66px;
+    width: auto;
+    flex-shrink: 0;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.24);
+
+    @media (max-width: 1023px) {
+      height: 54px;
+    }
+
+    @media (max-width: 767px) {
+      height: 36px;
+      border-radius: 4px;
+    }
+  }
+
+  &__body {
+    flex: 1;
+    min-height: 0;
+    padding: 4px 16px max(16px, env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__empty {
+    max-width: 420px;
+    padding: 20px 24px;
+    border-radius: 14px;
+    background: #f4f2ec;
+    border: 1.5px solid #264089;
+    color: #264089;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  &__slider {
+    display: flex;
+    gap: 16px;
+    width: 100%;
+    height: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    touch-action: pan-x;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &__slide {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    height: 100%;
+
+    @media (min-width: 768px) {
+      flex: 0 0 calc(50% - 8px);
+    }
+  }
+
+  &__counter {
+    margin-bottom: 8px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #f4f2ec;
+    border: 1px solid rgba(38, 64, 137, 0.25);
+    font-size: 13px;
+    font-weight: 700;
+    color: #264089;
+    flex-shrink: 0;
+  }
+
+  &__image-wrap {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: calc(100% - 34px);
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  &__image {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 16px;
+    border: 2px solid rgba(38, 64, 137, 0.18);
+    box-shadow: 0 8px 24px rgba(38, 64, 137, 0.18);
+    background: #ffffff;
+  }
+}
+OLDCODE */

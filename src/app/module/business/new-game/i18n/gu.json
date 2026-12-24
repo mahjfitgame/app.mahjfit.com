@@ -34,7 +34,8 @@
       "BOTLVL_ID": {
         "EASY": "સરળ",
         "NORMAL": "સામાન્ય",
-        "FAST": "ઝડપી"
+        "FAST": "ઝડપી",
+        "TEACHER": "શિક્ષક"
       },
       "MODE": {
         "FOUR_PLAYERS": "4 ખેલાડી",

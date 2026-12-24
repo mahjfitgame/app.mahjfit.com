@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /auth/
+Disallow: /private/
+Disallow: /account/
+Disallow: /game/
+
+Sitemap: https://app.mahjfit.com/sitemap.xml
