@@ -67,9 +67,16 @@ export class BMNewGameState extends SignalStateService implements FoundationModu
                 // NEWCODE
             },
             OLDCODE */
-            /* NEWCODE */
+            /* OLDCODE
             option: {
                 [BotLevelModeEnum.TEACHER]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.TEACHER', icon: 'school' },
+                [BotLevelModeEnum.EASY]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.EASY', icon: 'self_improvement' },
+                [BotLevelModeEnum.NORMAL]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.NORMAL', icon: 'directions_walk' },
+                [BotLevelModeEnum.FAST]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.FAST', icon: 'directions_run' },
+            },
+            OLDCODE */
+            /* NEWCODE */
+            option: {
                 [BotLevelModeEnum.EASY]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.EASY', icon: 'self_improvement' },
                 [BotLevelModeEnum.NORMAL]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.NORMAL', icon: 'directions_walk' },
                 [BotLevelModeEnum.FAST]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.FAST', icon: 'directions_run' },

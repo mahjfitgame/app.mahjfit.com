@@ -1,7 +1,7 @@
 // file: src/app/module/business/game/state.ts
 
 import { computed, effect, inject, Service, signal } from "@angular/core";
-import { BotLevelModeEnum, Game, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameHandSuggestionItemOutputDto, GameHandSuggestionSegmentOutputDto, GameHandSuggestionsOutputDto, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameSeatTypeEnumAddon, GameService, GameStateGameOutputDto, GameStateJoinDecisionInputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePlayerInactiveAlertOutputDto, GameStatePlayerRemovedOutputDto, GameStateCharlestonSelectionOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto, UserGamePreferences, UserGamePreferencesEntityGSDto, UserGamePreferencesUpdateInputSetsDto, WorkStatusEnum, WS_GAME_PUBLISH_JOIN_REQUEST, WS_GAME_PUBLISH_JOIN_REQUEST_RESOLVED, WS_GAME_SUBSCRIBE_JOIN_DECISION, WS_PUB_GAME_PLAYER_DISCONNECT, WS_PUB_GAME_PLAYER_JOIN } from "@bfw/api-sdk/graphql/endpoints/business";
+import { BotLevelModeEnum, Game, GameAllowJoinEnum, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameHandSuggestionItemOutputDto, GameHandSuggestionSegmentOutputDto, GameHandSuggestionsOutputDto, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameSeatTypeEnumAddon, GameService, GameStateGameOutputDto, GameStateJoinDecisionInputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePlayerInactiveAlertOutputDto, GameStatePlayerRemovedOutputDto, GameStateCharlestonSelectionOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto, UserGamePreferences, UserGamePreferencesEntityGSDto, UserGamePreferencesUpdateInputSetsDto, WorkStatusEnum, WS_GAME_PUBLISH_JOIN_REQUEST, WS_GAME_PUBLISH_JOIN_REQUEST_RESOLVED, WS_GAME_SUBSCRIBE_JOIN_DECISION, WS_PUB_GAME_PLAYER_DISCONNECT, WS_PUB_GAME_PLAYER_JOIN } from "@bfw/api-sdk/graphql/endpoints/business";
 /* NEWCODE */
 import { WorkStatusEnumAddon } from "@bfw/api-sdk/graphql/endpoints/shared";
 /* NEWCODE */
@@ -316,6 +316,16 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     public readonly game_botlvl_id = computed<BotLevelModeEnum>(() => {
         return this.game().botlvl_id;
     });
+
+    /* NEWCODE */
+    public readonly game_allow_join = computed<GameAllowJoinEnum | undefined>(() => {
+        return this.game()?.allow_join;
+    });
+
+    public readonly is_teacher_mode = computed<boolean>(() => {
+        return this.game_allow_join() === GameAllowJoinEnum.TEACHER;
+    });
+    /* NEWCODE */
 
     // ████ bot_profile SIGNAL ███████████████████████████████████████████
     public readonly game_bot_profile = computed<GameBoatProfileEntityGSDto>(() => {
@@ -831,11 +841,16 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
             return result;
         }
         OLDCODE */
-        // NEWCODE
+        /* OLDCODE
         if (!environment.DEBUG && this.game_botlvl_id() !== BotLevelModeEnum.TEACHER) {
             return result;
         }
-        // NEWCODE
+        OLDCODE */
+        /* NEWCODE */
+        if (!environment.DEBUG && !this.is_teacher_mode()) {
+            return result;
+        }
+        /* NEWCODE */
 
         const seats = this.ordered_seats();
         const mapping = this.seat_mapping();

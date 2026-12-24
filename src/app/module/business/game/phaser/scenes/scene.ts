@@ -648,7 +648,7 @@ export class PhaserScene extends Phaser.Scene {
           this.reindexRackRuntimeSlots();
           this.layoutRackTiles(true);
         }
-      /* NEWCODE: keep lastServerOrder current even when preserving manual rack order */
+        /* NEWCODE: keep lastServerOrder current even when preserving manual rack order */
       } else if (isServerOrderChanged) {
         this.lastServerOrder = orderStr;
       }
@@ -2055,7 +2055,7 @@ export class PhaserScene extends Phaser.Scene {
       }
     }
     this.rackOrder = preservedOrder;
-    console.log("[CHARLESTON][reconcileRackTiles]", {
+    /* console.log("[CHARLESTON][reconcileRackTiles]", {
       rackTilesIds: this.rackTiles.map((t) => t.tile_id),
       rackOrder: [...this.rackOrder],
       passWaitingTileIds: [...this.passWaitingTileIds],
@@ -2063,7 +2063,7 @@ export class PhaserScene extends Phaser.Scene {
       passZoneInTileMap: [...this.tileMap.entries()]
         .filter(([, r]) => r.zone === "pass")
         .map(([id]) => id),
-    });
+    }); */
     this.reindexRackRuntimeSlots();
     if (!this.hasAppliedInitialRackOrder && this.rackOrder.length > 0) {
       this.hasAppliedInitialRackOrder = true;
@@ -7088,7 +7088,7 @@ export class PhaserScene extends Phaser.Scene {
     this.isWaitingOtherHumansPass = Boolean(state?.is_waiting_other_humans_pass);
     /* NEWCODE */
 
-    console.log("[CHARLESTON][setCharlestonState]", {
+    /* console.log("[CHARLESTON][setCharlestonState]", {
       stageChanged,
       roundChanged,
       round: state?.round,
@@ -7097,7 +7097,7 @@ export class PhaserScene extends Phaser.Scene {
       optimisticPassTileIds: [...this.stateManager.optimisticPassTileIds],
       isPassAnimating: this.isPassAnimating,
       passSubmissionGeneration: this.passSubmissionGeneration,
-    });
+    }); */
 
     const isInitialFirstRight =
       state?.stage === GameCharlestoneStageEnum.FIRST &&
@@ -9690,9 +9690,9 @@ export class PhaserScene extends Phaser.Scene {
   private setBotLevelAnimationSpeed(botLevel: BotLevelModeEnum): void {
     switch (botLevel) {
       case BotLevelModeEnum.EASY:
-      // NEWCODE
-      case BotLevelModeEnum.TEACHER:
-      // NEWCODE
+        /* OLDCODE
+        case BotLevelModeEnum.TEACHER:
+        OLDCODE */
         this.animationDuration = 1000;
         break;
       case BotLevelModeEnum.NORMAL:

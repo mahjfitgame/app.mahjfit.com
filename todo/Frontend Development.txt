@@ -53,6 +53,41 @@ Start a multi-human game and test **First Left**, **Second Right**, and **Option
 
 
 
+============= REPLY ============
+FOR CLIENT]
+1]
+Change the game startup background color and make same as game table.
+2]
+Adjust the background sound volum and game action sounds volume.
+3]
+Display the exposure tiles as well in the card view side panel top rack.
+4]
+Play the game with the multiplayer to test the all changes and update.
+2 Computer device.
+1 Real mobile device.
+5]
+Run in the mobile app to test the all changes and updates.
+Mobile device test with below config.
+Model - iPhone 16 Pro
+ios - 27.1.2 (19A309)
+6]
+Test app with the developent enviroment to check the teacher mode and other normal game play speed, and it works fine and only show the all seats rack tiles in teacher mode.
+7]
+Changed background black transperent and text white and make the red blonk dot.
+for "Reconnecting to game server..." alert in the center when cerver disconnected while game play.
+8]
+Charleston round when select tile between 0 to 3 and pass, if select 2 tiles then other users shows the 2 face down tiles animation.
+Start a multi-human game and test **First Left**, **Second Right**, and **Optional Across (`COURTESY`)**:
+   - Have Player 1 select **2** tiles and click **Pass** -> Player 2 sees **2** face-down tiles in Player 1's waiting area.
+   - Have Player 1 select **0** tiles and click **Pass** -> Player 2 sees **0** face-down tiles in Player 1's waiting area.
+   - Have Player 1 select **3** tiles and click **Pass** -> Player 2 sees **3** face-down tiles in Player 1's waiting area.
+
+
+Currently, I am merging the code with the new design changes of other pages, once this done I will test and then I will deploy the changes to the demo server.
+
+I will keep you updated on the progress.
+
+Thank you!
 
 #########
 ============== Next Meeting ============== 

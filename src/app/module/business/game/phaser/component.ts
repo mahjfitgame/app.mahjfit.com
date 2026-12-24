@@ -1662,9 +1662,12 @@ export class PhaserComponent implements AfterViewInit {
       /* OLDCODE
       if (!environment.DEBUG) return;
       OLDCODE */
-      // NEWCODE
+      /* OLDCODE
       if (!environment.DEBUG && this.gameState.game_botlvl_id() !== BotLevelModeEnum.TEACHER) return;
-      // NEWCODE
+      OLDCODE */
+      /* NEWCODE */
+      if (!environment.DEBUG && !this.gameState.is_teacher_mode()) return;
+      /* NEWCODE */
       const hands = this.gameState.all_seat_rack_hands();
       if (this.phaser && isReady) {
 
