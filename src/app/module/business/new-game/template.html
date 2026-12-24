@@ -130,14 +130,28 @@
             <mat-icon [class]="labelIconClass" aria-hidden="true">{{ fo_aj.mat_icon_prepend }}</mat-icon>
             {{ fo_aj.label | transloco }}
           </span>
+          <!-- OLDCODE
           <mat-radio-group
             class="tw:grid tw:gap-3 tw:sm:grid-cols-3"
+          OLDCODE -->
+          <!-- NEWCODE: 4 blocks now (Teacher mode added) -->
+          <mat-radio-group
+            class="tw:grid tw:gap-3 tw:sm:grid-cols-2 tw:lg:grid-cols-4"
             aria-labelledby="ng-join-label"
             [formField]="service.state.mutationForm.allow_join"
           >
             @for (opt of $any(fo_aj.option) | keyvalue: service.keepOrder; track opt.key) {
+              <!-- OLDCODE
               <mat-radio-button [class]="radioCardClass" [value]="opt.key">
                 <span class="tw:block tw:text-sm tw:font-semibold tw:text-secondary">{{ opt.value.label | transloco }}</span>
+              OLDCODE -->
+              <!-- NEWCODE: honour option.disabled and show the Coming soon badge -->
+              <mat-radio-button [class]="radioCardClass" [value]="opt.key" [disabled]="!!opt.value.disabled">
+                <span class="tw:block tw:text-sm tw:font-semibold tw:text-secondary">{{ opt.value.label | transloco }}
+                  @if (opt.value.badge) {
+                    <span class="tw:ml-1.5 tw:inline-block tw:align-middle tw:rounded-full tw:bg-tertiary/25 tw:px-1.5 tw:py-0.5 tw:text-[10px] tw:font-semibold tw:uppercase tw:leading-none tw:tracking-wide tw:text-secondary">{{ opt.value.badge | transloco }}</span>
+                  }
+                </span>
                 @if (opt.value.hint) {
                   <span class="tw:block tw:text-xs tw:text-on-surface/70">{{ opt.value.hint | transloco }}</span>
                 }

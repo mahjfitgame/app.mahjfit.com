@@ -1,6 +1,326 @@
 <!-- file: src/app/module/business/terms-of-service/template.html -->
-<section class="tw:w-full tw:max-w-7xl tw:mx-auto tw:px-3 tw:sm:px-4 tw:py-3 tw:sm:py-4">
-  <h1 class="tw:text-2xl tw:font-semibold tw:text-primary {{ openUi.lgAndUp }}">{{ 'GL.MODULE.TERMS_OF_SERVICE' | transloco }}</h1>
+<section class="tw:w-full tw:max-w-5xl tw:mx-auto tw:px-3 tw:sm:px-4 tw:py-4 tw:sm:py-6 tw:flex tw:flex-col tw:gap-5">
+
+  <!-- ██ [1] ██ HERO: brand strip + surface card (same pattern as faq / profile) -->
+  <header class="tw:overflow-hidden tw:rounded-3xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-md tw:text-center">
+    <div class="bfw-brand-gradient-bar tw:h-16 tw:sm:h-20" aria-hidden="true"></div>
+    <div class="tw:px-5 tw:pb-6 tw:sm:px-10 tw:sm:pb-8">
+      <!-- round badge overlapping the strip, same idea as the profile photo -->
+      <span class="tw:relative tw:mx-auto tw:mb-3 tw:-mt-6 tw:sm:-mt-7 tw:grid tw:size-12 tw:sm:size-14 tw:place-items-center tw:rounded-full tw:bg-primary tw:text-on-primary tw:shadow-md tw:ring-4 tw:ring-surface" aria-hidden="true">
+        <mat-icon class="material-symbols-rounded tw:size-6! tw:text-[24px]! tw:leading-none! tw:sm:size-7! tw:sm:text-[28px]!">gavel</mat-icon>
+      </span>
+      <p class="tw:text-xs tw:sm:text-sm tw:font-bold tw:uppercase tw:tracking-wide tw:text-primary">Legal</p>
+      <h1 class="tw:mt-1 tw:text-3xl tw:sm:text-4xl tw:font-semibold tw:tracking-tight tw:text-secondary">
+        {{ 'GL.MODULE.TERMS_OF_SERVICE' | transloco }}
+      </h1>
+      <p class="tw:mt-2 tw:mx-auto tw:max-w-xl tw:text-sm tw:sm:text-base tw:text-on-surface">
+        Please read these terms before you use MahjFit. They are the rules for playing and for using our service.
+      </p>
+      <span class="tw:mt-4 tw:inline-block tw:rounded-full tw:bg-primary/10 tw:px-3 tw:py-1 tw:text-xs tw:font-semibold tw:text-primary">
+        Last updated: December 19, 2026
+      </span>
+    </div>
+  </header>
+
+  <div class="tw:flex tw:flex-col tw:gap-5 tw:lg:flex-row tw:lg:items-start">
+
+    <!-- ██ [2] ██ TABLE OF CONTENTS: card on top (phone), sticky on the left (desktop) -->
+    <nav class="tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-4 tw:lg:sticky tw:lg:top-24 tw:lg:w-64 tw:lg:shrink-0" aria-label="Terms of service contents">
+      <h2 class="tw:mb-2 tw:text-sm tw:font-bold tw:uppercase tw:tracking-wide tw:text-secondary">Contents</h2>
+      <ol class="tw:grid tw:gap-1 tw:sm:grid-cols-2 tw:lg:grid-cols-1">
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('accept')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">1</span>
+            <span>Accepting these terms</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('service')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">2</span>
+            <span>What MahjFit is</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('account')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">3</span>
+            <span>Your account</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('rules')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">4</span>
+            <span>Play fair</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('content')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">5</span>
+            <span>Your content</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('paid')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">6</span>
+            <span>Paid features</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('ip')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">7</span>
+            <span>Our rights</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('suspend')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">8</span>
+            <span>Suspending or closing accounts</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('disclaimer')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">9</span>
+            <span>No guarantees</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('liability')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">10</span>
+            <span>Limit of our responsibility</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('changes')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">11</span>
+            <span>Changes to these terms</span>
+          </button>
+        </li>
+      </ol>
+    </nav>
+
+    <!-- ██ [3] ██ SECTIONS -->
+    <div class="tw:flex tw:min-w-0 tw:flex-1 tw:flex-col tw:gap-4">
+
+      <article id="accept" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">handshake</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">1. Accepting these terms</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">By creating an account or using the MahjFit website or apps, you agree to these terms and to our Privacy Policy. If you do not agree, please do not use MahjFit.</p>
+      </article>
+
+      <article id="service" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">sports_esports</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">2. What MahjFit is</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">MahjFit is a daily workout for American mahjong players. You can practise, play games and play with friends. MahjFit is an independent game. Official mahjong cards are published by others and are not part of MahjFit.</p>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">We may add, change or remove features at any time, for example while the service is in beta.</p>
+      </article>
+
+      <article id="account" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">manage_accounts</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">3. Your account</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">To use most features you need an account.</p>
+
+        <ul class="tw:mt-3 tw:flex tw:flex-col tw:gap-2">
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>Give us accurate information and keep it up to date.</span>
+          </li>
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>Keep your password private. You are responsible for what happens under your account.</span>
+          </li>
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>Tell us right away if you think someone else is using your account.</span>
+          </li>
+        </ul>
+      </article>
+
+      <article id="rules" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">gavel</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">4. Play fair</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">Please be kind and fair to other players. You agree not to:</p>
+
+        <ul class="tw:mt-3 tw:flex tw:flex-col tw:gap-2">
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>cheat, use bots or tools that give an unfair advantage, or interfere with a game;</span>
+          </li>
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>harass, threaten or insult other players, or use offensive names or photos;</span>
+          </li>
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>try to break, overload or get around the security of MahjFit;</span>
+          </li>
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>copy, resell or reverse engineer the service, except where the law allows;</span>
+          </li>
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>use MahjFit for anything illegal.</span>
+          </li>
+        </ul>
+      </article>
+
+      <article id="content" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">upload_file</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">5. Your content</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">You keep ownership of what you upload, such as your profile photo or rule card images. You give us permission to store and show it as needed to run MahjFit, for example to show your photo to the players in your game.</p>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">Only upload things you have the right to use.</p>
+      </article>
+
+      <article id="paid" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">workspace_premium</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">6. Paid features</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">We may offer paid plans or features. The price, what is included and how to cancel are shown before you buy. Unless the law says otherwise, payments are not refundable once a plan has started.</p>
+      </article>
+
+      <article id="ip" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">copyright</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">7. Our rights</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">MahjFit, its name, logo, design and software belong to us or our licensors and are protected by law. These terms do not give you any right to use them except to play the game as intended.</p>
+      </article>
+
+      <article id="suspend" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">block</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">8. Suspending or closing accounts</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">We may warn, suspend or close an account that breaks these terms or puts other players or the service at risk. You can stop using MahjFit and ask us to close your account at any time.</p>
+      </article>
+
+      <article id="disclaimer" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">warning_amber</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">9. No guarantees</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">MahjFit is provided "as is" and "as available". We try to keep it running smoothly, but we cannot promise it will always be available, error free or free from interruptions, especially during beta.</p>
+      </article>
+
+      <article id="liability" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">shield</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">10. Limit of our responsibility</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">To the extent the law allows, we are not responsible for indirect or consequential losses that come from using MahjFit. Nothing in these terms limits any right you have under the law that cannot be limited.</p>
+      </article>
+
+      <article id="changes" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">update</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">11. Changes to these terms</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">We may update these terms from time to time. When we do, we change the "Last updated" date at the top of this page. If you keep using MahjFit after a change, you accept the updated terms.</p>
+      </article>
+
+      <!-- ██ [4] ██ CONTACT CTA -->
+      <aside class="tw:relative tw:overflow-hidden tw:flex tw:flex-col tw:items-center tw:gap-2 tw:rounded-3xl tw:bg-primary/10 tw:border tw:border-primary/30 tw:shadow-md tw:px-6 tw:py-8 tw:text-center">
+        <div class="tw:pointer-events-none tw:absolute tw:-top-20 tw:-right-20 tw:size-52 tw:rounded-full tw:bg-primary/15 tw:blur-3xl" aria-hidden="true"></div>
+        <h2 class="tw:relative tw:text-xl tw:font-semibold tw:text-secondary">Questions about these terms?</h2>
+        <p class="tw:relative tw:max-w-md tw:text-sm tw:text-on-surface">
+          If anything here is unclear, send us a message and we will be happy to explain.
+        </p>
+        <a mat-flat-button color="primary" class="tw:relative tw:mt-2" [routerLink]="service.contactUrl">
+          <mat-icon class="material-symbols-rounded" aria-hidden="true">mail</mat-icon>
+          Contact us
+        </a>
+      </aside>
+    </div>
+  </div>
 </section>
 
 <open-header-slot-component title="GL.MODULE.TERMS_OF_SERVICE" [backUrl]="backUrl" />

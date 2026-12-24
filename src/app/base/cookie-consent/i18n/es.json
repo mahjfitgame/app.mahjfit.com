@@ -1,0 +1,9 @@
+{
+  "BASE_COOKIE_CONSENT": {
+    "TITLE": "Usamos cookies",
+    "TEXT": "MahjFit usa cookies y almacenamiento similar para mantener tu sesión y recordar tus ajustes. Puedes aceptarlas todas o permitir solo las necesarias para que el sitio funcione.",
+    "LEARN_MORE": "Más información",
+    "ESSENTIAL_ONLY": "Solo las esenciales",
+    "ACCEPT_ALL": "Aceptar todas"
+  }
+}

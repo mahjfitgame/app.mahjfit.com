@@ -48,7 +48,10 @@ export class OpenAreaRegistry {
         [BMGameRoute.registryKey]: BMGameRoute,
         [BMGameInstanceRoute.registryKey]: BMGameInstanceRoute,
         [BMNewGameRoute.registryKey]: BMNewGameRoute,
+        /* OLDCODE
         [BMPremiumPlanRoute.registryKey]: BMPremiumPlanRoute,
+        OLDCODE */
+        /* NEWCODE: Premium Plan switched off for now (no route, no menu row). to re-enable, restore the line above */
         [BMHowToPlayRoute.registryKey]: BMHowToPlayRoute,
         [BMFaqRoute.registryKey]: BMFaqRoute,
         [BMContactUsRoute.registryKey]: BMContactUsRoute,
@@ -58,7 +61,10 @@ export class OpenAreaRegistry {
 
         // BORROWED — account menu entries, routed by their own area
         [BMDashboardRoute.registryKey]: BMDashboardRoute,   // .area = PROTECTED
+        /* OLDCODE
         [BMFriendsRoute.registryKey]: BMFriendsRoute,   // .area = PROTECTED
+        OLDCODE */
+        /* NEWCODE: Friends switched off for now (borrowed entry removed, see protected registry too) */
         [BMProgressCardRoute.registryKey]: BMProgressCardRoute, // .area = PROTECTED
         [BMProfileRoute.registryKey]: BMProfileRoute,       // .area = PROTECTED
         [SignoutRoute.registryKey]: SignoutRoute,           // .area = AUTH
@@ -91,8 +97,7 @@ export class OpenAreaRegistry {
             /* OLDCODE
             { ...BMFriendsRoute.nav(), ...account, sort_order: 35, label: 'GL.MODULE.FRIENDS' },
             OLDCODE */
-            /* NEWCODE: hide Friends menu item in logged-in user header menu for now */
-            { ...BMFriendsRoute.nav(), ...account, hidden: true, sort_order: 35, label: 'GL.MODULE.FRIENDS' },
+            /* NEWCODE: Friends borrowed menu row removed, module is switched off in both registries */
             /* NEWCODE */
             { ...BMProgressCardRoute.nav(), ...account, sort_order: 38, label: 'GL.MODULE.PROGRESS_CARD' },
             { ...BMProfileRoute.nav(), ...account, sort_order: 40, label: 'GL.MODULE.ONBOARDING.PROFILE' },

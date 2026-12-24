@@ -79,6 +79,12 @@ export class NotifyBannerState extends SignalStateService implements FoundationM
         );
     }
 
+    // NEWCODE: clear only one scope (e.g. the footer newsletter) and leave other banners alone
+    public clearScope(scope: string): void {
+        this._alert.update(currentAlert => (currentAlert ?? []).filter(alert => alert.scope !== scope));
+    }
+    // NEWCODE
+
     public clearAlert(): void {
         this._alert.set([]);
     }

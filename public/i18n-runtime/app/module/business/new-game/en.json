@@ -43,14 +43,16 @@
       "ALLOW_JOIN": {
         "ONLY_BOT": "Bots only",
         "ONLY_FRIEND": "Friends only",
-        "PUBLIC": "Open table"
+        "PUBLIC": "Open table",
+        "TEACHER": "Teacher"
       }
     },
     "OPTION_HINT": {
       "ALLOW_JOIN": {
         "ONLY_BOT": "Practice solo against bot players.",
         "ONLY_FRIEND": "Invite friends to a private table.",
-        "PUBLIC": "Any MahjFit member can join."
+        "PUBLIC": "Any MahjFit member can join.",
+        "TEACHER": "Play with bots and see everyone's tiles."
       }
     },
     "AD": {

@@ -19,6 +19,8 @@ import {
     UiInputValueAngularValidatorLookUpType,
 } from "./type";
 import { UiInputFormUtility } from "./utility";
+// NEWCODE
+import { UI_INPUT_FORM_EMAIL_PATTERN } from "./const";
 import { UiInputFileUtility } from "@base/ui-input/file/utility";
 import { ConfService } from "@libs/conf/service";
 import { I18nService } from "@base/internationalization/service";
@@ -170,7 +172,12 @@ export class UiInputFormValidation {
             rule: UiInputValidationInfoType,
             _fi: UiInputInfoType,
         ) => {
+            // OLDCODE
+            // email((sp as any)[f], { message: rule.message });
+
+            // NEWCODE
             email((sp as any)[f], { message: rule.message });
+            pattern((sp as any)[f], UI_INPUT_FORM_EMAIL_PATTERN, { message: rule.message });
         },
 
         // DATE

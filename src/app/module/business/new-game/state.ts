@@ -93,8 +93,16 @@ export class BMNewGameState extends SignalStateService implements FoundationModu
             value: GameAllowJoinEnum.ONLY_BOT,
             option: {
                 [GameAllowJoinEnum.ONLY_BOT]: { label: 'BM_NEW_GAME.OPTION.ALLOW_JOIN.ONLY_BOT', hint: 'BM_NEW_GAME.OPTION_HINT.ALLOW_JOIN.ONLY_BOT' },
+                /* OLDCODE
                 [GameAllowJoinEnum.ONLY_FRIEND]: { label: 'BM_NEW_GAME.OPTION.ALLOW_JOIN.ONLY_FRIEND', hint: 'BM_NEW_GAME.OPTION_HINT.ALLOW_JOIN.ONLY_FRIEND' },
+                OLDCODE */
+                /* NEWCODE: Friends only is disabled for now, shows a Coming soon badge (same as Siamese) */
+                [GameAllowJoinEnum.ONLY_FRIEND]: { label: 'BM_NEW_GAME.OPTION.ALLOW_JOIN.ONLY_FRIEND', hint: 'BM_NEW_GAME.OPTION_HINT.ALLOW_JOIN.ONLY_FRIEND', disabled: true, badge: 'BM_NEW_GAME.BADGE.COMING_SOON' },
+                /* NEWCODE */
                 [GameAllowJoinEnum.PUBLIC]: { label: 'BM_NEW_GAME.OPTION.ALLOW_JOIN.PUBLIC', hint: 'BM_NEW_GAME.OPTION_HINT.ALLOW_JOIN.PUBLIC' },
+                /* NEWCODE: Teacher mode block */
+                [GameAllowJoinEnum.TEACHER]: { label: 'BM_NEW_GAME.OPTION.ALLOW_JOIN.TEACHER', hint: 'BM_NEW_GAME.OPTION_HINT.ALLOW_JOIN.TEACHER' },
+                /* NEWCODE */
             },
             validation: {
                 required: {

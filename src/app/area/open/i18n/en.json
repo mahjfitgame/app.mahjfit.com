@@ -1,0 +1,19 @@
+{
+  "OPEN_AREA": {
+    "NEWSLETTER": {
+      "TITLE": "Stay in the Game",
+      "TEXT": "Subscribe for exclusive Mahjong tips, early access, and premium rewards.",
+      "EMAIL": "Email address",
+      "EMAIL_PLACEHOLDER": "Enter your email address",
+      "SUBMIT": "Subscribe",
+      "SENDING": "Subscribing...",
+      "SUCCESS": "You're in! 🎉 Thanks for subscribing to Mahjfit. Watch your inbox for Mahjong tips, early access and rewards.",
+      "FAILED": "We couldn't subscribe you just now. Please check your email address and try again."
+    },
+    "SOCIAL": {
+      "TITLE": "Stay Connected",
+      "TEXT": "Connect with our social media handles for exclusive Mahjong tips and premium rewards.",
+      "FOLLOW": "Follow us"
+    }
+  }
+}

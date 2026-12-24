@@ -158,3 +158,12 @@ This document records the architectural and design decisions established from ex
 - **Rationale**: `ui-input` is identical to the reference's and already used by CRUD; the SDK's `*_cc` columns are strings.
 - **Status**: **ACTIVE**
 
+
+---
+
+### FAQ: one nested query, plain-text answers
+- **Decision**: load FAQs with a single `faqCategory.find` selecting `fr_faqs`; render `answer` as plain text (`whitespace-pre-line`), no `innerHTML`.
+- **Date / Origin**: 2026-12-19, user choice while planning the FAQ page.
+- **Evidence**: `src/app/module/business/faq/state.ts`, `template.html`.
+- **Rationale**: one request, no client grouping, no HTML sanitising risk.
+- **Status**: **ACTIVE**

@@ -58,31 +58,61 @@
         <!-- 2nd + 3rd column: footer links. nav host is display:contents, the columns stay grid items -->
         <open-nav-component [position]="service.FoundationNavPositionEnum.BOTTOM" />
 
-        <!-- 4th column: subscribe. ⚠ HTML only, saving through the api comes later -->
+        <!-- IMPORTANT: newsletter hidden (commented out, not removed). Uncomment to restore.
+        [ 4th column: newsletter ]
         <div class="tw:col-span-2 tw:md:col-span-12 tw:lg:col-span-5 tw:flex tw:flex-col tw:items-center tw:text-center tw:lg:items-start tw:lg:text-left tw:gap-2">
-          <h3 class="tw:text-xl tw:sm:text-2xl tw:font-black tw:uppercase tw:tracking-tight">Stay in the Game</h3>
+          <h3 class="tw:text-xl tw:sm:text-2xl tw:font-black tw:uppercase tw:tracking-tight">{{ 'OPEN_AREA.NEWSLETTER.TITLE' | transloco }}</h3>
           <p class="tw:text-sm tw:sm:text-base tw:leading-relaxed tw:font-medium tw:text-on-surface/80">
-            Subscribe for exclusive Mahjong tips, early access, and premium rewards.
+            {{ 'OPEN_AREA.NEWSLETTER.TEXT' | transloco }}
           </p>
-          <form class="tw:w-full tw:max-w-md tw:lg:max-w-none tw:flex tw:flex-col tw:sm:flex-row tw:lg:flex-col tw:xl:flex-row tw:gap-3 tw:mt-1" (submit)="$event.preventDefault()">
-            <input
-              type="email"
-              name="email"
-              autocomplete="email"
-              aria-label="Email address"
-              placeholder="Enter your email address"
-              class="tw:w-full tw:min-w-0 tw:flex-1 tw:rounded-md tw:px-4 tw:py-3 tw:text-sm tw:bg-field-highlight tw:border tw:border-black/15 tw:dark:border-white/20 tw:dark:text-white tw:dark:placeholder:text-white/50 tw:outline-none tw:focus:border-primary tw:focus:ring-2 tw:focus:ring-primary/20 tw:transition-all"
-            />
+          <form class="tw:w-full tw:max-w-md tw:lg:max-w-none tw:flex tw:flex-col tw:sm:flex-row tw:lg:flex-col tw:xl:flex-row tw:sm:items-start tw:gap-3 tw:mt-1" (submit)="$event.preventDefault(); service.subscribe()" novalidate>
+            <ui-input-form-component class="tw:w-full tw:min-w-0 tw:flex-1 tw:text-left" [withForm]="false" [uiInputObj]="service.state.NEWSLETTER_FIELD_OBJ" [formState]="service.state.newsletterForm" />
             <button
               mat-flat-button
               color="primary"
               type="submit"
-              class="tw:h-12! tw:rounded-md! tw:px-7! tw:uppercase tw:font-bold tw:text-xs tw:sm:text-sm tw:tracking-wider tw:shrink-0 tw:shadow-md tw:hover:shadow-lg tw:transition-shadow"
+              [disabled]="service.state.newsletterIsSaving()"
+              class="tw:h-10! tw:rounded-md! tw:px-7! tw:uppercase tw:font-bold tw:text-xs tw:sm:text-sm tw:tracking-wider tw:shrink-0 tw:shadow-md tw:hover:shadow-lg tw:transition-shadow"
             >
-              Subscribe
+              {{ (service.state.newsletterIsSaving() ? 'OPEN_AREA.NEWSLETTER.SENDING' : 'OPEN_AREA.NEWSLETTER.SUBMIT') | transloco }}
             </button>
           </form>
+          <notify-banner-component class="tw:w-full tw:text-left" [scope]="service.newsletterScope"></notify-banner-component>
         </div>
+        OLDCODE -->
+        <!-- NEWCODE: social links moved here from the copyright row -->
+        <div class="tw:col-span-2 tw:md:col-span-12 tw:lg:col-span-5 tw:flex tw:flex-col tw:items-center tw:text-center tw:lg:items-start tw:lg:text-left tw:gap-2">
+          <h3 class="tw:text-xl tw:sm:text-2xl tw:font-black tw:uppercase tw:tracking-tight">{{ 'OPEN_AREA.SOCIAL.TITLE' | transloco }}</h3>
+          <p class="tw:text-sm tw:sm:text-base tw:leading-relaxed tw:font-medium tw:text-on-surface/80">
+            {{ 'OPEN_AREA.SOCIAL.TEXT' | transloco }}
+          </p>
+          <!-- social: replace "#" with the real profile urls -->
+            <div class="tw:flex tw:items-center tw:justify-center tw:gap-2">
+              <a href="https://www.instagram.com/mahjfit" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="bfw-social-link tw:flex tw:items-center tw:justify-center tw:w-12 tw:h-12 tw:rounded-full tw:text-on-surface/70 tw:hover:text-primary tw:hover:bg-primary/10 tw:hover:-translate-y-0.5 tw:transition-all tw:no-underline">
+                <svg class="tw:w-7 tw:h-7" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" clip-rule="evenodd" />
+                </svg>
+              </a>
+              <a href="https://www.facebook.com/MAHJFIT/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="bfw-social-link tw:flex tw:items-center tw:justify-center tw:w-12 tw:h-12 tw:rounded-full tw:text-on-surface/70 tw:hover:text-primary tw:hover:bg-primary/10 tw:hover:-translate-y-0.5 tw:transition-all tw:no-underline">
+                <svg class="tw:w-7 tw:h-7" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" clip-rule="evenodd" />
+                </svg>
+              </a>
+              <a href="#" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)" class="bfw-social-link tw:flex tw:items-center tw:justify-center tw:w-12 tw:h-12 tw:rounded-full tw:text-on-surface/70 tw:hover:text-primary tw:hover:bg-primary/10 tw:hover:-translate-y-0.5 tw:transition-all tw:no-underline">
+                <svg class="tw:w-7 tw:h-7" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
+              </a>
+            <!-- NEWCODE: LinkedIn -->
+            <a href="#" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="bfw-social-link tw:flex tw:items-center tw:justify-center tw:w-12 tw:h-12 tw:rounded-full tw:text-on-surface/70 tw:hover:text-primary tw:hover:bg-primary/10 tw:hover:-translate-y-0.5 tw:transition-all tw:no-underline">
+              <svg class="tw:w-7 tw:h-7" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+              </svg>
+            </a>
+            <!-- NEWCODE -->
+            </div>
+        </div>
+        <!-- NEWCODE -->
 
         <!-- Get The App: replace "#" with the real store urls -->
         <div class="tw:col-span-2 tw:md:col-span-12 tw:flex tw:flex-col tw:items-center tw:text-center tw:gap-2">
@@ -102,11 +132,19 @@
     <!-- bottom divider & copyright -->
     <div class="bfw-footer-bottom tw:border-t tw:border-black/10 tw:dark:border-white/10">
       <div class="bfw-safe-area-pb bfw-safe-area-px">
+        <!-- NEWCODE: copyright centered, social links removed from here -->
+        <div class="tw:max-w-7xl tw:mx-auto tw:px-3 tw:sm:px-4 tw:py-2 tw:flex tw:justify-center tw:items-center">
+          <div class="tw:text-sm tw:font-medium tw:tracking-wide tw:text-on-surface/70 tw:text-center">
+            &copy; {{ service.utility.currentYear() }} MAHJFIT. All rights reserved.
+          </div>
+        </div>
+        <!-- NEWCODE -->
+        <!-- OLDCODE: social links moved to the 4th footer column
         <div class="tw:max-w-7xl tw:mx-auto tw:px-3 tw:sm:px-4 tw:py-2 tw:flex tw:flex-col tw:md:flex-row tw:justify-between tw:items-center tw:gap-2 tw:md:gap-4">
           <div class="tw:text-sm tw:font-medium tw:tracking-wide tw:text-on-surface/70">
             &copy; {{ service.utility.currentYear() }} MAHJFIT. All rights reserved.
           </div>
-          <!-- social: replace "#" with the real profile urls -->
+           social: replace "#" with the real profile urls 
           <div class="tw:flex tw:items-center tw:gap-2">
             <a href="#" aria-label="Instagram" class="bfw-social-link tw:flex tw:items-center tw:justify-center tw:w-10 tw:h-10 tw:rounded-full tw:text-on-surface/70 tw:hover:text-primary tw:hover:bg-primary/10 tw:hover:-translate-y-0.5 tw:transition-all tw:no-underline">
               <svg class="tw:w-5 tw:h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -125,6 +163,7 @@
             </a>
           </div>
         </div>
+        OLDCODE -->
       </div>
     </div>
   </footer>

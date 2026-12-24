@@ -16,6 +16,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { AppService } from '@app/app.service';
 import { HttpStatusServiceUnavailableRoute } from '@module/shared/http-status/service-unavailable/route';
 import { NotifyBannerComponent } from './base/notify-banner/component';
+import { CookieConsentComponent } from '@base/cookie-consent/component';
 
 @Component({
   selector: 'app-root',
@@ -25,6 +26,7 @@ import { NotifyBannerComponent } from './base/notify-banner/component';
     GlobalProgressBarComponent,
 
     MatIconModule,
+    CookieConsentComponent,
   ],
   providers: [],
   templateUrl: './app.template.html',

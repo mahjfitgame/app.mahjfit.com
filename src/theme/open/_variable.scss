@@ -36,6 +36,19 @@ we have defined breakpoints variables in [src/tailwind.css] as it also reset in 
   // 1200px content column, measured off the desktop comps
   --bfw-open-content-max: 75rem;
 
+  // NEWCODE: notify / notify-banner status colors [brand guide palette]
+  // bg = solid status color, fg = text/icon color held at readable contrast on that bg
+  --bfw-notify-success-bg: #11B364;
+  --bfw-notify-success-fg: #FFFFFF;
+  --bfw-notify-error-bg: #F04846;
+  --bfw-notify-error-fg: #FFFFFF;
+  --bfw-notify-warning-bg: #C7C22E;
+  --bfw-notify-warning-fg: #264089; // white fails contrast on avocado, brand blue passes
+  --bfw-notify-info-bg: #264089;
+  --bfw-notify-info-fg: #FFFFFF;
+  --bfw-notify-border: rgb(255 255 255 / 0.35);
+  // NEWCODE
+
   --mat-form-field-container-height: 44px;
   --mat-form-field-container-vertical-padding: 10px;
   --mat-snack-bar-container-shape: var(--bfw-radius-tile);

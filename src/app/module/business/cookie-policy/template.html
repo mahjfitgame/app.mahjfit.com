@@ -1,6 +1,235 @@
-<!-- file: src/app/module/business/cookie-policy/template.html -->
-<section class="tw:w-full tw:max-w-7xl tw:mx-auto tw:px-3 tw:sm:px-4 tw:py-3 tw:sm:py-4">
-  <h1 class="tw:text-2xl tw:font-semibold tw:text-primary {{ openUi.lgAndUp }}">{{ 'GL.MODULE.COOKIE_POLICY' | transloco }}</h1>
+<section class="tw:w-full tw:max-w-5xl tw:mx-auto tw:px-3 tw:sm:px-4 tw:py-4 tw:sm:py-6 tw:flex tw:flex-col tw:gap-5">
+
+  <!-- ██ [1] ██ HERO: brand strip + surface card (same pattern as faq / profile) -->
+  <header class="tw:overflow-hidden tw:rounded-3xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-md tw:text-center">
+    <div class="bfw-brand-gradient-bar tw:h-16 tw:sm:h-20" aria-hidden="true"></div>
+    <div class="tw:px-5 tw:pb-6 tw:sm:px-10 tw:sm:pb-8">
+      <!-- round badge overlapping the strip, same idea as the profile photo -->
+      <span class="tw:relative tw:mx-auto tw:mb-3 tw:-mt-6 tw:sm:-mt-7 tw:grid tw:size-12 tw:sm:size-14 tw:place-items-center tw:rounded-full tw:bg-primary tw:text-on-primary tw:shadow-md tw:ring-4 tw:ring-surface" aria-hidden="true">
+        <mat-icon class="material-symbols-rounded tw:size-6! tw:text-[24px]! tw:leading-none! tw:sm:size-7! tw:sm:text-[28px]!">cookie</mat-icon>
+      </span>
+      <p class="tw:text-xs tw:sm:text-sm tw:font-bold tw:uppercase tw:tracking-wide tw:text-primary">Legal</p>
+      <h1 class="tw:mt-1 tw:text-3xl tw:sm:text-4xl tw:font-semibold tw:tracking-tight tw:text-secondary">
+        {{ 'GL.MODULE.COOKIE_POLICY' | transloco }}
+      </h1>
+      <p class="tw:mt-2 tw:mx-auto tw:max-w-xl tw:text-sm tw:sm:text-base tw:text-on-surface">
+        A short, plain explanation of the cookies and device storage MahjFit uses, and how you can control them.
+      </p>
+      <span class="tw:mt-4 tw:inline-block tw:rounded-full tw:bg-primary/10 tw:px-3 tw:py-1 tw:text-xs tw:font-semibold tw:text-primary">
+        Last updated: December 19, 2026
+      </span>
+    </div>
+  </header>
+
+  <div class="tw:flex tw:flex-col tw:gap-5 tw:lg:flex-row tw:lg:items-start">
+
+    <!-- ██ [2] ██ TABLE OF CONTENTS: card on top (phone), sticky on the left (desktop) -->
+    <nav class="tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-4 tw:lg:sticky tw:lg:top-24 tw:lg:w-64 tw:lg:shrink-0" aria-label="Cookie policy contents">
+      <h2 class="tw:mb-2 tw:text-sm tw:font-bold tw:uppercase tw:tracking-wide tw:text-secondary">Contents</h2>
+      <ol class="tw:grid tw:gap-1 tw:sm:grid-cols-2 tw:lg:grid-cols-1">
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('what')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">1</span>
+            <span>What are cookies?</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('use')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">2</span>
+            <span>How MahjFit uses them</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('types')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">3</span>
+            <span>Types we use</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('essential')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">4</span>
+            <span>Why some are always on</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('control')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">5</span>
+            <span>Your choices</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('effect')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">6</span>
+            <span>If you turn them off</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-1.5 tw:text-left tw:text-sm tw:text-on-surface tw:hover:bg-primary/10 tw:hover:text-primary tw:transition-colors"
+            (click)="service.goTo('changes')"
+          >
+            <span class="tw:w-5 tw:shrink-0 tw:text-xs tw:font-semibold tw:text-primary tw:tabular-nums">7</span>
+            <span>Changes to this policy</span>
+          </button>
+        </li>
+      </ol>
+    </nav>
+
+    <!-- ██ [3] ██ SECTIONS -->
+    <div class="tw:flex tw:min-w-0 tw:flex-1 tw:flex-col tw:gap-4">
+
+      <article id="what" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">cookie</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">1. What are cookies?</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">Cookies are small text files that a website saves in your browser. Websites and apps also use similar tools, such as local storage, to remember things between visits. In this policy, "cookies" means all of these.</p>
+      </article>
+
+      <article id="use" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">tune</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">2. How MahjFit uses them</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">We use cookies and device storage for a small number of purposes:</p>
+
+        <ul class="tw:mt-3 tw:flex tw:flex-col tw:gap-2">
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>Essential: to sign you in and keep you signed in, and to keep the service secure.</span>
+          </li>
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>Preferences: to remember choices such as your language, theme and game settings on this device.</span>
+          </li>
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>Notifications: if you allow push notifications, to send them to your device.</span>
+          </li>
+        </ul>
+      </article>
+
+      <article id="types" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">category</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">3. Types we use</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">MahjFit sets its own cookies and storage. If you allow push notifications, our notification provider may also store a token on your device so messages can reach you.</p>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">At the moment we do not use advertising cookies. If we add analytics or other tools later, we will update this policy.</p>
+      </article>
+
+      <article id="essential" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">lock</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">4. Why some are always on</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">Essential cookies are needed for MahjFit to work, for example to keep you signed in during a game. Without them the service cannot run, so they cannot be switched off inside MahjFit.</p>
+      </article>
+
+      <article id="control" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">settings</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">5. Your choices</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">You are in control of cookies:</p>
+
+        <ul class="tw:mt-3 tw:flex tw:flex-col tw:gap-2">
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>Choose "Accept all" or "Essential only" in the cookie banner. Your choice is saved in this browser, and clearing site data shows the banner again.</span>
+          </li>
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>Block or delete cookies and site data in your browser settings.</span>
+          </li>
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>Turn off push notifications in your browser or device settings.</span>
+          </li>
+          <li class="tw:flex tw:gap-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">
+            <span class="tw:mt-2.5 tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary" aria-hidden="true"></span>
+            <span>Sign out on shared devices.</span>
+          </li>
+        </ul>
+      </article>
+
+      <article id="effect" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">report_problem</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">6. If you turn them off</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">If you block or delete cookies, parts of MahjFit may stop working. For example you may be signed out, and your language, theme and settings may reset.</p>
+      </article>
+
+      <article id="changes" class="tw:scroll-mt-24 tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-sm tw:p-5 tw:sm:p-6">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/10 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded">update</mat-icon>
+          </span>
+          <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-secondary">7. Changes to this policy</h2>
+        </div>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface">We may update this policy from time to time. When we do, we change the "Last updated" date at the top of this page.</p>
+      </article>
+
+      <!-- ██ [4] ██ CONTACT CTA -->
+      <aside class="tw:relative tw:overflow-hidden tw:flex tw:flex-col tw:items-center tw:gap-2 tw:rounded-3xl tw:bg-primary/10 tw:border tw:border-primary/30 tw:shadow-md tw:px-6 tw:py-8 tw:text-center">
+        <div class="tw:pointer-events-none tw:absolute tw:-top-20 tw:-right-20 tw:size-52 tw:rounded-full tw:bg-primary/15 tw:blur-3xl" aria-hidden="true"></div>
+        <h2 class="tw:relative tw:text-xl tw:font-semibold tw:text-secondary">Questions about cookies?</h2>
+        <p class="tw:relative tw:max-w-md tw:text-sm tw:text-on-surface">
+          If you want to know more about how we use cookies and device storage, send us a message.
+        </p>
+        <a mat-flat-button color="primary" class="tw:relative tw:mt-2" [routerLink]="service.contactUrl">
+          <mat-icon class="material-symbols-rounded" aria-hidden="true">mail</mat-icon>
+          Contact us
+        </a>
+      </aside>
+    </div>
+  </div>
 </section>
 
 <open-header-slot-component title="GL.MODULE.COOKIE_POLICY" [backUrl]="backUrl" />
