@@ -26,6 +26,7 @@ Check with the same user and multiple devices or browser and check the discard a
 
 
 ============== Next Meeting ============== 
+
 Game Play - Play game with real human connect and disconnect
 Game Play - Play game with real human remove the away user from the game
 
@@ -64,6 +65,130 @@ For now the background game play sound will run as below
 - UI: Add a "Background Music" toggle inside the existing settings submenu.
 - On game start or page reload, initialize this toggle's state from the global User Preferences audio setting.
 - Toggling it off should immediately mute/stop only the background music for the active game without affecting sound effects (SFX) or global user settings. Toggling it back on should resume the background music.
+
+
++++++++++++
+
+
+
+Game Play
+1] Real Human Player Connection and Disconnection
+Implement and test the gameplay functionality when real human players connect and disconnect from an active game.
+
+- Handle player connections and disconnections properly.
+- Ensure the game continues smoothly when a player disconnects.
+- Test the reconnection process.
+
+2] Remove Away Player from Game
+
+Implement the functionality to remove an away or inactive player from an active game.
+
+- Handle the away player's removal properly.
+- Update the game state and player list for all connected players.
+- Ensure the game continues without any issues after removing the away player.
+
+3] Multiplayer Gameplay Testing
+
+Test the complete gameplay flow with multiple real players.
+
+- Test the game with multiple connected players.
+- Verify player actions and game synchronization.
+- Test different gameplay decisions.
+- Handle situations where players have different opinions or decisions.
+- Test the second decision process and the removal of away players.
+
+4] SSR and Dynamic SEO Implementation
+
+Analyze and implement Server-Side Rendering (SSR) to improve the website's visibility in Google search results.
+
+- Implement SSR for better search engine visibility.
+- Configure dynamic SEO metadata for different pages.
+
+5] Add Teacher Mode to Gameplay
+Implement a new Teacher Mode in the game.
+- Add Teacher Mode functionality to the existing gameplay.
+- Added one more profile as Teacher and changed the game engine logic accordingly.
+- Configure the required game flow and UI.
+- Ensure the all seats rack tiles are shown to real human player.
+
+6] Test Gameplay with Teacher Mode
+Test the complete game flow with Teacher Mode enabled.
+- Verify all teacher mode functionalities.
+- Test player interactions.
+- Check hand suggestions and gameplay decisions.
+
+7] Game Card Upload Functionality
+Implement the functionality to upload game card images.
+- Allow users to upload game card photos.
+- Display the uploaded photos in gameplay card action sidebar window.
+- Ensure the uploaded images are properly loaded and displayed in the game UI.
+
+8] Background Music and Game Loading Audio
+Implement background music functionality and update the game loading audio.
+For now, the background music functionality will work as follows:
+- Add a new Background Music option inside the existing game settings submenu.
+- Provide an on/off toggle to control background music for the current game session only.
+- When the game starts or the page reloads, initialize the toggle using the global User Preferences audio setting.
+- When the user turns off background music, immediately stop or mute only the background music.
+- Sound effects (SFX) should continue working normally.
+- When the user turns background music on again, resume the background music.
+- Changes to this local setting should not affect the global User Preferences settings.
+
+Backend Development
+
+9] Game Preferences – Rule Card Upload Functionality
+Add upload functionality for rule cards in the Game Preferences module.
+- Implement the required API/backend functionality.
+- Allow users to upload rule card images.
+- Save and manage the uploaded files properly.
+- Make the uploaded images available for frontend display.
+
+10] Game Rules – Upload Functionality
+Implement the upload functionality for the Game Rules module.
+- Add the required backend functionality.
+- Allow users to upload and manage game rule documents or images.
+- Ensure the uploaded files can be retrieved and displayed properly.
+
+11] FAQ Module – Category and Question/Answer Setup
+Set up the FAQ module with category management and question-answer functionality.
+- Create and manage FAQ categories.
+- Add questions and answers under each category.
+- Provide the required API functionality to manage FAQ content.
+- Make the FAQ data available to the frontend.
+
+Frontend Development
+12] FAQ Page
+Design and implement the FAQ page.
+- Display FAQ categories.
+- Show questions and answers under their respective categories.
+- Ensure the page is user-friendly and responsive.
+
+13] Cookie Policy Page
+Design and implement the Cookie Policy page.
+- Add the required cookie policy content.
+- Ensure the page follows the website's existing design.
+
+14] Privacy Policy Page
+Design and implement the Privacy Policy page.
+- Add the required privacy policy content.
+- Ensure the page is responsive and consistent with the website design.
+
+15] Contact Us Page
+Design and implement the Contact Us page.
+- Add the required contact information and form.
+- Implement the required frontend functionality.
+- Ensure users can submit their queries successfully.
+
+16] Subscriber Functionality
+Implement the subscriber functionality on the frontend.
+- Add the required subscription UI.
+- Integrate the subscription functionality with the backend API.
+- Handle successful and unsuccessful subscription responses.
+
+
+
+#]
+Show exposure in the card view.
 
 ####################
 ============== Next Meeting ============== 

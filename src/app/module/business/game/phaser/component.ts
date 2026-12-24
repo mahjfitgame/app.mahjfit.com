@@ -141,6 +141,7 @@ export class PhaserComponent implements AfterViewInit {
       label: `${idx + 1}/${arr.length}`,
     })),
   );
+  /* OLDCODE
   public readonly cardPanelRackTiles = computed<WinningTileData[]>(() => {
     if (!this.sceneReady()) return [];
     const handMap = this.gameState.personal_seat_rack_first_hand() ?? {};
@@ -161,6 +162,94 @@ export class PhaserComponent implements AfterViewInit {
     }
     return tiles;
   });
+  OLDCODE */
+  /* NEWCODE */
+  public readonly cardPanelRackItems = computed<
+    Array<{
+      readonly id?: number;
+      readonly label: string;
+      readonly imageUrl?: string;
+      readonly exposed: boolean;
+      readonly gapBefore: boolean;
+      readonly dividerBefore: boolean;
+    }>
+  >(() => {
+    if (!this.sceneReady()) return [];
+
+    const exposures = this.gameState.personal_seat_rack_first_exposures_meld() ?? [];
+    const handMap = this.gameState.personal_seat_rack_first_hand() ?? {};
+    const order = this.gameState.personal_seat_rack_first_hand_order() ?? [];
+    const allTiles = (this.gameState.game_all_tiles() ?? {}) as Record<string, any>;
+
+    const items: Array<{
+      readonly id?: number;
+      readonly label: string;
+      readonly imageUrl?: string;
+      readonly exposed: boolean;
+      readonly gapBefore: boolean;
+      readonly dividerBefore: boolean;
+    }> = [];
+    const seen = new Set<number>();
+    let hasExposures = false;
+    let exposureGroupIndex = 0;
+
+    for (const exp of exposures) {
+      const tileIds = this.extractTileIdsFromExp(exp);
+      let isFirstInGroup = true;
+      let groupAdded = false;
+
+      for (const rawId of tileIds) {
+        const id = Number(rawId);
+        if (!Number.isFinite(id) || seen.has(id)) continue;
+        const handTile = (handMap as Record<string, any>)[id] ?? (handMap as Record<string, any>)[String(id)];
+        const rawTile = allTiles[handTile?.tile_id ?? id] ?? allTiles[id] ?? handTile;
+        if (!rawTile) continue;
+
+        seen.add(id);
+        const mapped = this.mapRawTileToWinningTile(rawTile, handTile?.tile_id ?? id);
+        items.push({
+          id: mapped.id,
+          label: mapped.label,
+          imageUrl: mapped.imageUrl,
+          exposed: true,
+          gapBefore: isFirstInGroup && exposureGroupIndex > 0,
+          dividerBefore: false,
+        });
+        isFirstInGroup = false;
+        groupAdded = true;
+        hasExposures = true;
+      }
+
+      if (groupAdded) {
+        exposureGroupIndex += 1;
+      }
+    }
+
+    const orderedIds = order.length > 0 ? order : Object.keys(handMap).map(Number);
+    let isFirstConcealed = true;
+    for (const rawId of orderedIds) {
+      const id = Number(rawId);
+      if (!Number.isFinite(id) || seen.has(id)) continue;
+      const handTile = (handMap as Record<string, any>)[id] ?? (handMap as Record<string, any>)[String(id)];
+      if (!handTile) continue;
+
+      seen.add(id);
+      const rawTile = allTiles[handTile.tile_id ?? id] ?? handTile;
+      const mapped = this.mapRawTileToWinningTile(rawTile, handTile.tile_id ?? id);
+      items.push({
+        id: mapped.id,
+        label: mapped.label,
+        imageUrl: mapped.imageUrl,
+        exposed: false,
+        gapBefore: false,
+        dividerBefore: isFirstConcealed && hasExposures,
+      });
+      isFirstConcealed = false;
+    }
+
+    return items;
+  });
+  /* NEWCODE */
   private readonly locallySubmittedClaimKey = signal<string | null>(null);
   // NEWCODE: tracks pending join request count to play Join_Game_Request sound on new requests
   private lastJoinRequestCount = 0;
@@ -217,6 +306,9 @@ export class PhaserComponent implements AfterViewInit {
   /* NEWCODE: local session-only background music toggle state (initialized from global User Preferences on load) */
   private readonly localBackgroundMusicEnabled = signal<boolean | null>(null);
   private backgroundMusicInitializedFromPrefs = false;
+  /* NEWCODE */
+  private readonly preloadedRuleCardUrls = new Set<string>();
+  /* NEWCODE */
   /* NEWCODE */
   private safeAreaRefreshTimer?: number;
   private debugViewportRefreshTimer?: number;
@@ -1353,6 +1445,19 @@ export class PhaserComponent implements AfterViewInit {
       if (!this.phaser || !isReady) return;
       this.phaser.events.emit("settings:background-music", bgmEnabled);
     });
+
+    /* NEWCODE: pre-warm rule card images once preferences arrive so opening the Card Viewer is instant */
+    effect(() => {
+      const urls = this.gameState.rule_card_urls();
+      if (typeof Image === "undefined" || urls.length === 0) return;
+      for (const url of urls) {
+        if (this.preloadedRuleCardUrls.has(url)) continue;
+        this.preloadedRuleCardUrls.add(url);
+        const img = new Image();
+        img.src = url;
+      }
+    });
+    /* NEWCODE */
     /* NEWCODE */
 
 
@@ -3429,6 +3534,7 @@ export class PhaserComponent implements AfterViewInit {
       const exposures = rack?.exposures_meld || [];
       const processedTileIds = new Set<number>();
 
+      /* OLDCODE
       const extractTileIdsFromExp = (exp: any): number[] => {
         const resultIds: number[] = [];
         if (!exp) return resultIds;
@@ -3470,6 +3576,11 @@ export class PhaserComponent implements AfterViewInit {
 
       for (const exp of exposures) {
         const tileIds = extractTileIdsFromExp(exp);
+      OLDCODE */
+      /* NEWCODE */
+      for (const exp of exposures) {
+        const tileIds = this.extractTileIdsFromExp(exp);
+      /* NEWCODE */
         const tilesData: WinningTileData[] = [];
 
         for (const tid of tileIds) {
@@ -4320,8 +4431,14 @@ export class PhaserComponent implements AfterViewInit {
   }
   OLDCODE */
   /* NEWCODE */
+  @HostListener("document:keydown.escape")
+  public onEscapeKeyDown(): void {
+    if (this.cardPanelOpen()) {
+      this.closeCardPanel();
+    }
+  }
+
   public closeCardPanel(): void {
-    console.log("[CardPanel] closeCardPanel called at", Math.round(performance.now()), "open=", this.cardPanelOpen());
     if (!this.cardPanelOpen()) return;
     const active = document.activeElement;
     if (active instanceof HTMLElement) {
@@ -4329,9 +4446,6 @@ export class PhaserComponent implements AfterViewInit {
     }
     this.cardPanelOpen.set(false);
     this.cdr.detectChanges();
-    requestAnimationFrame(() => {
-      console.log("[CardPanel] next frame after close at", Math.round(performance.now()));
-    });
   }
   /* NEWCODE */
 
@@ -4345,6 +4459,46 @@ export class PhaserComponent implements AfterViewInit {
   // NEWCODE
 
   /* NEWCODE */
+  /* NEWCODE */
+  private extractTileIdsFromExp(exp: any): number[] {
+    const resultIds: number[] = [];
+    if (!exp) return resultIds;
+
+    if (Array.isArray(exp.tile_ids)) {
+      for (const item of exp.tile_ids) {
+        if (typeof item === "number") resultIds.push(item);
+      }
+      return resultIds;
+    }
+
+    if (Array.isArray(exp.tiles)) {
+      for (const item of exp.tiles) {
+        if (typeof item === "number") {
+          resultIds.push(item);
+        } else if (item && typeof item === "object") {
+          const id = item.tile_id ?? item.id;
+          if (typeof id === "number") resultIds.push(id);
+        }
+      }
+      return resultIds;
+    }
+
+    if (exp.tiles && typeof exp.tiles === "object") {
+      for (const key of Object.keys(exp.tiles)) {
+        const item = exp.tiles[key];
+        if (typeof item === "number") {
+          resultIds.push(item);
+        } else if (item && typeof item === "object") {
+          const id = item.tile_id ?? item.id;
+          if (typeof id === "number") resultIds.push(id);
+        }
+      }
+      return resultIds;
+    }
+
+    return resultIds;
+  }
+
   private effectiveBackgroundMusicEnabled(): boolean {
     const local = this.localBackgroundMusicEnabled();
     return local !== null ? local : this.gameState.game_audio_enabled();
