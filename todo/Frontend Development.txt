@@ -23,6 +23,7 @@ Check with the same user and multiple devices or browser and check the discard a
 Run dev app in local network
 npm run dev.web -- --host 0.0.0.0 --port 20180
 
+
 ============== Next Meeting ============== 
 1]
 Change the game startup background color and make same as game table.
@@ -356,7 +357,11 @@ For now the background game play sound will run as below
 - On game start or page reload, initialize this toggle's state from the global User Preferences audio setting.
 - Toggling it off should immediately mute/stop only the background music for the active game without affecting sound effects (SFX) or global user settings. Toggling it back on should resume the background music.
 
-After that I deployed the changes to the live demo server.
+After that I deployed the changes to the live demo server and test few game play.
+
+I will keep you updated on the progress.
+
+Thank you!
 
 FOR CLIENT]
 Today, I started by implementing the Teacher Mode. I completed the implementation and tested it successfully, and everything is working fine.

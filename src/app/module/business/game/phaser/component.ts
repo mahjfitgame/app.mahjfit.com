@@ -31,6 +31,9 @@ import { RULE_CARD_VIEWER_DATA, RuleCardViewerComponent } from "./rule-card-view
 import { Capacitor } from "@capacitor/core";
 import { GameWsConnectionState } from "../state/ws-action-coordinator";
 import { BMDashboardRoute } from "@module/business/dashboard/route";
+/* NEWCODE */
+import { BMNewGameRoute } from "@module/business/new-game/route";
+/* NEWCODE */
 import { PhaserScene } from "./scenes/scene";
 import { BotLevelModeEnum, GameDeadHandReasonEnum, GameHandSuggestionSegmentOutputDto, GamePhaseFirstRoundDirectionEnum, GameTileEntity, GameTileEntityGSDto, TileCategoryEnum, GamePlayActionEnum, TileCategoryEnumAddon, TileTypeEnumAddon, GamePhaseEnum, GameRackIDEnumAddon, GamePlayActionEnumAddon, GameTurnStageEnum, GameTileOrderEnumAddon, GameCharlestoneStageEnum } from "@bfw/api-sdk/graphql/endpoints/business";
 
@@ -2167,7 +2170,15 @@ export class PhaserComponent implements AfterViewInit {
 
           onTemporaryDiscardCompleted: () =>
             this.zone.run(() => this.temporaryDiscardCompleted.emit()),
+          /* OLDCODE
           onRestartGame: () => this.zone.run(() => this.onStartNewGame()),
+          OLDCODE */
+          /* NEWCODE */
+          onRestartGame: () => this.zone.run(() => { void this.onConfirmRestartGame(); }),
+          /* NEWCODE */
+          /* NEWCODE */
+          onReloadGame: () => this.zone.run(() => this.onReloadGame()),
+          /* NEWCODE */
           onQuitGame: () => this.zone.run(() => { void this.onConfirmQuitGame(); }),
         });
         this.tableScene = scene;
@@ -4263,9 +4274,41 @@ export class PhaserComponent implements AfterViewInit {
   }
 
 
+  /* NEWCODE */
+  public async onConfirmRestartGame(): Promise<void> {
+    const confirmed = await this.confirmationDialog.confirm(
+      {
+        titleKey: "Restart Game",
+        messageKey: "Are you sure you would like to restart and start a new game?",
+        confirmLabelKey: "Yes",
+        cancelLabelKey: "No",
+        danger: false,
+      },
+      {
+        panelClass: ["game-confirm-dialog"],
+      },
+    );
+
+    if (confirmed) {
+      this.onStartNewGame();
+    }
+  }
+  /* NEWCODE */
+
+  /* NEWCODE */
+  public onReloadGame(): void {
+    window.location.reload();
+  }
+  /* NEWCODE */
+
   public onStartNewGame(): void {
+    /* OLDCODE
     // Start a new game on /game route
     window.location.href = "/game";
+    OLDCODE */
+    /* NEWCODE */
+    void this.router.navigate(BMNewGameRoute.absolutePathArr());
+    /* NEWCODE */
   }
 
 

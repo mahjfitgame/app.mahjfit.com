@@ -431,6 +431,7 @@ export class PhaserLayoutUi {
       this.callbacks.onMobileDrawerOverlay?.({ visible: false, x: 0, y: 0, width: 0, height: 0, title: "", items: [] });
     });
 
+    /* OLDCODE
     const items: readonly {
       readonly label: string;
       readonly action: HamburgerMenuActionKey;
@@ -442,6 +443,17 @@ export class PhaserLayoutUi {
         { label: "Quit/exit", action: "quit-exit" },
         { label: "Log out", action: "log-out" },
       ];
+    OLDCODE */
+    /* NEWCODE */
+    const items: readonly {
+      readonly label: string;
+      readonly action: HamburgerMenuActionKey;
+    }[] = [
+        { label: "Reload Game", action: "reload-game" },
+        { label: "Restart Game", action: "restart-game" },
+        { label: "Quit/exit", action: "quit-exit" },
+      ];
+    /* NEWCODE */
 
     this.hamburgerMenuItems = items.map((item) =>
       scene.add
@@ -641,11 +653,21 @@ export class PhaserLayoutUi {
 
 
   handleHtmlDrawerItem(label: string): void {
+    /* OLDCODE
     const actions: Record<string, HamburgerMenuActionKey> = {
       "Gameplay Settings": "gameplay-settings", "Your level/play history": "play-history",
       "Account/billing": "account-billing", "Restart Game": "restart-game",
       "Quit Game": "quit-exit", "Quit/exit": "quit-exit", "Log out": "log-out",
     };
+    OLDCODE */
+    /* NEWCODE */
+    const actions: Record<string, HamburgerMenuActionKey> = {
+      "Reload Game": "reload-game",
+      "Restart Game": "restart-game",
+      "Quit Game": "quit-exit",
+      "Quit/exit": "quit-exit",
+    };
+    /* NEWCODE */
     const action = actions[label];
     if (action) {
       this.closeMobileDrawers();

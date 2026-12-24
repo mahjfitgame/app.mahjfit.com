@@ -981,6 +981,7 @@ export class PhaserScene extends Phaser.Scene {
 
     this.clearHintHighlights();
 
+    /* OLDCODE
     switch (action) {
       case "gameplay-settings":
         // open gameplay settings
@@ -1003,6 +1004,20 @@ export class PhaserScene extends Phaser.Scene {
         // logout flow
         return;
     }
+    OLDCODE */
+    /* NEWCODE */
+    switch (action) {
+      case "reload-game":
+        this.callbacks.onReloadGame?.();
+        return;
+      case "restart-game":
+        this.callbacks.onRestartGame();
+        return;
+      case "quit-exit":
+        this.callbacks.onQuitGame();
+        return;
+    }
+    /* NEWCODE */
   }
 
   private handlePrimaryAction(): void {
