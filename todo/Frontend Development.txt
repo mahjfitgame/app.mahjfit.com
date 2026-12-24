@@ -44,6 +44,12 @@ Test app with the developent enviroment to check the teacher mode and other norm
 7]
 Changed background black transperent and text white and make the red blonk dot.
 for "Reconnecting to game server..." alert in the center when cerver disconnected while game play.
+8]
+Charleston round when select tile between 0 to 3 and pass, if select 2 tiles then other users shows the 2 face down tiles animation.
+Start a multi-human game and test **First Left**, **Second Right**, and **Optional Across (`COURTESY`)**:
+   - Have Player 1 select **2** tiles and click **Pass** -> Player 2 sees **2** face-down tiles in Player 1's waiting area.
+   - Have Player 1 select **0** tiles and click **Pass** -> Player 2 sees **0** face-down tiles in Player 1's waiting area.
+   - Have Player 1 select **3** tiles and click **Pass** -> Player 2 sees **3** face-down tiles in Player 1's waiting area.
 
 
 
