@@ -149,7 +149,11 @@
               <mat-radio-button [class]="radioCardClass" [value]="opt.key" [disabled]="!!opt.value.disabled">
                 <span class="tw:block tw:text-sm tw:font-semibold tw:text-secondary">{{ opt.value.label | transloco }}
                   @if (opt.value.badge) {
+                    <!-- OLDCODE
                     <span class="tw:ml-1.5 tw:inline-block tw:align-middle tw:rounded-full tw:bg-tertiary/25 tw:px-1.5 tw:py-0.5 tw:text-[10px] tw:font-semibold tw:uppercase tw:leading-none tw:tracking-wide tw:text-secondary">{{ opt.value.badge | transloco }}</span>
+                    OLDCODE -->
+                    <!-- NEWCODE: remove left margin on lg+ where the 4-column card wraps the badge onto its own line -->
+                    <span class="tw:ml-1.5 tw:lg:ml-0 tw:inline-block tw:align-middle tw:rounded-full tw:bg-tertiary/25 tw:px-1.5 tw:py-0.5 tw:text-[10px] tw:font-semibold tw:uppercase tw:leading-none tw:tracking-wide tw:text-secondary">{{ opt.value.badge | transloco }}</span>
                   }
                 </span>
                 @if (opt.value.hint) {

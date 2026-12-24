@@ -158,6 +158,10 @@ export interface TableSceneCallbacks {
   readonly onTemporaryDiscardCompleted: () => void;
   /** Starts a new local table after the user selects Restart Game. */
   readonly onRestartGame: () => void;
+  /* NEWCODE */
+  /** Reloads the current game page after the user selects Reload Game. */
+  readonly onReloadGame?: () => void;
+  /* NEWCODE */
   /** Leaves the game page after the user selects Quit Game. */
   readonly onQuitGame: () => void;
   /** Discard a tile from the local player's rack. */
@@ -321,6 +325,7 @@ export type HudActionKey =
 /* NEWCODE */
 
 
+/* OLDCODE
 export type HamburgerMenuActionKey =
   | "gameplay-settings"
   | "play-history"
@@ -328,6 +333,13 @@ export type HamburgerMenuActionKey =
   | "restart-game"
   | "quit-exit"
   | "log-out";
+OLDCODE */
+/* NEWCODE */
+export type HamburgerMenuActionKey =
+  | "reload-game"
+  | "restart-game"
+  | "quit-exit";
+/* NEWCODE */
 
 /* NEWCODE */
 export enum SettingsSubmenuActionEnum {

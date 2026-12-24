@@ -1,3 +1,11 @@
+<!-- NEWCODE: show Mahjfit watermark behind transparent Phaser canvas until table:ready draws it -->
+@if (!sceneReady()) {
+<div class="tw:pointer-events-none tw:fixed tw:inset-0 tw:flex tw:items-center tw:justify-center tw:z-0" aria-hidden="true">
+  <img src="assets/majhfit-logo-blue.png" alt=""
+    class="tw:select-none tw:w-56 tw:sm:w-72 tw:md:w-80 tw:h-auto tw:opacity-[0.12]" />
+</div>
+}
+<!-- NEWCODE -->
 <div #host class="phaser-host"></div>
 <div #safeAreaProbe class="safe-area-probe" aria-hidden="true"></div>
 
@@ -815,10 +823,17 @@ OLDCODE -->
 <!-- NEWCODE -->
 <!-- NEWCODE -->
 @if (wsConnectionState() === 'disconnected' || wsConnectionState() === 'reconnecting' || isWsResyncing()) {
+<!-- OLDCODE
 <div role="status" aria-live="polite"
   class="tw:pointer-events-none tw:fixed tw:left-1/2 tw:top-3 tw:-translate-x-1/2 tw:z-[450] tw:flex tw:items-center tw:gap-2 tw:rounded-full tw:px-3.5 tw:py-1.5 tw:text-xs tw:font-semibold tw:text-white tw:shadow-lg tw:border tw:border-white/25 tw:backdrop-blur-xs"
   [style.backgroundColor]="wsConnectionState() === 'disconnected' ? '#F04846' : '#264089'">
   <span class="tw:inline-block tw:h-2.5 tw:w-2.5 tw:rounded-full tw:bg-white tw:animate-pulse"></span>
+OLDCODE -->
+<!-- NEWCODE -->
+<div role="status" aria-live="polite"
+  class="tw:pointer-events-none tw:fixed tw:left-1/2 tw:top-3 tw:-translate-x-1/2 tw:z-[450] tw:flex tw:items-center tw:gap-2 tw:rounded-full tw:px-3.5 tw:py-1.5 tw:text-xs tw:font-semibold tw:text-white tw:bg-black/75 tw:shadow-lg tw:border tw:border-white/25 tw:backdrop-blur-xs">
+  <span class="tw:inline-block tw:h-2.5 tw:w-2.5 tw:rounded-full tw:bg-[#F04846] tw:animate-pulse"></span>
+<!-- NEWCODE -->
   <span>
     @if (isWsResyncing()) {
     Syncing game state...
@@ -836,26 +851,50 @@ OLDCODE -->
 <!-- NEWCODE -->
 
 <!-- NEWCODE: Sliding Rule Card Viewer Panel (Tailwind + theme tokens) -->
+<!-- OLDCODE
 <aside
   [class]="'tw:fixed tw:inset-0 tw:z-[950] tw:flex tw:flex-col tw:bg-surface tw:text-secondary tw:transition-transform tw:duration-200 tw:will-change-transform ' + (cardPanelOpen() ? 'tw:ease-out tw:translate-x-0 tw:pointer-events-auto' : 'tw:ease-in tw:translate-x-full tw:pointer-events-none')"
   [inert]="!cardPanelOpen()" role="dialog" aria-label="Rule Card Viewer"
   (pointerdown)="$event.stopPropagation()">
+OLDCODE -->
+<!-- OLDCODE
+<aside
+  [class]="'tw:fixed tw:inset-0 tw:z-[950] tw:flex tw:flex-col tw:bg-surface tw:text-secondary tw:transition-transform tw:duration-150 tw:ease-out tw:will-change-transform ' + (cardPanelOpen() ? 'tw:translate-x-0 tw:pointer-events-auto' : 'tw:translate-x-full tw:pointer-events-none')"
+  [inert]="!cardPanelOpen()" role="dialog" aria-label="Rule Card Viewer"
+  (pointerdown)="$event.stopPropagation()">
+OLDCODE -->
+<!-- OLDCODE
+<aside
+  [class]="'tw:fixed tw:inset-0 tw:z-[950] tw:flex tw:flex-col tw:bg-surface tw:text-secondary tw:transition-transform tw:duration-150 tw:ease-out ' + (cardPanelOpen() ? 'tw:translate-x-0 tw:pointer-events-auto' : 'tw:translate-x-full tw:pointer-events-none')"
+  [inert]="!cardPanelOpen()" role="dialog" aria-label="Rule Card Viewer" (pointerdown)="$event.stopPropagation()">
+OLDCODE -->
+<!-- NEWCODE -->
+<!-- OLDCODE: moved to RuleCardViewerComponent via CDK Overlay
+@if (cardPanelOpen()) {
+<aside
+  class="tw:fixed tw:inset-0 tw:z-[950] tw:flex tw:flex-col tw:bg-surface tw:text-secondary card-panel-slide-in"
+  role="dialog" aria-label="Rule Card Viewer" (pointerdown)="$event.stopPropagation()">
   <div
     class="tw:flex tw:flex-wrap tw:landscape:flex-nowrap tw:items-center tw:justify-between tw:gap-2 tw:md:gap-3 tw:px-3 tw:md:px-4 tw:pb-2 tw:pt-[max(0.75rem,env(safe-area-inset-top))] tw:shrink-0">
     <button type="button"
-      class="tw:order-1 tw:inline-flex tw:items-center tw:justify-center tw:gap-1 tw:h-10 tw:pl-2 tw:pr-3.5 tw:shrink-0 tw:rounded-[10px] tw:bg-primary tw:text-on-primary tw:text-sm tw:font-bold tw:tracking-wide tw:shadow-sm tw:hover:bg-primary/90 tw:active:scale-95 tw:transition tw:cursor-pointer tw:touch-manipulation"
-      (click)="closeCardPanel()">
+      class="tw:order-1 tw:inline-flex tw:items-center tw:justify-center tw:gap-1 tw:h-10 tw:pl-2 tw:pr-3.5 tw:shrink-0 tw:rounded-[10px] tw:bg-primary tw:text-on-primary tw:text-sm tw:font-bold tw:tracking-wide tw:hover:bg-primary/90 tw:cursor-pointer tw:touch-manipulation"
+      (pointerup)="$event.stopPropagation(); closeCardPanel()" (click)="closeCardPanel()">
       <span class="material-symbols-rounded" aria-hidden="true">chevron_left</span>
       <span>Back</span>
     </button>
 
     <div
-      class="tw:order-3 tw:landscape:order-2 tw:basis-full tw:landscape:basis-auto tw:landscape:flex-1 tw:flex tw:items-center tw:justify-center tw:gap-0.5 tw:md:gap-1 tw:min-w-0 tw:px-2 tw:py-1.5 tw:rounded-xl tw:bg-secondary/10 tw:border tw:border-secondary/20"
+      class="tw:order-3 tw:landscape:order-2 tw:basis-full tw:landscape:basis-auto tw:landscape:flex-1 tw:flex tw:items-center tw:justify-center tw:gap-0.5 tw:md:gap-1 tw:min-w-0 tw:px-1.5 tw:sm:px-2 tw:py-1.5 tw:rounded-xl tw:bg-secondary/10 tw:border tw:border-secondary/20"
       aria-label="Your Rack">
-      @for (tile of cardPanelRackTiles(); track tile.id ?? $index) {
-      @if (tile.imageUrl) {
-      <img [src]="tile.imageUrl" [alt]="tile.label"
-        class="tw:min-w-0 tw:flex-1 tw:max-w-9 tw:md:max-w-10 tw:lg:max-w-13 tw:h-auto tw:object-contain tw:rounded tw:shadow-sm" draggable="false" />
+      @for (item of cardPanelRackItems(); track item.id ?? $index) {
+      @if (item.dividerBefore) {
+      <span class="tw:w-px tw:h-5 tw:sm:h-6 tw:bg-secondary/30 tw:mx-1 tw:sm:mx-1.5 tw:shrink-0"
+        aria-hidden="true"></span>
+      }
+      @if (item.imageUrl) {
+      <img [src]="item.imageUrl" [alt]="item.label"
+        [class]="'tw:min-w-0 tw:flex-1 tw:max-w-9 tw:md:max-w-10 tw:lg:max-w-13 tw:h-auto tw:object-contain tw:rounded ' + (item.gapBefore ? 'tw:ml-1.5 tw:sm:ml-2 tw:md:ml-2.5 ' : '') + (item.exposed ? 'tw:ring-1 tw:ring-primary/35' : '')"
+        draggable="false" />
       }
       }
     </div>
@@ -901,7 +940,7 @@ OLDCODE -->
         <div
           class="tw:flex-initial tw:min-h-0 tw:max-h-[calc(100%-2.25rem)] tw:w-full tw:flex tw:items-center tw:justify-center tw:overflow-hidden">
           <img [src]="photo.url" [alt]="'Rule card ' + photo.label"
-            class="tw:max-w-full tw:max-h-full tw:w-auto tw:h-auto tw:object-contain tw:rounded-2xl tw:border-2 tw:border-secondary/20 tw:shadow-lg tw:bg-white"
+            class="tw:max-w-full tw:max-h-full tw:w-auto tw:h-auto tw:object-contain tw:rounded-2xl tw:border-2 tw:border-secondary/20 tw:bg-white"
             draggable="false" />
         </div>
       </div>
@@ -910,4 +949,6 @@ OLDCODE -->
     }
   </div>
 </aside>
+}
+OLDCODE -->
 <!-- NEWCODE -->

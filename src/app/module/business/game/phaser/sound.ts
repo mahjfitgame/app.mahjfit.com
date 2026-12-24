@@ -87,8 +87,14 @@ export class PhaserSound {
   /* NEWCODE */
   private readonly bgmKey = "bgm-paper-vinyl";
   private readonly bgmUrl = "assets/sounds/bm-paper_vinyl.mp3";
+  /* OLDCODE
   private readonly bgmBaseVolume = 0.18;
   private readonly bgmDuckVolume = 0.06;
+  OLDCODE */
+  /* NEWCODE */
+  private readonly bgmBaseVolume = 0.08;
+  private readonly bgmDuckVolume = 0.06;
+  /* NEWCODE */
   private readonly duckingSfxIds = new Set<TableSfxId>([
     "call",
     "charleston-pass",

@@ -1,0 +1,70 @@
+=============== MANAGE SEO =============== 
+todo/phase-1-2-after-before-plan-dynamic-seo-ssr.md
+
+**No — you do NOT call BFW API inside `src/server.ts` for pages.**  
+`src/server.ts` only forwards the request to Angular. **Your normal Angular Resolver/Component calls BFW API**, and Angular SSR automatically runs it on the server before sending the HTML.
+
+---
+
+### How It Works Step-by-Step (Example: `/blog/nmjl-rules`)
+
+1. **Googlebot or AI crawler** requests `https://app.mahjfit.com/blog/nmjl-rules`.
+2. **`src/server.ts`** passes the request to `AngularNodeAppEngine`.
+3. **Angular runs on the server**, matches `/blog/:slug`, and runs `publicPageResolver`.
+4. **`publicPageResolver`** uses Angular `HttpClient` to call **BFW API** (`GET /public/pages/nmjl-rules`).
+5. **BFW API** fetches the record from the database (and if `seo.title` / `seo.description` isn't manually saved in DB, BFW API can auto-generate them from the page title/content).
+6. **`publicPageResolver`** receives the response and calls:
+   * `WebPageTitleService.setTitleText(...)` → sets `<title>`
+   * `WebPageOnPageSeoService.update(...)` → sets `<meta name="description">`, `og:*`, `canonical`, and `JSON-LD`
+7. **Angular SSR waits** until the resolver finishes, then sends the **final HTML** (with `<title>`, `<meta>` tags, and page content already inside) back to Googlebot/AI.
+8. **No double API call in browser:** Angular SSR automatically embeds the API data into the HTML (`TransferState`), so when the user's browser boots Angular, it reuses that data without calling BFW API again.
+
+---
+
+### Where Should Dynamic Title/Description Logic Live?
+* **Build/compute it in BFW API** (e.g. if `seo_title` is blank in DB, BFW API generates `"{page.title} | Mahjfit"` and trims `page.summary` to 155 characters for `seo.description`).
+* **Angular (`RouteSeoService` / `Resolver`)** simply reads `response.seo` and applies it to `<head>`.
+* **`src/server.ts`** stays ~40 lines and only handles `/sitemap.xml` + `angularApp.handle(req)` — you never write per-page SEO logic inside `src/server.ts`.
+
+
+=================== SSR WHEN LIVE AND BUILD PRODUCTION =====================
+### 1. Is guarding `PlatformState` required?
+**Not strictly required** — SSR and SEO already work without it.  
+**However, it is recommended before production** because otherwise every Googlebot/AI crawl request will print that `ReferenceError: window is not defined` warning into your PM2 logs, making it harder to spot real errors.
+
+---
+
+### 2. Production Build & Go-Live Checklist
+
+#### Before Running `npm run build.ssr`
+1. **Use the Production Build Command:**
+   * Run `npm run build.ssr` (uses `env/production.env.ts`).
+   * *(Keep using `npm run build.prod` for Capacitor iOS/Android — it is unaffected.)*
+2. **Add Default Social/AI Image:**
+   * Place a 1200×630 image at `public/assets/seo/og-default.png` so WhatsApp, X, Facebook, and AI previews show a proper Mahjfit card.
+3. **Check `allowedHosts` in [src/server.ts](file:///Users/softdev/Documents/DeveloperHD/nestjs/mahjfit.com/app.mahjfit.com/src/server.ts):**
+   * Make sure your exact live domain(s) (e.g., `app.mahjfit.com`, and `www.app.mahjfit.com` if used) are listed.
+4. **Check CSP in [src/index.html](file:///Users/softdev/Documents/DeveloperHD/nestjs/mahjfit.com/app.mahjfit.com/src/index.html):**
+   * Ensure `connect-src` and `img-src` include `https://app.mahjfit.com` and your production API/WS URLs from [env/production.env.ts](file:///Users/softdev/Documents/DeveloperHD/nestjs/mahjfit.com/app.mahjfit.com/env/production.env.ts).
+5. **Connect Dynamic Sitemap (when BFW API is ready):**
+   * Uncomment the `fetch(...)` block in [src/server.ts](file:///Users/softdev/Documents/DeveloperHD/nestjs/mahjfit.com/app.mahjfit.com/src/server.ts#L59-L64) so dynamic DB slugs appear in `/sitemap.xml`.
+
+#### On VPS-3 (Ubuntu 20.04) Before Going Live
+1. **Node.js Version:** Verify `node -v` on VPS-3 is **20.19+ or 22.x** (default Ubuntu 20.04 Node is too old for Angular 22).
+2. **Start SSR with PM2 (HTTP behind Nginx):**
+   ```bash
+   PORT=4000 pm2 start dist/bfw-angular-pwa/server/server.mjs --name mahjfit-ssr
+   pm2 save
+   pm2 startup
+   ```
+   *(Do **not** set `SSR_HTTPS=true` in production — Nginx handles SSL.)*
+3. **Nginx Reverse Proxy:**
+   * Point `https://app.mahjfit.com` → `http://127.0.0.1:4000` with `proxy_set_header Host $host;` and `proxy_set_header X-Forwarded-Proto $scheme;`.
+4. **Post-Launch Verification:**
+   * Verify `https://app.mahjfit.com/robots.txt`, `https://app.mahjfit.com/sitemap.xml`, `https://app.mahjfit.com/llms.txt`, and `https://app.mahjfit.com/404` (real HTTP `404` status).
+   * Submit `https://app.mahjfit.com/sitemap.xml` in **Google Search Console**.
+
+Let me know if you want me to add the `isPlatformBrowser` guard to `PlatformState` now so your SSR logs are completely clean!
+
+
+

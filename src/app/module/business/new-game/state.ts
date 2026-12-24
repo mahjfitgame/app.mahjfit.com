@@ -57,6 +57,7 @@ export class BMNewGameState extends SignalStateService implements FoundationModu
             hint: 'BM_NEW_GAME.FIELD_HINT.BOTLVL_ID',
             mat_icon_prepend: 'speed',
             value: BotLevelModeEnum.NORMAL,
+            /* OLDCODE
             option: {
                 [BotLevelModeEnum.EASY]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.EASY', icon: 'self_improvement' },
                 [BotLevelModeEnum.NORMAL]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.NORMAL', icon: 'directions_walk' },
@@ -65,6 +66,22 @@ export class BMNewGameState extends SignalStateService implements FoundationModu
                 [BotLevelModeEnum.TEACHER]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.TEACHER', icon: 'school' },
                 // NEWCODE
             },
+            OLDCODE */
+            /* OLDCODE
+            option: {
+                [BotLevelModeEnum.TEACHER]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.TEACHER', icon: 'school' },
+                [BotLevelModeEnum.EASY]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.EASY', icon: 'self_improvement' },
+                [BotLevelModeEnum.NORMAL]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.NORMAL', icon: 'directions_walk' },
+                [BotLevelModeEnum.FAST]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.FAST', icon: 'directions_run' },
+            },
+            OLDCODE */
+            /* NEWCODE */
+            option: {
+                [BotLevelModeEnum.EASY]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.EASY', icon: 'self_improvement' },
+                [BotLevelModeEnum.NORMAL]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.NORMAL', icon: 'directions_walk' },
+                [BotLevelModeEnum.FAST]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.FAST', icon: 'directions_run' },
+            },
+            /* NEWCODE */
             validation: {
                 required: {
                     message: 'BM_NEW_GAME.VALIDATION.BOTLVL_ID',

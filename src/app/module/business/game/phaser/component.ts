@@ -1,6 +1,9 @@
 // file: src/app/module/business/game/phaser/component.ts
 import { Router } from "@angular/router"; import {
   AfterViewInit,
+  /* NEWCODE */
+  ChangeDetectorRef,
+  /* NEWCODE */
   Component,
   DestroyRef,
   ElementRef,
@@ -19,9 +22,18 @@ import { Router } from "@angular/router"; import {
   untracked,
 } from "@angular/core";
 import Phaser from "phaser";
+/* NEWCODE */
+import { Overlay, OverlayRef } from "@angular/cdk/overlay";
+import { ComponentPortal } from "@angular/cdk/portal";
+import { Subscription } from "rxjs";
+import { RULE_CARD_VIEWER_DATA, RuleCardViewerComponent } from "./rule-card-viewer.component";
+/* NEWCODE */
 import { Capacitor } from "@capacitor/core";
 import { GameWsConnectionState } from "../state/ws-action-coordinator";
 import { BMDashboardRoute } from "@module/business/dashboard/route";
+/* NEWCODE */
+import { BMNewGameRoute } from "@module/business/new-game/route";
+/* NEWCODE */
 import { PhaserScene } from "./scenes/scene";
 import { BotLevelModeEnum, GameDeadHandReasonEnum, GameHandSuggestionSegmentOutputDto, GamePhaseFirstRoundDirectionEnum, GameTileEntity, GameTileEntityGSDto, TileCategoryEnum, GamePlayActionEnum, TileCategoryEnumAddon, TileTypeEnumAddon, GamePhaseEnum, GameRackIDEnumAddon, GamePlayActionEnumAddon, GameTurnStageEnum, GameTileOrderEnumAddon, GameCharlestoneStageEnum } from "@bfw/api-sdk/graphql/endpoints/business";
 
@@ -129,7 +141,14 @@ export class PhaserComponent implements AfterViewInit {
   private activeInactiveAlertSeatId: number | null = null;
   // NEWCODE: tracks locally submitted claim key (fromSeat:tileId) until claim window clears
   // NEWCODE: Sliding Rule Card Viewer Panel state
+  /* OLDCODE
   @ViewChild("cardSlider") private cardSliderRef?: ElementRef<HTMLDivElement>;
+  OLDCODE */
+  /* NEWCODE */
+  private readonly overlay = inject(Overlay);
+  private cardOverlayRef?: OverlayRef;
+  private cardOverlayEscSub?: Subscription;
+  /* NEWCODE */
   public readonly cardPanelOpen = signal<boolean>(false);
   public readonly cardPanelLoading = signal<boolean>(false);
   public readonly cardPanelPhotos = computed(() =>
@@ -138,6 +157,7 @@ export class PhaserComponent implements AfterViewInit {
       label: `${idx + 1}/${arr.length}`,
     })),
   );
+  /* OLDCODE
   public readonly cardPanelRackTiles = computed<WinningTileData[]>(() => {
     if (!this.sceneReady()) return [];
     const handMap = this.gameState.personal_seat_rack_first_hand() ?? {};
@@ -158,6 +178,94 @@ export class PhaserComponent implements AfterViewInit {
     }
     return tiles;
   });
+  OLDCODE */
+  /* NEWCODE */
+  public readonly cardPanelRackItems = computed<
+    Array<{
+      readonly id?: number;
+      readonly label: string;
+      readonly imageUrl?: string;
+      readonly exposed: boolean;
+      readonly gapBefore: boolean;
+      readonly dividerBefore: boolean;
+    }>
+  >(() => {
+    if (!this.sceneReady()) return [];
+
+    const exposures = this.gameState.personal_seat_rack_first_exposures_meld() ?? [];
+    const handMap = this.gameState.personal_seat_rack_first_hand() ?? {};
+    const order = this.gameState.personal_seat_rack_first_hand_order() ?? [];
+    const allTiles = (this.gameState.game_all_tiles() ?? {}) as Record<string, any>;
+
+    const items: Array<{
+      readonly id?: number;
+      readonly label: string;
+      readonly imageUrl?: string;
+      readonly exposed: boolean;
+      readonly gapBefore: boolean;
+      readonly dividerBefore: boolean;
+    }> = [];
+    const seen = new Set<number>();
+    let hasExposures = false;
+    let exposureGroupIndex = 0;
+
+    for (const exp of exposures) {
+      const tileIds = this.extractTileIdsFromExp(exp);
+      let isFirstInGroup = true;
+      let groupAdded = false;
+
+      for (const rawId of tileIds) {
+        const id = Number(rawId);
+        if (!Number.isFinite(id) || seen.has(id)) continue;
+        const handTile = (handMap as Record<string, any>)[id] ?? (handMap as Record<string, any>)[String(id)];
+        const rawTile = allTiles[handTile?.tile_id ?? id] ?? allTiles[id] ?? handTile;
+        if (!rawTile) continue;
+
+        seen.add(id);
+        const mapped = this.mapRawTileToWinningTile(rawTile, handTile?.tile_id ?? id);
+        items.push({
+          id: mapped.id,
+          label: mapped.label,
+          imageUrl: mapped.imageUrl,
+          exposed: true,
+          gapBefore: isFirstInGroup && exposureGroupIndex > 0,
+          dividerBefore: false,
+        });
+        isFirstInGroup = false;
+        groupAdded = true;
+        hasExposures = true;
+      }
+
+      if (groupAdded) {
+        exposureGroupIndex += 1;
+      }
+    }
+
+    const orderedIds = order.length > 0 ? order : Object.keys(handMap).map(Number);
+    let isFirstConcealed = true;
+    for (const rawId of orderedIds) {
+      const id = Number(rawId);
+      if (!Number.isFinite(id) || seen.has(id)) continue;
+      const handTile = (handMap as Record<string, any>)[id] ?? (handMap as Record<string, any>)[String(id)];
+      if (!handTile) continue;
+
+      seen.add(id);
+      const rawTile = allTiles[handTile.tile_id ?? id] ?? handTile;
+      const mapped = this.mapRawTileToWinningTile(rawTile, handTile.tile_id ?? id);
+      items.push({
+        id: mapped.id,
+        label: mapped.label,
+        imageUrl: mapped.imageUrl,
+        exposed: false,
+        gapBefore: false,
+        dividerBefore: isFirstConcealed && hasExposures,
+      });
+      isFirstConcealed = false;
+    }
+
+    return items;
+  });
+  /* NEWCODE */
   private readonly locallySubmittedClaimKey = signal<string | null>(null);
   // NEWCODE: tracks pending join request count to play Join_Game_Request sound on new requests
   private lastJoinRequestCount = 0;
@@ -198,6 +306,9 @@ export class PhaserComponent implements AfterViewInit {
 
   private readonly zone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
+  /* NEWCODE */
+  private readonly cdr = inject(ChangeDetectorRef);
+  /* NEWCODE */
   private readonly confirmationDialog = inject(ConfirmationDialogService);
   private readonly haptics = inject(GameHeptic);
   private readonly el = inject(ElementRef);
@@ -207,10 +318,18 @@ export class PhaserComponent implements AfterViewInit {
   private readonly gameState = inject(BMGameState);
 
   private phaser?: Phaser.Game;
+  /* OLDCODE
   private readonly sceneReady = signal(false);
+  OLDCODE */
+  /* NEWCODE */
+  public readonly sceneReady = signal(false);
+  /* NEWCODE */
   /* NEWCODE: local session-only background music toggle state (initialized from global User Preferences on load) */
   private readonly localBackgroundMusicEnabled = signal<boolean | null>(null);
   private backgroundMusicInitializedFromPrefs = false;
+  /* NEWCODE */
+  private readonly preloadedRuleCardUrls = new Set<string>();
+  /* NEWCODE */
   /* NEWCODE */
   private safeAreaRefreshTimer?: number;
   private debugViewportRefreshTimer?: number;
@@ -872,7 +991,16 @@ export class PhaserComponent implements AfterViewInit {
     effect(() => {
       const err = this.gameState.play_action_error();
       const ready = this.sceneReady();
+      /* OLDCODE
       if (!this.phaser || !ready || !err) return;
+      OLDCODE */
+      /* NEWCODE */
+      if (!this.phaser || !ready || !err) return;
+      if (this.gameState.is_exiting_game()) {
+        queueMicrotask(() => this.gameState.clearActionError());
+        return;
+      }
+      /* NEWCODE */
 
       untracked(() => {
         const phaser = this.phaser!;
@@ -1347,6 +1475,19 @@ export class PhaserComponent implements AfterViewInit {
       if (!this.phaser || !isReady) return;
       this.phaser.events.emit("settings:background-music", bgmEnabled);
     });
+
+    /* NEWCODE: pre-warm rule card images once preferences arrive so opening the Card Viewer is instant */
+    effect(() => {
+      const urls = this.gameState.rule_card_urls();
+      if (typeof Image === "undefined" || urls.length === 0) return;
+      for (const url of urls) {
+        if (this.preloadedRuleCardUrls.has(url)) continue;
+        this.preloadedRuleCardUrls.add(url);
+        const img = new Image();
+        img.src = url;
+      }
+    });
+    /* NEWCODE */
     /* NEWCODE */
 
 
@@ -1524,9 +1665,12 @@ export class PhaserComponent implements AfterViewInit {
       /* OLDCODE
       if (!environment.DEBUG) return;
       OLDCODE */
-      // NEWCODE
+      /* OLDCODE
       if (!environment.DEBUG && this.gameState.game_botlvl_id() !== BotLevelModeEnum.TEACHER) return;
-      // NEWCODE
+      OLDCODE */
+      /* NEWCODE */
+      if (!environment.DEBUG && !this.gameState.is_teacher_mode()) return;
+      /* NEWCODE */
       const hands = this.gameState.all_seat_rack_hands();
       if (this.phaser && isReady) {
 
@@ -2026,7 +2170,15 @@ export class PhaserComponent implements AfterViewInit {
 
           onTemporaryDiscardCompleted: () =>
             this.zone.run(() => this.temporaryDiscardCompleted.emit()),
+          /* OLDCODE
           onRestartGame: () => this.zone.run(() => this.onStartNewGame()),
+          OLDCODE */
+          /* NEWCODE */
+          onRestartGame: () => this.zone.run(() => { void this.onConfirmRestartGame(); }),
+          /* NEWCODE */
+          /* NEWCODE */
+          onReloadGame: () => this.zone.run(() => this.onReloadGame()),
+          /* NEWCODE */
           onQuitGame: () => this.zone.run(() => { void this.onConfirmQuitGame(); }),
         });
         this.tableScene = scene;
@@ -2039,7 +2191,9 @@ export class PhaserComponent implements AfterViewInit {
         width: Math.max(1, host.clientWidth) * dpr,
         height: Math.max(1, host.clientHeight) * dpr,
         transparent: true,
+        /* OLDCODE
         backgroundColor: "#2f4d99",
+        OLDCODE */
 
         // Use Scale.NONE so Phaser does not overwrite the DPR-scaled canvas buffer via its internal interval
         scale: {
@@ -2243,6 +2397,9 @@ export class PhaserComponent implements AfterViewInit {
       this.clearMahjongCheckTimer();
       this.clearMahjongShakeTimer();
       this.hideHintTooltip();
+      /* NEWCODE */
+      this.closeCardPanel();
+      /* NEWCODE */
       this.phaser?.destroy(true);
       this.phaser = undefined;
       this.tableScene = null;
@@ -3423,6 +3580,7 @@ export class PhaserComponent implements AfterViewInit {
       const exposures = rack?.exposures_meld || [];
       const processedTileIds = new Set<number>();
 
+      /* OLDCODE
       const extractTileIdsFromExp = (exp: any): number[] => {
         const resultIds: number[] = [];
         if (!exp) return resultIds;
@@ -3464,6 +3622,11 @@ export class PhaserComponent implements AfterViewInit {
 
       for (const exp of exposures) {
         const tileIds = extractTileIdsFromExp(exp);
+      OLDCODE */
+      /* NEWCODE */
+      for (const exp of exposures) {
+        const tileIds = this.extractTileIdsFromExp(exp);
+      /* NEWCODE */
         const tilesData: WinningTileData[] = [];
 
         for (const tid of tileIds) {
@@ -4111,9 +4274,41 @@ export class PhaserComponent implements AfterViewInit {
   }
 
 
+  /* NEWCODE */
+  public async onConfirmRestartGame(): Promise<void> {
+    const confirmed = await this.confirmationDialog.confirm(
+      {
+        titleKey: "Restart Game",
+        messageKey: "Are you sure you would like to restart and start a new game?",
+        confirmLabelKey: "Yes",
+        cancelLabelKey: "No",
+        danger: false,
+      },
+      {
+        panelClass: ["game-confirm-dialog"],
+      },
+    );
+
+    if (confirmed) {
+      this.onStartNewGame();
+    }
+  }
+  /* NEWCODE */
+
+  /* NEWCODE */
+  public onReloadGame(): void {
+    window.location.reload();
+  }
+  /* NEWCODE */
+
   public onStartNewGame(): void {
+    /* OLDCODE
     // Start a new game on /game route
     window.location.href = "/game";
+    OLDCODE */
+    /* NEWCODE */
+    void this.router.navigate(BMNewGameRoute.absolutePathArr());
+    /* NEWCODE */
   }
 
 
@@ -4290,6 +4485,7 @@ export class PhaserComponent implements AfterViewInit {
   }
 
   // NEWCODE: Sliding Rule Card Viewer Panel actions
+  /* OLDCODE
   public async openCardPanel(): Promise<void> {
     this.cardPanelOpen.set(true);
     const slider = this.cardSliderRef?.nativeElement;
@@ -4304,12 +4500,21 @@ export class PhaserComponent implements AfterViewInit {
     }
   }
 
+  @HostListener("document:keydown.escape")
+  public onEscapeKeyDown(): void {
+    if (this.cardPanelOpen()) {
+      this.closeCardPanel();
+    }
+  }
+
   public closeCardPanel(): void {
+    if (!this.cardPanelOpen()) return;
     const active = document.activeElement;
     if (active instanceof HTMLElement) {
       active.blur();
     }
     this.cardPanelOpen.set(false);
+    this.cdr.detectChanges();
   }
 
   public scrollCardSlider(direction: -1 | 1): void {
@@ -4319,9 +4524,100 @@ export class PhaserComponent implements AfterViewInit {
     const step = isDesktop ? Math.max(240, slider.clientWidth * 0.5) : Math.max(240, slider.clientWidth);
     slider.scrollBy({ left: direction * step, behavior: "smooth" });
   }
+  OLDCODE */
+  /* NEWCODE */
+  public async openCardPanel(): Promise<void> {
+    if (!this.cardOverlayRef) {
+      const overlayRef = this.overlay.create({
+        hasBackdrop: false,
+        positionStrategy: this.overlay.position().global().width("100%").height("100%"),
+        scrollStrategy: this.overlay.scrollStrategies.noop(),
+      });
+      const portalInjector = Injector.create({
+        parent: this.injector,
+        providers: [
+          {
+            provide: RULE_CARD_VIEWER_DATA,
+            useValue: {
+              photos: this.cardPanelPhotos,
+              rackItems: this.cardPanelRackItems,
+              loading: this.cardPanelLoading,
+              onClose: () => this.closeCardPanel(),
+            },
+          },
+        ],
+      });
+      overlayRef.attach(new ComponentPortal(RuleCardViewerComponent, null, portalInjector));
+      this.cardOverlayEscSub = overlayRef.keydownEvents().subscribe((event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          this.closeCardPanel();
+        }
+      });
+      this.cardOverlayRef = overlayRef;
+    }
+
+    this.cardPanelOpen.set(true);
+    this.cardPanelLoading.set(true);
+    try {
+      await this.gameState.loadRuleCardUrls();
+    } finally {
+      this.cardPanelLoading.set(false);
+    }
+  }
+
+  public closeCardPanel(): void {
+    if (!this.cardOverlayRef && !this.cardPanelOpen()) return;
+    this.cardOverlayEscSub?.unsubscribe();
+    this.cardOverlayEscSub = undefined;
+    this.cardOverlayRef?.dispose();
+    this.cardOverlayRef = undefined;
+    this.cardPanelOpen.set(false);
+  }
+  /* NEWCODE */
   // NEWCODE
 
   /* NEWCODE */
+  /* NEWCODE */
+  private extractTileIdsFromExp(exp: any): number[] {
+    const resultIds: number[] = [];
+    if (!exp) return resultIds;
+
+    if (Array.isArray(exp.tile_ids)) {
+      for (const item of exp.tile_ids) {
+        if (typeof item === "number") resultIds.push(item);
+      }
+      return resultIds;
+    }
+
+    if (Array.isArray(exp.tiles)) {
+      for (const item of exp.tiles) {
+        if (typeof item === "number") {
+          resultIds.push(item);
+        } else if (item && typeof item === "object") {
+          const id = item.tile_id ?? item.id;
+          if (typeof id === "number") resultIds.push(id);
+        }
+      }
+      return resultIds;
+    }
+
+    if (exp.tiles && typeof exp.tiles === "object") {
+      for (const key of Object.keys(exp.tiles)) {
+        const item = exp.tiles[key];
+        if (typeof item === "number") {
+          resultIds.push(item);
+        } else if (item && typeof item === "object") {
+          const id = item.tile_id ?? item.id;
+          if (typeof id === "number") resultIds.push(id);
+        }
+      }
+      return resultIds;
+    }
+
+    return resultIds;
+  }
+
   private effectiveBackgroundMusicEnabled(): boolean {
     const local = this.localBackgroundMusicEnabled();
     return local !== null ? local : this.gameState.game_audio_enabled();

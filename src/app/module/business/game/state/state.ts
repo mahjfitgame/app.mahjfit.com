@@ -1,7 +1,7 @@
 // file: src/app/module/business/game/state.ts
 
 import { computed, effect, inject, Service, signal } from "@angular/core";
-import { BotLevelModeEnum, Game, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameHandSuggestionItemOutputDto, GameHandSuggestionSegmentOutputDto, GameHandSuggestionsOutputDto, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameSeatTypeEnumAddon, GameService, GameStateGameOutputDto, GameStateJoinDecisionInputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePlayerInactiveAlertOutputDto, GameStatePlayerRemovedOutputDto, GameStateCharlestonSelectionOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto, UserGamePreferences, UserGamePreferencesEntityGSDto, UserGamePreferencesUpdateInputSetsDto, WorkStatusEnum, WS_GAME_PUBLISH_JOIN_REQUEST, WS_GAME_PUBLISH_JOIN_REQUEST_RESOLVED, WS_GAME_SUBSCRIBE_JOIN_DECISION, WS_PUB_GAME_PLAYER_DISCONNECT, WS_PUB_GAME_PLAYER_JOIN } from "@bfw/api-sdk/graphql/endpoints/business";
+import { BotLevelModeEnum, Game, GameAllowJoinEnum, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameHandSuggestionItemOutputDto, GameHandSuggestionSegmentOutputDto, GameHandSuggestionsOutputDto, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameSeatTypeEnumAddon, GameService, GameStateGameOutputDto, GameStateJoinDecisionInputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePlayerInactiveAlertOutputDto, GameStatePlayerRemovedOutputDto, GameStateCharlestonSelectionOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto, UserGamePreferences, UserGamePreferencesEntityGSDto, UserGamePreferencesUpdateInputSetsDto, WorkStatusEnum, WS_GAME_PUBLISH_JOIN_REQUEST, WS_GAME_PUBLISH_JOIN_REQUEST_RESOLVED, WS_GAME_SUBSCRIBE_JOIN_DECISION, WS_PUB_GAME_PLAYER_DISCONNECT, WS_PUB_GAME_PLAYER_JOIN } from "@bfw/api-sdk/graphql/endpoints/business";
 /* NEWCODE */
 import { WorkStatusEnumAddon } from "@bfw/api-sdk/graphql/endpoints/shared";
 /* NEWCODE */
@@ -79,6 +79,12 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     private hasJoinedRoomsOnce = false;
     private isResyncingAfterReconnect = false;
     private reconnectAttemptInFlight = false;
+    /* NEWCODE */
+    private isExitingGame = false;
+    public is_exiting_game(): boolean {
+        return this.isExitingGame;
+    }
+    /* NEWCODE */
     private readonly WS_ACTION_TIMEOUT_MS = 7000;
 
 
@@ -310,6 +316,16 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     public readonly game_botlvl_id = computed<BotLevelModeEnum>(() => {
         return this.game().botlvl_id;
     });
+
+    /* NEWCODE */
+    public readonly game_allow_join = computed<GameAllowJoinEnum | undefined>(() => {
+        return this.game()?.allow_join;
+    });
+
+    public readonly is_teacher_mode = computed<boolean>(() => {
+        return this.game_allow_join() === GameAllowJoinEnum.TEACHER;
+    });
+    /* NEWCODE */
 
     // ████ bot_profile SIGNAL ███████████████████████████████████████████
     public readonly game_bot_profile = computed<GameBoatProfileEntityGSDto>(() => {
@@ -674,7 +690,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
             .map((seatId) => posBySeatId(seatId))
             .filter((pos): pos is 'bottom' | 'right' | 'top' | 'left' => pos !== null);
 
-        /* NEWCODE: map per-seat submitted tile counts (when provided by backend) to TableSeat */
+        /* OLDCODE
         const rawSeatCounts = (this.play()?.pass as any)?.submitted_seat_counts as Record<string, number> | undefined;
         const submittedTableSeatCounts: Partial<Record<'bottom' | 'right' | 'top' | 'left', number>> = {};
         if (rawSeatCounts && typeof rawSeatCounts === 'object') {
@@ -683,6 +699,28 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
                 if (pos) submittedTableSeatCounts[pos] = Number(count);
             }
         }
+        OLDCODE */
+        /* NEWCODE: map per-seat submitted tile counts (0-3) from play.pass.submitted_seat_counts (with personal_pass_submissions fallback) */
+        const rawSeatCounts = this.play()?.pass?.submitted_seat_counts;
+        const submittedTableSeatCounts: Partial<Record<'bottom' | 'right' | 'top' | 'left', number>> = {};
+        if (rawSeatCounts && typeof rawSeatCounts === 'object') {
+            for (const [seatIdStr, count] of Object.entries(rawSeatCounts)) {
+                const pos = posBySeatId(Number(seatIdStr));
+                if (pos && typeof count === 'number') {
+                    submittedTableSeatCounts[pos] = Number(count);
+                }
+            }
+        }
+        const submissions = this.personal_pass_submissions();
+        for (const seatId of this.play_pass_submitted_seat_ids()) {
+            const pos = posBySeatId(seatId);
+            if (!pos || typeof submittedTableSeatCounts[pos] === 'number') continue;
+            const seatTiles = submissions?.[seatId];
+            if (Array.isArray(seatTiles)) {
+                submittedTableSeatCounts[pos] = seatTiles.length;
+            }
+        }
+        /* NEWCODE */
 
         return {
             round: this.play_pass_round(),
@@ -803,11 +841,16 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
             return result;
         }
         OLDCODE */
-        // NEWCODE
+        /* OLDCODE
         if (!environment.DEBUG && this.game_botlvl_id() !== BotLevelModeEnum.TEACHER) {
             return result;
         }
-        // NEWCODE
+        OLDCODE */
+        /* NEWCODE */
+        if (!environment.DEBUG && !this.is_teacher_mode()) {
+            return result;
+        }
+        /* NEWCODE */
 
         const seats = this.ordered_seats();
         const mapping = this.seat_mapping();
@@ -999,7 +1042,12 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
 
     // ████ personal_claim.target_seat SIGNAL ███████████████████████████████████████████
     public readonly personal_claim_target_seat = computed<number[] | undefined>(() => {
+        /* OLDCODE
         return this.personal_claim()?.target_seat;
+        OLDCODE */
+        /* NEWCODE */
+        return this.personal_claim()?.target_seat ?? undefined;
+        /* NEWCODE */
     });
 
 
@@ -1745,6 +1793,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
                     count: true,
                     // NEWCODE
                     submitted_seat_ids: true,
+                    submitted_seat_counts: true,
                 },
                 discards_tiles: {
                     id: true,
@@ -2477,6 +2526,9 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     }
 
     public async afterGameStart(): Promise<void> {
+        /* NEWCODE */
+        this.isExitingGame = false;
+        /* NEWCODE */
         const ws = this.api.sdk.graphql.ws;
 
         await this.subscribeErrorCleanup();
@@ -2516,6 +2568,15 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         this.unsubscribeError = ws.subscribeError({
             response: (err) => {
                 console.warn('[WS Error]', err.event, err.message);
+                /* NEWCODE: suppress expected session-ended errors when player is intentionally exiting */
+                const rawMsg = String(err.message || '');
+                if (
+                    this.isExitingGame &&
+                    /session expired|no game found|game not found|already exited/i.test(rawMsg)
+                ) {
+                    return;
+                }
+                /* NEWCODE */
                 this.emitActionFailure({
                     event: err.event || '',
                     rawMessage: err.message || 'Bad request',
@@ -3044,6 +3105,9 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
             return;
         }
 
+        /* NEWCODE */
+        this.isExitingGame = true;
+        /* NEWCODE */
         try {
             await this.reconnectWsIfNeeded();
             await this.api.sdk.graphql.ws.gameEngine?.publishActionExitGame({

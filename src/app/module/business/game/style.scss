@@ -12,7 +12,12 @@
     height: 100%;
     min-width: 0;
     overflow: hidden;
+    /* OLDCODE
     background: #2f4d99;
+    OLDCODE */
+    /* NEWCODE: scale 120% to crop the 8% baked-in border of game-board-bg.png edge-to-edge */
+    background: #dfc8db url("/assets/game/game-board-bg.png") center / 120% 120% no-repeat;
+    /* NEWCODE */
 }
 
 .game-board {

@@ -40,7 +40,7 @@ export class BMNewGameService implements FoundationModuleServiceType {
         this.setModuleInfo();
         this.alterBreadcrumb();
 
-        // NEWCODE: Teacher mode is bots-only; reset allow_join if Friends/Open was selected first
+        /* OLDCODE: Teacher mode moved to GameAllowJoinEnum.TEACHER
         effect(() => {
             const model = this.state.mutationFormModel();
             if (
@@ -50,7 +50,7 @@ export class BMNewGameService implements FoundationModuleServiceType {
                 this.state.updateMutationFormModel({ allow_join: GameAllowJoinEnum.ONLY_BOT });
             }
         });
-        // NEWCODE
+        OLDCODE */
     }
 
     // ████ MODULE METHODS ██████████████████████████████████████████████
@@ -75,14 +75,19 @@ export class BMNewGameService implements FoundationModuleServiceType {
         this.state.updateMutationFormModel({ hint: checked ? new Date().toISOString() : null });
     }
 
-    // NEWCODE: disable Friends Only and Open Table options when Teacher speed is selected
+    /* OLDCODE: Teacher mode moved to GameAllowJoinEnum.TEACHER
     public isAllowJoinOptionDisabled(key: unknown): boolean {
         return (
             this.state.mutationFormModel().botlvl_id === BotLevelModeEnum.TEACHER &&
             key !== GameAllowJoinEnum.ONLY_BOT
         );
     }
-    // NEWCODE
+    OLDCODE */
+    /* NEWCODE */
+    public isAllowJoinOptionDisabled(_key: unknown): boolean {
+        return false;
+    }
+    /* NEWCODE */
 
     // ████ SUBMIT ██████████████████████████████████████████████████████
 
