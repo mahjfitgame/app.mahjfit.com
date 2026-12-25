@@ -24,7 +24,7 @@ public/assets/game
 main assets are
 Brand logo: public/assets/majhfit-logo-blue.png
 Brand icon: public/assets/logo.png
-Tile set: public/assets/game/tiles/2xnew/tiles_2x.png
+Tile set: public/assets/game/tiles/svg-generated/tiles_2x.png or public/assets/game/tiles/Tiles_svgs
 Those 3 assets are for your identification you can use any as you want from multiple source.
 You can create any new graphics or image or visuals to be used on page and make sure you save them at location
 public/assets/how-to-play

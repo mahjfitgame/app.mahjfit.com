@@ -86,7 +86,10 @@ export class PhaserSound {
   private effectsSprite?: Phaser.Sound.BaseSound | any;
   /* NEWCODE */
   private readonly bgmKey = "bgm-paper-vinyl";
-  private readonly bgmUrl = "assets/sounds/bm-paper_vinyl.mp3";
+  //private readonly bgmUrl = "assets/sounds/bm-paper_vinyl.mp3";
+  //private readonly bgmUrl = "assets/sounds/bm-paper_vinyl-700KB.mp3";
+  private readonly bgmUrl = "assets/sounds/bm-paper_vinyl-compressed.mp3";
+
   /* OLDCODE
   private readonly bgmBaseVolume = 0.18;
   private readonly bgmDuckVolume = 0.06;
