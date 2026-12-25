@@ -6,7 +6,7 @@ Current:
 
 
 
-
+[tech][Frontend development][D1] Mobile App - Analyses to do force update app when update features and functionality
 ================ PRMP ================ 
 
 We need to create new page design that explain any new user about how to play the game.
@@ -59,7 +59,7 @@ So, understabnd whole and create the new page.
 
 #]
 App force fully update.
-#]
+DONE - #]
 Tutorial for the game play table.
 #]
 Pull to referesh
@@ -67,27 +67,70 @@ Pull to referesh
 Deploy on demo server
 #]
 Generate web app for mobile app
-#]
+DONE - #]
 Implement How to play page.
 Show the rule card as well in the how to play page.
+
+#]
+Backend - 
+Change logic for bot take over the real player seat, intead of take over if real user player is disconnected then we just have to skip the user turn and move to next user turn.
+And instead of (BOT) will show text "Offline" on the user name.
+
+#]
+Safe area get red and blue is is defualt I think  or some other color after alert message. 
+
+#]
+Card view need pinch to zoom in mobile and on desktop should support zoom with scroll wheel and keyboard shortcuts. 
+
+#]
+User name not updated in game board after edit profile.
+Suppose game start and exit and update the user name and connect again. So when I connect again it will show the previous name. So update it.
+Display user photo in exposure panel.
+
 
 #]
 Google search console, google analytics, google tag manager, bing search console
 Generate SEO content 
 Google snippet
 
+#]
+Reconnect the game again - connection disconnection message popup
+!= prod env then show otherwise don't show
 
 #]
+Aftere server make the dead hand and it shows the popup for confirm dead hand.
+And when user confirm the dead hand it show the error message discarded tile.
+
+#]
+When play with 4 real player and other 3 players are dead then game should be ended. 
+Right now, it will just skip the dead player turn and just play the single player. 
+I think we should end the game when all other players are dead. 
+
+#]
+Backend side make the proper error message, right now it showing the NOT_MAHJONG,
+
+#]
+On game start some time showing error "Could not start the game. Please try again."
+
+#]
+Test android device logo not loaded in the game center.
+
+
+QUEUE - #]
 Level and game play statastic. And show on the progress page of the logged in user.
-#]
-Socoal login - login with google and facebook
-#]
-Reconnect the game again
+
+
+
+
 #]
 Point system 
+
 #]
 Game tile style and tile rack styles.
+
 #]
+Socoal login - login with google and facebook
+
 
 
 DONE - #]
@@ -142,6 +185,19 @@ Added tour functionality in game play area.
 
 
 ============= REPLY ============
+FOR CLIENT]
+Today, I started and completed the implementation of the Gameplay Tour (Tutorial) feature and its functionality.
+
+After that, I researched the implementation of a Force Update feature in the mobile app to ensure users are prompted to update whenever new features or functionality are released. This feature immplementation is remain, once I dont other points I will move to this point.
+
+I also completed the page design and content setup for the How to Play page.
+
+Next, I will move on to the point.
+I will keep you updated on the progress.
+
+Thank you!
+
+
 FOR CLIENT]
 1]
 Change the game startup background color and make same as game table.

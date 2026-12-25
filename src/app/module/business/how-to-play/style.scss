@@ -1,1 +1,88 @@
 // file: src/app/module/business/how-to-play/style.scss
+/* OLDCODE
+.htp-scroll-strip { ... }
+.htp-charleston-pulse { ... }
+OLDCODE */
+/* NEWCODE: Minimal module-scoped CSS only for keyframes and effects Tailwind cannot express cleanly */
+
+.htp-scroll-strip {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.htp-section {
+  scroll-margin-top: calc(var(--bfw-safe-area-top, 0px) + var(--bfw-open-header-height, 4.5rem) + 4.25rem);
+}
+
+// Hero floating tiles
+.htp-float {
+  rotate: var(--htp-tilt, 0deg);
+  animation: htp-float 6s ease-in-out infinite;
+}
+@keyframes htp-float {
+  50% { translate: 0 -8px; }
+}
+
+// Subtle physical tile elevation & hover polish
+.htp-tile-card {
+  transition: transform 0.2s ease, filter 0.2s ease;
+  filter: drop-shadow(0 4px 8px rgba(38, 64, 137, 0.16));
+  &:hover {
+    transform: translateY(-3px) scale(1.03);
+    filter: drop-shadow(0 10px 16px rgba(38, 64, 137, 0.24));
+  }
+}
+
+// Animated simultaneous Charleston pass flights
+.htp-pass {
+  translate: -50% -50%;
+  animation: htp-pass 2.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes htp-pass {
+  0%, 12% { transform: none; opacity: 0; }
+  22% { transform: none; opacity: 1; }
+  78% { transform: translate(var(--htp-dx), var(--htp-dy)); opacity: 1; }
+  92%, 100% { transform: translate(var(--htp-dx), var(--htp-dy)); opacity: 0; }
+}
+
+// Crisp entry deal when toggling group jokers, quiz items, or joker swap
+.htp-deal {
+  animation: htp-deal 0.32s ease-out backwards;
+}
+@keyframes htp-deal {
+  from { opacity: 0; translate: 0 -12px; }
+}
+
+// Smooth FAQ accordion expand/collapse
+.htp-faq-answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.25s ease;
+}
+.htp-faq-open .htp-faq-answer {
+  grid-template-rows: 1fr;
+}
+.htp-faq-chevron {
+  transition: transform 0.25s ease;
+}
+.htp-faq-open .htp-faq-chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .htp-float,
+  .htp-deal,
+  .htp-faq-answer,
+  .htp-faq-chevron,
+  .htp-tile-card {
+    animation: none;
+    transition: none;
+  }
+  .htp-pass {
+    animation: none;
+    transform: translate(calc(var(--htp-dx) * 0.3), calc(var(--htp-dy) * 0.3));
+  }
+}
+/* NEWCODE */

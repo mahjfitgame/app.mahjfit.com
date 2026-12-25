@@ -1,6 +1,1006 @@
 <!-- file: src/app/module/business/how-to-play/template.html -->
+<!-- OLDCODE
 <section class="tw:w-full tw:max-w-7xl tw:mx-auto tw:px-3 tw:sm:px-4 tw:py-3 tw:sm:py-4">
   <h1 class="tw:text-2xl tw:font-semibold tw:text-primary {{ openUi.lgAndUp }}">{{ 'GL.MODULE.HOW_TO_PLAY' | transloco }}</h1>
 </section>
-
 <open-header-slot-component title="GL.MODULE.HOW_TO_PLAY" [backUrl]="backUrl" />
+OLDCODE -->
+<!-- NEWCODE: Unified best-of-both NMJL guide with full i18n, RTL support, dark-mode contrast, and real cropped 3:4 SVG tiles -->
+@let state = service.state;
+@let cardClass = 'tw:rounded-3xl tw:md:rounded-4xl tw:border tw:border-primary/20 tw:bg-surface tw:shadow-md';
+@let rackClass = 'tw:rounded-2xl tw:bg-[#264089] tw:shadow-[inset_0_-6px_0_0_rgb(0_0_0/0.22),0_8px_18px_-8px_rgb(38_64_137/0.55)]';
+@let h3Class = 'tw:text-lg tw:md:text-xl tw:font-semibold tw:text-secondary';
+@let bodyClass = 'tw:text-pretty tw:text-sm tw:md:text-base tw:text-on-surface';
+
+<div class="tw:w-full tw:max-w-6xl tw:mx-auto tw:px-3 tw:sm:px-5 tw:pt-3 tw:sm:pt-5 tw:pb-12 tw:flex tw:flex-col tw:gap-7 tw:sm:gap-10">
+
+  <!-- ██ [0] ██ HERO -->
+  <header [class]="cardClass + ' tw:relative tw:overflow-hidden'">
+    <div class="bfw-brand-gradient-bar tw:h-2.5 tw:w-full" aria-hidden="true"></div>
+
+    <div class="tw:grid tw:md:grid-cols-12 tw:gap-6 tw:md:gap-4 tw:p-5 tw:sm:p-7 tw:md:p-9 tw:items-center">
+      <!-- Copy -->
+      <div class="tw:md:col-span-6 tw:flex tw:flex-col tw:items-center tw:md:items-start tw:text-center tw:md:text-start">
+        <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-center tw:md:justify-start tw:gap-3 tw:mb-4">
+          <img
+            src="/assets/majhfit-logo-blue.png"
+            alt="MahjFit"
+            class="tw:h-8 tw:sm:h-9 tw:w-auto tw:object-contain tw:select-none tw:dark:brightness-0 tw:dark:invert"
+          />
+          <span class="tw:inline-flex tw:items-center tw:gap-1.5 tw:rounded-full tw:bg-primary/10 tw:border tw:border-primary/20 tw:px-3 tw:py-1 tw:text-xs tw:font-bold tw:uppercase tw:tracking-wide tw:[:lang(hi)_&]:tracking-normal tw:[:lang(gu)_&]:tracking-normal tw:[:lang(ar)_&]:tracking-normal tw:text-primary">
+            <mat-icon class="material-symbols-rounded tw:size-4! tw:text-[16px]! tw:leading-none!" aria-hidden="true">menu_book</mat-icon>
+            {{ 'BM_HOW_TO_PLAY.HERO.EYEBROW' | transloco }}
+          </span>
+        </div>
+
+        <h1 class="tw:text-3xl tw:sm:text-4xl tw:md:text-[42px] tw:md:leading-[1.12] tw:font-bold tw:tracking-tight tw:[:lang(hi)_&]:tracking-normal tw:[:lang(gu)_&]:tracking-normal tw:[:lang(ar)_&]:tracking-normal tw:text-balance">
+          <span class="tw:block tw:text-secondary">{{ 'BM_HOW_TO_PLAY.HERO.TITLE_A' | transloco }}</span>
+          <span class="tw:block tw:text-primary">{{ 'BM_HOW_TO_PLAY.HERO.TITLE_B' | transloco }}</span>
+        </h1>
+
+        <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:leading-relaxed tw:text-on-surface tw:max-w-lg tw:text-pretty">
+          {{ 'BM_HOW_TO_PLAY.HERO.TEXT' | transloco }}
+        </p>
+
+        <div class="tw:mt-5 tw:flex tw:flex-col tw:sm:flex-row tw:items-stretch tw:sm:items-center tw:gap-3 tw:w-full tw:sm:w-auto">
+          <button
+            type="button"
+            mat-flat-button
+            color="primary"
+            (click)="service.goTo('goal')"
+            class="tw:h-auto! tw:py-3! tw:px-6! tw:rounded-[8px]! tw:shadow-md tw:hover:scale-[1.02] tw:active:scale-[0.98] tw:transition-transform"
+          >
+            <mat-icon class="material-symbols-rounded" aria-hidden="true">arrow_downward</mat-icon>
+            <span class="tw:text-base tw:font-semibold tw:normal-case">{{ 'BM_HOW_TO_PLAY.HERO.START' | transloco }}</span>
+          </button>
+          <a
+            mat-stroked-button
+            [routerLink]="state.cta().url"
+            class="tw:h-auto! tw:py-3! tw:px-5! tw:rounded-[8px]! tw:border-primary/50! tw:bg-surface! tw:text-primary!"
+          >
+            <mat-icon class="material-symbols-rounded" aria-hidden="true">{{ state.cta().icon }}</mat-icon>
+            <span class="tw:text-sm tw:sm:text-base tw:font-semibold tw:normal-case">{{ state.cta().label | transloco }}</span>
+          </a>
+        </div>
+
+        <p class="tw:mt-4 tw:inline-flex tw:items-center tw:gap-1.5 tw:text-xs tw:font-medium tw:text-on-surface/80">
+          <mat-icon class="material-symbols-rounded tw:size-4! tw:text-[16px]! tw:leading-none! tw:text-green-700 tw:dark:text-green-300" aria-hidden="true">devices</mat-icon>
+          {{ 'BM_HOW_TO_PLAY.HERO.PWA_NOTE' | transloco }}
+        </p>
+      </div>
+
+      <!-- Hero Visual: floating real SVG tiles over custom brand backdrop -->
+      <div class="tw:md:col-span-6">
+        <div class="tw:relative tw:overflow-hidden tw:rounded-3xl tw:aspect-4/3 tw:shadow-lg tw:border tw:border-primary/15" dir="ltr" aria-hidden="true">
+          <img
+            [src]="service.assetPath + 'hero-backdrop.svg'"
+            alt=""
+            class="tw:absolute tw:inset-0 tw:size-full tw:object-cover tw:select-none tw:pointer-events-none"
+          />
+
+          <div class="tw:absolute tw:top-3 tw:start-3 tw:sm:top-4 tw:sm:start-4 tw:inline-flex tw:items-center tw:gap-2 tw:rounded-full tw:bg-surface/90 tw:backdrop-blur-xs tw:border tw:border-primary/20 tw:px-3 tw:py-1.5 tw:shadow-sm">
+            <img src="/assets/logo.png" alt="" class="tw:size-5 tw:rounded-md tw:object-contain" />
+            <span class="tw:text-xs tw:font-bold tw:text-secondary">{{ 'BM_HOW_TO_PLAY.HERO.BADGE_SET' | transloco }}</span>
+          </div>
+
+          <div class="tw:absolute tw:inset-0 tw:flex tw:items-end tw:justify-center tw:pb-[15%] tw:px-4">
+            <div class="tw:flex tw:items-end tw:justify-center tw:-space-x-2 tw:sm:-space-x-1">
+              <div class="htp-float tw:w-12 tw:sm:w-16 tw:md:w-14 tw:lg:w-18 tw:aspect-3/4 tw:overflow-hidden tw:rounded-[8px] tw:mb-2" style="--htp-tilt: -11deg;">
+                <img [src]="service.tileUrl('flower_1')" alt="" class="tw:size-full tw:object-cover tw:select-none" />
+              </div>
+              <div class="htp-float tw:w-14 tw:sm:w-18 tw:md:w-16 tw:lg:w-20 tw:aspect-3/4 tw:overflow-hidden tw:rounded-[8px] tw:mb-5" style="--htp-tilt: -5deg; animation-delay: -1.5s;">
+                <img [src]="service.tileUrl('bam_1')" alt="" class="tw:size-full tw:object-cover tw:select-none" />
+              </div>
+              <div class="htp-float tw:w-16 tw:sm:w-20 tw:md:w-18 tw:lg:w-22 tw:aspect-3/4 tw:overflow-hidden tw:rounded-[8px] tw:z-10 tw:mb-8" style="--htp-tilt: 0deg; animation-delay: -3s;">
+                <img [src]="service.tileUrl('joker_7')" alt="" class="tw:size-full tw:object-cover tw:select-none" />
+              </div>
+              <div class="htp-float tw:w-14 tw:sm:w-18 tw:md:w-16 tw:lg:w-20 tw:aspect-3/4 tw:overflow-hidden tw:rounded-[8px] tw:mb-5" style="--htp-tilt: 5deg; animation-delay: -2s;">
+                <img [src]="service.tileUrl('dragon_red')" alt="" class="tw:size-full tw:object-cover tw:select-none" />
+              </div>
+              <div class="htp-float tw:w-12 tw:sm:w-16 tw:md:w-14 tw:lg:w-18 tw:aspect-3/4 tw:overflow-hidden tw:rounded-[8px] tw:mb-2" style="--htp-tilt: 11deg; animation-delay: -4s;">
+                <img [src]="service.tileUrl('dot_5')" alt="" class="tw:size-full tw:object-cover tw:select-none" />
+              </div>
+            </div>
+          </div>
+
+          <div class="tw:absolute tw:bottom-3 tw:end-3 tw:sm:bottom-4 tw:sm:end-4 tw:inline-flex tw:items-center tw:gap-1.5 tw:rounded-full tw:bg-[#11B364] tw:px-3 tw:py-1 tw:text-[11px] tw:font-bold tw:uppercase tw:tracking-wide tw:text-white tw:shadow-md">
+            <mat-icon class="material-symbols-rounded tw:size-3.5! tw:text-[14px]! tw:leading-none!" aria-hidden="true">verified</mat-icon>
+            {{ 'BM_HOW_TO_PLAY.HERO.BADGE_BEGINNER' | transloco }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Facts -->
+    <dl class="tw:grid tw:grid-cols-2 tw:md:grid-cols-4 tw:border-t tw:border-primary/15 tw:bg-surface-container/60">
+      @for (fact of guide.BM_HOW_TO_PLAY_FACT; track fact.label; let i = $index) {
+        <div
+          [class]="i === 0 ? 'tw:flex tw:items-center tw:gap-3 tw:p-4 tw:sm:p-5 tw:border-primary/15 tw:border-e' : i === 1 ? 'tw:flex tw:items-center tw:gap-3 tw:p-4 tw:sm:p-5 tw:border-primary/15 tw:md:border-e' : i === 2 ? 'tw:flex tw:items-center tw:gap-3 tw:p-4 tw:sm:p-5 tw:border-primary/15 tw:border-t tw:border-e tw:md:border-t-0' : 'tw:flex tw:items-center tw:gap-3 tw:p-4 tw:sm:p-5 tw:border-primary/15 tw:border-t tw:md:border-t-0'"
+        >
+          <span class="tw:grid tw:size-10 tw:sm:size-11 tw:shrink-0 tw:place-items-center tw:rounded-xl tw:bg-primary/12 tw:text-primary" aria-hidden="true">
+            <mat-icon class="material-symbols-rounded tw:size-5! tw:text-[22px]! tw:leading-none!">{{ fact.icon }}</mat-icon>
+          </span>
+          <div class="tw:min-w-0">
+            <dd class="tw:text-xl tw:sm:text-2xl tw:font-bold tw:leading-tight tw:text-secondary tw:tabular-nums">{{ fact.value }}</dd>
+            <dt class="tw:text-xs tw:font-bold tw:uppercase tw:tracking-wide tw:[:lang(hi)_&]:tracking-normal tw:[:lang(gu)_&]:tracking-normal tw:[:lang(ar)_&]:tracking-normal tw:text-primary">{{ fact.label | transloco }}</dt>
+            <p class="tw:hidden tw:sm:block tw:text-xs tw:text-on-surface/75 tw:truncate">{{ fact.detail | transloco }}</p>
+          </div>
+        </div>
+      }
+    </dl>
+  </header>
+
+  <!-- ██ [NAV] ██ STICKY AUTO-HIGHLIGHTING CHAPTER MENU -->
+  <nav
+    class="tw:sticky tw:top-[calc(var(--bfw-safe-area-top,0px)+var(--bfw-open-header-height,4.5rem))] tw:z-30 tw:rounded-2xl tw:border tw:border-primary/20 tw:bg-surface/95 tw:backdrop-blur-md tw:shadow-md"
+    [attr.aria-label]="'BM_HOW_TO_PLAY.CHAPTER.LABEL' | transloco"
+  >
+    <ul class="htp-scroll-strip tw:flex tw:gap-1.5 tw:overflow-x-auto tw:p-1.5 tw:lg:justify-between">
+      @for (chapter of guide.BM_HOW_TO_PLAY_CHAPTER; track chapter.id) {
+        <li class="tw:shrink-0" [id]="'htp-nav-' + chapter.id">
+          <button
+            type="button"
+            class="tw:min-h-10 tw:inline-flex tw:items-center tw:gap-1.5 tw:cursor-pointer tw:rounded-xl tw:px-3 tw:text-xs tw:sm:text-sm tw:font-semibold tw:whitespace-nowrap tw:text-secondary tw:transition-colors tw:hover:bg-primary/10 tw:focus-visible:outline-2 tw:focus-visible:outline-primary tw:aria-[current=true]:bg-primary tw:aria-[current=true]:text-on-primary"
+            [attr.aria-current]="state.activeChapterId() === chapter.id ? 'true' : null"
+            (click)="service.goTo(chapter.id)"
+          >
+            <mat-icon class="material-symbols-rounded tw:size-4! tw:text-[16px]! tw:leading-none!" aria-hidden="true">{{ chapter.icon }}</mat-icon>
+            <span>{{ chapter.label | transloco }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <!-- ██ [1] ██ GOAL & READING YOUR CARD (DOT 1) -->
+  <section id="goal" class="htp-section tw:flex tw:flex-col tw:gap-5" aria-labelledby="goal-title">
+    <ng-container *ngTemplateOutlet="ChapterHead; context: { id: 'goal', tile: 'dot_1', key: 'GOAL' }" />
+
+    <div class="tw:grid tw:md:grid-cols-3 tw:gap-4">
+      <article [class]="cardClass + ' tw:p-5 tw:flex tw:flex-col tw:gap-2'">
+        <span class="tw:grid tw:size-10 tw:place-items-center tw:rounded-xl tw:bg-primary/12 tw:text-primary" aria-hidden="true"><mat-icon class="material-symbols-rounded">flag</mat-icon></span>
+        <h3 [class]="h3Class">{{ 'BM_HOW_TO_PLAY.GOAL.CARD_GOAL_TITLE' | transloco }}</h3>
+        <p [class]="bodyClass">{{ 'BM_HOW_TO_PLAY.GOAL.CARD_GOAL_TEXT' | transloco }}</p>
+      </article>
+      <article [class]="cardClass + ' tw:p-5 tw:flex tw:flex-col tw:gap-2'">
+        <span class="tw:grid tw:size-10 tw:place-items-center tw:rounded-xl tw:bg-secondary/12 tw:text-secondary" aria-hidden="true"><mat-icon class="material-symbols-rounded">casino</mat-icon></span>
+        <h3 [class]="h3Class">{{ 'BM_HOW_TO_PLAY.GOAL.CARD_DEAL_TITLE' | transloco }}</h3>
+        <p [class]="bodyClass">{{ 'BM_HOW_TO_PLAY.GOAL.CARD_DEAL_TEXT' | transloco }}</p>
+      </article>
+      <article class="tw:rounded-3xl tw:border tw:border-tertiary/50 tw:bg-tertiary/20 tw:dark:bg-tertiary/10 tw:p-5 tw:shadow-md tw:flex tw:flex-col tw:gap-2">
+        <span class="tw:grid tw:size-10 tw:place-items-center tw:rounded-xl tw:bg-tertiary/40 tw:text-secondary" aria-hidden="true"><mat-icon class="material-symbols-rounded">route</mat-icon></span>
+        <h3 [class]="h3Class">{{ 'BM_HOW_TO_PLAY.GOAL.CARD_FLOW_TITLE' | transloco }}</h3>
+        <p [class]="bodyClass">{{ 'BM_HOW_TO_PLAY.GOAL.CARD_FLOW_TEXT' | transloco }}</p>
+      </article>
+    </div>
+
+    <!-- Card-to-Rack Example -->
+    <div [class]="cardClass + ' tw:overflow-hidden'">
+      <div class="tw:p-5 tw:sm:p-7">
+        <h3 [class]="h3Class">{{ 'BM_HOW_TO_PLAY.GOAL.EXAMPLE_TITLE' | transloco }}</h3>
+        <p class="tw:mt-1 tw:text-xs tw:sm:text-sm tw:text-on-surface/80">{{ 'BM_HOW_TO_PLAY.GOAL.EXAMPLE_NOTE' | transloco }}</p>
+
+        <ul class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-center tw:gap-x-4 tw:gap-y-5 tw:md:flex-nowrap tw:md:gap-x-4" dir="ltr">
+          @for (group of guide.BM_HOW_TO_PLAY_EXAMPLE; track group.symbol) {
+            <li class="tw:flex tw:flex-col tw:items-center tw:gap-2 tw:md:min-w-0 tw:md:basis-0" [style.flex-grow]="group.tiles.length">
+              <span [class]="'tw:text-2xl tw:md:text-3xl tw:font-bold tw:tracking-widest ' + group.tone" aria-hidden="true">{{ group.symbol }}</span>
+              <span [class]="rackClass + ' tw:flex tw:items-center tw:justify-center tw:gap-1 tw:px-2 tw:pt-2 tw:pb-3.5 tw:md:w-full'">
+                @for (tile of group.tiles; track $index) {
+                  <span class="tw:block tw:w-9 tw:sm:w-11 tw:md:w-auto tw:md:min-w-0 tw:md:flex-1 tw:max-w-12 tw:aspect-3/4 tw:overflow-hidden tw:rounded-[5px]">
+                    <img [src]="service.tileUrl(tile)" alt="" loading="lazy" class="tw:size-full tw:object-cover tw:select-none" />
+                  </span>
+                }
+              </span>
+              <span class="tw:text-center tw:text-xs tw:sm:text-sm tw:font-medium tw:text-on-surface" dir="auto">{{ group.label | transloco }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <!-- Card Symbol Decoder -->
+      <div class="tw:border-t tw:border-primary/15 tw:bg-tertiary/15 tw:dark:bg-tertiary/10 tw:p-5 tw:sm:p-7">
+        <h3 [class]="h3Class + ' tw:mb-4'">{{ 'BM_HOW_TO_PLAY.GOAL.CARD_TITLE' | transloco }}</h3>
+        <div class="tw:grid tw:sm:grid-cols-2 tw:lg:grid-cols-3 tw:gap-3">
+          @for (item of guide.BM_HOW_TO_PLAY_NOTATION; track item.key) {
+            <div class="tw:flex tw:items-start tw:gap-3 tw:rounded-2xl tw:border tw:border-primary/15 tw:bg-surface tw:p-3.5">
+              <span [class]="'tw:shrink-0 tw:min-w-12 tw:rounded-lg tw:px-2.5 tw:py-1.5 tw:text-center tw:text-xs tw:font-bold ' + item.badgeClass" dir="ltr">
+                @if (item.key === 'COLOR') {
+                  <span class="tw:text-green-700 tw:dark:text-green-300">333</span> <span class="tw:text-error">666</span>
+                } @else {
+                  {{ item.code }}
+                }
+              </span>
+              <div>
+                <h4 class="tw:text-sm tw:font-bold tw:text-secondary">{{ 'BM_HOW_TO_PLAY.GOAL.NOTATION.' + item.key + '.TITLE' | transloco }}</h4>
+                <p class="tw:mt-0.5 tw:text-xs tw:leading-snug tw:text-on-surface/85">{{ 'BM_HOW_TO_PLAY.GOAL.NOTATION.' + item.key + '.DESC' | transloco }}</p>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ██ [2] ██ INTERACTIVE 152-TILE EXPLORER (DOT 2) -->
+  <section id="tiles" class="htp-section tw:flex tw:flex-col tw:gap-5" aria-labelledby="tiles-title">
+    <ng-container *ngTemplateOutlet="ChapterHead; context: { id: 'tiles', tile: 'dot_2', key: 'TILES' }" />
+
+    <div [class]="cardClass + ' tw:p-5 tw:sm:p-7'">
+      <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:mb-4">
+        <div class="htp-scroll-strip tw:flex tw:gap-2 tw:overflow-x-auto tw:pb-1" role="tablist" [attr.aria-label]="'BM_HOW_TO_PLAY.TILES.TITLE' | transloco">
+          @for (cat of guide.BM_HOW_TO_PLAY_TILE_CATEGORIES; track cat.id) {
+            @let active = state.activeTileCategoryId() === cat.id;
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="active"
+              (click)="service.selectTileCategory(cat.id)"
+              [class]="'tw:shrink-0 tw:inline-flex tw:items-center tw:gap-2 tw:rounded-full tw:px-4 tw:py-2 tw:text-sm tw:font-semibold tw:border tw:cursor-pointer tw:transition-all ' + (active ? 'tw:bg-primary tw:border-primary tw:text-on-primary tw:shadow-sm' : 'tw:bg-surface-container tw:border-primary/20 tw:text-secondary tw:hover:border-primary/50')"
+            >
+              <span>{{ cat.labelKey | transloco }}</span>
+              <span [class]="'tw:rounded-full tw:px-2 tw:py-0.5 tw:text-[11px] tw:font-bold tw:tabular-nums ' + (active ? 'tw:bg-white/25 tw:text-on-primary' : 'tw:bg-primary/10 tw:text-primary')">{{ cat.count }}</span>
+            </button>
+          }
+        </div>
+        <span class="tw:rounded-full tw:bg-secondary-container tw:px-3 tw:py-1 tw:text-xs tw:font-bold tw:text-secondary tw:tabular-nums" dir="ltr">
+          {{ 'BM_HOW_TO_PLAY.TILES.FORMULA' | transloco }}
+        </span>
+      </div>
+
+      @let activeCat = state.activeTileCategory();
+      <div class="tw:rounded-2xl tw:border tw:border-primary/15 tw:bg-surface-container/60 tw:p-4 tw:sm:p-6">
+        <div class="tw:flex tw:flex-col tw:md:flex-row tw:md:items-center tw:justify-between tw:gap-3 tw:mb-5">
+          <div class="tw:max-w-2xl">
+            <div class="tw:flex tw:items-center tw:gap-2">
+              <h3 class="tw:text-xl tw:font-bold tw:text-secondary">{{ activeCat.labelKey | transloco }}</h3>
+              <span [class]="'tw:rounded-full tw:border tw:px-2.5 tw:py-0.5 tw:text-xs tw:font-bold ' + activeCat.accentClass">
+                {{ 'BM_HOW_TO_PLAY.TILES.COUNT' | transloco: { count: activeCat.count } }}
+              </span>
+            </div>
+            <p class="tw:mt-1.5 tw:text-sm tw:leading-relaxed tw:text-on-surface">{{ activeCat.descKey | transloco }}</p>
+          </div>
+
+          <div class="tw:shrink-0 tw:flex tw:items-start tw:gap-2 tw:rounded-xl tw:border tw:border-tertiary/50 tw:bg-tertiary/20 tw:dark:bg-tertiary/10 tw:px-3.5 tw:py-2.5 tw:max-w-xs">
+            <mat-icon class="material-symbols-rounded tw:size-5! tw:text-[20px]! tw:leading-none! tw:text-secondary tw:shrink-0" aria-hidden="true">tips_and_updates</mat-icon>
+            <p class="tw:text-xs tw:font-semibold tw:leading-snug tw:text-secondary">{{ activeCat.tipKey | transloco }}</p>
+          </div>
+        </div>
+
+        <!-- Real 3:4 cropped tiles + Matching Dragon paired right beside suits -->
+        <div [class]="'tw:grid tw:gap-3 tw:justify-items-center ' + (activeCat.dragon ? 'tw:grid-cols-5 tw:sm:grid-cols-5 tw:md:grid-cols-10' : activeCat.tiles.length <= 2 ? 'tw:grid-cols-2 tw:max-w-md tw:mx-auto' : 'tw:grid-cols-2 tw:sm:grid-cols-4 tw:max-w-2xl tw:mx-auto')" dir="ltr">
+          @for (tile of activeCat.tiles; track tile.file) {
+            <figure class="tw:flex tw:flex-col tw:items-center tw:gap-1.5 tw:text-center tw:w-full">
+              <div class="htp-tile-card tw:w-full tw:max-w-18 tw:aspect-3/4 tw:overflow-hidden tw:rounded-[8px]">
+                <img [src]="service.tileUrl(tile.file)" [alt]="tile.nameKey | transloco" loading="lazy" class="tw:size-full tw:object-cover tw:select-none" />
+              </div>
+              <figcaption class="tw:text-[11px] tw:sm:text-xs tw:font-semibold tw:text-secondary tw:leading-tight" dir="auto">{{ tile.nameKey | transloco }}</figcaption>
+              @if (tile.noteKey) {
+                <span class="tw:text-[10px] tw:sm:text-[11px] tw:text-on-surface/70" dir="auto">{{ tile.noteKey | transloco }}</span>
+              }
+            </figure>
+          }
+
+          @if (activeCat.dragon; as dragon) {
+            <figure class="tw:flex tw:flex-col tw:items-center tw:gap-1.5 tw:text-center tw:w-full">
+              <div class="htp-tile-card tw:w-full tw:max-w-18 tw:aspect-3/4 tw:overflow-hidden tw:rounded-[8px] tw:outline-2 tw:outline-offset-2 tw:outline-primary">
+                <img [src]="service.tileUrl(dragon.file)" [alt]="dragon.labelKey | transloco" loading="lazy" class="tw:size-full tw:object-cover tw:select-none" />
+              </div>
+              <figcaption class="tw:text-[11px] tw:sm:text-xs tw:font-bold tw:text-primary tw:leading-tight" dir="auto">{{ dragon.labelKey | transloco }}</figcaption>
+              <span class="tw:text-[10px] tw:font-medium tw:text-on-surface/70" dir="auto">{{ 'BM_HOW_TO_PLAY.TILES.MATCH_DRAGON_LABEL' | transloco }}</span>
+            </figure>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ██ [3] ██ INTERACTIVE GROUPS & MELD COMBINATIONS (DOT 3) -->
+  <section id="groups" class="htp-section tw:flex tw:flex-col tw:gap-5" aria-labelledby="groups-title">
+    <ng-container *ngTemplateOutlet="ChapterHead; context: { id: 'groups', tile: 'dot_3', key: 'GROUPS' }" />
+
+    @let group = state.group();
+    <!-- Interactive Group Builder with "Swap in Jokers" toggle -->
+    <div [class]="cardClass + ' tw:grid tw:overflow-hidden tw:md:grid-cols-[16rem_1fr]'">
+      <div class="tw:grid tw:grid-cols-3 tw:gap-2 tw:p-4 tw:sm:p-5 tw:md:grid-cols-1 tw:md:border-e tw:border-primary/20" role="group" aria-labelledby="groups-title">
+        @for (item of guide.BM_HOW_TO_PLAY_GROUP; track item.key) {
+          <button
+            type="button"
+            class="tw:flex tw:min-h-12 tw:cursor-pointer tw:flex-col tw:items-center tw:justify-center tw:rounded-xl tw:border tw:border-primary/25 tw:px-3 tw:py-2 tw:text-secondary tw:transition-colors tw:hover:border-primary tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-primary tw:md:flex-row tw:md:justify-between tw:aria-pressed:border-primary tw:aria-pressed:bg-primary tw:aria-pressed:text-on-primary"
+            [attr.aria-pressed]="group.key === item.key"
+            (click)="service.selectGroup(item.key)"
+          >
+            <span class="tw:text-sm tw:md:text-base tw:font-semibold">{{ 'BM_HOW_TO_PLAY.GROUPS.' + item.key + '.NAME' | transloco }}</span>
+            <span class="tw:text-xs tw:opacity-80">{{ 'BM_HOW_TO_PLAY.GROUPS.' + item.key + '.SIZE' | transloco }}</span>
+          </button>
+        }
+      </div>
+
+      <div class="tw:flex tw:flex-col tw:justify-center tw:gap-5 tw:bg-surface-container/60 tw:p-5 tw:sm:p-7" aria-live="polite">
+        <div [class]="rackClass + ' tw:mx-auto tw:flex tw:items-center tw:justify-center tw:max-w-full tw:w-fit tw:gap-1.5 tw:px-3 tw:pt-3 tw:pb-5 tw:overflow-hidden'" dir="ltr">
+          <!-- OLDCODE
+          @for (tile of state.groupTiles(); track state.groupKey() + tile.file + $index) {
+          OLDCODE -->
+          <!-- NEWCODE -->
+          @for (tile of state.groupTiles(); track service.state.groupKey() + tile.file + $index) {
+          <!-- NEWCODE -->
+            <div
+              [class]="'htp-deal tw:min-w-0 tw:flex-1 tw:w-11 tw:sm:w-14 tw:md:w-16 tw:aspect-3/4 tw:overflow-hidden tw:rounded-[7px] ' + (tile.isJoker ? 'tw:ring-2 tw:ring-primary/70' : '')"
+              [style.animation-delay.ms]="$index * 45"
+            >
+              <img [src]="service.tileUrl(tile.file)" alt="" class="tw:size-full tw:object-cover tw:select-none" />
+            </div>
+          }
+        </div>
+        <p class="tw:mx-auto tw:max-w-md tw:text-center tw:text-sm tw:sm:text-base tw:text-balance tw:text-on-surface tw:min-h-12">
+          {{ 'BM_HOW_TO_PLAY.GROUPS.' + group.key + '.TEXT' | transloco }}
+        </p>
+        <div class="tw:flex tw:min-h-10 tw:items-center tw:justify-center">
+          @if (group.joker) {
+            <mat-slide-toggle [checked]="state.groupUseJoker()" (change)="state.groupUseJoker.set($event.checked)">
+              {{ 'BM_HOW_TO_PLAY.GROUPS.USE_JOKER' | transloco }}
+            </mat-slide-toggle>
+          } @else {
+            <p class="tw:inline-flex tw:items-center tw:gap-1.5 tw:text-sm tw:font-semibold tw:text-error">
+              <mat-icon class="material-symbols-rounded" aria-hidden="true">block</mat-icon>
+              {{ 'BM_HOW_TO_PLAY.GROUPS.NO_JOKER' | transloco }}
+            </p>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- All-6 Quick Overview Grid (overflow-proof 3:4 cropped layout for Quint & Sextet) -->
+    <div [class]="cardClass + ' tw:p-5 tw:sm:p-6'">
+      <h3 [class]="h3Class + ' tw:mb-4'">{{ 'BM_HOW_TO_PLAY.GROUPS.ALL_OVERVIEW' | transloco }}</h3>
+      <div class="tw:grid tw:sm:grid-cols-2 tw:lg:grid-cols-3 tw:gap-4">
+        @for (meld of guide.BM_HOW_TO_PLAY_GROUP; track meld.key) {
+          <article class="tw:flex tw:flex-col tw:gap-3 tw:rounded-2xl tw:border tw:border-primary/15 tw:bg-surface-container/50 tw:p-4">
+            <div class="tw:flex tw:items-center tw:justify-between tw:gap-2">
+              <div>
+                <h4 class="tw:text-base tw:font-bold tw:text-secondary">{{ 'BM_HOW_TO_PLAY.GROUPS.' + meld.key + '.NAME' | transloco }}</h4>
+                <span class="tw:text-xs tw:font-medium tw:text-on-surface/70">{{ 'BM_HOW_TO_PLAY.GROUPS.' + meld.key + '.SIZE' | transloco }}</span>
+              </div>
+              <span
+                [class]="'tw:rounded-full tw:px-2.5 tw:py-1 tw:text-[11px] tw:font-bold tw:uppercase tw:tracking-wide tw:[:lang(hi)_&]:tracking-normal tw:[:lang(gu)_&]:tracking-normal tw:[:lang(ar)_&]:tracking-normal ' + (meld.jokerBadgeKey === 'NO' ? 'tw:bg-error/15 tw:text-error' : meld.jokerBadgeKey === 'OK' ? 'tw:bg-green-700/15 tw:text-green-700 tw:dark:bg-green-300/15 tw:dark:text-green-300' : 'tw:bg-tertiary/35 tw:text-secondary')"
+              >{{ 'BM_HOW_TO_PLAY.GROUPS.BADGE.' + meld.jokerBadgeKey | transloco }}</span>
+            </div>
+
+            <div [class]="'tw:flex tw:items-center tw:justify-center tw:rounded-xl tw:bg-surface tw:border tw:border-primary/10 tw:py-3 tw:px-2 tw:min-h-24 tw:overflow-hidden ' + (meld.tiles.length >= 5 ? 'tw:gap-0.5' : 'tw:gap-1.5')" dir="ltr">
+              @for (tile of meld.tiles; track $index) {
+                <div [class]="'htp-tile-card tw:min-w-0 tw:flex-1 tw:max-w-12 tw:aspect-3/4 tw:overflow-hidden tw:rounded-[6px] ' + (tile.isJoker ? 'tw:ring-2 tw:ring-primary/60' : '')">
+                  <img [src]="service.tileUrl(tile.file)" [alt]="tile.alt" loading="lazy" class="tw:size-full tw:object-cover tw:select-none" />
+                </div>
+              }
+            </div>
+
+            <p class="tw:text-xs tw:leading-relaxed tw:text-on-surface">{{ 'BM_HOW_TO_PLAY.GROUPS.' + meld.key + '.TEXT' | transloco }}</p>
+          </article>
+        }
+      </div>
+
+      <!-- Key Calling Rules -->
+      <ul class="tw:mt-5 tw:grid tw:sm:grid-cols-2 tw:lg:grid-cols-4 tw:gap-3">
+        @for (rule of guide.BM_HOW_TO_PLAY_CALL_RULES; track rule.key) {
+          <li class="tw:flex tw:items-start tw:gap-2 tw:rounded-xl tw:bg-secondary-container/60 tw:p-3 tw:text-xs tw:font-medium tw:text-secondary">
+            <mat-icon class="material-symbols-rounded tw:size-4! tw:text-[18px]! tw:leading-none! tw:text-primary tw:shrink-0" aria-hidden="true">{{ rule.icon }}</mat-icon>
+            <span>{{ 'BM_HOW_TO_PLAY.GROUPS.CALL_RULES.' + rule.key | transloco }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ██ [4] ██ ANIMATED CHARLESTON SIMULATOR (DOT 4) -->
+  <section id="charleston" class="htp-section tw:flex tw:flex-col tw:gap-5" aria-labelledby="charleston-title">
+    <ng-container *ngTemplateOutlet="ChapterHead; context: { id: 'charleston', tile: 'dot_4', key: 'CHARLESTON' }" />
+
+    @let pass = state.pass();
+    <div [class]="cardClass + ' tw:grid tw:gap-6 tw:p-5 tw:sm:p-7 tw:md:grid-cols-2 tw:md:gap-10 tw:items-center'">
+      <!-- Top-down 4-seat table with simultaneous animated flights -->
+      <div class="tw:@container tw:relative tw:mx-auto tw:aspect-square tw:w-full tw:max-w-md tw:overflow-hidden tw:rounded-3xl tw:border tw:border-tertiary tw:bg-tertiary/20 tw:dark:bg-tertiary/10" dir="ltr">
+        @for (seat of ['BOTTOM', 'RIGHT', 'TOP', 'LEFT']; track seat) {
+          <div [class]="'tw:absolute tw:flex tw:items-center tw:justify-center tw:rounded-xl tw:bg-[#264089] tw:text-white tw:text-xs tw:sm:text-sm tw:font-semibold ' + ({
+            BOTTOM: 'tw:inset-x-[22%] tw:bottom-[3%] tw:h-[9%] tw:ring-2 tw:ring-primary tw:ring-offset-2 tw:ring-offset-surface',
+            TOP: 'tw:inset-x-[22%] tw:top-[3%] tw:h-[9%]',
+            LEFT: 'tw:inset-y-[22%] tw:left-[3%] tw:w-[9%]',
+            RIGHT: 'tw:inset-y-[22%] tw:right-[3%] tw:w-[9%]'
+          })[seat]">
+            <span [class]="seat === 'LEFT' ? 'tw:[writing-mode:vertical-rl] tw:rotate-180' : seat === 'RIGHT' ? 'tw:[writing-mode:vertical-rl]' : ''">{{ 'BM_HOW_TO_PLAY.CHARLESTON.SEAT.' + seat | transloco }}</span>
+          </div>
+        }
+
+        <div class="tw:absolute tw:inset-0 tw:flex tw:flex-col tw:items-center tw:justify-center">
+          <span class="tw:grid tw:size-[20cqw] tw:place-items-center tw:rounded-full tw:bg-surface tw:text-primary tw:shadow-md">
+            <mat-icon class="material-symbols-rounded tw:size-[11cqw]! tw:text-[11cqw]! tw:leading-none!" aria-hidden="true">{{ pass.icon }}</mat-icon>
+          </span>
+        </div>
+
+        <!-- OLDCODE
+        @for (flight of state.passFlights(); track state.passIndex() + flight.seat) {
+        OLDCODE -->
+        <!-- NEWCODE -->
+        @for (flight of state.passFlights(); track service.state.passIndex() + flight.seat) {
+        <!-- NEWCODE -->
+          <div class="htp-pass tw:absolute tw:flex tw:gap-[0.8cqw]" [style.left.%]="flight.x" [style.top.%]="flight.y" [style.--htp-dx]="flight.dx" [style.--htp-dy]="flight.dy" aria-hidden="true">
+            @for (i of [0, 1, 2]; track i) {
+              @if (flight.tiles[i]; as tile) {
+                <span class="tw:block tw:w-[7cqw] tw:aspect-3/4 tw:overflow-hidden tw:rounded-[14%/10%] tw:shadow-md">
+                  <img [src]="service.tileUrl(tile)" alt="" class="tw:size-full tw:object-cover" />
+                </span>
+              } @else {
+                <span class="tw:block tw:h-[7cqw] tw:w-[5.2cqw] tw:rounded-[14%/10%] tw:border tw:border-white tw:bg-primary tw:shadow-md"></span>
+              }
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Round Buttons & Step Info -->
+      <div class="tw:flex tw:flex-col tw:gap-5">
+        <div class="tw:grid tw:grid-cols-[3fr_1fr] tw:items-end tw:gap-x-4 tw:gap-y-3">
+          @for (round of ['FIRST', 'VOTE', 'SECOND', 'COURTESY']; track round) {
+            <div role="group" [attr.aria-label]="'BM_HOW_TO_PLAY.CHARLESTON.ROUND.' + round | transloco">
+              <p class="tw:mb-1.5 tw:text-xs tw:font-semibold tw:text-on-surface">{{ 'BM_HOW_TO_PLAY.CHARLESTON.ROUND.' + round | transloco }}</p>
+              <div class="tw:flex tw:gap-2">
+                @for (item of guide.BM_HOW_TO_PLAY_PASS; track item.key; let i = $index) {
+                  @if (item.round === round) {
+                    <button
+                      type="button"
+                      class="tw:grid tw:h-11 tw:flex-1 tw:cursor-pointer tw:place-items-center tw:rounded-xl tw:border tw:border-primary/25 tw:text-primary tw:transition-colors tw:hover:border-primary tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-primary tw:aria-pressed:border-primary tw:aria-pressed:bg-primary tw:aria-pressed:text-on-primary"
+                      [attr.aria-pressed]="state.passIndex() === i"
+                      [attr.aria-label]="'BM_HOW_TO_PLAY.CHARLESTON.PASS.' + item.key + '.NAME' | transloco"
+                      (click)="service.selectPass(i)"
+                    >
+                      <mat-icon class="material-symbols-rounded" aria-hidden="true">{{ item.icon }}</mat-icon>
+                    </button>
+                  }
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="tw:md:min-h-36" aria-live="polite">
+          <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
+            <h3 class="tw:text-2xl tw:font-bold tw:text-secondary">{{ 'BM_HOW_TO_PLAY.CHARLESTON.PASS.' + pass.key + '.NAME' | transloco }}</h3>
+            @if (pass.count) {
+              <span class="tw:rounded-full tw:bg-tertiary/35 tw:px-3 tw:py-0.5 tw:text-xs tw:font-bold tw:text-secondary">{{ 'BM_HOW_TO_PLAY.CHARLESTON.COUNT' | transloco: { count: pass.count } }}</span>
+            }
+            @if (pass.optional) {
+              <span class="tw:rounded-full tw:bg-secondary-container tw:px-2.5 tw:py-0.5 tw:text-xs tw:font-bold tw:text-secondary">{{ 'BM_HOW_TO_PLAY.CHARLESTON.OPTIONAL' | transloco }}</span>
+            }
+          </div>
+          <p [class]="bodyClass + ' tw:mt-2'">{{ 'BM_HOW_TO_PLAY.CHARLESTON.PASS.' + pass.key + '.TEXT' | transloco }}</p>
+        </div>
+
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <button mat-stroked-button type="button" class="tw:h-11! tw:flex-1 tw:rounded-[8px]!" [disabled]="state.passIsFirst()" (click)="service.selectPass(state.passIndex() - 1)">
+            {{ 'BM_HOW_TO_PLAY.CHARLESTON.BACK' | transloco }}
+          </button>
+          @if (state.passIsLast()) {
+            <button mat-flat-button color="primary" type="button" class="tw:h-11! tw:flex-1 tw:rounded-[8px]!" (click)="service.selectPass(0)">
+              {{ 'BM_HOW_TO_PLAY.CHARLESTON.REPLAY' | transloco }}
+            </button>
+          } @else {
+            <button mat-flat-button color="primary" type="button" class="tw:h-11! tw:flex-1 tw:rounded-[8px]!" (click)="service.selectPass(state.passIndex() + 1)">
+              {{ 'BM_HOW_TO_PLAY.CHARLESTON.NEXT' | transloco }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="tw:grid tw:gap-3 tw:md:grid-cols-2">
+      <p class="tw:flex tw:items-start tw:gap-2.5 tw:rounded-2xl tw:border tw:border-error/30 tw:bg-error/10 tw:px-4 tw:py-3 tw:text-sm tw:font-semibold tw:text-error">
+        <mat-icon class="material-symbols-rounded tw:shrink-0" aria-hidden="true">block</mat-icon>
+        {{ 'BM_HOW_TO_PLAY.CHARLESTON.RULE' | transloco }}
+      </p>
+      <p class="tw:flex tw:items-start tw:gap-2.5 tw:rounded-2xl tw:border tw:border-primary/20 tw:bg-surface tw:px-4 tw:py-3 tw:text-sm tw:font-medium tw:text-on-surface">
+        <mat-icon class="material-symbols-rounded tw:shrink-0 tw:text-primary" aria-hidden="true">lightbulb</mat-icon>
+        {{ 'BM_HOW_TO_PLAY.CHARLESTON.TIP' | transloco }}
+      </p>
+    </div>
+  </section>
+
+  <!-- ██ [5] ██ YOUR TURN + INTERACTIVE QUIZ (DOT 5) -->
+  <section id="turn" class="htp-section tw:flex tw:flex-col tw:gap-5" aria-labelledby="turn-title">
+    <ng-container *ngTemplateOutlet="ChapterHead; context: { id: 'turn', tile: 'dot_5', key: 'TURN' }" />
+
+    <div [class]="cardClass + ' tw:overflow-hidden'">
+      <ol class="tw:grid tw:sm:grid-cols-2 tw:lg:grid-cols-4">
+        @for (step of guide.BM_HOW_TO_PLAY_TURN; track step.key) {
+          <li class="tw:flex tw:flex-col tw:gap-2.5 tw:p-5 tw:border-primary/15 tw:not-first:border-t tw:sm:border-t-0 tw:lg:not-first:border-s">
+            <div class="tw:flex tw:items-center tw:justify-between">
+              <span class="tw:grid tw:size-10 tw:place-items-center tw:rounded-xl tw:bg-primary/12 tw:text-primary" aria-hidden="true">
+                <mat-icon class="material-symbols-rounded">{{ step.icon }}</mat-icon>
+              </span>
+              <span class="tw:text-xl tw:font-bold tw:text-primary/25 tw:tabular-nums">0{{ $index + 1 }}</span>
+            </div>
+            <h3 [class]="h3Class">{{ 'BM_HOW_TO_PLAY.TURN.' + step.key + '.TITLE' | transloco }}</h3>
+            <p class="tw:text-xs tw:sm:text-sm tw:leading-relaxed tw:text-on-surface">{{ 'BM_HOW_TO_PLAY.TURN.' + step.key + '.TEXT' | transloco }}</p>
+          </li>
+        }
+      </ol>
+
+      <!-- Board Button Legend -->
+      <div class="tw:border-t tw:border-primary/15 tw:bg-primary/5 tw:p-5 tw:sm:p-6">
+        <h3 class="tw:text-sm tw:font-bold tw:uppercase tw:tracking-wide tw:[:lang(hi)_&]:tracking-normal tw:[:lang(gu)_&]:tracking-normal tw:[:lang(ar)_&]:tracking-normal tw:text-secondary tw:mb-3">
+          {{ 'BM_HOW_TO_PLAY.TURN.ACTION_TITLE' | transloco }}
+        </h3>
+        <dl class="tw:grid tw:sm:grid-cols-2 tw:gap-3">
+          @for (action of guide.BM_HOW_TO_PLAY_ACTION; track action.key) {
+            <div class="tw:grid tw:grid-cols-[6.75rem_1fr] tw:items-center tw:gap-3">
+              <dt [class]="'tw:rounded-[8px] tw:py-1.5 tw:text-center tw:text-xs tw:font-bold tw:tracking-wide tw:shadow-xs ' + action.styleClass" dir="ltr">{{ action.label }}</dt>
+              <dd class="tw:text-xs tw:sm:text-sm tw:text-on-surface">{{ 'BM_HOW_TO_PLAY.TURN.ACTION.' + action.key | transloco }}</dd>
+            </div>
+          }
+        </dl>
+      </div>
+    </div>
+
+    <!-- Interactive "Would You Call It?" Quiz -->
+    <div class="tw:overflow-hidden tw:rounded-3xl tw:md:rounded-4xl tw:bg-secondary-container tw:shadow-md">
+      <div class="tw:bg-tertiary/30 tw:dark:bg-tertiary/10 tw:p-5 tw:sm:p-7">
+        <div class="tw:flex tw:flex-wrap tw:items-start tw:justify-between tw:gap-2">
+          <div>
+            <h3 class="tw:text-2xl tw:font-bold tw:text-secondary">{{ 'BM_HOW_TO_PLAY.QUIZ.TITLE' | transloco }}</h3>
+            <p class="tw:mt-1 tw:text-sm tw:text-on-surface">{{ 'BM_HOW_TO_PLAY.QUIZ.TEXT' | transloco }}</p>
+          </div>
+          @if (!state.quizIsFinished()) {
+            <span class="tw:rounded-full tw:bg-surface tw:px-3 tw:py-1 tw:text-xs tw:font-bold tw:text-secondary tw:tabular-nums">
+              {{ 'BM_HOW_TO_PLAY.QUIZ.COUNT' | transloco: { index: state.quizIndex() + 1, total: state.quizTotal } }}
+            </span>
+          }
+        </div>
+
+        <div class="tw:mt-4 tw:rounded-2xl tw:bg-surface tw:p-4 tw:sm:p-6">
+          @if (state.quiz(); as quiz) {
+            @let answer = state.quizAnswer();
+            <div class="tw:grid tw:gap-6 tw:md:grid-cols-[auto_1fr] tw:md:items-center tw:md:gap-10">
+              <div class="tw:flex tw:items-end tw:justify-center tw:gap-5 tw:sm:gap-7" dir="ltr">
+                <div class="tw:flex tw:flex-col tw:items-center tw:gap-2">
+                  <span [class]="rackClass + ' tw:flex tw:gap-1.5 tw:px-2.5 tw:pt-2.5 tw:pb-4'">
+                    <!-- OLDCODE
+                    @for (tile of quiz.rack; track state.quizIndex() + '-' + $index) {
+                    OLDCODE -->
+                    <!-- NEWCODE -->
+                    @for (tile of quiz.rack; track service.state.quizIndex() + '-' + $index) {
+                    <!-- NEWCODE -->
+                      <span class="htp-deal tw:block tw:w-10 tw:sm:w-12 tw:aspect-3/4 tw:overflow-hidden tw:rounded-[6px]">
+                        <img [src]="service.tileUrl(tile)" alt="" class="tw:size-full tw:object-cover" />
+                      </span>
+                    }
+                  </span>
+                  <span class="tw:text-xs tw:font-semibold tw:text-on-surface" dir="auto">{{ 'BM_HOW_TO_PLAY.QUIZ.RACK' | transloco }}</span>
+                </div>
+                <div class="tw:flex tw:flex-col tw:items-center tw:gap-2">
+                  @for (k of [quiz.key]; track k) {
+                    <span class="htp-deal tw:block tw:mb-4 tw:w-12 tw:sm:w-14 tw:aspect-3/4 tw:overflow-hidden tw:rounded-[6px] tw:ring-2 tw:ring-primary/60">
+                      <img [src]="service.tileUrl(quiz.discard)" alt="" class="tw:size-full tw:object-cover" />
+                    </span>
+                  }
+                  <span class="tw:text-xs tw:font-semibold tw:text-primary" dir="auto">{{ 'BM_HOW_TO_PLAY.QUIZ.DISCARD' | transloco }}</span>
+                </div>
+              </div>
+
+              <div>
+                <p class="tw:text-base tw:sm:text-lg tw:font-semibold tw:text-secondary">{{ 'BM_HOW_TO_PLAY.QUIZ.ITEM.' + quiz.key + '.QUESTION' | transloco }}</p>
+                <div class="tw:mt-3 tw:min-h-20" aria-live="polite">
+                  @if (answer === null) {
+                    <div class="tw:flex tw:gap-3 tw:sm:max-w-xs">
+                      <button mat-flat-button color="primary" type="button" class="tw:h-11! tw:flex-1 tw:rounded-[8px]!" (click)="service.answerQuiz(true)">{{ 'BM_HOW_TO_PLAY.QUIZ.CALL' | transloco }}</button>
+                      <button mat-stroked-button type="button" class="tw:h-11! tw:flex-1 tw:rounded-[8px]!" (click)="service.answerQuiz(false)">{{ 'BM_HOW_TO_PLAY.QUIZ.SKIP' | transloco }}</button>
+                    </div>
+                  } @else {
+                    @let correct = state.quizIsCorrect();
+                    <p class="tw:flex tw:items-start tw:gap-2 tw:text-sm tw:text-on-surface">
+                      <mat-icon [class]="'material-symbols-rounded tw:shrink-0 ' + (correct ? 'tw:text-green-700! tw:dark:text-green-300!' : 'tw:text-error!')" aria-hidden="true">{{ correct ? 'check_circle' : 'cancel' }}</mat-icon>
+                      <span><strong>{{ (correct ? 'BM_HOW_TO_PLAY.QUIZ.RIGHT' : 'BM_HOW_TO_PLAY.QUIZ.WRONG') | transloco }}</strong> {{ 'BM_HOW_TO_PLAY.QUIZ.ITEM.' + quiz.key + '.ANSWER' | transloco }}</span>
+                    </p>
+                    <button mat-flat-button color="primary" type="button" class="tw:mt-3 tw:h-11! tw:rounded-[8px]!" (click)="service.nextQuiz()">
+                      {{ (state.quizIndex() + 1 < state.quizTotal ? 'BM_HOW_TO_PLAY.QUIZ.NEXT' : 'BM_HOW_TO_PLAY.QUIZ.FINISH') | transloco }}
+                    </button>
+                  }
+                </div>
+              </div>
+            </div>
+          } @else {
+            <div class="tw:flex tw:flex-col tw:items-center tw:gap-3 tw:py-4 tw:text-center" role="status">
+              <mat-icon class="material-symbols-rounded tw:size-10! tw:text-[40px]! tw:leading-none! tw:text-green-700 tw:dark:text-green-300" aria-hidden="true">emoji_events</mat-icon>
+              <p class="tw:text-2xl tw:font-bold tw:text-secondary">{{ 'BM_HOW_TO_PLAY.QUIZ.RESULT' | transloco: { score: state.quizScore(), total: state.quizTotal } }}</p>
+              <button mat-stroked-button type="button" class="tw:h-11! tw:rounded-[8px]!" (click)="service.restartQuiz()">{{ 'BM_HOW_TO_PLAY.QUIZ.AGAIN' | transloco }}</button>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ██ [6] ██ JOKERS, SWAP SIMULATOR & DEAD HAND (DOT 6) -->
+  <section id="jokers" class="htp-section tw:flex tw:flex-col tw:gap-5" aria-labelledby="jokers-title">
+    <ng-container *ngTemplateOutlet="ChapterHead; context: { id: 'jokers', tile: 'dot_6', key: 'JOKERS' }" />
+
+    <div class="tw:grid tw:md:grid-cols-2 tw:gap-5">
+      <!-- Can / Cannot + Interactive Joker Swap -->
+      <article [class]="cardClass + ' tw:p-5 tw:sm:p-6 tw:flex tw:flex-col tw:gap-5'">
+        <div class="tw:grid tw:sm:grid-cols-2 tw:gap-4">
+          <div>
+            <h3 class="tw:text-sm tw:font-bold tw:uppercase tw:tracking-wide tw:text-green-700 tw:dark:text-green-300 tw:mb-2">{{ 'BM_HOW_TO_PLAY.JOKERS.CAN_TITLE' | transloco }}</h3>
+            <ul class="tw:flex tw:flex-col tw:gap-2 tw:text-xs tw:sm:text-sm tw:text-on-surface">
+              @for (item of guide.BM_HOW_TO_PLAY_JOKER_CAN; track item) {
+                <li class="tw:flex tw:items-start tw:gap-2">
+                  <mat-icon class="material-symbols-rounded tw:size-5! tw:text-[18px]! tw:leading-none! tw:text-green-700! tw:dark:text-green-300! tw:shrink-0" aria-hidden="true">check_circle</mat-icon>
+                  <span>{{ 'BM_HOW_TO_PLAY.JOKERS.CAN.' + item | transloco }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+          <div>
+            <h3 class="tw:text-sm tw:font-bold tw:uppercase tw:tracking-wide tw:text-error tw:mb-2">{{ 'BM_HOW_TO_PLAY.JOKERS.CANNOT_TITLE' | transloco }}</h3>
+            <ul class="tw:flex tw:flex-col tw:gap-2 tw:text-xs tw:sm:text-sm tw:text-on-surface">
+              @for (item of guide.BM_HOW_TO_PLAY_JOKER_CANNOT; track item) {
+                <li class="tw:flex tw:items-start tw:gap-2">
+                  <mat-icon class="material-symbols-rounded tw:size-5! tw:text-[18px]! tw:leading-none! tw:text-error! tw:shrink-0" aria-hidden="true">cancel</mat-icon>
+                  <span>{{ 'BM_HOW_TO_PLAY.JOKERS.CANNOT.' + item | transloco }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        </div>
+
+        @let swapped = state.jokerIsSwapped();
+        <div class="tw:rounded-2xl tw:border tw:border-primary/15 tw:bg-surface-container/60 tw:p-4 tw:flex tw:flex-col tw:gap-3">
+          <div>
+            <h3 class="tw:text-base tw:font-bold tw:text-secondary">{{ 'BM_HOW_TO_PLAY.JOKERS.SWAP_TITLE' | transloco }}</h3>
+            <p class="tw:mt-0.5 tw:text-xs tw:text-on-surface/85">{{ 'BM_HOW_TO_PLAY.JOKERS.SWAP_TEXT' | transloco }}</p>
+          </div>
+          <div class="tw:flex tw:flex-col tw:items-center tw:gap-2" dir="ltr">
+            <span class="tw:text-[11px] tw:font-semibold tw:text-on-surface/80" dir="auto">{{ 'BM_HOW_TO_PLAY.JOKERS.SWAP_OTHER' | transloco }}</span>
+            <span [class]="rackClass + ' tw:flex tw:gap-1.5 tw:px-2.5 tw:pt-2 tw:pb-4'">
+              @for (tile of ['dot_5', 'dot_5', swapped ? 'dot_5' : 'joker_5']; track tile + $index) {
+                <span [class]="'htp-deal tw:block tw:w-11 tw:sm:w-12 tw:aspect-3/4 tw:overflow-hidden tw:rounded-[6px] ' + ($index === 2 ? 'tw:ring-2 tw:ring-tertiary' : '')">
+                  <img [src]="service.tileUrl(tile)" alt="" class="tw:size-full tw:object-cover" />
+                </span>
+              }
+            </span>
+            <mat-icon class="material-symbols-rounded tw:text-primary!" aria-hidden="true">swap_vert</mat-icon>
+            <span [class]="rackClass + ' tw:flex tw:gap-1.5 tw:px-2.5 tw:pt-2 tw:pb-4'">
+              @for (tile of ['bam_7', 'bam_7', swapped ? 'joker_5' : 'dot_5']; track tile + $index) {
+                <span [class]="'htp-deal tw:block tw:w-11 tw:sm:w-12 tw:aspect-3/4 tw:overflow-hidden tw:rounded-[6px] ' + ($index === 2 ? 'tw:ring-2 tw:ring-tertiary' : '')">
+                  <img [src]="service.tileUrl(tile)" alt="" class="tw:size-full tw:object-cover" />
+                </span>
+              }
+            </span>
+            <span class="tw:text-[11px] tw:font-semibold tw:text-on-surface/80" dir="auto">{{ 'BM_HOW_TO_PLAY.JOKERS.SWAP_YOURS' | transloco }}</span>
+          </div>
+          <button mat-flat-button color="primary" type="button" class="tw:h-11! tw:w-full tw:rounded-[8px]!" (click)="service.toggleJokerSwap()">
+            <mat-icon class="material-symbols-rounded" aria-hidden="true">{{ swapped ? 'replay' : 'swap_vert' }}</mat-icon>
+            {{ (swapped ? 'BM_HOW_TO_PLAY.JOKERS.SWAP_RESET' : 'BM_HOW_TO_PLAY.JOKERS.SWAP_DO') | transloco }}
+          </button>
+          <p class="tw:min-h-4 tw:text-center tw:text-xs tw:font-bold tw:text-green-700 tw:dark:text-green-300" aria-live="polite">
+            {{ swapped ? ('BM_HOW_TO_PLAY.JOKERS.SWAP_DONE' | transloco) : '' }}
+          </p>
+        </div>
+      </article>
+
+      <!-- Dead Hand Challenges -->
+      <article [class]="cardClass + ' tw:p-5 tw:sm:p-6 tw:flex tw:flex-col tw:gap-4'">
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <span class="tw:grid tw:size-11 tw:place-items-center tw:rounded-2xl tw:bg-error/12 tw:text-error" aria-hidden="true"><mat-icon class="material-symbols-rounded">gavel</mat-icon></span>
+          <h3 class="tw:text-xl tw:font-bold tw:text-secondary">{{ 'BM_HOW_TO_PLAY.JOKERS.DEAD_TITLE' | transloco }}</h3>
+        </div>
+        <p [class]="bodyClass">{{ 'BM_HOW_TO_PLAY.JOKERS.DEAD_TEXT' | transloco }}</p>
+
+        <div class="tw:flex tw:flex-col tw:gap-2.5">
+          @for (reason of guide.BM_HOW_TO_PLAY_DEAD_REASONS; track reason.key) {
+            <div class="tw:flex tw:items-start tw:gap-3 tw:rounded-xl tw:bg-surface-container/70 tw:border tw:border-primary/10 tw:p-3.5">
+              <mat-icon class="material-symbols-rounded tw:text-error tw:shrink-0" aria-hidden="true">{{ reason.icon }}</mat-icon>
+              <div>
+                <h4 class="tw:text-sm tw:font-bold tw:text-secondary">{{ 'BM_HOW_TO_PLAY.JOKERS.DEAD_REASON.' + reason.key + '.TITLE' | transloco }}</h4>
+                <p class="tw:text-xs tw:text-on-surface/80">{{ 'BM_HOW_TO_PLAY.JOKERS.DEAD_REASON.' + reason.key + '.DESC' | transloco }}</p>
+              </div>
+            </div>
+          }
+        </div>
+
+        <p class="tw:mt-auto tw:rounded-xl tw:border tw:border-error/30 tw:bg-error/10 tw:px-3.5 tw:py-2.5 tw:text-xs tw:font-semibold tw:text-error">
+          {{ 'BM_HOW_TO_PLAY.JOKERS.DEAD_CAUTION' | transloco }}
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ██ [7] ██ WINNING & HOW A GAME ENDS (DOT 7) -->
+  <section id="winning" class="htp-section tw:flex tw:flex-col tw:gap-5" aria-labelledby="winning-title">
+    <ng-container *ngTemplateOutlet="ChapterHead; context: { id: 'winning', tile: 'dot_7', key: 'WINNING' }" />
+
+    <div class="tw:grid tw:md:grid-cols-2 tw:gap-5">
+      <div class="bfw-brand-gradient-bar tw:relative tw:overflow-hidden tw:rounded-3xl tw:md:rounded-4xl tw:shadow-md tw:md:row-span-2 tw:p-6 tw:sm:p-8 tw:text-white tw:flex tw:flex-col tw:justify-end">
+        <!-- NEWCODE: decorative flower background matching reference component -->
+        <img [src]="service.assetPath + 'flower.svg'" alt="" width="128" height="128" loading="lazy" class="tw:pointer-events-none tw:select-none tw:absolute tw:-end-16 tw:-top-16 tw:w-64 tw:opacity-20 tw:brightness-0 tw:invert" aria-hidden="true" />
+        <div class="tw:relative">
+          <h3 class="tw:text-4xl tw:md:text-5xl tw:font-bold tw:tracking-tight">{{ 'BM_HOW_TO_PLAY.WINNING.MAHJONG.TITLE' | transloco }}</h3>
+          <p class="tw:mt-3 tw:text-sm tw:sm:text-base tw:text-white/90">{{ 'BM_HOW_TO_PLAY.WINNING.MAHJONG.TEXT' | transloco }}</p>
+          <div class="tw:mt-6 tw:grid tw:grid-cols-7 tw:gap-1.5" dir="ltr" aria-hidden="true">
+            @for (group of guide.BM_HOW_TO_PLAY_EXAMPLE; track group.symbol) {
+              @for (tile of group.tiles; track $index) {
+                <span class="tw:block tw:aspect-3/4 tw:overflow-hidden tw:rounded-[5px] tw:shadow-md">
+                  <img [src]="service.tileUrl(tile)" alt="" loading="lazy" class="tw:size-full tw:object-cover" />
+                </span>
+              }
+            }
+          </div>
+        </div>
+        <!-- NEWCODE -->
+      </div>
+
+      @for (end of [{ key: 'WALL', icon: 'grid_off' }, { key: 'DEAD', icon: 'front_hand' }]; track end.key) {
+        <div [class]="cardClass + ' tw:flex tw:gap-4 tw:p-5 tw:sm:p-7 tw:items-center'">
+          <span class="tw:grid tw:size-12 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-primary/12 tw:text-primary" aria-hidden="true"><mat-icon class="material-symbols-rounded">{{ end.icon }}</mat-icon></span>
+          <div>
+            <h3 [class]="h3Class">{{ 'BM_HOW_TO_PLAY.WINNING.' + end.key + '.TITLE' | transloco }}</h3>
+            <p [class]="bodyClass + ' tw:mt-1'">{{ 'BM_HOW_TO_PLAY.WINNING.' + end.key + '.TEXT' | transloco }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- ██ [8] ██ ON MAHJFIT: PREVIEWS, SETUP, TOOLS & PWA (DOT 8) -->
+  <section id="features" class="htp-section tw:flex tw:flex-col tw:gap-5" aria-labelledby="features-title">
+    <ng-container *ngTemplateOutlet="ChapterHead; context: { id: 'features', tile: 'dot_8', key: 'FEATURES' }" />
+
+    <!-- Smart Hints & Teacher Mode Visual Previews -->
+    <div class="tw:grid tw:md:grid-cols-2 tw:gap-5">
+      <article [class]="cardClass + ' tw:flex tw:flex-col tw:overflow-hidden'">
+        <div class="tw:flex tw:min-h-56 tw:flex-col tw:items-center tw:justify-center tw:gap-4 tw:bg-surface-container/70 tw:p-5" dir="ltr" aria-hidden="true">
+          <span class="tw:relative tw:flex tw:items-center tw:gap-2 tw:rounded-lg tw:bg-[#B92A90] tw:px-3 tw:py-2 tw:text-xs tw:sm:text-sm tw:font-bold tw:whitespace-nowrap tw:text-white tw:shadow-lg">
+            FF 333 6666 99 DDD
+            <span class="tw:rounded tw:bg-black/30 tw:px-1.5 tw:py-0.5 tw:font-semibold">{{ 'BM_HOW_TO_PLAY.FEATURES.HINT.AWAY' | transloco }}</span>
+          </span>
+          <span [class]="rackClass + ' tw:flex tw:w-full tw:max-w-sm tw:gap-1 tw:px-2.5 tw:pt-3 tw:pb-4'">
+            @for (item of guide.BM_HOW_TO_PLAY_HINT_RACK; track $index) {
+              <span [class]="'tw:min-w-0 tw:flex-1 tw:aspect-3/4 tw:overflow-hidden tw:rounded-[5px] ' + (item.lit ? 'tw:-translate-y-1.5 tw:ring-2 tw:ring-[#C7C22E]' : 'tw:brightness-65')">
+                <img [src]="service.tileUrl(item.tile)" alt="" loading="lazy" class="tw:size-full tw:object-cover" />
+              </span>
+            }
+          </span>
+        </div>
+        <div class="tw:p-5">
+          <h3 [class]="h3Class">{{ 'BM_HOW_TO_PLAY.FEATURES.HINT.TITLE' | transloco }}</h3>
+          <p [class]="bodyClass + ' tw:mt-1'">{{ 'BM_HOW_TO_PLAY.FEATURES.HINT.TEXT' | transloco }}</p>
+        </div>
+      </article>
+
+      <article [class]="cardClass + ' tw:flex tw:flex-col tw:overflow-hidden'">
+        <div class="tw:flex tw:min-h-56 tw:flex-col tw:items-center tw:justify-center tw:gap-2.5 tw:bg-surface-container/70 tw:p-5" dir="ltr" aria-hidden="true">
+          @for (rack of guide.BM_HOW_TO_PLAY_TEACHER_RACK; track $index) {
+            <span [class]="rackClass + ' tw:flex tw:gap-1 tw:px-2 tw:pt-1.5 tw:pb-3'">
+              @for (tile of rack; track $index) {
+                <span class="tw:block tw:w-7 tw:aspect-3/4 tw:overflow-hidden tw:rounded-[4px]">
+                  <img [src]="service.tileUrl(tile)" alt="" loading="lazy" class="tw:size-full tw:object-cover" />
+                </span>
+              }
+            </span>
+          }
+        </div>
+        <div class="tw:p-5">
+          <h3 [class]="h3Class">{{ 'BM_HOW_TO_PLAY.FEATURES.TEACHER.TITLE' | transloco }}</h3>
+          <p [class]="bodyClass + ' tw:mt-1'">{{ 'BM_HOW_TO_PLAY.FEATURES.TEACHER.TEXT' | transloco }}</p>
+        </div>
+      </article>
+    </div>
+
+    <!-- Start New Game Setup Bento -->
+    <div [class]="cardClass + ' tw:p-5 tw:sm:p-7'">
+      <div class="tw:flex tw:flex-col tw:sm:flex-row tw:sm:items-end tw:justify-between tw:gap-3 tw:mb-5">
+        <div>
+          <h3 class="tw:text-xl tw:sm:text-2xl tw:font-bold tw:text-secondary">{{ 'BM_HOW_TO_PLAY.FEATURES.SETUP_TITLE' | transloco }}</h3>
+          <p class="tw:text-sm tw:text-on-surface">{{ 'BM_HOW_TO_PLAY.FEATURES.SETUP_SUBTITLE' | transloco }}</p>
+        </div>
+        <a mat-flat-button color="primary" [routerLink]="service.newGameUrl" class="tw:w-fit tw:shrink-0 tw:rounded-[8px]!">
+          <mat-icon class="material-symbols-rounded" aria-hidden="true">play_circle</mat-icon>
+          {{ 'BM_HOW_TO_PLAY.FEATURES.SETUP_CTA' | transloco }}
+        </a>
+      </div>
+
+      <div class="tw:grid tw:sm:grid-cols-2 tw:lg:grid-cols-3 tw:gap-4">
+        @for (feat of guide.BM_HOW_TO_PLAY_START_GAME; track feat.key) {
+          <article class="tw:flex tw:flex-col tw:gap-3 tw:rounded-2xl tw:border tw:border-primary/15 tw:bg-surface-container/50 tw:p-4">
+            <div class="tw:flex tw:items-center tw:gap-3">
+              <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-xl tw:bg-primary/12 tw:text-primary" aria-hidden="true"><mat-icon class="material-symbols-rounded">{{ feat.icon }}</mat-icon></span>
+              <div>
+                <h4 class="tw:text-base tw:font-bold tw:text-secondary">{{ 'BM_HOW_TO_PLAY.FEATURES.SETUP.' + feat.key + '.TITLE' | transloco }}</h4>
+                <p class="tw:text-xs tw:text-on-surface/75">{{ 'BM_HOW_TO_PLAY.FEATURES.SETUP.' + feat.key + '.SUB' | transloco }}</p>
+              </div>
+            </div>
+            <ul class="tw:flex tw:flex-col tw:gap-2 tw:border-t tw:border-primary/10 tw:pt-3">
+              @for (opt of feat.options; track opt.key) {
+                <li class="tw:flex tw:items-start tw:gap-2 tw:text-xs">
+                  <mat-icon class="material-symbols-rounded tw:size-4! tw:text-[16px]! tw:leading-none! tw:text-primary tw:mt-0.5 tw:shrink-0" aria-hidden="true">check_circle</mat-icon>
+                  <div>
+                    <span class="tw:font-semibold tw:text-secondary">{{ 'BM_HOW_TO_PLAY.FEATURES.SETUP.' + feat.key + '.OPT.' + opt.key + '.LABEL' | transloco }}</span>
+                    @if (opt.comingSoon) {
+                      <span class="tw:ms-1.5 tw:inline-block tw:rounded-full tw:bg-tertiary/30 tw:px-2 tw:py-0.5 tw:text-[10px] tw:font-bold tw:uppercase tw:text-secondary">{{ 'BM_HOW_TO_PLAY.FEATURES.COMING_SOON' | transloco }}</span>
+                    }
+                    <p class="tw:text-on-surface/80">{{ 'BM_HOW_TO_PLAY.FEATURES.SETUP.' + feat.key + '.OPT.' + opt.key + '.DESC' | transloco }}</p>
+                  </div>
+                </li>
+              }
+            </ul>
+          </article>
+        }
+      </div>
+    </div>
+
+    <!-- 8 In-Game Tool Cards -->
+    <div [class]="cardClass + ' tw:p-5 tw:sm:p-7'">
+      <h3 class="tw:text-xl tw:sm:text-2xl tw:font-bold tw:text-secondary tw:mb-4">{{ 'BM_HOW_TO_PLAY.FEATURES.TOOLS_TITLE' | transloco }}</h3>
+      <div class="tw:grid tw:sm:grid-cols-2 tw:lg:grid-cols-4 tw:gap-3.5">
+        @for (tool of guide.BM_HOW_TO_PLAY_TOOLS; track tool.key) {
+          <article class="tw:rounded-2xl tw:border tw:border-primary/15 tw:bg-surface-container/50 tw:p-4 tw:flex tw:flex-col tw:gap-2">
+            <div class="tw:flex tw:items-center tw:justify-between">
+              <span class="tw:grid tw:size-9 tw:place-items-center tw:rounded-xl tw:bg-primary/12 tw:text-primary" aria-hidden="true"><mat-icon class="material-symbols-rounded tw:size-5! tw:text-[20px]! tw:leading-none!">{{ tool.icon }}</mat-icon></span>
+              @if (tool.tagKey) {
+                <span class="tw:rounded-full tw:bg-secondary/10 tw:px-2 tw:py-0.5 tw:text-[10px] tw:font-bold tw:uppercase tw:text-secondary">{{ tool.tagKey | transloco }}</span>
+              }
+            </div>
+            <h4 class="tw:text-sm tw:sm:text-base tw:font-bold tw:text-secondary">{{ 'BM_HOW_TO_PLAY.TOOLS.' + tool.key + '.TITLE' | transloco }}</h4>
+            <p class="tw:text-xs tw:leading-relaxed tw:text-on-surface/85">{{ 'BM_HOW_TO_PLAY.TOOLS.' + tool.key + '.DESC' | transloco }}</p>
+          </article>
+        }
+      </div>
+    </div>
+
+    <!-- PWA Banner -->
+    <div [class]="cardClass + ' tw:overflow-hidden tw:grid tw:md:grid-cols-12 tw:items-center'">
+      <div class="tw:md:col-span-6 tw:aspect-16/9 tw:md:aspect-auto tw:md:h-full tw:overflow-hidden">
+        <img [src]="service.assetPath + 'pwa-devices.jpg'" alt="MahjFit on tablet and smartphone" loading="lazy" decoding="async" class="tw:size-full tw:object-cover" />
+      </div>
+      <div class="tw:md:col-span-6 tw:p-5 tw:sm:p-7 tw:flex tw:flex-col tw:gap-3">
+        <span class="tw:inline-flex tw:items-center tw:gap-1.5 tw:rounded-full tw:bg-primary/10 tw:px-3 tw:py-1 tw:text-xs tw:font-bold tw:uppercase tw:text-primary tw:w-fit">
+          <mat-icon class="material-symbols-rounded tw:size-4! tw:text-[16px]! tw:leading-none!" aria-hidden="true">install_mobile</mat-icon>
+          {{ 'BM_HOW_TO_PLAY.FEATURES.PWA_BADGE' | transloco }}
+        </span>
+        <h3 class="tw:text-2xl tw:font-bold tw:text-secondary">{{ 'BM_HOW_TO_PLAY.FEATURES.PWA_TITLE' | transloco }}</h3>
+        <p [class]="bodyClass">{{ 'BM_HOW_TO_PLAY.FEATURES.PWA_TEXT' | transloco }}</p>
+        <div class="tw:flex tw:flex-wrap tw:gap-2 tw:pt-1">
+          <!-- OLDCODE
+          @for (chip of ['VOICE', 'HAPTICS', 'RESYNC', 'THEME']; track chip) {
+          OLDCODE -->
+          <!-- NEWCODE -->
+          @for (chip of ['VOICE', 'HAPTICS', 'RESYNC']; track chip) {
+          <!-- NEWCODE -->
+            <span class="tw:rounded-full tw:bg-secondary-container tw:px-3 tw:py-1 tw:text-xs tw:font-semibold tw:text-secondary">{{ 'BM_HOW_TO_PLAY.FEATURES.PWA_CHIPS.' + chip | transloco }}</span>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ██ [9] ██ FIRST GAME, PROFILE, FAQ & FINAL CTA (DOT 9) -->
+  <section id="start" class="htp-section tw:flex tw:flex-col tw:gap-5" aria-labelledby="start-title">
+    <ng-container *ngTemplateOutlet="ChapterHead; context: { id: 'start', tile: 'dot_9', key: 'START' }" />
+
+    <!-- 4-Step First Game Strip (numbered with 1–4 Bam tiles) -->
+    <div [class]="cardClass + ' tw:p-5 tw:sm:p-7'">
+      <ol class="tw:grid tw:gap-5 tw:sm:grid-cols-2 tw:lg:grid-cols-4 tw:lg:gap-6">
+        @for (step of guide.BM_HOW_TO_PLAY_START_STEPS; track step) {
+          <li class="tw:flex tw:gap-3.5 tw:lg:flex-col tw:lg:gap-3">
+            <span class="htp-tile-card tw:block tw:w-11 tw:lg:w-13 tw:shrink-0 tw:self-start tw:aspect-3/4 tw:overflow-hidden tw:rounded-[6px]">
+              <img [src]="service.tileUrl('bam_' + ($index + 1))" alt="" loading="lazy" class="tw:size-full tw:object-cover" />
+            </span>
+            <div>
+              <!-- OLDCODE
+              <h3 [class]="h3Class">{{ 'BM_HOW_TO_PLAY.START.' + step + '.TITLE' | transloco }}</h3>
+              OLDCODE -->
+              <!-- NEWCODE -->
+              <h3 [class]="h3Class">
+                {{ 'BM_HOW_TO_PLAY.START.' + step + '.TITLE' | transloco }}
+                @if (step === 'CARD') {
+                  <span class="tw:ms-1 tw:text-xs tw:font-semibold tw:text-primary">{{ 'BM_HOW_TO_PLAY.START.CARD.OPTIONAL' | transloco }}</span>
+                }
+              </h3>
+              <!-- NEWCODE -->
+              <p class="tw:mt-1 tw:text-xs tw:sm:text-sm tw:text-on-surface">{{ 'BM_HOW_TO_PLAY.START.' + step + '.TEXT' | transloco }}</p>
+            </div>
+          </li>
+        }
+      </ol>
+    </div>
+
+    <!-- Profile & Preferences -->
+    <div [class]="cardClass + ' tw:p-5 tw:sm:p-7'">
+      <div class="tw:flex tw:flex-col tw:sm:flex-row tw:sm:items-end tw:justify-between tw:gap-3 tw:mb-4">
+        <div>
+          <h3 class="tw:text-xl tw:font-bold tw:text-secondary">{{ 'BM_HOW_TO_PLAY.PROFILE.TITLE' | transloco }}</h3>
+          <p class="tw:text-sm tw:text-on-surface">{{ 'BM_HOW_TO_PLAY.PROFILE.SUBTITLE' | transloco }}</p>
+        </div>
+        <a mat-stroked-button [routerLink]="service.profileUrl" class="tw:w-fit tw:shrink-0 tw:rounded-[8px]! tw:border-primary/40! tw:text-secondary!">
+          <mat-icon class="material-symbols-rounded tw:text-primary" aria-hidden="true">person</mat-icon>
+          {{ 'BM_HOW_TO_PLAY.PROFILE.CTA' | transloco }}
+        </a>
+      </div>
+      <div class="tw:grid tw:sm:grid-cols-2 tw:lg:grid-cols-4 tw:gap-3.5">
+        @for (pf of guide.BM_HOW_TO_PLAY_PROFILE; track pf.key) {
+          <article class="tw:rounded-2xl tw:border tw:border-primary/15 tw:bg-surface-container/50 tw:p-4 tw:flex tw:flex-col tw:gap-2">
+            <span class="tw:grid tw:size-10 tw:place-items-center tw:rounded-xl tw:bg-secondary/10 tw:text-secondary" aria-hidden="true"><mat-icon class="material-symbols-rounded">{{ pf.icon }}</mat-icon></span>
+            <h4 class="tw:text-sm tw:sm:text-base tw:font-bold tw:text-secondary">{{ 'BM_HOW_TO_PLAY.PROFILE.' + pf.key + '.TITLE' | transloco }}</h4>
+            <p class="tw:text-xs tw:text-on-surface/85">{{ 'BM_HOW_TO_PLAY.PROFILE.' + pf.key + '.DESC' | transloco }}</p>
+          </article>
+        }
+      </div>
+    </div>
+
+    <!-- Beginner FAQ Accordion -->
+    <div class="tw:flex tw:flex-col tw:gap-3">
+      <div class="tw:flex tw:flex-col tw:sm:flex-row tw:sm:items-end tw:justify-between tw:gap-2 tw:px-1">
+        <div>
+          <p class="tw:text-xs tw:font-bold tw:uppercase tw:tracking-wider tw:text-primary">{{ 'BM_HOW_TO_PLAY.FAQ.EYEBROW' | transloco }}</p>
+          <h3 class="tw:mt-0.5 tw:text-2xl tw:font-bold tw:text-secondary">{{ 'BM_HOW_TO_PLAY.FAQ.TITLE' | transloco }}</h3>
+        </div>
+        <a [routerLink]="service.faqUrl" class="tw:text-sm tw:font-semibold tw:text-primary tw:underline! tw:underline-offset-4">{{ 'BM_HOW_TO_PLAY.FAQ.ALL' | transloco }}</a>
+      </div>
+
+      @for (faq of guide.BM_HOW_TO_PLAY_FAQ; track faq.id) {
+        @let isOpen = state.openFaqId() === faq.id;
+        <article [class]="'tw:rounded-2xl tw:bg-surface tw:border tw:border-primary/20 tw:shadow-xs ' + (isOpen ? 'htp-faq-open' : '')">
+          <button
+            type="button"
+            class="tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:justify-between tw:gap-3 tw:px-4 tw:py-4 tw:text-start"
+            [attr.aria-expanded]="isOpen"
+            [attr.aria-controls]="'htp-faq-panel-' + faq.id"
+            (click)="service.toggleFaq(faq.id)"
+          >
+            <span class="tw:text-sm tw:sm:text-base tw:font-semibold tw:text-secondary">{{ 'BM_HOW_TO_PLAY.FAQ.ITEM.' + faq.key + '.Q' | transloco }}</span>
+            <mat-icon class="htp-faq-chevron material-symbols-rounded tw:shrink-0 tw:text-primary" aria-hidden="true">expand_more</mat-icon>
+          </button>
+          <div class="htp-faq-answer" [id]="'htp-faq-panel-' + faq.id">
+            <div class="tw:overflow-hidden">
+              <p class="tw:px-4 tw:pb-4 tw:text-sm tw:leading-relaxed tw:text-on-surface">{{ 'BM_HOW_TO_PLAY.FAQ.ITEM.' + faq.key + '.A' | transloco }}</p>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+
+    <!-- Final Auth-Aware CTA -->
+    <aside class="tw:relative tw:overflow-hidden tw:rounded-3xl tw:md:rounded-4xl tw:border tw:border-primary/25 tw:bg-primary/10 tw:shadow-md tw:px-6 tw:py-9 tw:text-center tw:flex tw:flex-col tw:items-center tw:gap-3">
+      <img src="/assets/logo.png" alt="MahjFit" class="tw:size-14 tw:rounded-2xl tw:shadow-md tw:object-contain" />
+      <h3 class="tw:text-2xl tw:sm:text-3xl tw:font-bold tw:text-secondary tw:text-balance">{{ 'BM_HOW_TO_PLAY.CTA.TITLE' | transloco }}</h3>
+      <p class="tw:max-w-md tw:text-sm tw:sm:text-base tw:text-on-surface">{{ 'BM_HOW_TO_PLAY.CTA.TEXT' | transloco }}</p>
+      <div class="tw:mt-2 tw:flex tw:flex-col tw:sm:flex-row tw:items-stretch tw:sm:items-center tw:gap-3 tw:w-full tw:sm:w-auto">
+        <a mat-flat-button color="primary" [routerLink]="state.cta().url" class="tw:h-auto! tw:py-3! tw:px-7! tw:rounded-[8px]! tw:shadow-lg">
+          <mat-icon class="material-symbols-rounded" aria-hidden="true">{{ state.cta().icon }}</mat-icon>
+          <span class="tw:text-base tw:font-semibold tw:normal-case">{{ state.cta().label | transloco }}</span>
+        </a>
+        <a mat-stroked-button [routerLink]="service.contactUrl" class="tw:h-auto! tw:py-3! tw:px-6! tw:rounded-[8px]! tw:border-primary/40! tw:bg-surface/80! tw:text-secondary!">
+          <mat-icon class="material-symbols-rounded tw:text-primary" aria-hidden="true">mail</mat-icon>
+          <span class="tw:text-sm tw:sm:text-base tw:font-semibold tw:normal-case">{{ 'BM_HOW_TO_PLAY.CTA.CONTACT' | transloco }}</span>
+        </a>
+      </div>
+      <a [routerLink]="service.faqUrl" class="tw:mt-1 tw:text-xs tw:sm:text-sm tw:font-semibold tw:text-primary tw:underline! tw:underline-offset-4">{{ 'BM_HOW_TO_PLAY.CTA.FAQ' | transloco }}</a>
+    </aside>
+  </section>
+
+</div>
+
+<!-- Chapter Heading Template: 1 Dot to 9 Dot tile as chapter marker -->
+<ng-template #ChapterHead let-id="id" let-tile="tile" let-key="key">
+  <div class="tw:flex tw:items-start tw:gap-3.5 tw:md:gap-5 tw:px-1">
+    <span class="htp-tile-card tw:block tw:w-11 tw:md:w-14 tw:shrink-0 tw:aspect-3/4 tw:overflow-hidden tw:rounded-[7px]" aria-hidden="true">
+      <img [src]="service.tileUrl(tile)" alt="" loading="lazy" class="tw:size-full tw:object-cover" />
+    </span>
+    <div class="tw:min-w-0">
+      <h2 [id]="id + '-title'" class="tw:text-2xl tw:md:text-3xl tw:font-bold tw:tracking-tight tw:[:lang(hi)_&]:tracking-normal tw:[:lang(gu)_&]:tracking-normal tw:[:lang(ar)_&]:tracking-normal tw:text-balance tw:text-secondary">
+        {{ 'BM_HOW_TO_PLAY.' + key + '.TITLE' | transloco }}
+      </h2>
+      <p class="tw:mt-1 tw:max-w-2xl tw:text-sm tw:md:text-base tw:text-pretty tw:text-on-surface">
+        {{ 'BM_HOW_TO_PLAY.' + key + '.TEXT' | transloco }}
+      </p>
+    </div>
+  </div>
+</ng-template>
+
+<open-header-slot-component title="GL.MODULE.HOW_TO_PLAY" [backUrl]="service.backUrl" />
+<!-- NEWCODE -->

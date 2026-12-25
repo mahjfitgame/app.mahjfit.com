@@ -1,0 +1,286 @@
+{
+  "BM_HOW_TO_PLAY": {
+    "HERO": {
+      "EYEBROW": "Guía Oficial NMJL",
+      "TITLE_A": "Aprende mahjong americano,",
+      "TITLE_B": "ficha a ficha.",
+      "TEXT": "Desde tu primer reparto hasta cantar Mah Jongg. Explora las 152 fichas, prueba el Charleston animado y el cambio de Joker, haz el quiz rápido y descubre todas las funciones de MahjFit.",
+      "START": "Empezar a aprender",
+      "PWA_NOTE": "Juega en teléfono, tableta u ordenador — instala la app cuando quieras.",
+      "BADGE_SET": "Juego de 152 fichas",
+      "BADGE_BEGINNER": "Ideal para principiantes"
+    },
+    "FACT": {
+      "TILES": { "LABEL": "Fichas totales", "DETAIL": "Palos, Vientos, Dragones, Flores y Jokers" },
+      "PLAYERS": { "LABEL": "Jugadores", "DETAIL": "Solo contra bots o mesa abierta" },
+      "HAND": { "LABEL": "Fichas para ganar", "DETAIL": "Completa una mano de la tarjeta NMJL" },
+      "CARD": { "LABEL": "Estilo oficial", "DETAIL": "Reglas estándar de mahjong americano" }
+    },
+    "CHAPTER": {
+      "LABEL": "Capítulos de la guía",
+      "GOAL": "El objetivo",
+      "TILES": "152 fichas",
+      "GROUPS": "Grupos",
+      "CHARLESTON": "Charleston",
+      "TURN": "Tu turno",
+      "JOKERS": "Jokers",
+      "WINNING": "Ganar",
+      "FEATURES": "En MahjFit",
+      "START": "Primera partida"
+    },
+    "GOAL": {
+      "TITLE": "Sé el primero en completar una mano",
+      "TEXT": "Todas las manos ganadoras están en la tarjeta de la National Mah Jongg League. Elige una, reúne sus 14 fichas antes que nadie y canta Mah Jongg.",
+      "CARD_GOAL_TITLE": "Tu objetivo",
+      "CARD_GOAL_TEXT": "Coincide con cualquier línea exacta de 14 fichas de tu tarjeta NMJL activa antes que los demás.",
+      "CARD_DEAL_TITLE": "El reparto",
+      "CARD_DEAL_TEXT": "Este empieza con 14 fichas y descarta primero tras el Charleston. Los otros tres jugadores empiezan con 13.",
+      "CARD_FLOW_TITLE": "Flujo simple",
+      "CARD_FLOW_TEXT": "1. Prepara tu mesa → 2. Pasa en el Charleston → 3. Toma, pide y descarta → 4. Declara Mah Jongg.",
+      "EXAMPLE_TITLE": "De una línea de la tarjeta a una mano en tu atril",
+      "EXAMPLE_NOTE": "Línea inventada para practicar (2 + 3 + 4 + 2 + 3 = 14 fichas). Consulta siempre tu tarjeta NMJL vigente.",
+      "EXAMPLE": {
+        "FLOWER": "2 Flores",
+        "BAM": "Tres 3 Bams",
+        "CRACK": "Cuatro 6 Craks",
+        "DOT": "Dos 9 Dots",
+        "DRAGON": "3 Dragones Verdes"
+      },
+      "CARD_TITLE": "Cómo leer la tarjeta",
+      "NOTATION": {
+        "COLOR": { "TITLE": "Colores = Palos", "DESC": "Cada color es un palo distinto, pero no indica qué palo es: tú eliges cuál va en cada lugar." },
+        "X": { "TITLE": "Mano expuesta", "DESC": "Puedes pedir descartes para Pungs, Kongs, Quints o Sextets y mostrarlos boca arriba." },
+        "C": { "TITLE": "Mano oculta", "DESC": "Mantén todo oculto: solo puedes pedir un descarte si es tu 14.ª ficha ganadora." },
+        "F": { "TITLE": "Flor", "DESC": "Todas las Flores cuentan igual. Nunca uses Jokers en fichas sueltas o pares de Flores." },
+        "D": { "TITLE": "Dragón / Soap (0)", "DESC": "D es el Dragón del palo (Rojo=Craks, Verde=Bams, Soap=Dots). Soap también representa el cero (0)." },
+        "WINDS": { "TITLE": "Vientos", "DESC": "Norte, Este, Oeste y Sur. Siempre impresos con su letra exacta en la tarjeta." }
+      }
+    },
+    "TILES": {
+      "TITLE": "Conoce las 152 fichas",
+      "TEXT": "Tres palos van del 1 al 9 con cuatro copias de cada ficha. Vientos, Dragones, Flores y Jokers completan el juego.",
+      "COUNT": "{{count}} fichas",
+      "FORMULA": "36 + 36 + 36 + 16 + 12 + 8 + 8 = 152",
+      "MATCH_DRAGON_LABEL": "Dragón asociado",
+      "DRAGON_GREEN": "Dragón Verde",
+      "DRAGON_RED": "Dragón Rojo",
+      "DRAGON_WHITE": "Dragón Blanco (Soap)",
+      "CAT": {
+        "BAMS": { "LABEL": "Bams", "DESC": "Cuenta las cañas de bambú del 1 al 9 (cuatro de cada). El 1 Bam es distinto: es un pájaro.", "TIP": "Los Bams van con el Dragón Verde en la mayoría de las manos." },
+        "CRAKS": { "LABEL": "Craks", "DESC": "Caracteres rojos con su número arriba (del 1 al 9, cuatro copias de cada).", "TIP": "Los Craks van con el Dragón Rojo en las tarjetas NMJL." },
+        "DOTS": { "LABEL": "Dots", "DESC": "Círculos del 1 al 9 con el número también en la esquina (cuatro copias de cada).", "TIP": "Los Dots van con el Dragón Blanco (Soap)." },
+        "WINDS": { "LABEL": "Vientos", "DESC": "Fichas de honor para Norte, Este, Oeste y Sur. Cuatro copias de cada dirección.", "TIP": "Se usan en manos NEWS, del año y quints." },
+        "DRAGONS": { "LABEL": "Dragones", "DESC": "Tres Dragones — Verde, Rojo y Blanco (Soap) — con cuatro copias de cada uno.", "TIP": "El Dragón Blanco (Soap) también representa el cero (0)." },
+        "FLOWERS": { "LABEL": "Flores", "DESC": "Los dibujos cambian, pero todas las Flores cuentan como la misma ficha.", "TIP": "Los Jokers valen en Pung, Kong, Quint o Sextet de Flores, nunca en suelta o par." },
+        "JOKERS": { "LABEL": "Jokers", "DESC": "Comodines que sustituyen cualquier ficha en grupos de tres o más iguales.", "TIP": "Nunca los uses en suelta o par, nunca los pases en el Charleston ni pidas uno descartado." }
+      },
+      "NAME": {
+        "BAM_1": "1 Bam (Pájaro)", "BAM_2": "2 Bam", "BAM_3": "3 Bam", "BAM_4": "4 Bam", "BAM_5": "5 Bam", "BAM_6": "6 Bam", "BAM_7": "7 Bam", "BAM_8": "8 Bam", "BAM_9": "9 Bam",
+        "CRAK_1": "1 Crak", "CRAK_2": "2 Crak", "CRAK_3": "3 Crak", "CRAK_4": "4 Crak", "CRAK_5": "5 Crak", "CRAK_6": "6 Crak", "CRAK_7": "7 Crak", "CRAK_8": "8 Crak", "CRAK_9": "9 Crak",
+        "DOT_1": "1 Dot", "DOT_2": "2 Dot", "DOT_3": "3 Dot", "DOT_4": "4 Dot", "DOT_5": "5 Dot", "DOT_6": "6 Dot", "DOT_7": "7 Dot", "DOT_8": "8 Dot", "DOT_9": "9 Dot",
+        "WIND_N": "Viento Norte", "WIND_E": "Viento Este", "WIND_W": "Viento Oeste", "WIND_S": "Viento Sur",
+        "FLOWER_1": "Flor 1", "FLOWER_2": "Flor 2", "FLOWER_3": "Flor 3", "FLOWER_4": "Flor 4",
+        "JOKER": "Joker"
+      },
+      "NOTE": {
+        "FOUR_EACH": "4 copias",
+        "MATCH_BAMS": "Con Bams",
+        "MATCH_CRAKS": "Con Craks",
+        "MATCH_DOTS": "Con Dots",
+        "ALL_EQUAL": "Todas iguales",
+        "JOKER_WILD": "Solo grupos de 3+",
+        "JOKER_SWAP": "Cambiables expuestos"
+      }
+    },
+    "GROUPS": {
+      "TITLE": "Las manos se forman con grupos",
+      "TEXT": "Un grupo es la misma ficha repetida — no se piden escaleras como 1-2-3. Elige un grupo y activa los Jokers para verlo.",
+      "USE_JOKER": "Usar Jokers",
+      "NO_JOKER": "Aquí no se permiten Jokers",
+      "ALL_OVERVIEW": "Los seis bloques de un vistazo",
+      "BADGE": { "NO": "Sin Jokers", "OK": "Jokers OK", "REQUIRED": "Necesita Joker" },
+      "SINGLE": { "NAME": "Suelta", "SIZE": "1 ficha", "TEXT": "Una sola ficha, como en N E W S. Debe ser real — no se puede pedir salvo para ganar." },
+      "PAIR": { "NAME": "Par", "SIZE": "2 fichas", "TEXT": "Dos fichas iguales. Ambas deben ser reales; guarda pares pronto y no los pidas salvo para ganar." },
+      "PUNG": { "NAME": "Pung", "SIZE": "3 fichas", "TEXT": "Tres fichas iguales. Es el grupo más pequeño que admite Jokers." },
+      "KONG": { "NAME": "Kong", "SIZE": "4 fichas", "TEXT": "Cuatro fichas iguales — naturales o con uno o más Jokers." },
+      "QUINT": { "NAME": "Quint", "SIZE": "5 fichas", "TEXT": "Cinco fichas iguales. Como suele haber solo 4 copias, hace falta al menos un Joker." },
+      "SEXTET": { "NAME": "Sextet", "SIZE": "6 fichas", "TEXT": "Seis fichas iguales. Normalmente requiere al menos dos Jokers." },
+      "CALL_RULES": {
+        "PRIORITY": "Mah Jongg tiene prioridad sobre Pung, Kong, Quint o Sextet.",
+        "RECENT": "Solo puedes pedir el último descarte, nunca fichas anteriores.",
+        "EXPOSED": "Los grupos pedidos quedan boca arriba en tu atril para todos.",
+        "REVERSE": "¿Cambiaste de idea? Revierte la llamada antes de fijar tus fichas."
+      }
+    },
+    "CHARLESTON": {
+      "TITLE": "Intercambia fichas en el Charleston",
+      "TEXT": "Antes del primer turno, los cuatro jugadores pasan fichas que no necesitan. Avanza paso a paso para ver toda la mesa.",
+      "SEAT": { "BOTTOM": "Tú", "RIGHT": "Derecha", "TOP": "Enfrente", "LEFT": "Izquierda" },
+      "ROUND": { "FIRST": "Primera ronda", "VOTE": "Voto", "SECOND": "Segunda ronda", "COURTESY": "Cortesía" },
+      "COUNT": "{{count}} fichas",
+      "OPTIONAL": "Opcional",
+      "NEXT": "Siguiente pase",
+      "BACK": "Atrás",
+      "REPLAY": "Empezar de nuevo",
+      "RULE": "¡Nunca pases un Joker! Va contra las reglas y te conviene conservarlo.",
+      "TIP": "¿No sabes qué pasar? Busca 2–3 manos que usen más fichas tuyas y pasa lo que no encaje.",
+      "PASS": {
+        "FIRST_RIGHT": { "NAME": "Primera derecha", "TEXT": "Elige 3 fichas que no necesites y pásalas a tu derecha. Recibes 3 de tu izquierda." },
+        "FIRST_ACROSS": { "NAME": "Enfrente", "TEXT": "Pasa 3 fichas al jugador sentado frente a ti." },
+        "FIRST_LEFT": { "NAME": "Primera izquierda", "TEXT": "Pasa 3 fichas a tu izquierda. Puedes hacer pase a ciegas dando menos de las tuyas y completando sin mirar." },
+        "VOTE": { "NAME": "¿Jugar una segunda ronda?", "TEXT": "Todos votan. La segunda ronda solo se juega si los cuatro dicen que sí." },
+        "SECOND_LEFT": { "NAME": "Segunda izquierda", "TEXT": "La segunda ronda va en sentido contrario. Pasa 3 fichas a tu izquierda." },
+        "SECOND_ACROSS": { "NAME": "Segunda enfrente", "TEXT": "Pasa 3 fichas al jugador frente a ti otra vez." },
+        "FINAL_RIGHT": { "NAME": "Última derecha", "TEXT": "Pasa 3 fichas a tu derecha. También permite pase a ciegas (0–3)." },
+        "COURTESY": { "NAME": "Enfrente opcional", "TEXT": "Tú y quien está enfrente podéis cambiar de 0 a 3 fichas. Vale la cifra menor." }
+      }
+    },
+    "TURN": {
+      "TITLE": "Toma, revisa, descarta — o pide",
+      "TEXT": "Este empieza con 14 fichas y descarta primero. El turno avanza en sentido antihorario (hacia tu derecha).",
+      "PICK": { "TITLE": "Toma", "TEXT": "Pulsa PICK para tomar del muro (o activa Auto Pick). Ahora tienes 14 fichas." },
+      "CHECK": { "TITLE": "Revisa", "TEXT": "Compara tu atril con tu tarjeta, ordena por palo o número y busca cambios de Joker." },
+      "DISCARD": { "TITLE": "Descarta", "TEXT": "Toca para elegir y arrastra o haz doble toque para descartar. Se anuncia en voz alta." },
+      "CLAIM": { "TITLE": "Pedir o pasar", "TEXT": "¿Necesitas el último descarte para un grupo o Mah Jongg? Pulsa CALL, aunque no sea tu turno." },
+      "ACTION_TITLE": "Botones de acción en la mesa",
+      "ACTION": {
+        "PICK": "Toma una ficha del muro en tu turno.",
+        "CALL": "Reclama el último descarte y expón el grupo.",
+        "SKIP": "Deja pasar el descarte y continúa.",
+        "MAHJONG": "Declara tu mano ganadora de 14 fichas."
+      }
+    },
+    "QUIZ": {
+      "TITLE": "¿La pedirías?",
+      "TEXT": "Mira tu atril y el último descarte para practicar antes de tu primera partida.",
+      "COUNT": "Pregunta {{index}} de {{total}}",
+      "RACK": "En tu atril",
+      "DISCARD": "Descarte",
+      "CALL": "Pedir",
+      "SKIP": "Pasar",
+      "RIGHT": "¡Correcto!",
+      "WRONG": "No exactamente.",
+      "NEXT": "Siguiente pregunta",
+      "FINISH": "Ver tu resultado",
+      "RESULT": "Acertaste {{score}} de {{total}}",
+      "AGAIN": "Intentar de nuevo",
+      "ITEM": {
+        "PUNG": { "QUESTION": "Necesitas un Pung de 5 Bams.", "ANSWER": "¡Pídela! Tus dos 5 Bams y el descarte suman tres. Muestra el Pung y descarta." },
+        "PAIR": { "QUESTION": "Necesitas un par de 8 Dots y aún faltan otras fichas.", "ANSWER": "Pasa. No puedes pedir para un par salvo que complete toda la mano." },
+        "KONG": { "QUESTION": "Necesitas un Kong de Dragones Rojos.", "ANSWER": "¡Pídela! Un Dragón, dos Jokers y el descarte forman tu Kong." },
+        "JOKER": { "QUESTION": "Necesitas un Pung de 2 Craks y alguien descarta un Joker.", "ANSWER": "Pasa. Nadie puede pedir un Joker descartado." },
+        "WIN": { "QUESTION": "Un Este más forma un par y completa toda tu mano.", "ANSWER": "¡Pídela para Mah Jongg! La ficha ganadora sí puede completar un par." }
+      }
+    },
+    "JOKERS": {
+      "TITLE": "Domina los Jokers y la integridad de la mesa",
+      "TEXT": "Hay 8 Jokers en cada juego: aprende a usarlos, cambiarlos y detectar una mano muerta.",
+      "CAN_TITLE": "Un Joker puede",
+      "CAN": {
+        "GROUP": "Sustituir cualquier ficha en Pung, Kong, Quint o Sextet",
+        "SEVERAL": "Acompañar a otros Jokers en el mismo grupo",
+        "SWAP": "Cambiarse desde cualquier grupo expuesto en tu turno"
+      },
+      "CANNOT_TITLE": "Un Joker no puede",
+      "CANNOT": {
+        "PAIR": "Usarse en una ficha suelta o un par",
+        "PASS": "Pasarse en el Charleston o cortesía",
+        "CALL": "Pedirse una vez descartado"
+      },
+      "SWAP_TITLE": "Prueba a cambiar un Joker expuesto",
+      "SWAP_TEXT": "¿Tienes la ficha real? En tu turno (tras tomar o pedir y antes de descartar), cámbiala por ese Joker en cualquier atril, incluso el tuyo.",
+      "SWAP_OTHER": "Grupo expuesto",
+      "SWAP_YOURS": "Tu atril",
+      "SWAP_DO": "Hacer el cambio",
+      "SWAP_RESET": "Ver de nuevo",
+      "SWAP_DONE": "¡El Joker es tuyo!",
+      "DEAD_TITLE": "Impugnar Mano Muerta",
+      "DEAD_TEXT": "¿Ves una jugada inválida? Abre Acciones y ajustes → Declarar mano muerta y elige el motivo:",
+      "DEAD_CAUTION": "Atención: un reclamo incorrecto de mano muerta puede matar tu propia mano.",
+      "DEAD_REASON": {
+        "FALSE_MJ": { "TITLE": "Mah Jongg inválido", "DESC": "La victoria declarada no coincide con ninguna mano válida." },
+        "NOT_VIABLE": { "TITLE": "Mano no viable", "DESC": "Las exposiciones ya no pueden completar ninguna mano de la tarjeta." },
+        "TILE_COUNT": { "TITLE": "Cantidad incorrecta", "DESC": "El jugador tiene fichas de más o de menos para esta fase." }
+      }
+    },
+    "WINNING": {
+      "TITLE": "Cómo termina una partida",
+      "TEXT": "Celebra tu victoria o cierra en empate cuando se agota el muro.",
+      "MAHJONG": { "TITLE": "¡Mah Jongg!", "TEXT": "Tus 14 fichas coinciden con una línea válida. MahjFit verifica la mano y suma bono si la robaste tú mismo." },
+      "WALL": { "TITLE": "Muro agotado", "TEXT": "Cuando el contador llega a 0 sin ganador, hay empate. Pulsa Jugar de nuevo." },
+      "DEAD": { "TITLE": "Mano muerta", "TEXT": "Una mano sin opción de ganar deja de robar y descartar mientras los demás siguen." }
+    },
+    "FEATURES": {
+      "TITLE": "Todo incluido en MahjFit",
+      "TEXT": "Herramientas inteligentes, mesas a tu medida y una experiencia fluida en cualquier dispositivo.",
+      "HINT": { "TITLE": "Sugerencias de mano", "TEXT": "Toca la bombilla para resaltar fichas que encajan y ver cuántas te faltan.", "AWAY": "Faltan 8 fichas" },
+      "TEACHER": { "TITLE": "Modo Profesor", "TEXT": "Juega con bots y ve todos los atriles boca arriba: ideal para aprender o enseñar." },
+      "SETUP_TITLE": "Prepara tu mesa a tu gusto",
+      "SETUP_SUBTITLE": "Configura cada partida desde Iniciar nueva partida.",
+      "SETUP_CTA": "Nueva partida",
+      "COMING_SOON": "Próximamente",
+      "SETUP": {
+        "CARD": { "TITLE": "Elige tu tarjeta", "SUB": "Selecciona la tarjeta NMJL activa.", "OPT": { "OFFICIAL": { "LABEL": "Reglas oficiales", "DESC": "Cada mesa valida las manos con la tarjeta elegida." } } },
+        "SPEED": { "TITLE": "Velocidad", "SUB": "Define qué tan rápido juegan los bots.", "OPT": { "EASY": { "LABEL": "Fácil", "DESC": "Ritmo relajado para aprender." }, "NORMAL": { "LABEL": "Normal", "DESC": "Ritmo equilibrado." }, "FAST": { "LABEL": "Rápida", "DESC": "Turnos ágiles para expertos." } } },
+        "MODE": { "TITLE": "Modo de juego", "SUB": "Mahjong americano clásico de 4 jugadores.", "OPT": { "FOUR_PLAYERS": { "LABEL": "4 jugadores", "DESC": "Mesa estándar (Este, Norte, Oeste, Sur)." }, "SIAMESE": { "LABEL": "Siamés", "DESC": "2 jugadores con dos manos cada uno." } } },
+        "JOIN": { "TITLE": "Quién puede unirse", "SUB": "Elige quién se sienta en tu mesa.", "OPT": { "BOTS": { "LABEL": "Solo bots", "DESC": "Practica solo con turnos al instante." }, "OPEN": { "LABEL": "Mesa abierta", "DESC": "Cualquier miembro puede unirse." }, "TEACHER": { "LABEL": "Profesor", "DESC": "Ve todas las fichas boca arriba." }, "FRIENDS": { "LABEL": "Solo amigos", "DESC": "Mesas privadas con amigos." } } },
+        "HINT": { "TITLE": "Sugerencia de mano", "SUB": "Activa pistas desde el inicio.", "OPT": { "SMART": { "LABEL": "Pistas inteligentes", "DESC": "Resalta fichas coincidentes y distancia a Mah Jongg." } } }
+      },
+      "TOOLS_TITLE": "Herramientas útiles en el tablero",
+      "PWA_BADGE": "Móvil - Tableta - Escritorio",
+      "PWA_TITLE": "Juega en cualquier lugar",
+      "PWA_TEXT": "Añade MahjFit a tu pantalla de inicio para jugar a pantalla completa en móvil, tableta y escritorio, con voz, háptica y resincronización automática.",
+      "PWA_CHIPS": { "VOICE": "Anuncios de voz", "HAPTICS": "Háptica móvil", "RESYNC": "Resincronización", "THEME": "Modo claro y oscuro" }
+    },
+    "TOOLS": {
+      "TAG": { "HUD": "HUD", "SETTINGS": "Ajustes", "HELP": "Ayuda", "MENU": "Menú" },
+      "SORT": { "TITLE": "Ordenar fichas", "DESC": "Ordena por palo o número en cualquier momento." },
+      "HINT": { "TITLE": "Pistas inteligentes", "DESC": "Cambia entre manos sugeridas y resalta coincidencias." },
+      "CARD": { "TITLE": "Visor de tarjeta", "DESC": "Abre tus fotos de la tarjeta junto a tu atril en vivo." },
+      "AUTO": { "TITLE": "Auto Pick", "DESC": "Roba del muro automáticamente al iniciar tu turno." },
+      "AUDIO": { "TITLE": "Audio y música", "DESC": "Activa o silencia voces, efectos y música ambiental." },
+      "DEAD": { "TITLE": "Mano muerta", "DESC": "Impugna por victoria inválida, mano no viable o conteo erróneo." },
+      "TOUR": { "TITLE": "Recorrido guiado", "DESC": "Repite el tour interactivo del tablero desde Ayuda." },
+      "MENU": { "TITLE": "Menú de mesa", "DESC": "Recarga y resincroniza, reinicia o sal al panel." }
+    },
+    "PROFILE": {
+      "TITLE": "Tu perfil y preferencias",
+      "SUBTITLE": "Gestiona tu cuenta, seguridad, preferencias y fotos de tarjeta en un solo lugar.",
+      "CTA": "Abrir mi perfil",
+      "OVERVIEW": { "TITLE": "Resumen", "DESC": "Consulta el progreso de tu perfil y tu lista de seguridad." },
+      "ACCOUNT": { "TITLE": "Cuenta y seguridad", "DESC": "Foto, usuario, verificación de correo/móvil y 2FA." },
+      "PREFERENCES": { "TITLE": "Preferencias", "DESC": "Estilo de ficha, Auto Pick y silencio por defecto." },
+      "RULE_CARDS": { "TITLE": "Subir tarjetas", "DESC": "Guarda hasta tres fotos (A, B y C) para verlas en partida." }
+    },
+    "START": {
+      "TITLE": "Juega tu primera partida",
+      "TEXT": "Cuatro pasos rápidos y ya estás en la mesa.",
+      "ACCOUNT": { "TITLE": "Crea una cuenta", "TEXT": "Empezar es gratis." },
+      "CARD": { "TITLE": "Añade tu tarjeta de reglas", "OPTIONAL": "(Opcional)", "TEXT": "Ve a Perfil → Preferencias y sube fotos de tu tarjeta." },
+      "TABLE": { "TITLE": "Prepara la mesa", "TEXT": "Elige tu tarjeta, velocidad Fácil, Solo bots y pistas." },
+      "PLAY": { "TITLE": "Pulsa Empezar", "TEXT": "Se reparten las fichas y arranca el Charleston." }
+    },
+    "FAQ": {
+      "EYEBROW": "Respuestas rápidas",
+      "TITLE": "Preguntas frecuentes de principiantes",
+      "ALL": "Ver todas las preguntas",
+      "ITEM": {
+        "JOKER_PASS": { "Q": "¿Puedo pasar un Joker en el Charleston?", "A": "No. Los Jokers nunca pueden pasarse en el Charleston ni en el pase de cortesía." },
+        "JOKER_PAIR": { "Q": "¿Puedo usar un Joker en una suelta o un par?", "A": "Nunca. Solo valen en Pung (3), Kong (4), Quint (5) o Sextet (6)." },
+        "JOKER_DISCARD": { "Q": "¿Puedo pedir un Joker descartado?", "A": "No. Nadie puede pedir jamás un Joker descartado." },
+        "CLAIM_PRIORITY": { "Q": "¿Qué pasa si dos jugadores quieren el mismo descarte?", "A": "Solo vale el último descarte. Mah Jongg gana prioridad; los empates van al siguiente en turno." },
+        "JOKER_EXCHANGE": { "Q": "¿Cómo intercambio un Joker?", "A": "En tu turno, cambia la ficha real exacta por un Joker expuesto en cualquier atril, incluido el tuyo." },
+        "WALL_GAME": { "Q": "¿Qué es un muro agotado?", "A": "Cuando no quedan fichas en el muro y nadie gana, la ronda termina en empate." },
+        "DEAD_HAND": { "Q": "¿Qué ocurre al declarar una mano muerta?", "A": "Ese jugador se detiene por el resto de la ronda. Una acusación falsa puede matar tu propia mano." }
+      }
+    },
+    "CTA": {
+      "TITLE": "Tu sitio en la mesa está listo.",
+      "TEXT": "Practica solo en velocidad Fácil con pistas inteligentes o entra a tu próxima partida.",
+      "CREATE_ACCOUNT": "Crea tu cuenta gratuita",
+      "START_NEW_GAME": "Iniciar nueva partida",
+      "CONTACT": "Contactar soporte",
+      "FAQ": "¿Aún tienes dudas? Lee las preguntas frecuentes"
+    }
+  }
+}

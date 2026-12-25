@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T04:36:46.943Z",
+  "generated_at": "2026-12-25T13:10:49.851Z",
   "items": [
     {
       "key": "global",
@@ -117,6 +117,20 @@
       "key": "app.module.business.home",
       "source": "src/app/module/business/home/i18n",
       "path": "/i18n-runtime/app/module/business/home",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.business.how-to-play",
+      "source": "src/app/module/business/how-to-play/i18n",
+      "path": "/i18n-runtime/app/module/business/how-to-play",
       "langs": [
         "ar",
         "en",

@@ -1,0 +1,286 @@
+{
+  "BM_HOW_TO_PLAY": {
+    "HERO": {
+      "EYEBROW": "Guide Officiel NMJL",
+      "TITLE_A": "Apprenez le mahjong américain,",
+      "TITLE_B": "une tuile à la fois.",
+      "TEXT": "De votre première donne jusqu'au Mah Jongg ! Explorez les 152 tuiles, testez le Charleston animé et l'échange de Joker, faites le quiz rapide et découvrez chaque fonctionnalité MahjFit.",
+      "START": "Commencer à apprendre",
+      "PWA_NOTE": "Jouez sur mobile, tablette et ordinateur — installez l'application à tout moment.",
+      "BADGE_SET": "Jeu de 152 tuiles",
+      "BADGE_BEGINNER": "Idéal débutants"
+    },
+    "FACT": {
+      "TILES": { "LABEL": "Tuiles au total", "DETAIL": "Familles, Vents, Dragons, Fleurs & Jokers" },
+      "PLAYERS": { "LABEL": "Joueurs", "DETAIL": "Solo contre bots ou table ouverte" },
+      "HAND": { "LABEL": "Tuiles pour gagner", "DETAIL": "Complétez une ligne de la carte NMJL" },
+      "CARD": { "LABEL": "Style officiel", "DETAIL": "Règles standard américaines" }
+    },
+    "CHAPTER": {
+      "LABEL": "Chapitres du guide",
+      "GOAL": "Le but",
+      "TILES": "152 tuiles",
+      "GROUPS": "Groupes",
+      "CHARLESTON": "Charleston",
+      "TURN": "Votre tour",
+      "JOKERS": "Jokers",
+      "WINNING": "Gagner",
+      "FEATURES": "Sur MahjFit",
+      "START": "Première partie"
+    },
+    "GOAL": {
+      "TITLE": "Soyez le premier à compléter une main",
+      "TEXT": "Toutes les mains gagnantes figurent sur la carte de la National Mah Jongg League. Choisissez-en une, réunissez ses 14 tuiles avant les autres et annoncez Mah Jongg !",
+      "CARD_GOAL_TITLE": "Votre but",
+      "CARD_GOAL_TEXT": "Complétez une ligne exacte de 14 tuiles de votre carte NMJL active avant les autres joueurs.",
+      "CARD_DEAL_TITLE": "La donne",
+      "CARD_DEAL_TEXT": "Est commence avec 14 tuiles et défausse en premier après le Charleston. Les trois autres commencent avec 13.",
+      "CARD_FLOW_TITLE": "Déroulement simple",
+      "CARD_FLOW_TEXT": "1. Préparez la table → 2. Passez au Charleston → 3. Piochez, prenez et défaussez → 4. Mah Jongg !",
+      "EXAMPLE_TITLE": "D'une ligne de la carte à une main sur votre chevalet",
+      "EXAMPLE_NOTE": "Ligne inventée pour l'exercice (2 + 3 + 4 + 2 + 3 = 14 tuiles). Vérifiez toujours votre carte NMJL officielle.",
+      "EXAMPLE": {
+        "FLOWER": "2 Fleurs",
+        "BAM": "Trois 3 Bams",
+        "CRACK": "Quatre 6 Craks",
+        "DOT": "Deux 9 Dots",
+        "DRAGON": "3 Dragons verts"
+      },
+      "CARD_TITLE": "Comment lire la carte",
+      "NOTATION": {
+        "COLOR": { "TITLE": "Couleurs = Familles", "DESC": "Chaque couleur est une famille différente sans la nommer : à vous de choisir." },
+        "X": { "TITLE": "Main exposée", "DESC": "Vous pouvez prendre des défausses pour Pungs, Kongs, Quints ou Sextets visibles." },
+        "C": { "TITLE": "Main cachée", "DESC": "Gardez tout caché : prenez une défausse uniquement pour votre 14e tuile gagnante." },
+        "F": { "TITLE": "Fleur", "DESC": "Toutes les Fleurs sont identiques en jeu. Jamais de Joker dans un seul ou une paire." },
+        "D": { "TITLE": "Dragon / Soap (0)", "DESC": "D est le Dragon assorti (Rouge=Craks, Vert=Bams, Soap=Dots). Soap vaut aussi zéro (0)." },
+        "WINDS": { "TITLE": "Vents", "DESC": "Nord, Est, Ouest et Sud, toujours indiqués par leur lettre exacte." }
+      }
+    },
+    "TILES": {
+      "TITLE": "Découvrez les 152 tuiles",
+      "TEXT": "Trois familles de 1 à 9 en quatre exemplaires. Vents, Dragons, Fleurs et Jokers complètent le jeu.",
+      "COUNT": "{{count}} tuiles",
+      "FORMULA": "36 + 36 + 36 + 16 + 12 + 8 + 8 = 152",
+      "MATCH_DRAGON_LABEL": "Dragon associé",
+      "DRAGON_GREEN": "Dragon vert",
+      "DRAGON_RED": "Dragon rouge",
+      "DRAGON_WHITE": "Dragon blanc (Soap)",
+      "CAT": {
+        "BAMS": { "LABEL": "Bams", "DESC": "Comptez les tiges de bambou de 1 à 9 (quatre chacune). Le 1 Bam est un oiseau !", "TIP": "Les Bams s'associent au Dragon vert." },
+        "CRAKS": { "LABEL": "Craks", "DESC": "Caractère rouge avec son chiffre au-dessus (1 à 9, quatre exemplaires).", "TIP": "Les Craks s'associent au Dragon rouge." },
+        "DOTS": { "LABEL": "Dots", "DESC": "Cercles de 1 à 9 avec le chiffre dans le coin (quatre exemplaires).", "TIP": "Les Dots s'associent au Dragon blanc (Soap)." },
+        "WINDS": { "LABEL": "Vents", "DESC": "Honneurs Nord, Est, Ouest et Sud, quatre de chaque direction.", "TIP": "Souvent utilisés dans les mains NEWS et quints." },
+        "DRAGONS": { "LABEL": "Dragons", "DESC": "Trois Dragons — Vert, Rouge et Blanc (Soap) — quatre chacun.", "TIP": "Le Soap représente aussi le chiffre zéro (0)." },
+        "FLOWERS": { "LABEL": "Fleurs", "DESC": "Les motifs diffèrent mais toutes les Fleurs valent la même tuile.", "TIP": "Jokers admis dès 3 Fleurs, jamais seul ou en paire." },
+        "JOKERS": { "LABEL": "Jokers", "DESC": "Tuiles libres pour les groupes de trois tuiles identiques ou plus.", "TIP": "Jamais seul ou en paire, jamais passé au Charleston, jamais pris en défausse." }
+      },
+      "NAME": {
+        "BAM_1": "1 Bam (Oiseau)", "BAM_2": "2 Bam", "BAM_3": "3 Bam", "BAM_4": "4 Bam", "BAM_5": "5 Bam", "BAM_6": "6 Bam", "BAM_7": "7 Bam", "BAM_8": "8 Bam", "BAM_9": "9 Bam",
+        "CRAK_1": "1 Crak", "CRAK_2": "2 Crak", "CRAK_3": "3 Crak", "CRAK_4": "4 Crak", "CRAK_5": "5 Crak", "CRAK_6": "6 Crak", "CRAK_7": "7 Crak", "CRAK_8": "8 Crak", "CRAK_9": "9 Crak",
+        "DOT_1": "1 Dot", "DOT_2": "2 Dot", "DOT_3": "3 Dot", "DOT_4": "4 Dot", "DOT_5": "5 Dot", "DOT_6": "6 Dot", "DOT_7": "7 Dot", "DOT_8": "8 Dot", "DOT_9": "9 Dot",
+        "WIND_N": "Vent Nord", "WIND_E": "Vent Est", "WIND_W": "Vent Ouest", "WIND_S": "Vent Sud",
+        "FLOWER_1": "Fleur 1", "FLOWER_2": "Fleur 2", "FLOWER_3": "Fleur 3", "FLOWER_4": "Fleur 4",
+        "JOKER": "Joker"
+      },
+      "NOTE": {
+        "FOUR_EACH": "4 copies",
+        "MATCH_BAMS": "Avec Bams",
+        "MATCH_CRAKS": "Avec Craks",
+        "MATCH_DOTS": "Avec Dots",
+        "ALL_EQUAL": "Toutes égales",
+        "JOKER_WILD": "Groupes 3+ uniquement",
+        "JOKER_SWAP": "Échangeable exposé"
+      }
+    },
+    "GROUPS": {
+      "TITLE": "Les mains se composent de groupes",
+      "TEXT": "Un groupe répète la même tuile — pas de suites 1-2-3. Testez chaque groupe avec ou sans Jokers.",
+      "USE_JOKER": "Utiliser des Jokers",
+      "NO_JOKER": "Pas de Joker ici",
+      "ALL_OVERVIEW": "Les six groupes en un coup d'œil",
+      "BADGE": { "NO": "Sans Joker", "OK": "Jokers OK", "REQUIRED": "Joker requis" },
+      "SINGLE": { "NAME": "Seule", "SIZE": "1 tuile", "TEXT": "Une seule tuile, comme dans N E W S. Toujours naturelle." },
+      "PAIR": { "NAME": "Paire", "SIZE": "2 tuiles", "TEXT": "Deux tuiles identiques naturelles. Ne se prend pas en défausse sauf pour gagner." },
+      "PUNG": { "NAME": "Pung", "SIZE": "3 tuiles", "TEXT": "Trois tuiles identiques. Plus petit groupe acceptant les Jokers." },
+      "KONG": { "NAME": "Kong", "SIZE": "4 tuiles", "TEXT": "Quatre tuiles identiques, naturelles ou avec Jokers." },
+      "QUINT": { "NAME": "Quint", "SIZE": "5 tuiles", "TEXT": "Cinq tuiles identiques. Nécessite au moins un Joker." },
+      "SEXTET": { "NAME": "Sextet", "SIZE": "6 tuiles", "TEXT": "Six tuiles identiques. Nécessite au moins deux Jokers." },
+      "CALL_RULES": {
+        "PRIORITY": "Mah Jongg l'emporte sur Pung, Kong, Quint ou Sextet.",
+        "RECENT": "Seule la dernière défausse peut être prise.",
+        "EXPOSED": "Les groupes pris restent visibles sur votre chevalet.",
+        "REVERSE": "Annulez un appel avant de valider vos tuiles."
+      }
+    },
+    "CHARLESTON": {
+      "TITLE": "Échangez des tuiles au Charleston",
+      "TEXT": "Avant le premier tour, passez des tuiles inutiles pour façonner votre main. Suivez chaque passe animée.",
+      "SEAT": { "BOTTOM": "Vous", "RIGHT": "Droite", "TOP": "En face", "LEFT": "Gauche" },
+      "ROUND": { "FIRST": "1re série", "VOTE": "Vote", "SECOND": "2e série", "COURTESY": "Courtoisie" },
+      "COUNT": "{{count}} tuiles",
+      "OPTIONAL": "Facultatif",
+      "NEXT": "Passe suivante",
+      "BACK": "Retour",
+      "REPLAY": "Recommencer",
+      "RULE": "Ne passez jamais un Joker ! C'est interdit par les règles NMJL.",
+      "TIP": "Visez 2–3 mains qui utilisent le plus de vos tuiles et passez le reste.",
+      "PASS": {
+        "FIRST_RIGHT": { "NAME": "Première à droite", "TEXT": "Passez 3 tuiles inutiles à droite. Vous en recevez 3 de gauche." },
+        "FIRST_ACROSS": { "NAME": "En face", "TEXT": "Passez 3 tuiles au joueur en face de vous." },
+        "FIRST_LEFT": { "NAME": "Première à gauche", "TEXT": "Passez 3 tuiles à gauche. La passe à l'aveugle (0–3) est autorisée." },
+        "VOTE": { "NAME": "Une deuxième série ?", "TEXT": "Tout le monde vote. Elle n'a lieu que si les quatre disent oui." },
+        "SECOND_LEFT": { "NAME": "Deuxième à gauche", "TEXT": "La deuxième série s'inverse : 3 tuiles à gauche." },
+        "SECOND_ACROSS": { "NAME": "Deuxième en face", "TEXT": "Passez encore 3 tuiles en face de vous." },
+        "FINAL_RIGHT": { "NAME": "Dernière à droite", "TEXT": "Passez 3 tuiles à droite. Passe à l'aveugle (0–3) permise." },
+        "COURTESY": { "NAME": "Courtoisie en face", "TEXT": "Échangez 0 à 3 tuiles avec la personne en face. Le plus petit nombre prévaut." }
+      }
+    },
+    "TURN": {
+      "TITLE": "Piochez, vérifiez, défaussez",
+      "TEXT": "Est commence avec 14 tuiles. Le jeu tourne dans le sens antihoraire (vers votre droite).",
+      "PICK": { "TITLE": "Piochez", "TEXT": "Touchez PICK pour piocher du mur (ou activez Auto Pick)." },
+      "CHECK": { "TITLE": "Vérifiez", "TEXT": "Comparez à la carte, triez et cherchez un échange de Joker." },
+      "DISCARD": { "TITLE": "Défaussez", "TEXT": "Glissez vers le haut ou double-touchez pour défausser à voix haute." },
+      "CLAIM": { "TITLE": "Prendre ou passer", "TEXT": "Besoin de la dernière défausse ? Touchez CALL même hors de votre tour." },
+      "ACTION_TITLE": "Boutons d'action sur la table",
+      "ACTION": {
+        "PICK": "Piocher une tuile du mur à votre tour.",
+        "CALL": "Prendre la défausse et exposer le groupe.",
+        "SKIP": "Laisser passer la tuile.",
+        "MAHJONG": "Déclarer votre main complète de 14 tuiles."
+      }
+    },
+    "QUIZ": {
+      "TITLE": "La prendriez-vous ?",
+      "TEXT": "Regardez votre chevalet et la défausse pour tester vos réflexes.",
+      "COUNT": "Question {{index}} sur {{total}}",
+      "RACK": "Votre chevalet",
+      "DISCARD": "Défausse",
+      "CALL": "Prendre",
+      "SKIP": "Laisser",
+      "RIGHT": "Correct !",
+      "WRONG": "Pas tout à fait.",
+      "NEXT": "Question suivante",
+      "FINISH": "Voir le score",
+      "RESULT": "{{score}} bonnes réponses sur {{total}}",
+      "AGAIN": "Réessayer",
+      "ITEM": {
+        "PUNG": { "QUESTION": "Il vous faut un Pung de 5 Bams.", "ANSWER": "Prenez ! Vos deux tuiles et la défausse font trois." },
+        "PAIR": { "QUESTION": "Il vous faut une paire de 8 Dots et il manque d'autres tuiles.", "ANSWER": "Laissez. Pas d'appel pour une paire sauf pour gagner." },
+        "KONG": { "QUESTION": "Il vous faut un Kong de Dragons rouges.", "ANSWER": "Prenez ! Un Dragon, deux Jokers et la défausse font quatre." },
+        "JOKER": { "QUESTION": "Il vous faut un Pung de 2 Craks et quelqu'un défausse un Joker.", "ANSWER": "Laissez. On ne prend jamais un Joker défaussé." },
+        "WIN": { "QUESTION": "Un Est forme une paire et finit votre main.", "ANSWER": "Prenez pour Mah Jongg ! La tuile gagnante peut finir une paire." }
+      }
+    },
+    "JOKERS": {
+      "TITLE": "Maîtrisez les Jokers",
+      "TEXT": "8 Jokers dans chaque jeu — apprenez à les échanger et repérer une main morte.",
+      "CAN_TITLE": "Un Joker peut",
+      "CAN": {
+        "GROUP": "Remplacer une tuile dans un Pung, Kong, Quint ou Sextet",
+        "SEVERAL": "Être combiné avec d'autres Jokers",
+        "SWAP": "Être échangé depuis un groupe exposé à votre tour"
+      },
+      "CANNOT_TITLE": "Un Joker ne peut pas",
+      "CANNOT": {
+        "PAIR": "Servir dans une tuile seule ou une paire",
+        "PASS": "Être passé au Charleston ou courtoisie",
+        "CALL": "Être pris une fois défaussé"
+      },
+      "SWAP_TITLE": "Testez l'échange de Joker",
+      "SWAP_TEXT": "Vous avez la vraie tuile ? À votre tour, échangez-la contre un Joker exposé sur n'importe quel chevalet.",
+      "SWAP_OTHER": "Groupe exposé",
+      "SWAP_YOURS": "Votre chevalet",
+      "SWAP_DO": "Faire l'échange",
+      "SWAP_RESET": "Revoir",
+      "SWAP_DONE": "Le Joker est à vous !",
+      "DEAD_TITLE": "Signaler une main morte",
+      "DEAD_TEXT": "Ouvrez Actions & paramètres → Déclarer main morte et choisissez la raison :",
+      "DEAD_CAUTION": "Attention : une fausse accusation peut rendre votre propre main morte !",
+      "DEAD_REASON": {
+        "FALSE_MJ": { "TITLE": "Mah Jongg invalide", "DESC": "La main ne correspond à aucune ligne valide." },
+        "NOT_VIABLE": { "TITLE": "Main non viable", "DESC": "Les expositions empêchent de compléter toute main." },
+        "TILE_COUNT": { "TITLE": "Nombre incorrect", "DESC": "Trop ou trop peu de tuiles pour cette phase." }
+      }
+    },
+    "WINNING": {
+      "TITLE": "Comment une partie se termine",
+      "TEXT": "Célébrez une victoire ou terminez proprement en mur épuisé.",
+      "MAHJONG": { "TITLE": "Mah Jongg !", "TEXT": "14 tuiles valides ! MahjFit vérifie la main et accorde un bonus si vous la piochez vous-même." },
+      "WALL": { "TITLE": "Mur épuisé", "TEXT": "À 0 tuile restante sans gagnant, c'est un match nul." },
+      "DEAD": { "TITLE": "Main morte", "TEXT": "Ce joueur s'arrête pour la manche pendant que les autres continuent." }
+    },
+    "FEATURES": {
+      "TITLE": "Tout ce qu'offre MahjFit",
+      "TEXT": "Outils intelligents, tables personnalisables et jeu fluide sur tous vos écrans.",
+      "HINT": { "TITLE": "Suggestions de main", "TEXT": "Touchez l'ampoule pour surligner les tuiles qui correspondent et voir combien il en manque.", "AWAY": "Encore 8 tuiles" },
+      "TEACHER": { "TITLE": "Mode Professeur", "TEXT": "Jouez avec des bots et voyez tous les chevalets face visible." },
+      "SETUP_TITLE": "Configurez votre table",
+      "SETUP_SUBTITLE": "Personnalisez chaque partie depuis Nouvelle partie.",
+      "SETUP_CTA": "Nouvelle partie",
+      "COMING_SOON": "Bientôt",
+      "SETUP": {
+        "CARD": { "TITLE": "Choisissez la carte", "SUB": "Sélectionnez votre carte NMJL.", "OPT": { "OFFICIAL": { "LABEL": "Règles officielles", "DESC": "Validation selon la carte choisie." } } },
+        "SPEED": { "TITLE": "Vitesse", "SUB": "Rythme des bots.", "OPT": { "EASY": { "LABEL": "Facile", "DESC": "Idéal pour apprendre." }, "NORMAL": { "LABEL": "Normale", "DESC": "Rythme équilibré." }, "FAST": { "LABEL": "Rapide", "DESC": "Pour joueurs confirmés." } } },
+        "MODE": { "TITLE": "Mode", "SUB": "Mahjong américain à 4.", "OPT": { "FOUR_PLAYERS": { "LABEL": "4 joueurs", "DESC": "Table standard." }, "SIAMESE": { "LABEL": "Siamois", "DESC": "2 joueurs, deux mains chacun." } } },
+        "JOIN": { "TITLE": "Qui peut rejoindre", "SUB": "Choisissez vos adversaires.", "OPT": { "BOTS": { "LABEL": "Bots uniquement", "DESC": "Solo instantané." }, "OPEN": { "LABEL": "Table ouverte", "DESC": "Tout membre peut rejoindre." }, "TEACHER": { "LABEL": "Professeur", "DESC": "Toutes les tuiles visibles." }, "FRIENDS": { "LABEL": "Amis seulement", "DESC": "Tables privées." } } },
+        "HINT": { "TITLE": "Suggestion de main", "SUB": "Indices dès le départ.", "OPT": { "SMART": { "LABEL": "Indices malins", "DESC": "Surligne les tuiles utiles." } } }
+      },
+      "TOOLS_TITLE": "Outils utiles sur la table",
+      "PWA_BADGE": "Mobile - Tablette - Ordinateur",
+      "PWA_TITLE": "Jouez partout sans effort",
+      "PWA_TEXT": "Ajoutez MahjFit à l'écran d'accueil pour un mode plein écran sur mobile, tablette et ordinateur, avec annonces vocales, haptique et resynchronisation auto.",
+      "PWA_CHIPS": { "VOICE": "Annonces vocales", "HAPTICS": "Haptique mobile", "RESYNC": "Resynchro auto", "THEME": "Clair & Sombre" }
+    },
+    "TOOLS": {
+      "TAG": { "HUD": "HUD", "SETTINGS": "Réglages", "HELP": "Aide", "MENU": "Menu" },
+      "SORT": { "TITLE": "Trier", "DESC": "Par famille ou par chiffre à tout moment." },
+      "HINT": { "TITLE": "Indices", "DESC": "Parcourez les mains suggérées." },
+      "CARD": { "TITLE": "Visionneuse carte", "DESC": "Vos photos de carte côte à côte avec votre chevalet." },
+      "AUTO": { "TITLE": "Auto Pick", "DESC": "Pioche auto au début de votre tour." },
+      "AUDIO": { "TITLE": "Audio & musique", "DESC": "Voix, effets et ambiance." },
+      "DEAD": { "TITLE": "Main morte", "DESC": "Signalez une main invalide." },
+      "TOUR": { "TITLE": "Visite guidée", "DESC": "Rejouez le tour depuis l'Aide." },
+      "MENU": { "TITLE": "Menu table", "DESC": "Recharger, recommencer ou quitter." }
+    },
+    "PROFILE": {
+      "TITLE": "Profil & préférences",
+      "SUBTITLE": "Compte, sécurité, réglages par défaut et cartes importées au même endroit.",
+      "CTA": "Ouvrir mon profil",
+      "OVERVIEW": { "TITLE": "Aperçu", "DESC": "Suivez la complétion de votre profil." },
+      "ACCOUNT": { "TITLE": "Compte & sécurité", "DESC": "Photo, pseudo, vérification et 2FA." },
+      "PREFERENCES": { "TITLE": "Préférences", "DESC": "Style de tuile, Auto Pick et son." },
+      "RULE_CARDS": { "TITLE": "Importer cartes", "DESC": "Jusqu'à trois photos (A, B, C) visibles en jeu." }
+    },
+    "START": {
+      "TITLE": "Jouez votre première partie",
+      "TEXT": "Quatre étapes rapides avant votre premier Charleston.",
+      "ACCOUNT": { "TITLE": "Créez un compte", "TEXT": "Gratuit pour commencer." },
+      "CARD": { "TITLE": "Ajoutez votre carte de règles", "OPTIONAL": "(Facultatif)", "TEXT": "Profil → Préférences pour importer vos photos." },
+      "TABLE": { "TITLE": "Préparez la table", "TEXT": "Carte, Facile, Bots uniquement et indices." },
+      "PLAY": { "TITLE": "Appuyez sur Start", "TEXT": "La distribution et le Charleston commencent !" }
+    },
+    "FAQ": {
+      "EYEBROW": "Réponses rapides",
+      "TITLE": "Questions fréquentes des débutants",
+      "ALL": "Voir toute la FAQ",
+      "ITEM": {
+        "JOKER_PASS": { "Q": "Puis-je passer un Joker au Charleston ?", "A": "Non. Les Jokers ne sont jamais passés au Charleston ni en courtoisie." },
+        "JOKER_PAIR": { "Q": "Puis-je utiliser un Joker pour une seule ou une paire ?", "A": "Jamais. Seulement en Pung (3), Kong (4), Quint (5) ou Sextet (6)." },
+        "JOKER_DISCARD": { "Q": "Puis-je prendre un Joker défaussé ?", "A": "Non. Personne ne peut jamais prendre un Joker défaussé." },
+        "CLAIM_PRIORITY": { "Q": "Si deux joueurs veulent la même défausse ?", "A": "Mah Jongg a la priorité ; sinon le joueur suivant dans l'ordre du tour." },
+        "JOKER_EXCHANGE": { "Q": "Comment échanger un Joker ?", "A": "À votre tour, remplacez un Joker exposé par la vraie tuile exacte sur n'importe quel chevalet." },
+        "WALL_GAME": { "Q": "Qu'est-ce qu'un mur épuisé ?", "A": "Si le mur est vide sans gagnant, la manche est nulle." },
+        "DEAD_HAND": { "Q": "Que se passe-t-il avec une main morte ?", "A": "Le joueur s'arrête pour la manche. Une erreur d'accusation peut tuer votre main." }
+      }
+    },
+    "CTA": {
+      "TITLE": "Votre place à la table est prête.",
+      "TEXT": "Entraînez-vous en mode Facile avec indices ou lancez votre prochaine partie.",
+      "CREATE_ACCOUNT": "Créez votre compte gratuit",
+      "START_NEW_GAME": "Commencer une nouvelle partie",
+      "CONTACT": "Contacter le support",
+      "FAQ": "Encore une question ? Lisez la FAQ"
+    }
+  }
+}
