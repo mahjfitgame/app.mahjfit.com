@@ -2,6 +2,9 @@
 import Phaser from "phaser";
 import { COLOR_AVOCADO, COLOR_BLUE, COLOR_BLUE_NUM, COLOR_FUSHIA, COLOR_FUSHIA_NUM, COLOR_GRAY, FONT_FAMILY, ICON_CARD_SVG, ICON_DEADHAND_HOVER, ICON_DEADHAND_NORMAL, ICON_DEADHAND_PRESSED, ICON_EXITGAME_SVG, ICON_HELP_HOVER, ICON_HELP_NORMAL, ICON_HELP_PRESSED, ICON_HINT_HOVER, ICON_HINT_NORMAL, ICON_HINT_PRESSED, ICON_HINT_SVG, ICON_MORE_SVG, ICON_SETTINGS_HOVER, ICON_SETTINGS_NORMAL, ICON_SETTINGS_PRESSED, ICON_SORT_HOVER, ICON_SORT_NORMAL, ICON_SORT_PRESSED, ICON_SORT_SVG } from "../const";
 import { PassDirection, TableLayout } from "../type";
+/* NEWCODE */
+import { TourTargetMap, TourTargetRect } from "../../tour/type";
+/* NEWCODE */
 import { GameCharlestoneStageEnum, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseSecondRoundDirectionEnum } from "@bfw/api-sdk/graphql/endpoints/business";
 import { HamburgerMenuActionKey, HudActionKey, HudImageButton, InstructionPanelButtonState, LayoutStaticUiOptions, PassButtonStateOptions, PlayerLabelOverlayState, PointsOverlayState, SettingsSubmenuActionEnum, TableSeat, UiLayoutCallbacks, WallCountOverlayState } from "../scenes/type";
 
@@ -75,6 +78,12 @@ export class PhaserLayoutUi {
   pointsText?: Phaser.GameObjects.Text;
   private wallCountOverlayState?: WallCountOverlayState;
   private pointsOverlayState?: PointsOverlayState;
+  /* NEWCODE */
+  private lastTourTargetsKey = "";
+  private lastHamburgerTourRect?: TourTargetRect;
+  private lastMobileActionTourRect?: TourTargetRect;
+  private lastInstructionTourRect?: TourTargetRect;
+  /* NEWCODE */
 
   /**
    * Instruction panel model.
@@ -568,6 +577,9 @@ export class PhaserLayoutUi {
     this.layoutMobileHud(layout);
     this.layoutMahjongButton(layout, tablePhase);
     this.updateTextResolution(renderDpr);
+    /* NEWCODE */
+    this.publishTourTargets(layout);
+    /* NEWCODE */
   }
 
   private isCompactHud(layout: TableLayout): boolean {
@@ -1597,6 +1609,17 @@ export class PhaserLayoutUi {
       fontSize: hamburgerFontSize,
       color: this.gtColorFushia,
     });
+    /* NEWCODE */
+    const hbSize = Math.max(36, hamburgerFontSize + 6);
+    this.lastHamburgerTourRect = {
+      x: Math.round(hamburgerX - hbSize / 2),
+      y: Math.round(hamburgerY - hbSize / 2),
+      width: hbSize,
+      height: hbSize,
+      radius: 10,
+      visible: true,
+    };
+    /* NEWCODE */
     /**
      * Wall count.
      */
@@ -1794,6 +1817,8 @@ export class PhaserLayoutUi {
         color: "",
       });
       /* NEWCODE */
+      this.lastMobileActionTourRect = undefined;
+      /* NEWCODE */
       return;
     }
 
@@ -1856,6 +1881,17 @@ export class PhaserLayoutUi {
       fontSize: actionButtonFontSize,
       color: this.gtColorFushia,
     });
+    /* NEWCODE */
+    const maSize = Math.max(36, actionButtonFontSize + 10);
+    this.lastMobileActionTourRect = {
+      x: Math.round(actionButtonX - maSize / 2),
+      y: Math.round(actionButtonY - maSize / 2),
+      width: maSize,
+      height: maSize,
+      radius: 10,
+      visible: true,
+    };
+    /* NEWCODE */
     /* NEWCODE */
     /* NEWCODE */
 
@@ -2347,6 +2383,7 @@ export class PhaserLayoutUi {
     const isCallAvailable = isGameplay && this.isCallOptionAvailable();
 
     if (!this.instructionMessage && !isCallAvailable) {
+      this.lastInstructionTourRect = undefined;
       this.callbacks.onInstructionPanelOverlay?.({
         visible: false,
         x: 0, y: 0, width: 0, height: 0, radius: 0, borderWidth: 0,
@@ -2715,6 +2752,14 @@ export class PhaserLayoutUi {
       pulse = false;
     }
 
+    this.lastInstructionTourRect = {
+      x: Math.round(cardX),
+      y: Math.round(cardY),
+      width: Math.round(cardWidth),
+      height: Math.round(cardHeight),
+      radius: 12,
+      visible: true,
+    };
     this.callbacks.onInstructionPanelOverlay?.({
       visible: true,
       x: Math.round(cardX),
@@ -3695,6 +3740,85 @@ export class PhaserLayoutUi {
     this.layoutHudDropdown(layout);
     this.layoutHudActionTooltip(layout);
   }
+
+  /* NEWCODE */
+  private publishTourTargets(layout: TableLayout): void {
+    if (!this.callbacks.onTourTargetsChanged) return;
+
+    const toRect = (
+      r: { x: number; y: number; width: number; height: number } | undefined,
+      radius = 10,
+    ): TourTargetRect | undefined => {
+      if (!r || r.width <= 0 || r.height <= 0) return undefined;
+      return {
+        x: Math.round(r.x),
+        y: Math.round(r.y),
+        width: Math.round(r.width),
+        height: Math.round(r.height),
+        radius,
+        visible: true,
+      };
+    };
+
+    const targets: TourTargetMap = {
+      "bottom-rack": toRect(layout.bottomRack, 10),
+      "discard-area": toRect(layout.discardArea, 10),
+      "bottom-exposure": toRect(layout.bottomExposure, 10),
+      "top-exposure": toRect(layout.topExposure, 10),
+      "top-rack": toRect(layout.topExposure, 10),
+      "instruction-panel": this.lastInstructionTourRect ?? toRect(layout.instructionBar, 12),
+      "hamburger-menu": this.lastHamburgerTourRect,
+      "mobile-action-btn": this.lastMobileActionTourRect,
+    };
+
+    if (this.wallCountOverlayState?.visible) {
+      const wc = this.wallCountOverlayState;
+      const minX = Math.min(wc.iconX - wc.iconSize / 2, wc.x);
+      const minY = Math.min(wc.iconY - wc.iconSize / 2, wc.y - wc.fontSize / 2);
+      const maxX = Math.max(wc.iconX + wc.iconSize / 2, wc.x + wc.text.length * wc.fontSize * 0.62);
+      const maxY = Math.max(wc.iconY + wc.iconSize / 2, wc.y + wc.fontSize / 2);
+      targets["wall-count"] = {
+        x: Math.round(minX),
+        y: Math.round(minY),
+        width: Math.max(40, Math.round(maxX - minX)),
+        height: Math.max(24, Math.round(maxY - minY)),
+        radius: 8,
+        visible: true,
+      };
+    }
+
+    if (this.hudActionsContainer?.visible) {
+      const cx = this.hudActionsContainer.x;
+      const cy = this.hudActionsContainer.y;
+      const hudKeyMap: Partial<Record<HudActionKey, keyof TourTargetMap>> = {
+        sort: "hud-sort",
+        hint: "hud-hint",
+        card: "hud-card",
+        settings: "hud-settings",
+        "exit-game": "hud-exit-game",
+      };
+      for (const btn of this.hudActionButtons) {
+        const targetId = hudKeyMap[btn.key as HudActionKey];
+        if (!targetId || !btn.image.visible) continue;
+        const w = Math.max(28, Math.round(btn.image.displayWidth || 34));
+        const h = Math.max(28, Math.round(btn.image.displayHeight || 34));
+        targets[targetId] = {
+          x: Math.round(cx + btn.image.x - w / 2),
+          y: Math.round(cy + btn.image.y - h / 2),
+          width: w,
+          height: h,
+          radius: 10,
+          visible: true,
+        };
+      }
+    }
+
+    const nextKey = JSON.stringify(targets);
+    if (nextKey === this.lastTourTargetsKey) return;
+    this.lastTourTargetsKey = nextKey;
+    this.callbacks.onTourTargetsChanged(targets);
+  }
+  /* NEWCODE */
 
   private updateHudActionButtonTextures(): void {
     /**

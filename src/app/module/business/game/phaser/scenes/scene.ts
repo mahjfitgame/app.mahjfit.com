@@ -360,6 +360,9 @@ export class PhaserScene extends Phaser.Scene {
       onClaimPanelOverlay: (state) => this.callbacks.onClaimPanelOverlay(state),
       onMahjongButtonOverlay: (state) => this.callbacks.onMahjongButtonOverlay?.(state),
       isHintTooltipVisible: () => this.callbacks.isHintTooltipVisible ? this.callbacks.isHintTooltipVisible() : false,
+      /* NEWCODE */
+      onTourTargetsChanged: (targets) => this.callbacks.onTourTargetsChanged?.(targets),
+      /* NEWCODE */
     });
 
     this.tileInteractionManager = new PhaserInteraction({
@@ -1141,10 +1144,18 @@ export class PhaserScene extends Phaser.Scene {
       return;
     }
 
+    /* OLDCODE
     if (action === "help") {
       // TODO: open help UI.
       return;
     }
+    OLDCODE */
+    /* NEWCODE */
+    if (action === "help") {
+      this.callbacks.onOpenTour?.();
+      return;
+    }
+    /* NEWCODE */
   }
   public setTablePhase(phase: GamePhaseEnum): void {
     if (this.tablePhase === phase) {

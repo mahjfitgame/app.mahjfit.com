@@ -28,6 +28,10 @@ import { ComponentPortal } from "@angular/cdk/portal";
 import { Subscription } from "rxjs";
 import { RULE_CARD_VIEWER_DATA, RuleCardViewerComponent } from "./rule-card-viewer.component";
 /* NEWCODE */
+import { GameTourComponent } from "../tour/component";
+import { GameTourService } from "../tour/service";
+/* NEWCODE */
+/* NEWCODE */
 import { Capacitor } from "@capacitor/core";
 import { GameWsConnectionState } from "../state/ws-action-coordinator";
 import { BMDashboardRoute } from "@module/business/dashboard/route";
@@ -115,6 +119,7 @@ import { BMGameService } from "../service";
 import { NotifyService } from "src/app/base/notify/service";
 import { ConfirmationDialogService } from "@base/confirmation-dialog/service";
 
+/* OLDCODE
 @Component({
   selector: "app-phaser",
   standalone: true,
@@ -125,6 +130,20 @@ import { ConfirmationDialogService } from "@base/confirmation-dialog/service";
     PhaserLayoutGame
   ]
 })
+OLDCODE */
+/* NEWCODE */
+@Component({
+  selector: "app-phaser",
+  standalone: true,
+  imports: [GameTourComponent],
+  templateUrl: './template.html',
+  styleUrl: './style.scss',
+  providers: [
+    PhaserLayoutDevice,
+    PhaserLayoutGame
+  ]
+})
+/* NEWCODE */
 export class PhaserComponent implements AfterViewInit {
   private pendingDiscardTileId: number | null = null;
   private lastOptimisticDiscardTileId: number | null = null;
@@ -316,6 +335,29 @@ export class PhaserComponent implements AfterViewInit {
   // - Main Game service which interect with server --------------
   private readonly gameService = inject(BMGameService);
   private readonly gameState = inject(BMGameState);
+  /* NEWCODE */
+  private readonly gameTour = inject(GameTourService);
+  private readonly tourSyncEffect = effect(() => {
+    this.gameTour.setTeacherMode(this.gameState.is_teacher_mode());
+    const hasBlockingModal =
+      Boolean(this.mahjongWinResult()) ||
+      this.wallGameOver() ||
+      this.mahjongGameOver() ||
+      Boolean(this.deadHandSelectionState()?.visible) ||
+      this.cardPanelOpen();
+
+    if (hasBlockingModal) {
+      if (this.gameTour.isOpen()) {
+        this.gameTour.close(false);
+      }
+      return;
+    }
+
+    if (this.sceneReady()) {
+      void this.gameTour.maybeAutoStartFirstVisit();
+    }
+  });
+  /* NEWCODE */
 
   private phaser?: Phaser.Game;
   /* OLDCODE
@@ -2180,6 +2222,10 @@ export class PhaserComponent implements AfterViewInit {
           onReloadGame: () => this.zone.run(() => this.onReloadGame()),
           /* NEWCODE */
           onQuitGame: () => this.zone.run(() => { void this.onConfirmQuitGame(); }),
+          /* NEWCODE */
+          onOpenTour: () => this.zone.run(() => this.gameTour.start()),
+          onTourTargetsChanged: (targets) => this.zone.run(() => this.gameTour.setTargets(targets)),
+          /* NEWCODE */
         });
         this.tableScene = scene;
       });
@@ -2463,6 +2509,10 @@ export class PhaserComponent implements AfterViewInit {
     }
     this.phaser.events.emit("table:safe-area", safeArea);
     this.phaser.events.emit("table:resize", width, height, dpr);
+    /* NEWCODE */
+    this.gameTour.setSafeArea(safeArea);
+    this.gameTour.setViewport(width, height);
+    /* NEWCODE */
 
   }
 

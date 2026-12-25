@@ -1,6 +1,9 @@
 // file: src/app/module/business/game/phaser/scenes/type.ts
 import { GameHapticType } from "../../type";
 import { DeviceLayoutState, PassDirection, TableLayout } from "../type";
+/* NEWCODE */
+import { TourTargetMap } from "../../tour/type";
+/* NEWCODE */
 import { GameCharlestoneStageEnum, GamePhaseEnum } from "@bfw/api-sdk/graphql/endpoints/business";
 
 
@@ -164,6 +167,12 @@ export interface TableSceneCallbacks {
   /* NEWCODE */
   /** Leaves the game page after the user selects Quit Game. */
   readonly onQuitGame: () => void;
+  /* NEWCODE */
+  /** Opens the interactive Game Board Tour overlay. */
+  readonly onOpenTour?: () => void;
+  /** Publishes live board & HUD target rects for the tour spotlight. */
+  readonly onTourTargetsChanged?: (targets: TourTargetMap) => void;
+  /* NEWCODE */
   /** Discard a tile from the local player's rack. */
   readonly onLocalPlayerDiscard: (tileId: number) => void;
   readonly onLocalPlayerExposureCreate?: (tileIds: number[]) => Promise<void>;
@@ -420,6 +429,10 @@ export interface UiLayoutCallbacks {
   readonly onClaimPanelOverlay?: (state: ClaimPanelOverlayState) => void;
   readonly isHintTooltipVisible?: () => boolean;
   readonly logoTextureKey?: string;
+  /* NEWCODE */
+  /** Publishes live board & HUD target rects for the tour spotlight. */
+  readonly onTourTargetsChanged?: (targets: TourTargetMap) => void;
+  /* NEWCODE */
 }
 
 export interface MahjongButtonOverlayState {

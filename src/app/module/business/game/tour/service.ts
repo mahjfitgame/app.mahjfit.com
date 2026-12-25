@@ -1,0 +1,298 @@
+import { computed, inject, Service, signal } from "@angular/core";
+import { Preferences } from "@capacitor/preferences";
+import {
+  TourSafeAreaInsets,
+  TourStep,
+  TourTargetId,
+  TourTargetMap,
+  TourTargetRect,
+} from "./type";
+
+const TOUR_SEEN_PREF_KEY = "mahjfit_board_tour_seen_v1";
+
+const DEFAULT_TOUR_STEPS: readonly TourStep[] = [
+  {
+    id: "bottom-rack",
+    targetId: "bottom-rack",
+    title: "Your Hand (Rack)",
+    body: "Tap tiles to select, drag or double-tap to discard, or drag horizontally to reorder. Use the × button on staged tiles to return them.",
+    preferredPlacement: "top",
+    padding: 8,
+  },
+  {
+    id: "instruction-panel",
+    targetId: "instruction-panel",
+    title: "Turn & Phase Bar",
+    body: "Follow the current game phase here (Charleston Pass, Pick, Discard, or Claim) and tap action buttons when ready.",
+    preferredPlacement: "top",
+    padding: 6,
+    skipIfMissing: true,
+  },
+  {
+    id: "discard-area",
+    targetId: "discard-area",
+    title: "Discard Pool & Calling",
+    body: "Discarded tiles land here. When a tile is claimable, Pick, Call, Skip, or MAH JONGG controls appear so you can act.",
+    preferredPlacement: "bottom",
+    padding: 6,
+  },
+  {
+    id: "wall-count",
+    targetId: "wall-count",
+    title: "Wall Tile Count",
+    body: "Shows how many tiles remain in the wall. If the wall runs out before anyone declares Mahjongg, the round ends in a Wall Game.",
+    preferredPlacement: "bottom",
+    padding: 8,
+    skipIfMissing: true,
+  },
+  {
+    id: "bottom-exposure",
+    targetId: "bottom-exposure",
+    title: "Exposures & Joker Exchange",
+    body: "Exposed melds (Pung, Kong, Quint, Sextet) appear above your rack. You can also swap a matching tile for any exposed Joker.",
+    preferredPlacement: "top",
+    padding: 6,
+    skipIfMissing: true,
+  },
+  {
+    id: "hud-sort",
+    targetId: "hud-sort",
+    fallbackTargetId: "mobile-action-btn",
+    title: "Sort Tiles",
+    body: "Organize your rack by Suit or by Rank at any time without affecting your turn.",
+    preferredPlacement: "top",
+    padding: 8,
+    skipIfMissing: true,
+  },
+  {
+    id: "hud-hint",
+    targetId: "hud-hint",
+    fallbackTargetId: "mobile-action-btn",
+    title: "Smart Hints",
+    body: "Cycle through suggested hands to highlight matching rack tiles and see how many tiles away you are.",
+    preferredPlacement: "top",
+    padding: 8,
+    skipIfMissing: true,
+  },
+  {
+    id: "hud-card",
+    targetId: "hud-card",
+    fallbackTargetId: "mobile-action-btn",
+    title: "NMJL Rule Card Viewer",
+    body: "Open your uploaded rule card photos side-by-side with your live rack and exposed melds.",
+    preferredPlacement: "top",
+    padding: 8,
+    skipIfMissing: true,
+  },
+  {
+    id: "hud-settings",
+    targetId: "hud-settings",
+    fallbackTargetId: "mobile-action-btn",
+    title: "Settings, Audio & Dead Hand",
+    body: "Toggle Auto Pick, Game Audio, Background Music, Call Dead Hand, or replay this Tour anytime via Help.",
+    preferredPlacement: "top",
+    padding: 8,
+    skipIfMissing: true,
+  },
+  {
+    id: "hamburger-menu",
+    targetId: "hamburger-menu",
+    title: "Table Menu",
+    body: "Open the menu to Reload Game, Restart Game, or Quit/Exit back to the lobby.",
+    preferredPlacement: "bottom",
+    padding: 8,
+    skipIfMissing: true,
+  },
+  {
+    id: "teacher-mode",
+    targetId: "top-rack",
+    title: "Teacher Mode Active",
+    body: "All players' racks are visible face-up in Teacher Mode so you can study hands and teach strategy.",
+    preferredPlacement: "bottom",
+    padding: 8,
+    teacherOnly: true,
+    skipIfMissing: true,
+  },
+];
+
+@Service({ autoProvided: false })
+export class GameTourService {
+  private readonly _isOpen = signal(false);
+  private readonly _currentIndex = signal(0);
+  private readonly _targets = signal<TourTargetMap>({});
+  private readonly _isTeacherMode = signal(false);
+  private readonly _safeArea = signal<TourSafeAreaInsets>({
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+  });
+  private readonly _viewport = signal<{ width: number; height: number }>({
+    width: typeof window !== "undefined" ? window.innerWidth : 1280,
+    height: typeof window !== "undefined" ? window.innerHeight : 720,
+  });
+
+  private autoStartAttempted = false;
+
+  public readonly isOpen = this._isOpen.asReadonly();
+  public readonly currentIndex = this._currentIndex.asReadonly();
+  public readonly safeArea = this._safeArea.asReadonly();
+  public readonly viewport = this._viewport.asReadonly();
+
+  public readonly activeSteps = computed<readonly TourStep[]>(() => {
+    const targets = this._targets();
+    const isTeacher = this._isTeacherMode();
+
+    return DEFAULT_TOUR_STEPS.filter((step) => {
+      if (step.teacherOnly && !isTeacher) return false;
+      const primary = targets[step.targetId];
+      if (primary && primary.visible && primary.width > 0 && primary.height > 0) {
+        return true;
+      }
+      if (step.fallbackTargetId) {
+        const fb = targets[step.fallbackTargetId];
+        if (fb && fb.visible && fb.width > 0 && fb.height > 0) {
+          return true;
+        }
+      }
+      return !step.skipIfMissing;
+    });
+  });
+
+  public readonly totalSteps = computed(() => this.activeSteps().length);
+
+  public readonly currentStep = computed<TourStep | null>(() => {
+    const steps = this.activeSteps();
+    if (steps.length === 0) return null;
+    const idx = Math.min(Math.max(0, this._currentIndex()), steps.length - 1);
+    return steps[idx] ?? null;
+  });
+
+  public readonly currentRect = computed<TourTargetRect | null>(() => {
+    const step = this.currentStep();
+    if (!step) return null;
+    const targets = this._targets();
+    const primary = targets[step.targetId];
+    const fallback = step.fallbackTargetId ? targets[step.fallbackTargetId] : undefined;
+    const raw =
+      primary && primary.visible && primary.width > 0 && primary.height > 0
+        ? primary
+        : fallback && fallback.visible && fallback.width > 0 && fallback.height > 0
+          ? fallback
+          : null;
+
+    if (!raw) return null;
+
+    const pad = step.padding ?? 6;
+    const vp = this._viewport();
+    const x = Math.max(0, Math.round(raw.x - pad));
+    const y = Math.max(0, Math.round(raw.y - pad));
+    const maxW = Math.max(1, vp.width - x);
+    const maxH = Math.max(1, vp.height - y);
+    const width = Math.min(maxW, Math.round(raw.width + pad * 2));
+    const height = Math.min(maxH, Math.round(raw.height + pad * 2));
+
+    return {
+      x,
+      y,
+      width,
+      height,
+      radius: raw.radius ?? 10,
+      visible: true,
+    };
+  });
+
+  public setTargets(targets: TourTargetMap): void {
+    this._targets.set(targets);
+    const total = this.activeSteps().length;
+    if (total > 0 && this._currentIndex() >= total) {
+      this._currentIndex.set(total - 1);
+    }
+  }
+
+  public setTeacherMode(isTeacher: boolean): void {
+    this._isTeacherMode.set(isTeacher);
+  }
+
+  public setSafeArea(insets: TourSafeAreaInsets): void {
+    this._safeArea.set(insets);
+  }
+
+  public setViewport(width: number, height: number): void {
+    if (width > 0 && height > 0) {
+      this._viewport.set({ width, height });
+    }
+  }
+
+  public async maybeAutoStartFirstVisit(): Promise<void> {
+    if (this.autoStartAttempted || this._isOpen()) return;
+    this.autoStartAttempted = true;
+
+    const seen = await this.hasSeenTour();
+    if (!seen) {
+      this.start();
+    }
+  }
+
+  public start(): void {
+    if (this.activeSteps().length === 0) return;
+    this._currentIndex.set(0);
+    this._isOpen.set(true);
+  }
+
+  public next(): void {
+    const total = this.activeSteps().length;
+    if (total === 0) {
+      this.close(true);
+      return;
+    }
+    if (this._currentIndex() < total - 1) {
+      this._currentIndex.update((i) => i + 1);
+    } else {
+      this.close(true);
+    }
+  }
+
+  public prev(): void {
+    if (this._currentIndex() > 0) {
+      this._currentIndex.update((i) => i - 1);
+    }
+  }
+
+  public close(markSeen = true): void {
+    this._isOpen.set(false);
+    this._currentIndex.set(0);
+    if (markSeen) {
+      void this.markTourSeen();
+    }
+  }
+
+  private async hasSeenTour(): Promise<boolean> {
+    try {
+      const res = await Preferences.get({ key: TOUR_SEEN_PREF_KEY });
+      if (res?.value === "1") return true;
+    } catch {
+      // Fallback to localStorage below
+    }
+    try {
+      return typeof localStorage !== "undefined" && localStorage.getItem(TOUR_SEEN_PREF_KEY) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  private async markTourSeen(): Promise<void> {
+    try {
+      await Preferences.set({ key: TOUR_SEEN_PREF_KEY, value: "1" });
+    } catch {
+      // Ignore storage failures
+    }
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem(TOUR_SEEN_PREF_KEY, "1");
+      }
+    } catch {
+      // Ignore storage failures
+    }
+  }
+}
