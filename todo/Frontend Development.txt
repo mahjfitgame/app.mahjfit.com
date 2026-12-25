@@ -24,6 +24,20 @@ Run dev app in local network
 npm run dev.web -- --host 0.0.0.0 --port 20180
 
 
+#]
+App force fully update.
+#]
+Level and game play statastic. And show on the progress page of the logged in user.
+#]
+Tutorial for the game play table.
+#]
+Socoal login - login with google and facebook
+
+
+#]
+Reconnect the game again
+
+
 ============== Next Meeting ============== 
 1]
 Change the game startup background color and make same as game table.
