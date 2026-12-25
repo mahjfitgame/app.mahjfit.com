@@ -167,3 +167,16 @@ This document records the architectural and design decisions established from ex
 - **Evidence**: `src/app/module/business/faq/state.ts`, `template.html`.
 - **Rationale**: one request, no client grouping, no HTML sanitising risk.
 - **Status**: **ACTIVE**
+
+---
+
+### DEC-015: Session Expiry Follows the Server Clock (`servertime` Header + Gap)
+- **Decision**:
+  1. Every API response carries `servertime` (epoch ms, lowercase, no `x-` prefix, same naming as `reqresid`/`csrft`), exposed through CORS.
+  2. The frontend keeps the gap "server minus device" (`ContextProfileState.serverTimeOffset`, runtime only), not the raw value: `server now = Date.now() + gap` stays current between responses.
+  3. Expiry checks compare in server time (`getServerTimeNow() < exp`); cookie expiries are written in device time (`exp - gap`), because the browser deletes cookies by the device clock.
+  4. `servertime` is never stored in the SDK server store (a stored clock is stale at once, same reason as `reqresid`).
+- **Date / Origin**: 2026-12-24, ported from the parent codebase plan (`docs/server-time-header-v1.md`) at user direction.
+- **Evidence**: `libs/src/context-profile/state.ts` (`_serverTime`, `_serverTimeOffset`, `localContextAuthenticated`), `src/app/app.service.ts` (`registerAfterApiResponseInterceptor`); backend `libs/library-app/src/req-res-cls/service.ts`; SDK `src/core/utility/response.ts`.
+- **Rationale**: a wrong device clock must not sign a user out (or revoke a valid session through `AreaGuard.CanMatchUnauthenticated`). The value only steers the UI; the server still checks every token with its own clock.
+- **Status**: **ACTIVE**

@@ -1,8 +1,10 @@
 # Clock plan (Mahjfit): follow server time (`servertime` header)
 
 > Port of the parent plan `docs/server-time-header-v1.md` (from the `bfw.*` parent codebase) to the three Mahjfit projects.
-> Status: **plan only, nothing implemented yet.** Every file path, line number and quoted line below was checked against
-> the Mahjfit working trees on 2026-12-24 (before any edit).
+> Status: **IMPLEMENTED 2026-12-24** (backend, SDK, frontend; not committed). Verified: live backend headers
+> (verification 1), SDK build + getter runtime test (2), frontend `npm run build.debug` clean (3). Still to run in a
+> browser: verification 4, 4a, 5, 6. Line numbers below are the pre-edit ones; every file path, line number and quoted
+> line was checked against the Mahjfit working trees on 2026-12-24 (before any edit).
 > **Re-verified 2026-12-24 after the frontend pull** (`dceda75` session revoke on signin routes, `3726868`, merges up to
 > `b478543`; backend and SDK unchanged). The pull touched none of the 11 files in this plan. See
 > [Final check (dry run)](#final-check-dry-run-2026-12-24) and [Preconditions](#preconditions-blocking-resolve-before-implementing).
@@ -73,7 +75,11 @@ Pre-existing uncommitted work to keep untouched:
 ## Preconditions (blocking, resolve before implementing)
 Neither one is caused by this plan, but both sit in its path and would be blamed on it.
 
-**P1. `TEACHER` removed from `BotLevelModeEnum` in backend + SDK, while the frontend still uses it.**
+**P1. ✅ RESOLVED (frontend `f238b7c`…`42bbd9d`): no live `BotLevelModeEnum.TEACHER` left in the frontend; the
+remaining mentions are inside `OLDCODE` comments, and it now uses `GameAllowJoinEnum.TEACHER`. Re-checked with the plan
+applied: 0 `TEACHER` type errors.** History, kept for reference:
+
+**P1 (was). `TEACHER` removed from `BotLevelModeEnum` in backend + SDK, while the frontend still uses it.**
 (Now committed: backend `89ac7cf` "Update teacher mode", SDK `79cc478` "Removed teached mode from the bot level".
 Teacher Mode moves to `GameAllowJoinEnum.TEACHER`, see backend `todo/phase-32-after-before-plan-teacher-mode-allow-join.md`,
 which covers the backend only.)
@@ -90,7 +96,9 @@ which covers the backend only.)
   this plan), **or** implement this plan now and accept that `npm run build.debug` fails only on these `TEACHER` errors
   until that migration lands. The dry run shows they are independent of this plan.
 
-**P2. The frontend's installed SDK and packages are stale.**
+**P2. ✅ RESOLVED (2026-12-24): packages installed, `node_modules/@bfw/api-sdk` refreshed (20:05).** History, kept for reference:
+
+**P2 (was). The frontend's installed SDK and packages are stale.**
 - `node_modules/@bfw/api-sdk` dates from 2026-09-05, while both newer tarballs (`app.mahjfit.com/bfw-api-sdk-1.0.0.tgz`
   2026-12-24 18:33, SDK repo tgz 18:07) were never installed. Against it the untouched frontend has 204 type errors
   (`ptoken`, `FC_401_P1`, `NEED_EXPOSURE`, `GameEngineWs.publish*`, …).
@@ -184,7 +192,7 @@ export const REQRESCLS_EXPOSED_HEADERS: string[] = [
 - Response only, so it is **not** added to `REQRESCLS_ALLOWED_HEADERS`.
 - This entry is required, not optional: production calls `https://api-mahjfit-com.thatsend.dev` from a different origin
   (`env/production.env.ts`), so the browser hides any header that is not in `exposedHeaders` (`library.app.service.ts:646`).
-  Dev calls go through the same-origin proxy (`proxy.conf.json`), where every header is readable, so a missing entry
+  Dev calls go through the same-origin `ng serve` proxy (`angular.json:170-180` → `proxy/development.json`, `proxy/debug.json`), where every header is readable, so a missing entry
   would show up only in production.
 
 ### B4. `libs/library-app/src/req-res-cls/service.ts`
@@ -751,7 +759,7 @@ After:
 ## Verification (clock plan)
 1. Backend: `npm run build:app` and `npm run build:ws` pass. After the restart, send one GraphQL call to `app`, with an
    `Origin` the CORS config allows, and check that the response has `servertime: <ms>` and that
-   `access-control-expose-headers` includes `servertime`. Example (dev target from `proxy.conf.json`):
+   `access-control-expose-headers` includes `servertime`. Example (target from `proxy/development.json`; `proxy/debug.json` uses `https://localhost:20178`):
    ```bash
    curl -sk -D - -o /dev/null -X POST https://192.168.0.200:20178/graphql \
      -H 'content-type: application/json' -H 'apollo-require-preflight: true' \
@@ -790,6 +798,12 @@ with an untouched copy built the same way.
 The 82 / 99 errors that both copies share are P1 (`TEACHER`) and P2 (packages missing from `node_modules`: `swiper`,
 `@uppy/*`, `@angular/ssr`; `src/server.ts` node typings). None is in a file this plan touches. Once P1 and P2 are
 resolved, verification step 3 is expected to pass.
+
+**Final re-run after P1 + P2 were resolved** (backend `89ac7cf`, SDK `79cc478`, frontend `42bbd9d`): all 23 edits
+applied; backend `app` and `ws-app` webpack builds compiled successfully; SDK `tsc` 0 errors;
+frontend `ng build --configuration debug` **succeeds with 0 errors both without and with the plan** (with the plan-built
+SDK installed), and the bundle contains the new code. ✅ Ready to implement.
+
 Not covered by the dry run: the runtime checks (verification 1, 2, 4-6) need the running backend and a browser.
 
 ## After implementation (AI_TASK_WORKFLOW step 9)

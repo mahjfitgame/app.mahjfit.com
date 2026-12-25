@@ -2605,3 +2605,23 @@ This log records verified development tasks, bug fixes, refactorings, and archit
   - **Cookie banner**: the Deny button is now "Essential only" (`BASE_COOKIE_CONSENT.ESSENTIAL_ONLY`, replaces `DENY` in 6 languages); banner text and the Cookie Policy "Your choices" line updated to match. Logic unchanged (`essentialOnly()` already existed). This supersedes the "Accept all and Deny" wording in the Cookie Consent Banner entry above.
   - `npm run sync.i18n` re-run, so `public/i18n-runtime/` and `registry.json` are updated.
 - **Verification**: `tsc -p tsconfig.app.json --noEmit` clean; `ngc --noEmit` shows only an unrelated `DecimalPipe` warning in the dashboard join dialog. Not checked in the browser (footer form height/alignment on phone and desktop still to check). The non-English translations were written by the agent and need a native review.
+
+---
+
+## [2026-12-24] Server Clock (`servertime` header) for Session Expiry
+
+- **Agent**: Claude Code
+- **Task**: Judge session expiry by the server clock, not the device clock, across backend, SDK and frontend. Plan: `docs/server-time-header-v1-mahjfit.md` (port of the parent plan `docs/server-time-header-v1.md`).
+- **Root Cause**: `ContextProfileState.localContextAuthenticated` compared the token `exp` with `Date.now()`, and the four cookie-expiry setters wrote `exp` straight into the cookie. A wrong device clock made a valid session read as expired (or the reverse). Since `dceda75`, `AreaGuard.CanMatchUnauthenticated` also **revokes** such a session on the server when a signin/signup/password page opens.
+- **Solution**:
+  - **Backend** (`api.mahjfit.com`, `libs/library-app`): new `servertime` response header (epoch ms) set last in `ReqResClsService.applyResponseHeaders()` on every response, including errors; key in `conf.private.ts` / `ConfService.headerKeyServerTime`; added to `REQRESCLS_EXPOSED_HEADERS`.
+  - **SDK** (`apiclient.mahjfit.com-`): `BfwApiSdkDefaultResponseHeaders.SERVER_TIME`, `BfwApiSdkResponse.getResHeaderServerTime(): number | undefined`; type key `csrftoken` fixed to `csrft`; JSDoc `BfwApiSdk.server` → `serverStore`; `manual.md` §8.10 updated; `trial.mjs` prints it. Not added to the server store.
+  - **Frontend**: `ContextProfileState` gets runtime-only `_serverTime` + `_serverTimeOffset` (gap, updated only when it moves ≥ 1 s), `getServerTimeNow()` and private `getDeviceTimeAsPerServerTime()`; expiry check uses server time; the four cookie expiries are converted to device time; `AppService` after-response interceptor feeds `setServerTime()`; `debugState` lists both. New SDK installed with `npm run bfw`.
+  - `OLDCODE`/`NEWCODE` markers waived for this task by the user (replaced lines removed; Before/After kept in the plan).
+- **Files Modified**: backend `libs/library-app/src/conf/{conf.private.ts,conf.service.ts}`, `libs/library-app/src/req-res-cls/{const.ts,service.ts}`; SDK `src/core/utility/{headers.ts,response.ts,types.ts}`, `manual.md`, `trial.mjs`, `bfw-api-sdk-1.0.0.tgz`; frontend `libs/src/context-profile/state.ts`, `src/app/app.service.ts`, `bfw-api-sdk-1.0.0.tgz`.
+- **Verification**:
+  - Live backend (watch mode restarted on the edit): GraphQL (401) and REST responses carry `servertime: <ms>` and `Access-Control-Expose-Headers: reqresid,csrft,servertime,ctxs,hostauthorization`.
+  - SDK `tsc` clean, `npm run build` + `npm pack` ok; built `getResHeaderServerTime()` tested on valid, mixed-case, missing, non-numeric and zero values.
+  - Frontend `npm run build.debug` clean (0 errors; 4 pre-existing NG8113 unused-import warnings).
+  - `trial.mjs` not run: its `baseUrl` points at `localhost:20147/20152` (parent template ports), the Mahjfit API is on 20178.
+- **Remaining Risks**: browser checks still to do (plan verification 4, 4a, 5, 6: clock ahead stays signed in and no `signOut` on the signin page; clock behind gives correct cookie expiry; normal signin/signout; host-token 401 reload).

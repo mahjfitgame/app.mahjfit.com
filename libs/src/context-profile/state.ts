@@ -165,6 +165,55 @@ export class ContextProfileState extends SignalStateService {
     }
 
     // ██████████████████████████████████████████████████████████████████
+    // ████ _serverTime █████████████████████████████████████████████████
+    // ██████████████████████████████████████████████████████████████████
+    // signal ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    /**
+     * Last server time received (epoch ms), from the `servertime` header of the latest api response.
+     * Runtime only, never persisted. Fed by AppService's after-response interceptor.
+     */
+    private readonly _serverTime = signal<number | null>(null);
+    public readonly serverTime = this._serverTime.asReadonly();
+
+    // methods ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    public setServerTime(value: number | null): void {
+        this._serverTime.set(value);
+
+        // keep the clock gap in step; a clear always resets it, otherwise ignore network jitter
+        const offset = value === null ? 0 : value - Date.now();
+        if (value === null || Math.abs(offset - this._serverTimeOffset()) >= 1000) {
+            this.setServerTimeOffset(offset);
+        }
+    }
+    public clearServerTime(): void {
+        this.setServerTime(null);
+    }
+
+    // ██████████████████████████████████████████████████████████████████
+    // ████ _serverTimeOffset ███████████████████████████████████████████
+    // ██████████████████████████████████████████████████████████████████
+    // signal ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    /**
+     * Server clock minus device clock (ms). 0 until the first response.
+     * Set only through setServerTime(), so it always matches the last server time.
+     */
+    private readonly _serverTimeOffset = signal<number>(0);
+    public readonly serverTimeOffset = this._serverTimeOffset.asReadonly();
+
+    // methods ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    private setServerTimeOffset(value: number): void {
+        this._serverTimeOffset.set(Number.isFinite(value) ? value : 0);
+    }
+    /** current server time (epoch ms): device now + gap, current between responses */
+    public getServerTimeNow(): number {
+        return Date.now() + this._serverTimeOffset();
+    }
+    /** device clock time at the given server-time moment (for cookie expiry, the browser uses the device clock) */
+    private getDeviceTimeAsPerServerTime(serverTime: number): number {
+        return serverTime - this._serverTimeOffset();
+    }
+
+    // ██████████████████████████████████████████████████████████████████
     // ████ _csrfToken ██████████████████████████████████████████████████
     // ██████████████████████████████████████████████████████████████████
     // signal ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
@@ -291,7 +340,7 @@ export class ContextProfileState extends SignalStateService {
         ) {
             this.setNextCookiePersistSignalExpiry(
                 ContextProfileStateFieldEnum.STATEFUL_TOKEN,
-                new Date(exp * 1000),
+                new Date(this.getDeviceTimeAsPerServerTime(exp * 1000)),
             );
         }
 
@@ -354,7 +403,7 @@ export class ContextProfileState extends SignalStateService {
         if(this.sessionKeepLogged() && exp && exp > 0) {
             this.setNextCookiePersistSignalExpiry(
                 ContextProfileStateFieldEnum.STATEFUL_INFO,
-                new Date(exp),
+                new Date(this.getDeviceTimeAsPerServerTime(exp)),
             );
         }
 
@@ -489,7 +538,7 @@ export class ContextProfileState extends SignalStateService {
         if(this.sessionKeepLogged() && exp && exp > 0) {
             this.setNextCookiePersistSignalExpiry(
                 ContextProfileStateFieldEnum.UAUTHORISATION,
-                new Date(exp),
+                new Date(this.getDeviceTimeAsPerServerTime(exp)),
             );
         }
 
@@ -573,7 +622,7 @@ export class ContextProfileState extends SignalStateService {
         if(this.sessionKeepLogged() && exp && exp > 0) {
             this.setNextCookiePersistSignalExpiry(
                 ContextProfileStateFieldEnum.PRIVILEGE_TOKEN,
-                new Date(exp),
+                new Date(this.getDeviceTimeAsPerServerTime(exp)),
             );
         }
 
@@ -631,7 +680,7 @@ export class ContextProfileState extends SignalStateService {
             typeof token === 'string' &&
             token !== '' &&
             expiry !== 0 &&
-            Date.now() < expiry
+            this.getServerTimeNow() < expiry
         );
     });
 
@@ -792,6 +841,8 @@ export class ContextProfileState extends SignalStateService {
         privilegeStatus: this._privilegeSwitch.status(),
         privilegeLoading: this._privilegeSwitch.isLoading(),
         handshaked: this.handshaked(),
+        serverTime: this.serverTime(),
+        serverTimeOffset: this.serverTimeOffset(),
         localContextAuthenticated: this.localContextAuthenticated(),
         serverContextAuthenticated: this.serverContextAuthenticated(),
         authenticated: this.authenticated(),

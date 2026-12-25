@@ -415,6 +415,12 @@ export class AppService {
         const interceptor: BfwApiSdkResponseInterceptor = 
             async <T>(res: BfwApiSdkResponse<T>): Promise<BfwApiSdkResponse<T>>  => {
 
+                // follow the server clock, refreshed on every response
+                const serverTime = res.getResHeaderServerTime();
+                if (serverTime) {
+                    this.ctxp.state.setServerTime(serverTime);
+                }
+
                 // update csrf token after response
                 const csrfToken = res.getResHeaderCsrfToken();
                 if(csrfToken) {

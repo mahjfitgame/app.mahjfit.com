@@ -278,3 +278,14 @@ This document provides a comprehensive inventory of all major features implement
   - `BMProfileService.syncContextProfile`: keeps the header name/avatar in step after a save.
 - **Not built**: banner/cover (not in the SDK), personal details, change password.
 - **Tests**: none automated.
+
+### FEAT-018 (addition): Server Clock for Session Expiry
+- **Purpose**: Session expiry and cookie expiry follow the server clock, so a wrong device clock does not sign the user out (see `DEC-015`).
+- **Entry Points**: `AppService.registerAfterApiResponseInterceptor()` reads `res.getResHeaderServerTime()` on every GraphQL/REST response.
+- **Key Symbols** (`ContextProfileState`):
+  - `serverTime` / `setServerTime()` / `clearServerTime()`: last `servertime` header received; runtime only.
+  - `serverTimeOffset`: server minus device clock (ms); set only through `setServerTime()`.
+  - `getServerTimeNow()`: used by `localContextAuthenticated`, so `authenticated()` and `AreaGuard` judge expiry in server time.
+  - `getDeviceTimeAsPerServerTime()` (private): converts the stateful token, stateful info, uauthorisation and privilege token cookie expiries.
+- **Dependencies**: backend `servertime` response header (`REQRESCLS_EXPOSED_HEADERS`), SDK `BfwApiSdkResponse.getResHeaderServerTime()`.
+- **Tests**: none automated; browser checks in `docs/server-time-header-v1-mahjfit.md` (Verification).
