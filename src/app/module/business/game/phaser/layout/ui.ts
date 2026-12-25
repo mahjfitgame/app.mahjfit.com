@@ -345,6 +345,59 @@ export class PhaserLayoutUi {
     }
   }
 
+  /* NEWCODE */
+  public setHamburgerMenuOpen(open: boolean): void {
+    if (this.hamburgerMenuOpen === open) return;
+    this.hamburgerMenuOpen = open;
+    if (open) {
+      this.mobileActionMenuOpen = false;
+      this.activeHudDropdown = undefined;
+    }
+    this.notifyMobileDrawerVisibility();
+
+    if (this.lastLayout) {
+      this.layoutHamburgerDrawer(this.lastLayout);
+      this.layoutMobileActionDrawer(this.lastLayout);
+      this.layoutHudDropdown(this.lastLayout);
+    }
+  }
+
+  /* NEWCODE */
+  public setActionMenuOpen(open: boolean): void {
+    const layout = this.lastLayout;
+    if (!layout) return;
+
+    const compact = this.isCompactHud(layout);
+    if (compact) {
+      if (this.mobileActionMenuOpen === open && !this.mobileActionSubmenu) return;
+      this.mobileActionMenuOpen = open;
+      this.mobileActionSubmenu = undefined;
+      if (open) {
+        this.hamburgerMenuOpen = false;
+        this.activeHudDropdown = undefined;
+      }
+      this.notifyMobileDrawerVisibility();
+      this.layoutHamburgerDrawer(layout);
+      this.layoutMobileActionDrawer(layout);
+      this.layoutHudDropdown(layout);
+      return;
+    }
+
+    const nextDropdown = open ? "settings" : undefined;
+    if (this.activeHudDropdown === nextDropdown) return;
+    this.activeHudDropdown = nextDropdown;
+    if (open) {
+      this.hamburgerMenuOpen = false;
+      this.mobileActionMenuOpen = false;
+    }
+    this.notifyMobileDrawerVisibility();
+    this.layoutHamburgerDrawer(layout);
+    this.layoutMobileActionDrawer(layout);
+    this.layoutHudDropdown(layout);
+  }
+  /* NEWCODE */
+  /* NEWCODE */
+
   /** The mobile HUD overlays the table and can be hidden without relayout. */
   setMobileHeaderVisible(visible: boolean): void {
     // When visible, let the normal HUD layout decide which mobile/desktop

@@ -337,6 +337,7 @@ export class PhaserComponent implements AfterViewInit {
   private readonly gameState = inject(BMGameState);
   /* NEWCODE */
   private readonly gameTour = inject(GameTourService);
+  private tourOpenedDrawer: "hamburger" | "action" | null = null;
   private readonly tourSyncEffect = effect(() => {
     this.gameTour.setTeacherMode(this.gameState.is_teacher_mode());
     const hasBlockingModal =
@@ -355,6 +356,37 @@ export class PhaserComponent implements AfterViewInit {
 
     if (this.sceneReady()) {
       void this.gameTour.maybeAutoStartFirstVisit();
+    }
+  });
+  private readonly tourDrawerEffect = effect(() => {
+    const isOpen = this.gameTour.isOpen();
+    const step = this.gameTour.currentStep();
+    const drawer = this.mobileDrawerState();
+    const desiredDrawer = isOpen ? (step?.openDrawer ?? null) : null;
+
+    if (this.tourOpenedDrawer && this.tourOpenedDrawer !== desiredDrawer) {
+      const prev = this.tourOpenedDrawer;
+      this.tourOpenedDrawer = null;
+      this.phaser?.events.emit(
+        prev === "hamburger" ? "hamburger:set-open" : "action-menu:set-open",
+        false,
+      );
+      this.gameTour.setDrawerTargets({});
+    }
+
+    if (desiredDrawer) {
+      if (!drawer?.visible && this.tourOpenedDrawer !== desiredDrawer) {
+        this.tourOpenedDrawer = desiredDrawer;
+        this.phaser?.events.emit(
+          desiredDrawer === "hamburger" ? "hamburger:set-open" : "action-menu:set-open",
+          true,
+        );
+        return;
+      }
+      if (drawer?.visible) {
+        this.tourOpenedDrawer = desiredDrawer;
+        requestAnimationFrame(() => this.measureDrawerTourTargets());
+      }
     }
   });
   /* NEWCODE */
@@ -4671,6 +4703,56 @@ export class PhaserComponent implements AfterViewInit {
   private effectiveBackgroundMusicEnabled(): boolean {
     const local = this.localBackgroundMusicEnabled();
     return local !== null ? local : this.gameState.game_audio_enabled();
+  }
+
+  /* NEWCODE */
+  private measureDrawerTourTargets(): void {
+    const hostEl = this.el.nativeElement as HTMLElement | undefined;
+    if (!hostEl) return;
+
+    const drawerEl = hostEl.querySelector(".mobile-drawer-overlay") as HTMLElement | null;
+    if (!drawerEl) {
+      this.zone.run(() => this.gameTour.setDrawerTargets({}));
+      return;
+    }
+
+    const toRect = (el: HTMLElement | null, radius = 10) => {
+      if (!el) return undefined;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return undefined;
+      return {
+        x: Math.round(r.left),
+        y: Math.round(r.top),
+        width: Math.round(r.width),
+        height: Math.round(r.height),
+        radius,
+        visible: true,
+      };
+    };
+
+    const findItem = (...keys: string[]): HTMLElement | null => {
+      for (const k of keys) {
+        const el = drawerEl.querySelector(`[data-tour-drawer-item="${k}"]`) as HTMLElement | null;
+        if (el) return el;
+      }
+      return null;
+    };
+
+    const drawerRect = toRect(drawerEl, 14);
+    const next = {
+      "hamburger-drawer": drawerRect,
+      "hamburger-reload": toRect(findItem("Reload Game"), 8),
+      "hamburger-restart": toRect(findItem("Restart Game"), 8),
+      "hamburger-quit": toRect(findItem("Quit/exit", "Quit Game"), 8),
+      "action-drawer": drawerRect,
+      "action-autopick": toRect(findItem("settings:toggle-auto-pick"), 8),
+      "action-audio": toRect(findItem("settings:toggle-game-audio"), 8),
+      "action-music": toRect(findItem("settings:toggle-background-music"), 8),
+      "action-dead-hand": toRect(findItem("settings:call-dead-hand", "Call DEAD Hand", "Call Dead Hand"), 8),
+      "action-help": toRect(findItem("settings:help", "Help"), 8),
+    };
+
+    this.zone.run(() => this.gameTour.setDrawerTargets(next));
   }
   /* NEWCODE */
 }

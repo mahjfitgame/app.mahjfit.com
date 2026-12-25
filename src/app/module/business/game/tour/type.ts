@@ -7,6 +7,16 @@ export type TourTargetId =
   | "wall-count"
   | "instruction-panel"
   | "hamburger-menu"
+  | "hamburger-drawer"
+  | "hamburger-reload"
+  | "hamburger-restart"
+  | "hamburger-quit"
+  | "action-drawer"
+  | "action-autopick"
+  | "action-audio"
+  | "action-music"
+  | "action-dead-hand"
+  | "action-help"
   | "mobile-action-btn"
   | "hud-sort"
   | "hud-hint"
@@ -37,6 +47,7 @@ export interface TourStep {
   readonly padding?: number;
   readonly skipIfMissing?: boolean;
   readonly teacherOnly?: boolean;
+  readonly openDrawer?: "hamburger" | "action";
 }
 
 export interface TourSafeAreaInsets {

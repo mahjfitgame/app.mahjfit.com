@@ -7,8 +7,90 @@ Current:
 
 
 
+================ PRMP ================ 
+
+We need to create new page design that explain any new user about how to play the game.
+Module is: src/app/module/business/how-to-play
+You can refere other modules in 
+src/app/module/business/
+to understand design apttern, look and feel and about theme.
+We need to use tailwindCSS for major cases and if really really requried then only use 
+src/app/module/business/how-to-play/style.scss
+Do not write css in main tehem folder you will get during analysis.
+
+Now, this hame is NMJL mahjong game. so use the NMJL mahjong game rule book to understand the game play.
+We need to design the page with perfornalised branding of the brand. logo and other required assets are availabe in 
+public/assets/game
+main assets are
+Brand logo: public/assets/majhfit-logo-blue.png
+Brand icon: public/assets/logo.png
+Tile set: public/assets/game/tiles/2xnew/tiles_2x.png
+Those 3 assets are for your identification you can use any as you want from multiple source.
+You can create any new graphics or image or visuals to be used on page and make sure you save them at location
+public/assets/how-to-play
+
+As this is the modern game them we need to make sure page looks very miodern and attractive and user friendly.
+This is a PWA so it should work on mobile devices too and look great.
+The game explanation must be easy to understand and you can highlight our features also.
+
+HEre are few features that you can use as a content to show on page
+You cna refere this module to understand how game start so you will get some of features
+src/app/module/business/new-game
+
+In game play you can refere module
+src/app/module/business/game to understand game play flow and features.
+
+After we have things like user account you can check module
+src/app/module/business/profile to udnerstand availabe features 
+
+So, I need outstanding page, where user can understand the game play and its features easily and attractively. 
+Need pixcel perfect and professional page. Do not use any shortcuts.
+Make sure you follow code standas and pattern of the project.
+
+Your workign folder is 
+src/app/module/business/how-to-play
+where you can create new files like const.ts, service,ts, state.ts you can refere the modules and take decision.
+I think all of the design html code will go in 
+src/app/module/business/how-to-play/template.html
+
+So, understabnd whole and create the new page.
+
+============== END PROMP ==============
 
 #]
+App force fully update.
+#]
+Tutorial for the game play table.
+#]
+Pull to referesh
+#]
+Deploy on demo server
+#]
+Generate web app for mobile app
+#]
+Implement How to play page.
+Show the rule card as well in the how to play page.
+
+#]
+Google search console, google analytics, google tag manager, bing search console
+Generate SEO content 
+Google snippet
+
+
+#]
+Level and game play statastic. And show on the progress page of the logged in user.
+#]
+Socoal login - login with google and facebook
+#]
+Reconnect the game again
+#]
+Point system 
+#]
+Game tile style and tile rack styles.
+#]
+
+
+DONE - #]
 Manual tiles order not works properly, when I move tile into the rack it and discrad the tile it will automatically reoreder the all tiles. 
 As I know we have 2 logical flow here
 When user move rack tile manually it store the manual tile order and use that tile order.
@@ -23,19 +105,6 @@ Check with the same user and multiple devices or browser and check the discard a
 Run dev app in local network
 npm run dev.web -- --host 0.0.0.0 --port 20180
 
-
-#]
-App force fully update.
-#]
-Level and game play statastic. And show on the progress page of the logged in user.
-#]
-Tutorial for the game play table.
-#]
-Socoal login - login with google and facebook
-
-
-#]
-Reconnect the game again
 
 
 ============== Next Meeting ============== 
@@ -66,6 +135,10 @@ Start a multi-human game and test **First Left**, **Second Right**, and **Option
    - Have Player 1 select **0** tiles and click **Pass** -> Player 2 sees **0** face-down tiles in Player 1's waiting area.
    - Have Player 1 select **3** tiles and click **Pass** -> Player 2 sees **3** face-down tiles in Player 1's waiting area.
 
+9]
+Added tour functionality in game play area.
+
+10]
 
 
 ============= REPLY ============

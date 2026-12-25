@@ -140,12 +140,29 @@ export class GameTourComponent {
     }
 
     const centeredLeft = rect.x + rect.width / 2 - cardWidth / 2;
+    const spaceRight = maxRight - (rect.x + rect.width);
+    const spaceLeft = rect.x - minX;
+    const spaceAbove = rect.y - minY;
+    const spaceBelow = maxBottom - (rect.y + rect.height);
+
+    if (step?.preferredPlacement === "right" && spaceRight >= cardWidth + gap) {
+      const left = Math.round(rect.x + rect.width + gap);
+      const top = Math.round(
+        Math.min(Math.max(minY, rect.y), Math.max(minY, maxBottom - estimatedCardHeight)),
+      );
+      return { width: cardWidth, left, top };
+    }
+    if (step?.preferredPlacement === "left" && spaceLeft >= cardWidth + gap) {
+      const left = Math.round(rect.x - cardWidth - gap);
+      const top = Math.round(
+        Math.min(Math.max(minY, rect.y), Math.max(minY, maxBottom - estimatedCardHeight)),
+      );
+      return { width: cardWidth, left, top };
+    }
+
     const left = Math.round(
       Math.min(Math.max(minX, centeredLeft), Math.max(minX, maxRight - cardWidth)),
     );
-
-    const spaceAbove = rect.y - minY;
-    const spaceBelow = maxBottom - (rect.y + rect.height);
     const preferTop = step?.preferredPlacement === "top";
 
     let top: number;

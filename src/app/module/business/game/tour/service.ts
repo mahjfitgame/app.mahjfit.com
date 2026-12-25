@@ -89,19 +89,119 @@ const DEFAULT_TOUR_STEPS: readonly TourStep[] = [
     targetId: "hud-settings",
     fallbackTargetId: "mobile-action-btn",
     title: "Settings, Audio & Dead Hand",
-    body: "Toggle Auto Pick, Game Audio, Background Music, Call Dead Hand, or replay this Tour anytime via Help.",
+    body: "Open Actions & Settings to toggle Auto Pick, Audio, Background Music, Call Dead Hand, or replay Help.",
     preferredPlacement: "top",
     padding: 8,
     skipIfMissing: true,
   },
   {
+    id: "action-drawer",
+    targetId: "action-drawer",
+    fallbackTargetId: "hud-settings",
+    openDrawer: "action",
+    title: "Actions & Settings Menu",
+    body: "Use this menu for quick gameplay toggles, audio controls, Dead Hand challenges, and Help.",
+    preferredPlacement: "right",
+    padding: 6,
+  },
+  {
+    id: "action-autopick",
+    targetId: "action-autopick",
+    fallbackTargetId: "action-drawer",
+    openDrawer: "action",
+    title: "Auto Pick",
+    body: "Automatically draws a tile from the wall at the start of your turn when enabled.",
+    preferredPlacement: "right",
+    padding: 4,
+  },
+  {
+    id: "action-audio",
+    targetId: "action-audio",
+    fallbackTargetId: "action-drawer",
+    openDrawer: "action",
+    title: "Game Audio",
+    body: "Mute or unmute tile discard voices and table sound effects anytime.",
+    preferredPlacement: "right",
+    padding: 4,
+  },
+  {
+    id: "action-music",
+    targetId: "action-music",
+    fallbackTargetId: "action-drawer",
+    openDrawer: "action",
+    title: "Background Music",
+    body: "Toggle ambient background music on or off for your current game session.",
+    preferredPlacement: "right",
+    padding: 4,
+  },
+  {
+    id: "action-dead-hand",
+    targetId: "action-dead-hand",
+    fallbackTargetId: "action-drawer",
+    openDrawer: "action",
+    title: "Call Dead Hand",
+    body: "Challenge another player's hand if you spot an invalid tile count, false Mahjongg, or impossible meld.",
+    preferredPlacement: "right",
+    padding: 4,
+  },
+  {
+    id: "action-help",
+    targetId: "action-help",
+    fallbackTargetId: "action-drawer",
+    openDrawer: "action",
+    title: "Help (Replay Tour)",
+    body: "Tap Help anytime to reopen this interactive board tour.",
+    preferredPlacement: "right",
+    padding: 4,
+  },
+  {
     id: "hamburger-menu",
     targetId: "hamburger-menu",
     title: "Table Menu",
-    body: "Open the menu to Reload Game, Restart Game, or Quit/Exit back to the lobby.",
+    body: "Open the menu to access session controls without leaving the board.",
     preferredPlacement: "bottom",
     padding: 8,
     skipIfMissing: true,
+  },
+  {
+    id: "hamburger-drawer",
+    targetId: "hamburger-drawer",
+    fallbackTargetId: "hamburger-menu",
+    openDrawer: "hamburger",
+    title: "Table Menu Options",
+    body: "Here are your quick session controls: Reload Game, Restart Game, and Quit/Exit.",
+    preferredPlacement: "right",
+    padding: 6,
+  },
+  {
+    id: "hamburger-reload",
+    targetId: "hamburger-reload",
+    fallbackTargetId: "hamburger-drawer",
+    openDrawer: "hamburger",
+    title: "Reload Game",
+    body: "Refreshes the page and resyncs your live table state from the server if your connection ever stalls.",
+    preferredPlacement: "bottom",
+    padding: 4,
+  },
+  {
+    id: "hamburger-restart",
+    targetId: "hamburger-restart",
+    fallbackTargetId: "hamburger-drawer",
+    openDrawer: "hamburger",
+    title: "Restart Game",
+    body: "Prompts for confirmation and lets you start a fresh game from the setup screen.",
+    preferredPlacement: "bottom",
+    padding: 4,
+  },
+  {
+    id: "hamburger-quit",
+    targetId: "hamburger-quit",
+    fallbackTargetId: "hamburger-drawer",
+    openDrawer: "hamburger",
+    title: "Quit / Exit",
+    body: "Prompts for confirmation and exits the current table back to your dashboard.",
+    preferredPlacement: "bottom",
+    padding: 4,
   },
   {
     id: "teacher-mode",
@@ -120,6 +220,7 @@ export class GameTourService {
   private readonly _isOpen = signal(false);
   private readonly _currentIndex = signal(0);
   private readonly _targets = signal<TourTargetMap>({});
+  private readonly _drawerTargets = signal<TourTargetMap>({});
   private readonly _isTeacherMode = signal(false);
   private readonly _safeArea = signal<TourSafeAreaInsets>({
     top: 0,
@@ -145,6 +246,18 @@ export class GameTourService {
 
     return DEFAULT_TOUR_STEPS.filter((step) => {
       if (step.teacherOnly && !isTeacher) return false;
+      if (step.openDrawer === "hamburger") {
+        const anchor = targets["hamburger-menu"];
+        return Boolean(anchor && anchor.visible && anchor.width > 0);
+      }
+      if (step.openDrawer === "action") {
+        const desktopAnchor = targets["hud-settings"];
+        const mobileAnchor = targets["mobile-action-btn"];
+        return Boolean(
+          (desktopAnchor && desktopAnchor.visible && desktopAnchor.width > 0) ||
+          (mobileAnchor && mobileAnchor.visible && mobileAnchor.width > 0),
+        );
+      }
       const primary = targets[step.targetId];
       if (primary && primary.visible && primary.width > 0 && primary.height > 0) {
         return true;
@@ -171,7 +284,7 @@ export class GameTourService {
   public readonly currentRect = computed<TourTargetRect | null>(() => {
     const step = this.currentStep();
     if (!step) return null;
-    const targets = this._targets();
+    const targets: TourTargetMap = { ...this._targets(), ...this._drawerTargets() };
     const primary = targets[step.targetId];
     const fallback = step.fallbackTargetId ? targets[step.fallbackTargetId] : undefined;
     const raw =
@@ -208,6 +321,10 @@ export class GameTourService {
     if (total > 0 && this._currentIndex() >= total) {
       this._currentIndex.set(total - 1);
     }
+  }
+
+  public setDrawerTargets(targets: TourTargetMap): void {
+    this._drawerTargets.set(targets);
   }
 
   public setTeacherMode(isTeacher: boolean): void {

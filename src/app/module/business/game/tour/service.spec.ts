@@ -90,4 +90,52 @@ describe("GameTourService", () => {
     await service.maybeAutoStartFirstVisit();
     expect(service.isOpen()).toBe(false);
   });
+
+  it("includes hamburger drawer and submenu steps when hamburger-menu is present", () => {
+    service.setTargets({
+      "bottom-rack": { x: 100, y: 580, width: 800, height: 90, visible: true },
+      "discard-area": { x: 200, y: 200, width: 600, height: 220, visible: true },
+      "hamburger-menu": { x: 24, y: 80, width: 42, height: 42, visible: true },
+    });
+
+    const ids = service.activeSteps().map((s) => s.id);
+    expect(ids).toContain("hamburger-drawer");
+    expect(ids).toContain("hamburger-reload");
+    expect(ids).toContain("hamburger-restart");
+    expect(ids).toContain("hamburger-quit");
+
+    service.setDrawerTargets({
+      "hamburger-reload": { x: 30, y: 150, width: 200, height: 34, visible: true },
+    });
+    const reloadIdx = service.activeSteps().findIndex((s) => s.id === "hamburger-reload");
+    service.start();
+    for (let i = 0; i < reloadIdx; i++) service.next();
+    expect(service.currentStep()?.openDrawer).toBe("hamburger");
+    expect(service.currentRect()?.y).toBe(150 - 4);
+  });
+
+  it("includes action menu drawer and submenu steps when hud-settings or mobile-action-btn is present", () => {
+    service.setTargets({
+      "bottom-rack": { x: 100, y: 580, width: 800, height: 90, visible: true },
+      "discard-area": { x: 200, y: 200, width: 600, height: 220, visible: true },
+      "hud-settings": { x: 80, y: 500, width: 36, height: 36, visible: true },
+    });
+
+    const ids = service.activeSteps().map((s) => s.id);
+    expect(ids).toContain("action-drawer");
+    expect(ids).toContain("action-autopick");
+    expect(ids).toContain("action-audio");
+    expect(ids).toContain("action-music");
+    expect(ids).toContain("action-dead-hand");
+    expect(ids).toContain("action-help");
+
+    service.setDrawerTargets({
+      "action-music": { x: 80, y: 310, width: 220, height: 34, visible: true },
+    });
+    const musicIdx = service.activeSteps().findIndex((s) => s.id === "action-music");
+    service.start();
+    for (let i = 0; i < musicIdx; i++) service.next();
+    expect(service.currentStep()?.openDrawer).toBe("action");
+    expect(service.currentRect()?.y).toBe(310 - 4);
+  });
 });

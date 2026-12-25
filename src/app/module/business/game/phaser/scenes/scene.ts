@@ -3215,8 +3215,14 @@ export class PhaserScene extends Phaser.Scene {
     this.game.events.on("mobile-header:toggle", this.toggleMobileHeader, this);
 
     this.game.events.on("hamburger:toggle", () => this.uiLayoutManager.toggleHamburgerMenu(), this);
+    /* NEWCODE */
+    this.game.events.on("hamburger:set-open", (open: boolean) => this.uiLayoutManager.setHamburgerMenuOpen(open), this);
+    /* NEWCODE */
 
     this.game.events.on("mobile-action:toggle", () => this.uiLayoutManager.toggleMobileActionMenu(), this);
+    /* NEWCODE */
+    this.game.events.on("action-menu:set-open", (open: boolean) => this.uiLayoutManager.setActionMenuOpen(open), this);
+    /* NEWCODE */
 
 
     this.game.events.on("play-stop-charleston", () => this.soundManager.playCharlestonStopVoice(), this);
