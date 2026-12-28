@@ -182,8 +182,8 @@ export class PhaserLayoutUi {
         /* NEWCODE */
         "Turn Off Background Music",
         /* NEWCODE */
-        "Change Background",
-        "Change Tiles",
+        /* "Change Background",
+        "Change Tiles", */
         "Restart Game",
         "Call Dead Hand",
         "Help",
@@ -4045,10 +4045,10 @@ export class PhaserLayoutUi {
           this.callbacks.onToggleAutoPick?.(!this.autoPickEnabled);
         } else if (submenuKey === SettingsSubmenuActionEnum.TOGGLE_GAME_AUDIO) {
           this.callbacks.onToggleGameAudio?.(!this.gameAudioEnabled);
-        /* NEWCODE */
+          /* NEWCODE */
         } else if (submenuKey === SettingsSubmenuActionEnum.TOGGLE_BACKGROUND_MUSIC) {
           this.callbacks.onToggleBackgroundMusic?.(!this.backgroundMusicEnabled);
-        /* NEWCODE */
+          /* NEWCODE */
         } else if (submenuKey === SettingsSubmenuActionEnum.CALL_DEAD_HAND || label === "Call Dead Hand") {
           this.callbacks.onHudAction?.("dead-hand");
         } else if (submenuKey === SettingsSubmenuActionEnum.HELP || label === "Help") {
@@ -4122,8 +4122,8 @@ export class PhaserLayoutUi {
       /* NEWCODE */
       { key: SettingsSubmenuActionEnum.TOGGLE_BACKGROUND_MUSIC, label: this.getBackgroundMusicLabel() },
       /* NEWCODE */
-      { key: SettingsSubmenuActionEnum.CHANGE_BACKGROUND, label: "Change Background" },
-      { key: SettingsSubmenuActionEnum.CHANGE_TILES, label: "Change Tiles" },
+      /* { key: SettingsSubmenuActionEnum.CHANGE_BACKGROUND, label: "Change Background" },
+      { key: SettingsSubmenuActionEnum.CHANGE_TILES, label: "Change Tiles" }, */
       { key: SettingsSubmenuActionEnum.RESTART_GAME, label: "Restart Game" },
       { key: SettingsSubmenuActionEnum.CALL_DEAD_HAND, label: "Call Dead Hand" },
       { key: SettingsSubmenuActionEnum.HELP, label: "Help" },
