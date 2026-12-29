@@ -9,6 +9,7 @@ import { NotifyService } from "@base/notify/service";
 import { NotifyBannerService } from "@base/notify-banner/service";
 import { ContextProfileService } from "@libs/context-profile/service";
 import { SignoutState } from "./state";
+import { AuthAreaLayoutStateRuntimeEnum } from "@area/auth/enum"; // NEWCODE
 import { ONBOARDING_SIGNOUT_I18N_KEY } from "./const";
 import { SigninRoute } from "@module/shared/preboarding/signin/route";
 import { OpenAreaRoute } from "@area/open/route";
@@ -33,6 +34,7 @@ export class SignoutService implements FoundationModuleServiceType {
     public readonly OpenAreaRoute = OpenAreaRoute;
     public readonly SigninRoute = SigninRoute;
     public readonly SignoutRoute = SignoutRoute;
+    public readonly AuthAreaLayoutStateRuntimeEnum = AuthAreaLayoutStateRuntimeEnum; // NEWCODE
 
 
     public readonly gpbs = inject(GlobalProgressBarService);

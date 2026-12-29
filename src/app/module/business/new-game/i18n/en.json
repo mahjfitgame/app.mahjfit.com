@@ -18,31 +18,31 @@
     },
     "FIELD_LABEL": {
       "GRULE_ID": "Select Card",
-      "BOTLVL_ID": "Game Speed",
+      "BOTLVL_ID": "Game Difficulty",
       "MODE": "Mode",
-      "ALLOW_JOIN": "Playing with Other Members",
+      "ALLOW_JOIN": "Playing Options",
       "HINT": "Hand Suggestion",
       "TILEST_ID": "Tile Set"
     },
     "FIELD_HINT": {
-      "GRULE_ID": "The card your winning hands are played from.",
+      "GRULE_ID": "MahjFit does not provide or distribute Mah Jongg cards and is not affiliated with or endorsed by the National Mah Jongg League. Cards may be purchased directly from their respective publishers.",
       "BOTLVL_ID": "How quickly the bots take their turns.",
-      "MODE": "Siamese: 2 players, two hands each.",
-      "HINT": "Show suggested hands while you play."
+      "MODE": "2 players, two hands each.",
+      "HINT": "Show suggested hands while you play in Practice Mode and Friends Only games."
     },
     "OPTION": {
       "BOTLVL_ID": {
-        "EASY": "Easy",
-        "NORMAL": "Normal",
-        "FAST": "Fast",
+        "EASY": "Beginner",
+        "NORMAL": "Intermediate",
+        "FAST": "Advanced",
         "TEACHER": "Teacher"
       },
       "MODE": {
         "FOUR_PLAYERS": "4 Players",
-        "SIAMESE": "Siamese"
+        "SIAMESE": "2 Players"
       },
       "ALLOW_JOIN": {
-        "ONLY_BOT": "Bots only",
+        "ONLY_BOT": "Practice Mode",
         "ONLY_FRIEND": "Friends only",
         "PUBLIC": "Open table",
         "TEACHER": "Teacher"
@@ -50,7 +50,7 @@
     },
     "OPTION_HINT": {
       "ALLOW_JOIN": {
-        "ONLY_BOT": "Practice solo against bot players.",
+        "ONLY_BOT": "Play solo against FitBot players.",
         "ONLY_FRIEND": "Invite friends to a private table.",
         "PUBLIC": "Any MahjFit member can join.",
         "TEACHER": "Play with bots and see everyone's tiles."
@@ -64,7 +64,7 @@
     },
     "VALIDATION": {
       "GRULE_ID": "Please select a card.",
-      "BOTLVL_ID": "Please select a game speed.",
+      "BOTLVL_ID": "Please select a game difficulty.",
       "MODE": "Please select a mode.",
       "ALLOW_JOIN": "Please choose who can join."
     },

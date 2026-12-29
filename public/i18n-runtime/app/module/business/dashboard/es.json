@@ -5,7 +5,7 @@
       "HINT": "Resumen de tu cuenta."
     },
     "TAGLINE": "¿Listo para jugar?",
-    "START_HINT": "Elige tarjeta y velocidad, y a jugar.",
+    "START_HINT": "Elige una carta y la dificultad, y juega.",
     "POINTS_TITLE": "Tus puntos",
     "POINTS_HINT": "Gana partidas para sumar más.",
     "CTA": {
@@ -25,9 +25,9 @@
       "EMPTY_HINT": "Empieza una nueva partida o vuelve en un momento."
     },
     "SPEED": {
-      "EASY": "Fácil",
-      "NORMAL": "Normal",
-      "FAST": "Rápida",
+      "EASY": "Principiante",
+      "NORMAL": "Intermedio",
+      "FAST": "Avanzado",
       "TEACHER": "Profesor"
     }
   }

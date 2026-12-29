@@ -82,6 +82,14 @@
     </div>
 </div>
 <!-- inject into auth area layout -->
+<!-- NEWCODE: left panel shows the previous sign-in image instead of the default banner -->
+<ng-template cdkPortal [authAreaLayout]="service.AuthAreaLayoutStateRuntimeEnum.SLOT_START_SIDE">
+    <img
+    src="assets/jeniffer-and-spencr-6-optimised.png"
+    [alt]="'GL.AREA.AUTH.BANNER_ALT' | transloco"
+    class="tw:h-full tw:w-full tw:object-cover"
+    />
+</ng-template>
 <!--
 <ng-template cdkPortal [authAreaLayout]="service.AuthAreaLayoutStateRuntimeEnum.SLOT_START_SIDE">
     <img

@@ -134,7 +134,9 @@
               @let so = service.speedOption[g.botlvl_id];
               -->
           <!-- NEWCODE -->
-          @let so = service.speedOption[g.botlvl_id] ?? service.speedOption['NORMAL'];
+          <!-- OLDCODE: speedOption['NORMAL'] fallback -->
+          <!-- NEWCODE -->
+          @let so = service.speedOption[g.botlvl_id] ?? service.speedOption['INTERMEDIATE'];
           <span class="tw:flex tw:items-center tw:justify-between tw:gap-2">
             <span
               [class]="'tw:inline-flex tw:items-center tw:gap-1 tw:rounded-full tw:px-2 tw:py-0.5 tw:text-xs tw:font-semibold tw:uppercase tw:tracking-wide ' + so.chip">

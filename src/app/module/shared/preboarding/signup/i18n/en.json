@@ -1,5 +1,15 @@
 {
   "PREBOARDING_SIGNUP": {
+    "FEATURES": {
+      "TITLE": "Train Your Brain, Elevate Your Game.",
+      "BRAIN_TITLE": "Train Your Brain",
+      "BRAIN_TEXT": "Put memory, focus and mental agility to work with every hand.",
+      "GAME_TITLE": "Elevate Your Game",
+      "GAME_TEXT": "Master the card, recognize winning patterns, and play with greater confidence.",
+      "BETA_TITLE": "Get Full Access - Free!",
+      "BETA_TEXT": "Explore every available feature, from teacher mode and private games, to uploading your own card.",
+      "PHOTO_ALT": "Person playing MahjFit on a laptop"
+    },
     "MODULE": {
       "TITLE": "Sign Up",
       "HINT": "Create your account to get started."

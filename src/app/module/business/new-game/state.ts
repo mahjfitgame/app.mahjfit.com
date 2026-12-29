@@ -56,7 +56,10 @@ export class BMNewGameState extends SignalStateService implements FoundationModu
             label: 'BM_NEW_GAME.FIELD_LABEL.BOTLVL_ID',
             hint: 'BM_NEW_GAME.FIELD_HINT.BOTLVL_ID',
             mat_icon_prepend: 'speed',
-            value: BotLevelModeEnum.NORMAL,
+            // OLDCODE
+            // value: BotLevelModeEnum.NORMAL,
+            // NEWCODE
+            value: BotLevelModeEnum.INTERMEDIATE,
             /* OLDCODE
             option: {
                 [BotLevelModeEnum.EASY]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.EASY', icon: 'self_improvement' },
@@ -77,9 +80,14 @@ export class BMNewGameState extends SignalStateService implements FoundationModu
             OLDCODE */
             /* NEWCODE */
             option: {
-                [BotLevelModeEnum.EASY]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.EASY', icon: 'self_improvement' },
-                [BotLevelModeEnum.NORMAL]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.NORMAL', icon: 'directions_walk' },
-                [BotLevelModeEnum.FAST]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.FAST', icon: 'directions_run' },
+                // OLDCODE
+                // [BotLevelModeEnum.EASY]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.EASY', icon: 'self_improvement' },
+                // [BotLevelModeEnum.NORMAL]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.NORMAL', icon: 'directions_walk' },
+                // [BotLevelModeEnum.FAST]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.FAST', icon: 'directions_run' },
+                // NEWCODE
+                [BotLevelModeEnum.BEGINNER]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.EASY', icon: 'self_improvement' },
+                [BotLevelModeEnum.INTERMEDIATE]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.NORMAL', icon: 'directions_walk' },
+                [BotLevelModeEnum.ADVANCED]: { label: 'BM_NEW_GAME.OPTION.BOTLVL_ID.FAST', icon: 'directions_run' },
             },
             /* NEWCODE */
             validation: {
@@ -317,7 +325,7 @@ export class BMNewGameState extends SignalStateService implements FoundationModu
                 // OLDCODE
                 // option.set(row.id, row.title ?? String(row.id));
                 // NEWCODE
-                const label = [row.year, row.title].filter((v) => v !== null && v !== undefined && v !== '').join(' ');
+                const label = [row.title, row.year].filter((v) => v !== null && v !== undefined && v !== '').join(' ');
                 option.set(row.id, label || String(row.id));
             }
         }

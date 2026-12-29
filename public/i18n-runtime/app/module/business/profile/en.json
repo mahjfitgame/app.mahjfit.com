@@ -89,6 +89,7 @@
       }
     },
     "GAME_PREFERENCE": {
+      "UPLOAD_DISCLAIMER": "MahjFit offers an optional image upload feature for personal reference during gameplay. Your image is visible only to you and cannot be shared through MahjFit. By using this feature, you accept full responsibility for the content you upload and its use.",
       "CARD": {
         "PREFERENCE": "Game Preferences",
         "GENERAL": "General",

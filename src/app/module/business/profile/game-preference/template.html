@@ -42,6 +42,11 @@
           <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.GAME_PREFERENCE.CARD.RULE_CARD' | transloco }}</h3>
         </div>
         <div class="{{ service.ui.body }}">
+          <!-- NEWCODE: client's photo upload disclaimer -->
+          <p class="tw:m-0 tw:mb-4 tw:flex tw:items-start tw:gap-1.5 tw:text-xs tw:text-on-surface/70">
+            <mat-icon class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-base! tw:leading-none! tw:text-primary" aria-hidden="true">info</mat-icon>
+            <span>{{ 'BM_PROFILE.GAME_PREFERENCE.UPLOAD_DISCLAIMER' | transloco }}</span>
+          </p>
           <ui-input-form-component
             [withForm]="false"
             [uiInputObj]="service.state.RULE_CARD_FIELD_OBJ"

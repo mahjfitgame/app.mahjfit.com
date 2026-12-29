@@ -1,7 +1,7 @@
 {
   "BM_HOW_TO_PLAY": {
     "HERO": {
-      "EYEBROW": "Guía Oficial NMJL",
+      "EYEBROW": "Guía de Mah Jongg americano para principiantes",
       "TITLE_A": "Aprende mahjong americano,",
       "TITLE_B": "ficha a ficha.",
       "TEXT": "Desde tu primer reparto hasta cantar Mah Jongg. Explora las 152 fichas, prueba el Charleston animado y el cambio de Joker, haz el quiz rápido y descubre todas las funciones de MahjFit.",
@@ -29,6 +29,7 @@
       "START": "Primera partida"
     },
     "GOAL": {
+      "CARD_TIP": "Elige una línea que encaje con tus fichas iniciales y lee siempre las notas de tu tarjeta.",
       "TITLE": "Sé el primero en completar una mano",
       "TEXT": "Todas las manos ganadoras están en la tarjeta de la National Mah Jongg League. Elige una, reúne sus 14 fichas antes que nadie y canta Mah Jongg.",
       "CARD_GOAL_TITLE": "Tu objetivo",
@@ -48,7 +49,7 @@
       },
       "CARD_TITLE": "Cómo leer la tarjeta",
       "NOTATION": {
-        "COLOR": { "TITLE": "Colores = Palos", "DESC": "Cada color es un palo distinto, pero no indica qué palo es: tú eliges cuál va en cada lugar." },
+        "COLOR": { "TITLE": "Colores = Palos", "DESC": "Colores iguales indican el mismo palo; colores distintos, palos distintos. El color no indica qué palo es: tú eliges cuál va en cada lugar." },
         "X": { "TITLE": "Mano expuesta", "DESC": "Puedes pedir descartes para Pungs, Kongs, Quints o Sextets y mostrarlos boca arriba." },
         "C": { "TITLE": "Mano oculta", "DESC": "Mantén todo oculto: solo puedes pedir un descarte si es tu 14.ª ficha ganadora." },
         "F": { "TITLE": "Flor", "DESC": "Todas las Flores cuentan igual. Nunca uses Jokers en fichas sueltas o pares de Flores." },
@@ -75,6 +76,10 @@
         "JOKERS": { "LABEL": "Jokers", "DESC": "Comodines que sustituyen cualquier ficha en grupos de tres o más iguales.", "TIP": "Nunca los uses en suelta o par, nunca los pases en el Charleston ni pidas uno descartado." }
       },
       "NAME": {
+        "FLOWER_5": "Flor 5",
+        "FLOWER_6": "Flor 6",
+        "FLOWER_7": "Flor 7",
+        "FLOWER_8": "Flor 8",
         "BAM_1": "1 Bam (Pájaro)", "BAM_2": "2 Bam", "BAM_3": "3 Bam", "BAM_4": "4 Bam", "BAM_5": "5 Bam", "BAM_6": "6 Bam", "BAM_7": "7 Bam", "BAM_8": "8 Bam", "BAM_9": "9 Bam",
         "CRAK_1": "1 Crak", "CRAK_2": "2 Crak", "CRAK_3": "3 Crak", "CRAK_4": "4 Crak", "CRAK_5": "5 Crak", "CRAK_6": "6 Crak", "CRAK_7": "7 Crak", "CRAK_8": "8 Crak", "CRAK_9": "9 Crak",
         "DOT_1": "1 Dot", "DOT_2": "2 Dot", "DOT_3": "3 Dot", "DOT_4": "4 Dot", "DOT_5": "5 Dot", "DOT_6": "6 Dot", "DOT_7": "7 Dot", "DOT_8": "8 Dot", "DOT_9": "9 Dot",
@@ -136,10 +141,12 @@
       }
     },
     "TURN": {
-      "TITLE": "Toma, revisa, descarta — o pide",
-      "TEXT": "Este empieza con 14 fichas y descarta primero. El turno avanza en sentido antihorario (hacia tu derecha).",
+      "EXCHANGE": { "TITLE": "Cambia (opcional)", "TEXT": "Cambia una ficha igual de tu atril por un Joker expuesto." },
+      "CALLING": { "IN_RACK": "En tu atril", "DISCARDS": "Otro jugador descarta", "EXPOSE": "Pide la ficha y expón un Pung", "AFTER": "Tras pedir, muestra el grupo completo y descarta una ficha (salvo que ganes)." },
+      "TITLE": "Toma, decide, cambia y descarta",
+      "TEXT": "Este empieza con 14 fichas y descarta primero. El turno avanza en sentido antihorario (hacia tu derecha), salvo que alguien pida una ficha.",
       "PICK": { "TITLE": "Toma", "TEXT": "Pulsa PICK para tomar del muro (o activa Auto Pick). Ahora tienes 14 fichas." },
-      "CHECK": { "TITLE": "Revisa", "TEXT": "Compara tu atril con tu tarjeta, ordena por palo o número y busca cambios de Joker." },
+      "CHECK": { "TITLE": "Decide", "TEXT": "Quédate la ficha si ayuda a tu jugada. Compara tu atril con tu tarjeta y ordena por palo o número." },
       "DISCARD": { "TITLE": "Descarta", "TEXT": "Toca para elegir y arrastra o haz doble toque para descartar. Se anuncia en voz alta." },
       "CLAIM": { "TITLE": "Pedir o pasar", "TEXT": "¿Necesitas el último descarte para un grupo o Mah Jongg? Pulsa CALL, aunque no sea tu turno." },
       "ACTION_TITLE": "Botones de acción en la mesa",
@@ -173,6 +180,10 @@
       }
     },
     "JOKERS": {
+      "EXAMPLE_TITLE": "Dónde encaja un Joker",
+      "EXAMPLE": { "PUNG": "Permitido: Pung", "KONG": "Permitido: Kong", "PAIR": "No permitido: par", "SINGLE": "No permitido: ficha suelta" },
+      "DEAD_WHEN": "Una mano está muerta cuando el jugador ya no puede ganar. Motivos habituales:",
+      "DEAD_COMMON": { "EXPOSE": "Exponer un grupo no válido o una jugada oculta.", "UNAVAILABLE": "Las fichas necesarias ya no están disponibles.", "DECLARE": "Declarar Mah Jongg por error." },
       "TITLE": "Domina los Jokers y la integridad de la mesa",
       "TEXT": "Hay 8 Jokers en cada juego: aprende a usarlos, cambiarlos y detectar una mano muerta.",
       "CAN_TITLE": "Un Joker puede",
@@ -188,7 +199,7 @@
         "CALL": "Pedirse una vez descartado"
       },
       "SWAP_TITLE": "Prueba a cambiar un Joker expuesto",
-      "SWAP_TEXT": "¿Tienes la ficha real? En tu turno (tras tomar o pedir y antes de descartar), cámbiala por ese Joker en cualquier atril, incluso el tuyo.",
+      "SWAP_TEXT": "¿Tienes la ficha real? En tu turno (tras tomar o pedir y antes de descartar), cámbiala por ese Joker en cualquier atril, incluso el tuyo. Puedes hacerlo también con una jugada oculta.",
       "SWAP_OTHER": "Grupo expuesto",
       "SWAP_YOURS": "Tu atril",
       "SWAP_DO": "Hacer el cambio",
@@ -204,6 +215,8 @@
       }
     },
     "WINNING": {
+      "CHECK_TITLE": "Antes de declarar Mah Jongg",
+      "CHECK": { "VALID": "Comprueba que tu mano coincide con una jugada válida de la tarjeta.", "GROUPS": "Revisa los números, los palos y los grupos de fichas.", "JOKERS": "Asegúrate de que todos los Jokers estén bien usados.", "CONCEALED": "Confirma que una jugada oculta no tenga fichas expuestas." },
       "TITLE": "Cómo termina una partida",
       "TEXT": "Celebra tu victoria o cierra en empate cuando se agota el muro.",
       "MAHJONG": { "TITLE": "¡Mah Jongg!", "TEXT": "Tus 14 fichas coinciden con una línea válida. MahjFit verifica la mano y suma bono si la robaste tú mismo." },
@@ -221,9 +234,9 @@
       "COMING_SOON": "Próximamente",
       "SETUP": {
         "CARD": { "TITLE": "Elige tu tarjeta", "SUB": "Selecciona la tarjeta NMJL activa.", "OPT": { "OFFICIAL": { "LABEL": "Reglas oficiales", "DESC": "Cada mesa valida las manos con la tarjeta elegida." } } },
-        "SPEED": { "TITLE": "Velocidad", "SUB": "Define qué tan rápido juegan los bots.", "OPT": { "EASY": { "LABEL": "Fácil", "DESC": "Ritmo relajado para aprender." }, "NORMAL": { "LABEL": "Normal", "DESC": "Ritmo equilibrado." }, "FAST": { "LABEL": "Rápida", "DESC": "Turnos ágiles para expertos." } } },
-        "MODE": { "TITLE": "Modo de juego", "SUB": "Mahjong americano clásico de 4 jugadores.", "OPT": { "FOUR_PLAYERS": { "LABEL": "4 jugadores", "DESC": "Mesa estándar (Este, Norte, Oeste, Sur)." }, "SIAMESE": { "LABEL": "Siamés", "DESC": "2 jugadores con dos manos cada uno." } } },
-        "JOIN": { "TITLE": "Quién puede unirse", "SUB": "Elige quién se sienta en tu mesa.", "OPT": { "BOTS": { "LABEL": "Solo bots", "DESC": "Practica solo con turnos al instante." }, "OPEN": { "LABEL": "Mesa abierta", "DESC": "Cualquier miembro puede unirse." }, "TEACHER": { "LABEL": "Profesor", "DESC": "Ve todas las fichas boca arriba." }, "FRIENDS": { "LABEL": "Solo amigos", "DESC": "Mesas privadas con amigos." } } },
+        "SPEED": { "TITLE": "Dificultad del juego", "SUB": "Define qué tan rápido juegan los bots.", "OPT": { "EASY": { "LABEL": "Principiante", "DESC": "Ritmo relajado para aprender." }, "NORMAL": { "LABEL": "Intermedio", "DESC": "Ritmo equilibrado." }, "FAST": { "LABEL": "Avanzado", "DESC": "Turnos ágiles para expertos." } } },
+        "MODE": { "TITLE": "Modo de juego", "SUB": "Mahjong americano clásico de 4 jugadores.", "OPT": { "FOUR_PLAYERS": { "LABEL": "4 jugadores", "DESC": "Mesa estándar (Este, Norte, Oeste, Sur)." }, "SIAMESE": { "LABEL": "2 jugadores", "DESC": "2 jugadores con dos manos cada uno." } } },
+        "JOIN": { "TITLE": "Quién puede unirse", "SUB": "Elige quién se sienta en tu mesa.", "OPT": { "BOTS": { "LABEL": "Modo práctica", "DESC": "Practica solo con turnos al instante." }, "OPEN": { "LABEL": "Mesa abierta", "DESC": "Cualquier miembro puede unirse." }, "TEACHER": { "LABEL": "Profesor", "DESC": "Ve todas las fichas boca arriba." }, "FRIENDS": { "LABEL": "Solo amigos", "DESC": "Mesas privadas con amigos." } } },
         "HINT": { "TITLE": "Sugerencia de mano", "SUB": "Activa pistas desde el inicio.", "OPT": { "SMART": { "LABEL": "Pistas inteligentes", "DESC": "Resalta fichas coincidentes y distancia a Mah Jongg." } } }
       },
       "TOOLS_TITLE": "Herramientas útiles en el tablero",
@@ -257,7 +270,7 @@
       "TEXT": "Cuatro pasos rápidos y ya estás en la mesa.",
       "ACCOUNT": { "TITLE": "Crea una cuenta", "TEXT": "Empezar es gratis." },
       "CARD": { "TITLE": "Añade tu tarjeta de reglas", "OPTIONAL": "(Opcional)", "TEXT": "Ve a Perfil → Preferencias y sube fotos de tu tarjeta." },
-      "TABLE": { "TITLE": "Prepara la mesa", "TEXT": "Elige tu tarjeta, velocidad Fácil, Solo bots y pistas." },
+      "TABLE": { "TITLE": "Prepara la mesa", "TEXT": "Elige tu tarjeta, dificultad Principiante, Modo práctica y pistas." },
       "PLAY": { "TITLE": "Pulsa Empezar", "TEXT": "Se reparten las fichas y arranca el Charleston." }
     },
     "FAQ": {
@@ -275,8 +288,10 @@
       }
     },
     "CTA": {
-      "TITLE": "Tu sitio en la mesa está listo.",
-      "TEXT": "Practica solo en velocidad Fácil con pistas inteligentes o entra a tu próxima partida.",
+      "GROW_TITLE": "Cada partida es una oportunidad de mejorar.",
+      "GROW_TEXT": "Sigue practicando, rétate y celebra tus avances.",
+      "TITLE": "¡Ya estás listo para jugar!",
+      "TEXT": "Practica solo en dificultad Principiante con pistas inteligentes o entra a tu próxima partida.",
       "CREATE_ACCOUNT": "Crea tu cuenta gratuita",
       "START_NEW_GAME": "Iniciar nueva partida",
       "CONTACT": "Contactar soporte",

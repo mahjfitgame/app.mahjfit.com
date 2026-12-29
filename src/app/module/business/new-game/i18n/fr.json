@@ -18,31 +18,31 @@
     },
     "FIELD_LABEL": {
       "GRULE_ID": "Choisir la carte",
-      "BOTLVL_ID": "Vitesse de jeu",
+      "BOTLVL_ID": "Difficulté du jeu",
       "MODE": "Mode",
-      "ALLOW_JOIN": "Jouer avec d'autres membres",
+      "ALLOW_JOIN": "Options de jeu",
       "HINT": "Suggestion de main",
       "TILEST_ID": "Jeu de tuiles"
     },
     "FIELD_HINT": {
-      "GRULE_ID": "La carte d'où viennent vos mains gagnantes.",
+      "GRULE_ID": "MahjFit ne fournit ni ne distribue de cartes de Mah Jongg et n'est ni affilié à la National Mah Jongg League ni approuvé par elle. Les cartes peuvent être achetées directement auprès de leurs éditeurs respectifs.",
       "BOTLVL_ID": "La rapidité avec laquelle les bots jouent leur tour.",
-      "MODE": "Siamois : 2 joueurs, deux mains chacun.",
-      "HINT": "Affiche des mains suggérées pendant la partie."
+      "MODE": "2 joueurs, deux mains chacun.",
+      "HINT": "Affiche des mains suggérées pendant les parties en Mode entraînement et Amis uniquement."
     },
     "OPTION": {
       "BOTLVL_ID": {
-        "EASY": "Facile",
-        "NORMAL": "Normale",
-        "FAST": "Rapide",
+        "EASY": "Débutant",
+        "NORMAL": "Intermédiaire",
+        "FAST": "Avancé",
         "TEACHER": "Professeur"
       },
       "MODE": {
         "FOUR_PLAYERS": "4 joueurs",
-        "SIAMESE": "Siamois"
+        "SIAMESE": "2 joueurs"
       },
       "ALLOW_JOIN": {
-        "ONLY_BOT": "Bots uniquement",
+        "ONLY_BOT": "Mode entraînement",
         "ONLY_FRIEND": "Amis uniquement",
         "PUBLIC": "Table ouverte",
         "TEACHER": "Professeur"
@@ -50,7 +50,7 @@
     },
     "OPTION_HINT": {
       "ALLOW_JOIN": {
-        "ONLY_BOT": "Entraînez-vous seul contre des bots.",
+        "ONLY_BOT": "Jouez en solo contre des joueurs FitBot.",
         "ONLY_FRIEND": "Invitez des amis à une table privée.",
         "PUBLIC": "Tout membre MahjFit peut rejoindre.",
         "TEACHER": "Jouez avec des bots et voyez les tuiles de tous."
@@ -64,7 +64,7 @@
     },
     "VALIDATION": {
       "GRULE_ID": "Veuillez choisir une carte.",
-      "BOTLVL_ID": "Veuillez choisir une vitesse de jeu.",
+      "BOTLVL_ID": "Veuillez choisir une difficulté.",
       "MODE": "Veuillez choisir un mode.",
       "ALLOW_JOIN": "Veuillez choisir qui peut rejoindre."
     },

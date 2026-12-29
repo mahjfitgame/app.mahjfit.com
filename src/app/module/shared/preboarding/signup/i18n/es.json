@@ -1,5 +1,15 @@
 {
   "PREBOARDING_SIGNUP": {
+    "FEATURES": {
+      "TITLE": "Entrena tu mente, eleva tu juego.",
+      "BRAIN_TITLE": "Entrena tu mente",
+      "BRAIN_TEXT": "Pon a trabajar tu memoria, concentración y agilidad mental en cada mano.",
+      "GAME_TITLE": "Eleva tu juego",
+      "GAME_TEXT": "Domina la tarjeta, reconoce patrones ganadores y juega con más confianza.",
+      "BETA_TITLE": "Acceso completo, ¡gratis!",
+      "BETA_TEXT": "Explora todas las funciones disponibles, desde el modo profesor y las partidas privadas hasta subir tu propia tarjeta.",
+      "PHOTO_ALT": "Persona jugando a MahjFit en un portátil"
+    },
     "MODULE": {
       "TITLE": "Registrarse",
       "HINT": "Cree su cuenta para comenzar."

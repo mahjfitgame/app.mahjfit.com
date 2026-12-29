@@ -1,7 +1,7 @@
 {
   "BM_HOW_TO_PLAY": {
     "HERO": {
-      "EYEBROW": "Official NMJL Guide",
+      "EYEBROW": "American Mah Jongg Beginner Guide",
       "TITLE_A": "Learn American Mahjong,",
       "TITLE_B": "one tile at a time.",
       "TEXT": "From your very first deal to calling Mah Jongg! Explore all 152 tiles, try interactive Charleston passes and Joker swaps, test yourself with a quick quiz, and discover every MahjFit feature.",
@@ -29,6 +29,7 @@
       "START": "First Game"
     },
     "GOAL": {
+      "CARD_TIP": "Pick a line that matches your starting tiles, and always read the notes on your card.",
       "TITLE": "Be the first to complete a hand",
       "TEXT": "Every winning hand is printed on the National Mah Jongg League card. Pick a pattern, gather its 14 tiles before anyone else does, and call Mah Jongg!",
       "CARD_GOAL_TITLE": "Your Goal",
@@ -48,7 +49,7 @@
       },
       "CARD_TITLE": "How to read the card",
       "NOTATION": {
-        "COLOR": { "TITLE": "Card Colors = Suits", "DESC": "Each color is a different suit, but colors do not name the suit — you choose which suit goes where." },
+        "COLOR": { "TITLE": "Card Colors = Suits", "DESC": "Matching colors mean the same suit; different colors mean different suits. Colors do not name the suit — you choose which suit goes where." },
         "X": { "TITLE": "Exposed Hand", "DESC": "You may call discards to build Pungs, Kongs, Quints, or Sextets and show them face-up on your rack." },
         "C": { "TITLE": "Concealed Hand", "DESC": "Keep all tiles hidden — you may only call a discard when it is your final 14th winning tile." },
         "F": { "TITLE": "Flower", "DESC": "Every Flower artwork matches every other Flower. Never use Jokers in Flower singles or pairs." },
@@ -75,6 +76,10 @@
         "JOKERS": { "LABEL": "Jokers", "DESC": "Wild tiles that stand in for any tile inside a group of three or more matching tiles.", "TIP": "Never use a Joker in a single or pair, never pass it in Charleston, and never call a discarded Joker!" }
       },
       "NAME": {
+        "FLOWER_5": "Flower 5",
+        "FLOWER_6": "Flower 6",
+        "FLOWER_7": "Flower 7",
+        "FLOWER_8": "Flower 8",
         "BAM_1": "1 Bam (Bird)", "BAM_2": "2 Bam", "BAM_3": "3 Bam", "BAM_4": "4 Bam", "BAM_5": "5 Bam", "BAM_6": "6 Bam", "BAM_7": "7 Bam", "BAM_8": "8 Bam", "BAM_9": "9 Bam",
         "CRAK_1": "1 Crak", "CRAK_2": "2 Crak", "CRAK_3": "3 Crak", "CRAK_4": "4 Crak", "CRAK_5": "5 Crak", "CRAK_6": "6 Crak", "CRAK_7": "7 Crak", "CRAK_8": "8 Crak", "CRAK_9": "9 Crak",
         "DOT_1": "1 Dot", "DOT_2": "2 Dot", "DOT_3": "3 Dot", "DOT_4": "4 Dot", "DOT_5": "5 Dot", "DOT_6": "6 Dot", "DOT_7": "7 Dot", "DOT_8": "8 Dot", "DOT_9": "9 Dot",
@@ -136,10 +141,12 @@
       }
     },
     "TURN": {
-      "TITLE": "Pick, check, discard — or call",
-      "TEXT": "East starts with 14 tiles and discards first. Play moves counter-clockwise (to your right), and every turn follows the same rhythm.",
+      "EXCHANGE": { "TITLE": "Exchange (optional)", "TEXT": "Swap a matching tile from your rack for an exposed Joker." },
+      "CALLING": { "IN_RACK": "In your rack", "DISCARDS": "Another player discards", "EXPOSE": "Call the tile and expose a Pung", "AFTER": "After calling, reveal the full matching group, then discard one tile (unless you win)." },
+      "TITLE": "Pick, decide, exchange, discard",
+      "TEXT": "East starts with 14 tiles and discards first. Play moves counter-clockwise (to your right) unless someone calls a tile, and every turn follows the same rhythm.",
       "PICK": { "TITLE": "Pick", "TEXT": "Tap PICK to draw the next tile from the wall (or enable Auto Pick). You now hold 14 tiles." },
-      "CHECK": { "TITLE": "Check", "TEXT": "Compare your rack with your card. Reorder tiles, sort by Suit or Rank, or check for exposed Joker swaps." },
+      "CHECK": { "TITLE": "Decide", "TEXT": "Keep the tile if it helps your hand. Compare your rack with your card and sort by Suit or Rank." },
       "DISCARD": { "TITLE": "Discard", "TEXT": "Tap to select, then drag up or double-tap a tile to discard. MahjFit announces every discard aloud." },
       "CLAIM": { "TITLE": "Call or Skip", "TEXT": "Need the latest discard for a Pung, Kong, Quint, Sextet, or Mah Jongg? Tap CALL — even when it isn't your turn." },
       "ACTION_TITLE": "On-Table Action Buttons",
@@ -173,6 +180,10 @@
       }
     },
     "JOKERS": {
+      "EXAMPLE_TITLE": "Where a Joker fits",
+      "EXAMPLE": { "PUNG": "Allowed: Pung", "KONG": "Allowed: Kong", "PAIR": "Not allowed: pair", "SINGLE": "Not allowed: single" },
+      "DEAD_WHEN": "A hand is dead when a player can no longer win. Common reasons:",
+      "DEAD_COMMON": { "EXPOSE": "Exposing an invalid group or a concealed hand.", "UNAVAILABLE": "Needed tiles are no longer available.", "DECLARE": "Incorrectly declaring Mah Jongg." },
       "TITLE": "Master Jokers & table integrity",
       "TEXT": "There are 8 Jokers in every set — learn how to use and swap them legally, and when a hand becomes Dead.",
       "CAN_TITLE": "A Joker can",
@@ -188,7 +199,7 @@
         "CALL": "Be called once it is discarded"
       },
       "SWAP_TITLE": "Try swapping an exposed Joker",
-      "SWAP_TEXT": "Hold the exact natural tile a Joker represents? On your turn (after picking or calling, before discarding), trade it for that Joker on any rack — even your own!",
+      "SWAP_TEXT": "Hold the exact natural tile a Joker represents? On your turn (after picking or calling, before discarding), trade it for that Joker on any rack — even your own! You may do this even with a concealed hand.",
       "SWAP_OTHER": "Exposed group",
       "SWAP_YOURS": "Your rack",
       "SWAP_DO": "Make the swap",
@@ -204,6 +215,8 @@
       }
     },
     "WINNING": {
+      "CHECK_TITLE": "Before declaring Mah Jongg",
+      "CHECK": { "VALID": "Verify that your hand matches a valid hand on the card.", "GROUPS": "Double-check the numbers, suits, and tile groupings.", "JOKERS": "Make sure all Jokers are used correctly.", "CONCEALED": "Confirm that a concealed hand has no exposures." },
       "TITLE": "How a game ends",
       "TEXT": "Celebrate a winning hand, or handle a draw cleanly when the wall runs out.",
       "MAHJONG": { "TITLE": "Mah Jongg!", "TEXT": "All 14 of your tiles match a valid line on your active card. Declare it — MahjFit verifies the hand for you and awards bonus points for self-picked wins!" },
@@ -221,9 +234,9 @@
       "COMING_SOON": "Coming soon",
       "SETUP": {
         "CARD": { "TITLE": "Choose Your Card", "SUB": "Select your active NMJL rule card.", "OPT": { "OFFICIAL": { "LABEL": "Official Card Rules", "DESC": "Every table validates hands and scoring against the chosen card." } } },
-        "SPEED": { "TITLE": "Game Speed", "SUB": "Set how fast bots take their turns.", "OPT": { "EASY": { "LABEL": "Easy", "DESC": "Relaxed pace — great for learning." }, "NORMAL": { "LABEL": "Normal", "DESC": "Balanced everyday rhythm." }, "FAST": { "LABEL": "Fast", "DESC": "Brisk turns for experienced players." } } },
-        "MODE": { "TITLE": "Game Mode", "SUB": "Classic 4-player American Mahjong.", "OPT": { "FOUR_PLAYERS": { "LABEL": "4 Players", "DESC": "Standard NMJL table (East, North, West, South)." }, "SIAMESE": { "LABEL": "Siamese", "DESC": "2 players managing two hands each." } } },
-        "JOIN": { "TITLE": "Who Can Join", "SUB": "Choose who sits at your table.", "OPT": { "BOTS": { "LABEL": "Bots only", "DESC": "Practice solo anytime with instant turns." }, "OPEN": { "LABEL": "Open table", "DESC": "Any MahjFit member can join." }, "TEACHER": { "LABEL": "Teacher", "DESC": "See everyone's tiles face-up to learn faster." }, "FRIENDS": { "LABEL": "Friends only", "DESC": "Private tables for invited friends." } } },
+        "SPEED": { "TITLE": "Game Difficulty", "SUB": "Set how fast bots take their turns.", "OPT": { "EASY": { "LABEL": "Beginner", "DESC": "Relaxed pace — great for learning." }, "NORMAL": { "LABEL": "Intermediate", "DESC": "Balanced everyday rhythm." }, "FAST": { "LABEL": "Advanced", "DESC": "Brisk turns for experienced players." } } },
+        "MODE": { "TITLE": "Game Mode", "SUB": "Classic 4-player American Mahjong.", "OPT": { "FOUR_PLAYERS": { "LABEL": "4 Players", "DESC": "Standard NMJL table (East, North, West, South)." }, "SIAMESE": { "LABEL": "2 Players", "DESC": "2 players managing two hands each." } } },
+        "JOIN": { "TITLE": "Who Can Join", "SUB": "Choose who sits at your table.", "OPT": { "BOTS": { "LABEL": "Practice Mode", "DESC": "Practice solo anytime with instant turns." }, "OPEN": { "LABEL": "Open table", "DESC": "Any MahjFit member can join." }, "TEACHER": { "LABEL": "Teacher", "DESC": "See everyone's tiles face-up to learn faster." }, "FRIENDS": { "LABEL": "Friends only", "DESC": "Private tables for invited friends." } } },
         "HINT": { "TITLE": "Hand Suggestion", "SUB": "Toggle smart hints at setup.", "OPT": { "SMART": { "LABEL": "Smart Hints", "DESC": "Highlights matching rack tiles and distance to Mah Jongg." } } }
       },
       "TOOLS_TITLE": "Helpful Tools Right on Your Board",
@@ -257,7 +270,7 @@
       "TEXT": "Four quick steps and you're seated at the table.",
       "ACCOUNT": { "TITLE": "Create an account", "TEXT": "It is free to get started." },
       "CARD": { "TITLE": "Add your rule card", "OPTIONAL": "(Optional)", "TEXT": "Open Profile → Game Preferences and upload photos of your League card." },
-      "TABLE": { "TITLE": "Set up the table", "TEXT": "Pick your card, Easy speed, Bots only, and switch on Smart Hints." },
+      "TABLE": { "TITLE": "Set up the table", "TEXT": "Pick your card, Beginner difficulty, Practice Mode, and switch on Smart Hints." },
       "PLAY": { "TITLE": "Press Start", "TEXT": "Your tiles are dealt and the Charleston begins!" }
     },
     "FAQ": {
@@ -275,8 +288,10 @@
       }
     },
     "CTA": {
-      "TITLE": "Your seat at the table is ready.",
-      "TEXT": "Practice solo at Easy pace with Smart Hints enabled, or jump straight into your next live game!",
+      "GROW_TITLE": "Every game is a chance to grow.",
+      "GROW_TEXT": "Keep practicing, challenge yourself, and celebrate your progress.",
+      "TITLE": "Now you are ready to play!",
+      "TEXT": "Practice solo at Beginner difficulty with Smart Hints enabled, or jump straight into your next live game!",
       "CREATE_ACCOUNT": "Create Your Free Account",
       "START_NEW_GAME": "Start New Game",
       "CONTACT": "Contact Support",

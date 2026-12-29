@@ -27,8 +27,10 @@ import { MatDivider } from "@angular/material/divider";
     //JsonPipe,
     //KeyValuePipe,
     RouterModule,
-    //CdkPortal,
-    //AuthAreaLayoutDirective,
+    //CdkPortal, // OLDCODE
+    //AuthAreaLayoutDirective, // OLDCODE
+    CdkPortal, // NEWCODE
+    AuthAreaLayoutDirective, // NEWCODE
     MatCardModule,
     MatInputModule,
     MatCheckboxModule,

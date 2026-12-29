@@ -5,7 +5,7 @@
       "HINT": "Your account overview."
     },
     "TAGLINE": "Ready for a game?",
-    "START_HINT": "Pick a card and speed, then play.",
+    "START_HINT": "Pick a card and difficulty, then play.",
     "POINTS_TITLE": "Your points",
     "POINTS_HINT": "Win games to earn more.",
     "CTA": {
@@ -33,9 +33,9 @@
       "EMPTY_HINT": "Start a new game or check back in a moment."
     },
     "SPEED": {
-      "EASY": "Easy",
-      "NORMAL": "Normal",
-      "FAST": "Fast",
+      "EASY": "Beginner",
+      "NORMAL": "Intermediate",
+      "FAST": "Advanced",
       "TEACHER": "Teacher"
     }
   }

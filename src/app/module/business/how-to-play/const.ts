@@ -138,8 +138,14 @@ export const BM_HOW_TO_PLAY_TILE_CATEGORIES: readonly BMHowToPlayTileCategoryTyp
         descKey: 'BM_HOW_TO_PLAY.TILES.CAT.FLOWERS.DESC',
         tipKey: 'BM_HOW_TO_PLAY.TILES.CAT.FLOWERS.TIP',
         accentClass: 'tw:border-tertiary/50 tw:bg-tertiary/20 tw:text-secondary',
+        /* OLDCODE
         tiles: [1, 2, 3, 4].map((n) => ({
             file: `flower_${n}.svg`,
+        OLDCODE */
+        /* NEWCODE */
+        tiles: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({
+            file: `flower_${n}.svg`,
+        /* NEWCODE */
             nameKey: `BM_HOW_TO_PLAY.TILES.NAME.FLOWER_${n}`,
             noteKey: 'BM_HOW_TO_PLAY.TILES.NOTE.ALL_EQUAL',
         })),
@@ -151,11 +157,20 @@ export const BM_HOW_TO_PLAY_TILE_CATEGORIES: readonly BMHowToPlayTileCategoryTyp
         descKey: 'BM_HOW_TO_PLAY.TILES.CAT.JOKERS.DESC',
         tipKey: 'BM_HOW_TO_PLAY.TILES.CAT.JOKERS.TIP',
         accentClass: 'tw:border-error/30 tw:bg-error/10 tw:text-error',
+        /* OLDCODE
         tiles: [1, 2].map((n) => ({
             file: `joker_${n}.svg`,
             nameKey: 'BM_HOW_TO_PLAY.TILES.NAME.JOKER',
             noteKey: n === 1 ? 'BM_HOW_TO_PLAY.TILES.NOTE.JOKER_WILD' : 'BM_HOW_TO_PLAY.TILES.NOTE.JOKER_SWAP',
         })),
+        OLDCODE */
+        /* NEWCODE */
+        tiles: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({
+            file: `joker_${n}.svg`,
+            nameKey: 'BM_HOW_TO_PLAY.TILES.NAME.JOKER',
+            noteKey: n % 2 === 1 ? 'BM_HOW_TO_PLAY.TILES.NOTE.JOKER_WILD' : 'BM_HOW_TO_PLAY.TILES.NOTE.JOKER_SWAP',
+        })),
+        /* NEWCODE */
     },
 ];
 
@@ -206,6 +221,7 @@ export const BM_HOW_TO_PLAY_GROUP: readonly BMHowToPlayGroupType[] = [
             { file: 'joker_1.svg', alt: 'Joker', isJoker: true },
         ],
     },
+    /* OLDCODE
     {
         key: 'QUINT',
         size: 5,
@@ -220,6 +236,23 @@ export const BM_HOW_TO_PLAY_GROUP: readonly BMHowToPlayGroupType[] = [
             { file: 'joker_1.svg', alt: 'Joker', isJoker: true },
         ],
     },
+    OLDCODE */
+    /* NEWCODE */
+    {
+        key: 'QUINT',
+        size: 5,
+        tile: 'dot_2',
+        joker: { min: 1, max: 2 },
+        jokerBadgeKey: 'REQUIRED',
+        tiles: [
+            { file: 'dot_2.svg', alt: '2 Dot' },
+            { file: 'dot_2.svg', alt: '2 Dot' },
+            { file: 'dot_2.svg', alt: '2 Dot' },
+            { file: 'dot_2.svg', alt: '2 Dot' },
+            { file: 'joker_1.svg', alt: 'Joker', isJoker: true },
+        ],
+    },
+    /* NEWCODE */
     {
         key: 'SEXTET',
         size: 6,
@@ -273,9 +306,16 @@ export const BM_HOW_TO_PLAY_SPARE_TILES: readonly string[] = ['wind_w', 'char_1'
 
 export const BM_HOW_TO_PLAY_TURN: readonly BMHowToPlayIconKeyType[] = [
     { key: 'PICK', icon: 'crop_2_3' },
+    /* OLDCODE
     { key: 'CHECK', icon: 'fact_check' },
     { key: 'DISCARD', icon: 'north' },
     { key: 'CLAIM', icon: 'pan_tool' },
+    OLDCODE */
+    /* NEWCODE */
+    { key: 'CHECK', icon: 'fact_check' },
+    { key: 'EXCHANGE', icon: 'swap_horiz' },
+    { key: 'DISCARD', icon: 'north' },
+    /* NEWCODE */
 ];
 
 export const BM_HOW_TO_PLAY_ACTION: readonly { key: string; label: string; styleClass: string }[] = [
@@ -295,6 +335,19 @@ export const BM_HOW_TO_PLAY_QUIZ: readonly BMHowToPlayQuizType[] = [
 
 export const BM_HOW_TO_PLAY_JOKER_CAN: readonly string[] = ['GROUP', 'SEVERAL', 'SWAP'];
 export const BM_HOW_TO_PLAY_JOKER_CANNOT: readonly string[] = ['PAIR', 'PASS', 'CALL'];
+
+/* NEWCODE */
+export const BM_HOW_TO_PLAY_JOKER_EXAMPLE: readonly { key: string; allowed: boolean; tiles: readonly string[] }[] = [
+    { key: 'PUNG', allowed: true, tiles: ['bam_6', 'bam_6', 'joker_1'] },
+    { key: 'KONG', allowed: true, tiles: ['bam_6', 'bam_6', 'joker_1', 'joker_4'] },
+    { key: 'PAIR', allowed: false, tiles: ['bam_6', 'joker_1'] },
+    { key: 'SINGLE', allowed: false, tiles: ['joker_1'] },
+];
+
+export const BM_HOW_TO_PLAY_DEAD_COMMON: readonly string[] = ['EXPOSE', 'UNAVAILABLE', 'DECLARE'];
+
+export const BM_HOW_TO_PLAY_WIN_CHECK: readonly string[] = ['VALID', 'GROUPS', 'JOKERS', 'CONCEALED'];
+/* NEWCODE */
 
 export const BM_HOW_TO_PLAY_DEAD_REASONS: readonly BMHowToPlayIconKeyType[] = [
     { key: 'FALSE_MJ', icon: 'report' },
