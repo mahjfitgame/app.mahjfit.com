@@ -2,7 +2,7 @@
 export const defaultEnvironment: any = {
 
   // ████ SYNC all below with █ main .env █ file located at root █ ./env/.env ███████████████████████████████
-  
+
   // App version
   APP_VERSION: '1.0.0',
 
@@ -11,6 +11,7 @@ export const defaultEnvironment: any = {
 
   // General
   DEBUG: false,
+  /* NEWCODE */
   ENABLE_LOCAL_DB: false,
   TZ: 'US/Eastern',
   PROJECT_NAME: 'bfw.nestjs.microservice.api/web',

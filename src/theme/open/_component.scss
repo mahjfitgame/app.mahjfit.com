@@ -214,7 +214,12 @@ html[dir='rtl'] pagination-component .mat-mdc-paginator-range-label {
 // ███ ngx-toastr [src/app/base/notify] █████████████████████████████████████
 .toast-container {
     // must have to handle safe area
+    /* OLDCODE
     padding-top: var(--bfw-safe-area-top) !important;
+    OLDCODE */
+    /* NEWCODE: keep Capacitor safe-area unchanged while pushing Safari web toasts past y=0..15px bar sampling zone */
+    padding-top: max(12px, var(--bfw-safe-area-top)) !important;
+    /* NEWCODE */
     padding-inline-start: var(--bfw-safe-area-inline-start) !important;
     padding-inline-end: var(--bfw-safe-area-inline-end) !important;
 }

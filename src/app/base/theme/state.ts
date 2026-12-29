@@ -1,5 +1,5 @@
 // file: app/base/theme/state.ts
-import { Service, computed, effect, inject, signal } from '@angular/core';
+import { DestroyRef, Service, computed, effect, inject, signal } from '@angular/core';
 import { ConfService } from '@libs/conf/service';
 import { LogService } from '@libs/log/service';
 import { SignalStateService } from '@libs/signal-state/service';
@@ -47,6 +47,9 @@ export class ThemeState extends SignalStateService implements FoundationModuleSt
     private readonly systemThemeMode = signal(
         this.systemThemeMediaQuery?.matches ? ThemeModeEnum.DARK : ThemeModeEnum.LIGHT,
     );
+    /* NEWCODE: optional route-level theme-color override (e.g. game board) */
+    private readonly themeColorOverride = signal<string | null>(null);
+    /* NEWCODE */
 
     private readonly _themePreference = this.localStoragePersistSignal<ThemePreferenceEnum>(
         ThemeStateFieldEnum.PREFERENCE,
@@ -127,6 +130,7 @@ export class ThemeState extends SignalStateService implements FoundationModuleSt
             const theme = this.theme();
             const themePreference = this.themePreference();
             const themeMode = this.themeMode();
+            const overrideColor = this.themeColorOverride();
 
             if (typeof document === 'undefined') {
                 return;
@@ -143,6 +147,12 @@ export class ThemeState extends SignalStateService implements FoundationModuleSt
             document.body.setAttribute(this.attrThemeMode, themeMode);
             document.body.setAttribute(this.attrThemePreference, themePreference);
 
+            /* NEWCODE: keep browser theme-color meta synced with resolved light/dark surface or route override */
+            const themeColor = overrideColor ?? (themeMode === 'dark' ? '#14172B' : '#FFFFFF');
+            const themeColorMetas = document.querySelectorAll('meta[name="theme-color"]');
+            themeColorMetas.forEach((meta) => meta.setAttribute('content', themeColor));
+            /* NEWCODE */
+
             // mirror the resolved mode so the next app start can read it synchronously,
             // this covers system theme changes too, which never pass through the setters
             this.setThemeMode(themeMode);
@@ -150,6 +160,19 @@ export class ThemeState extends SignalStateService implements FoundationModuleSt
 
         this.registerDeactivationCleanup(() => themeEffect.destroy());
     }
+
+    /* NEWCODE */
+    public setThemeColorOverride(color: string | null, destroyRef?: DestroyRef): () => void {
+        this.themeColorOverride.set(color);
+        const clear = () => {
+            if (this.themeColorOverride() === color) {
+                this.themeColorOverride.set(null);
+            }
+        };
+        destroyRef?.onDestroy(clear);
+        return clear;
+    }
+    /* NEWCODE */
 
     public override onDeactivate(): void {
 
@@ -165,10 +188,10 @@ export class ThemeState extends SignalStateService implements FoundationModuleSt
     }
     public toggleThemePreference(themePreference?: ThemePreferenceEnum): void {
         const nextThemePreference =
-        themePreference ??
-        (this.themeMode() === ThemeModeEnum.DARK
-            ? ThemePreferenceEnum.LIGHT
-            : ThemePreferenceEnum.DARK);
+            themePreference ??
+            (this.themeMode() === ThemeModeEnum.DARK
+                ? ThemePreferenceEnum.LIGHT
+                : ThemePreferenceEnum.DARK);
 
         this.setThemePreference(nextThemePreference);
     }
@@ -192,11 +215,11 @@ export class ThemeState extends SignalStateService implements FoundationModuleSt
 
     private listenSystemThemeChanges(): void {
         if (!this.systemThemeMediaQuery) {
-        return;
+            return;
         }
 
         const handleSystemThemeChange = (event: MediaQueryListEvent): void => {
-        this.systemThemeMode.set(event.matches ? ThemeModeEnum.DARK : ThemeModeEnum.LIGHT);
+            this.systemThemeMode.set(event.matches ? ThemeModeEnum.DARK : ThemeModeEnum.LIGHT);
         };
 
         this.systemThemeMediaQuery.addEventListener('change', handleSystemThemeChange);

@@ -12,6 +12,9 @@ import {
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router, RouterOutlet } from '@angular/router';
 import { GlobalProgressBarComponent } from '@base/global-progress-bar/component';
+/* NEWCODE */
+import { PullToRefreshComponent } from '@base/pull-to-refresh/component';
+/* NEWCODE */
 import { MatIconModule } from '@angular/material/icon';
 import { AppService } from '@app/app.service';
 import { HttpStatusServiceUnavailableRoute } from '@module/shared/http-status/service-unavailable/route';
@@ -24,6 +27,9 @@ import { CookieConsentComponent } from '@base/cookie-consent/component';
     RouterOutlet,
     MatProgressBarModule,
     GlobalProgressBarComponent,
+    /* NEWCODE */
+    PullToRefreshComponent,
+    /* NEWCODE */
 
     MatIconModule,
     CookieConsentComponent,

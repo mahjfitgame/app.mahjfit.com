@@ -28,6 +28,10 @@
 	<true/>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>This app connects to the local development server for testing.</string>
+	<!-- NEWCODE -->
+	<key>NSCameraUsageDescription</key>
+	<string>This app uses the camera to capture photos for your profile picture and rule card uploads.</string>
+	<!-- NEWCODE -->
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

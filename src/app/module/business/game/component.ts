@@ -1,5 +1,5 @@
 // file: src/app/module/business/game/game-shell/component.ts
-import { AfterViewInit, Component, effect, inject, input, OnDestroy, OnInit, signal, computed } from "@angular/core";
+import { AfterViewInit, Component, DestroyRef, effect, inject, input, OnDestroy, OnInit, signal, computed } from "@angular/core";
 import { JsonPipe } from "@angular/common";
 import { Router } from "@angular/router";
 import { BMGameService } from "./service";
@@ -13,6 +13,12 @@ import { MatDialog } from '@angular/material/dialog';
 /* NEWCODE */
 import { environment } from "../../../../../env/env";
 import { NotifyService } from "@base/notify/service";
+/* NEWCODE */
+import { PullToRefreshService } from "@base/pull-to-refresh/service";
+/* NEWCODE */
+import { ThemeService } from "@base/theme/service";
+/* NEWCODE */
+/* NEWCODE */
 import { BMNewGameRoute } from '@module/business/new-game/route';
 import { BMDashboardRoute } from '@module/business/dashboard/route';
 import { BMHomeRoute } from "../home/route";
@@ -50,6 +56,11 @@ export class BMGameComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly isLoading = signal(true);
   readonly loadingMessage = signal('Setting up game table...');
   private readonly notify = inject(NotifyService);
+  /* NEWCODE */
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly ptr = inject(PullToRefreshService);
+  /* NEWCODE */
+  private readonly theme = inject(ThemeService);
   /* NEWCODE */
   private readonly dialog = inject(MatDialog);
   private visibilityListenerRegistered = false;
@@ -100,6 +111,10 @@ export class BMGameComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   constructor() {
+    /* NEWCODE: restrict pull-to-refresh to top 120px on the game board so tile dragging is unaffected */
+    this.ptr.setTopZone(120, this.destroyRef);
+    // this.theme.state.setThemeColorOverride('#dfc8db', this.destroyRef);
+    /* NEWCODE */
     effect(() => {
       this.service.state.setUrlGkeyid(this.gkeyid());
     });

@@ -62,7 +62,8 @@ App force fully update.
 DONE - #]
 Tutorial for the game play table.
 #]
-Pull to referesh
+DONE - Pull to referesh
+Setup as per code structure 
 #]
 Deploy on demo server
 #]
@@ -71,15 +72,15 @@ DONE - #]
 Implement How to play page.
 Show the rule card as well in the how to play page.
 
-#]
+DONE - #]
 Backend - 
 Change logic for bot take over the real player seat, intead of take over if real user player is disconnected then we just have to skip the user turn and move to next user turn.
 And instead of (BOT) will show text "Offline" on the user name.
 
-#]
+DONE - #]
 Safe area get red and blue is is defualt I think  or some other color after alert message. 
 
-#]
+DONE - #]
 Card view need pinch to zoom in mobile and on desktop should support zoom with scroll wheel and keyboard shortcuts. 
 
 #]
@@ -93,20 +94,24 @@ Google search console, google analytics, google tag manager, bing search console
 Generate SEO content 
 Google snippet
 
-#]
+DONE - #]
 Reconnect the game again - connection disconnection message popup
 != prod env then show otherwise don't show
+
+#]
+Add one more option in setting submenu "Tour" and connect it with Tutorial of game play. Remove that link from the Help menu.
+Help menu open the FAQs popup. 
 
 #]
 Aftere server make the dead hand and it shows the popup for confirm dead hand.
 And when user confirm the dead hand it show the error message discarded tile.
 
-#]
+DONE - #]
 When play with 4 real player and other 3 players are dead then game should be ended. 
 Right now, it will just skip the dead player turn and just play the single player. 
 I think we should end the game when all other players are dead. 
 
-#]
+DONE - #]
 Backend side make the proper error message, right now it showing the NOT_MAHJONG,
 
 #]
@@ -115,6 +120,8 @@ On game start some time showing error "Could not start the game. Please try agai
 #]
 Test android device logo not loaded in the game center.
 
+#]
+Mobile action sub setting menu doesn’t take proper tap event. It work when tap on outside the submenu text and right now in safari if we tap on setting it take Quit Game action.
 
 QUEUE - #]
 Level and game play statastic. And show on the progress page of the logged in user.
@@ -182,9 +189,33 @@ Start a multi-human game and test **First Left**, **Second Right**, and **Option
 Added tour functionality in game play area.
 
 10]
+Updated the game logic for disconnected real players. Previously, when a player disconnected, a bot automatically took over their seat and continued playing. I changed this behavior so that when a player disconnects, the bot no longer takes over, and the player's turn is skipped.
+Updated the frontend to display "OFFLINE" next to the disconnected player's name instead of "BOT". When the player reconnects, their original username is displayed again.
 
+11]
+During testing, I identified another issue: when playing with four real players, if 3 players seat hand is dead, the game should end. However, the existing logic continued the game with the remaining player by simply skipping the dead players' turns. I fixed this logic so that the game ends when three out of four players seat hand is dead.
+
+12]
+Fixed an issue in the Safari browser where displaying an alert changed the top status bar (safe area) color. It now retains the default color.
+
+13]
+Card view need pinch to zoom in mobile and on desktop should support zoom with scroll wheel and keyboard shortcuts. 
 
 ============= REPLY ============
+FOR CLIENT]
+Today, I completed the Pull to Refresh feature for the mobile application.
+
+After that, I worked on updating the game logic for disconnected real players. Previously, when a player disconnected, a bot automatically took over their seat and continued playing. I changed this behavior so that when a player disconnects, the bot no longer takes over, and the player's turn is skipped.
+
+I also updated the frontend to display "OFFLINE" next to the disconnected player's name instead of "BOT". When the player reconnects, their original username is displayed again.
+
+During testing, I identified another issue: when playing with four real players, if 3 players seat hand is dead, the game should end. However, the existing logic continued the game with the remaining player by simply skipping the dead players' turns. I fixed this logic so that the game ends when three out of four players seat hand is dead.
+
+Additionally, I fixed an issue in the Safari browser where displaying an alert changed the top status bar (safe area) color. It now retains the default color.
+
+I will keep you updated on the progress.
+Thank you!
+
 FOR CLIENT]
 Today, I started and completed the implementation of the Gameplay Tour (Tutorial) feature and its functionality.
 

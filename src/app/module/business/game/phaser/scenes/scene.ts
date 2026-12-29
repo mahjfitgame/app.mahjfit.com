@@ -2629,6 +2629,11 @@ export class PhaserScene extends Phaser.Scene {
     const feltY = table.y + borderSize;
     const feltWidth = table.width - borderSize * 2;
     const feltHeight = table.height - borderSize * 2;
+    /* NEWCODE: full-canvas felt (covering safe-area) applies only on mobile phones; desktop/tablet keep the framed felt rect */
+    const bgRect = isDesktopOrIpad
+      ? { x: feltX, y: feltY, width: feltWidth, height: feltHeight }
+      : canvas;
+    /* NEWCODE */
 
     if (borderSize > 0) {
       gBg.lineStyle(borderSize, COLOR_BLUE_NUM, 1);
@@ -2640,7 +2645,12 @@ export class PhaserScene extends Phaser.Scene {
       );
     }
     this.tableBgImage.setVisible(true);
+    /* OLDCODE
     this.tableBgImage.setPosition(feltX + feltWidth / 2, feltY + feltHeight / 2);
+    OLDCODE */
+    /* NEWCODE: span full canvas including safe-area insets on mobile; keep felt bounds on desktop/tablet */
+    this.tableBgImage.setPosition(bgRect.x + bgRect.width / 2, bgRect.y + bgRect.height / 2);
+    /* NEWCODE */
     // The source image includes a baked-in border ("outsider blue area of table").
     // We crop the built-in border out (approx 8% from edges) so we only use the pink texture.
     const origW = this.tableBgImage.width;
@@ -2654,8 +2664,14 @@ export class PhaserScene extends Phaser.Scene {
 
     // Scale the image so the cropped area perfectly fits the felt, without overflowing the screen.
     // This allows the table border and outer blue page background to be visible!
+    /* OLDCODE
     const scaleX = feltWidth / cropW;
     const scaleY = feltHeight / cropH;
+    OLDCODE */
+    /* NEWCODE */
+    const scaleX = bgRect.width / cropW;
+    const scaleY = bgRect.height / cropH;
+    /* NEWCODE */
     this.tableBgImage.setScale(scaleX, scaleY);
 
 
@@ -2706,6 +2722,7 @@ export class PhaserScene extends Phaser.Scene {
 
     this.tableBgMaskGraphics.clear();
     this.tableBgMaskGraphics.fillStyle(0xffffff, 1);
+    /* OLDCODE
     this.tableBgMaskGraphics.fillRoundedRect(
       feltX,
       feltY,
@@ -2713,6 +2730,16 @@ export class PhaserScene extends Phaser.Scene {
       feltHeight,
       feltCornerRadius,
     );
+    OLDCODE */
+    /* NEWCODE */
+    this.tableBgMaskGraphics.fillRoundedRect(
+      bgRect.x,
+      bgRect.y,
+      bgRect.width,
+      bgRect.height,
+      feltCornerRadius,
+    );
+    /* NEWCODE */
 
 
 

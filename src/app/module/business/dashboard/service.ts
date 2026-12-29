@@ -1,6 +1,6 @@
 // file: src/app/module/business/dashboard/service.ts
 import { KeyValue } from "@angular/common";
-import { effect, inject, Injector, OnDestroy, Service, untracked } from "@angular/core";
+import { DestroyRef, effect, inject, Injector, OnDestroy, Service, untracked } from "@angular/core";
 // NEWCODE
 import { Router } from "@angular/router";
 import { MatDialog } from "@angular/material/dialog";
@@ -9,6 +9,9 @@ import { ConfService } from "@libs/conf/service";
 import { LogService } from "@libs/log/service";
 import { ContextProfileService } from "@libs/context-profile/service";
 import { I18nService } from "@base/internationalization/service";
+/* NEWCODE */
+import { PullToRefreshService } from "@base/pull-to-refresh/service";
+/* NEWCODE */
 import { BREAKPOINT_WIDTH } from "@libs/breakpoint/const";
 import { BreakpointSizeEnum } from "@libs/breakpoint/enum";
 import { FoundationModuleServiceType } from "@libs/foundation/module/type";
@@ -33,6 +36,10 @@ export class BMDashboardService implements FoundationModuleServiceType, OnDestro
     // NEWCODE
     public readonly router = inject(Router);
     private readonly injector = inject(Injector);
+    /* NEWCODE */
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly ptr = inject(PullToRefreshService);
+    /* NEWCODE */
 
     public readonly state = inject(BMDashboardState);
 
@@ -58,6 +65,9 @@ export class BMDashboardService implements FoundationModuleServiceType, OnDestro
 
         // NEWCODE
         void this.state.initGamesWs();
+        /* NEWCODE */
+        this.ptr.register(() => this.state.initGamesWs(), this.destroyRef);
+        /* NEWCODE */
 
         effect((onCleanup) => {
             const gruleId = this.state.selectedGruleId();

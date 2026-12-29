@@ -1,27 +1,36 @@
-# Phase 21 — Mobile Pull-to-Refresh (Capacitor & Mobile Web)
+# Phase 21 — Global Framework Module: Mobile Pull-to-Refresh (`@base/pull-to-refresh`)
 
 ## Goal
-Add smooth, native-feeling **Pull-to-Refresh** for mobile (Capacitor iOS/Android & touch devices) across Open Area pages (Dashboard, Home, Profile, etc.) while:
-- Keeping `/game/:id` (`noHeaderFooter`) **completely disabled** so Phaser tile dragging is never affected.
-- Letting pages like **Dashboard** refresh their data cleanly (`state.initGamesWs()`) without a jarring full page reload, while falling back to `window.location.reload()` on pages without a custom handler.
-- Preventing Android Chrome from double-triggering native browser pull-to-refresh (`overscroll-behavior-y: contain`).
+Implement **Pull-to-Refresh** as a **framework-level `@base` module** (`src/app/base/pull-to-refresh/`) mounted globally in `app.template.html` (alongside `<global-progress-bar-component>`), so it:
+- Works **globally across all areas** (`open`, `private`, `auth`) and is **100% reusable in other BFW Angular projects** with zero Mahjfit-specific imports.
+- Works on **Game Board (`/game/:id`)** as well — using a safe **top-zone threshold** (`setTopZone(120, destroyRef)`) so pulling down from the top of the screen reloads the game cleanly (`window.location.reload()`) while tile dragging, rack sorting, and discard-area scrolling are never affected.
+- Handles **both** `window`-scrolled pages (Open Area) and `.mat-drawer-content` / container-scrolled pages (Private Area) via scrollable-ancestor checks.
+- Allows any module (e.g., `BMDashboardService`) to register a fast data refresh (`state.initGamesWs()`) with `DestroyRef` auto-cleanup, falling back to `window.location.reload()` when no custom handler is registered.
 
 ---
 
-## 1. New File: `src/app/base/pull-to-refresh/service.ts`
+## 1. New Framework Module: `src/app/base/pull-to-refresh/`
 
-### Why
-- Provides a lightweight root service so any active page component/service can register a custom async refresh handler (auto-unregistered on `DestroyRef`) instead of forcing a full `window.location.reload()`.
+### A. `src/app/base/pull-to-refresh/service.ts`
+- Root-scoped `PullToRefreshService` with:
+  - `register(handler, destroyRef?)`: registers a page-level refresh handler and auto-cleans on `DestroyRef`.
+  - `setTopZone(maxStartYPx, destroyRef?)`: restricts pull-to-refresh start touches to the top `N` px of the viewport (e.g., `120px` on full-screen canvas/game routes) and auto-resets on destroy.
+  - `disable(destroyRef?)`: optional opt-out for routes/modals that want zero pull-to-refresh.
+  - `triggerRefresh()`: runs the active handler or falls back to `window.location.reload()`.
 
-### New Code
 ```ts
-import { DestroyRef, Injectable } from '@angular/core';
+import { computed, DestroyRef, Injectable, signal } from '@angular/core';
 
 export type PullToRefreshHandler = () => Promise<unknown> | unknown;
 
 @Injectable({ providedIn: 'root' })
 export class PullToRefreshService {
   private handler: PullToRefreshHandler | null = null;
+  private readonly disableCount = signal<number>(0);
+  private readonly topZonePxSignal = signal<number | null>(null);
+
+  public readonly isDisabled = computed<boolean>(() => this.disableCount() > 0);
+  public readonly topZonePx = this.topZonePxSignal.asReadonly();
 
   public register(handler: PullToRefreshHandler, destroyRef?: DestroyRef): () => void {
     this.handler = handler;
@@ -32,6 +41,29 @@ export class PullToRefreshService {
     };
     destroyRef?.onDestroy(unregister);
     return unregister;
+  }
+
+  public setTopZone(maxStartYPx: number | null, destroyRef?: DestroyRef): () => void {
+    this.topZonePxSignal.set(maxStartYPx);
+    const reset = () => {
+      if (this.topZonePxSignal() === maxStartYPx) {
+        this.topZonePxSignal.set(null);
+      }
+    };
+    destroyRef?.onDestroy(reset);
+    return reset;
+  }
+
+  public disable(destroyRef?: DestroyRef): () => void {
+    this.disableCount.update((n) => n + 1);
+    let released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
+      this.disableCount.update((n) => Math.max(0, n - 1));
+    };
+    destroyRef?.onDestroy(release);
+    return release;
   }
 
   public async triggerRefresh(): Promise<void> {
@@ -46,19 +78,14 @@ export class PullToRefreshService {
 }
 ```
 
----
+### B. `src/app/base/pull-to-refresh/component.ts`
+- Mounted once globally in `app.template.html`.
+- On `touchstart`:
+  - Ignores if `isDisabled()`, `refreshing()`, multi-touch, `.cdk-overlay-pane`, or `[data-ptr-ignore]`.
+  - If `ptrService.topZonePx()` is set (e.g. `120` on Game Board), only starts tracking if `e.touches[0].clientY <= topZonePx`.
+  - Walks ancestors of `e.target` (`isScrolledDown(target)`): if any scrollable ancestor (`.mat-drawer-content`, `documentElement`, `window.scrollY`) has `scrollTop > 0`, does not activate.
+- Triggers light `@capacitor/haptics` impact on native platforms when crossing `72px`.
 
-## 2. New File: `src/app/base/pull-to-refresh/component.ts`
-
-### Why
-- Handles touch gestures (`touchstart` / `touchmove` / `touchend`) only when:
-  - `!disabled()` (e.g. `noHeaderFooter()` is `false` — never active on `/game/:id`)
-  - Device has touch support (`Capacitor.isNativePlatform()` or `'ontouchstart' in window`)
-  - Scroll position is at the very top (`scrollTop <= 0`)
-  - No CDK overlay/dialog (`.cdk-overlay-pane`) is currently open
-- Displays a compact circular pill indicator with arrow rotation -> spinner below the safe-area / sticky header, and triggers a light `@capacitor/haptics` impact when crossing the `72px` release threshold.
-
-### New Code
 ```ts
 import {
   ChangeDetectionStrategy,
@@ -66,7 +93,6 @@ import {
   DestroyRef,
   effect,
   inject,
-  input,
   signal,
 } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
@@ -78,9 +104,9 @@ import { PullToRefreshService } from './service';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (!disabled() && (pullDistance() > 0 || refreshing())) {
+    @if (!ptrService.isDisabled() && (pullDistance() > 0 || refreshing())) {
       <div
-        class="tw:pointer-events-none tw:fixed tw:left-1/2 tw:top-[calc(env(safe-area-inset-top,0px)+3.75rem)] tw:z-[900] tw:-translate-x-1/2 tw:transition-transform tw:duration-150 tw:ease-out"
+        class="tw:pointer-events-none tw:fixed tw:left-1/2 tw:top-[calc(env(safe-area-inset-top,0px)+3.75rem)] tw:z-[1000] tw:-translate-x-1/2 tw:transition-transform tw:duration-150 tw:ease-out"
         [style.transform]="
           'translate3d(-50%, ' + (refreshing() ? 16 : Math.min(pullDistance() * 0.55, 56)) + 'px, 0)'
         "
@@ -107,9 +133,7 @@ import { PullToRefreshService } from './service';
   `,
 })
 export class PullToRefreshComponent {
-  public readonly disabled = input<boolean>(false);
-
-  private readonly ptrService = inject(PullToRefreshService);
+  protected readonly ptrService = inject(PullToRefreshService);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly thresholdPx = 72;
@@ -132,9 +156,13 @@ export class PullToRefreshComponent {
     if (!isTouchCapable) return;
 
     const onTouchStart = (e: TouchEvent) => {
-      if (this.disabled() || this.refreshing() || e.touches.length !== 1) return;
-      if ((window.scrollY || document.documentElement.scrollTop || 0) > 0) return;
-      if (document.querySelector('.cdk-overlay-pane')) return;
+      if (this.ptrService.isDisabled() || this.refreshing() || e.touches.length !== 1) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('[data-ptr-ignore], .cdk-overlay-pane')) return;
+
+      const topZone = this.ptrService.topZonePx();
+      if (topZone !== null && e.touches[0].clientY > topZone) return;
+      if (this.isScrolledDown(target)) return;
 
       this.tracking = true;
       this.startY = e.touches[0].clientY;
@@ -142,8 +170,8 @@ export class PullToRefreshComponent {
     };
 
     const onTouchMove = (e: TouchEvent) => {
-      if (!this.tracking || this.disabled() || this.refreshing() || e.touches.length !== 1) return;
-      if ((window.scrollY || document.documentElement.scrollTop || 0) > 0) {
+      if (!this.tracking || this.ptrService.isDisabled() || this.refreshing() || e.touches.length !== 1) return;
+      if (this.isScrolledDown(e.target as HTMLElement | null)) {
         this.resetPull();
         return;
       }
@@ -167,7 +195,7 @@ export class PullToRefreshComponent {
 
     const onTouchEnd = () => {
       if (!this.tracking) return;
-      const shouldRefresh = this.pullDistance() >= this.thresholdPx && !this.disabled();
+      const shouldRefresh = this.pullDistance() >= this.thresholdPx && !this.ptrService.isDisabled();
       this.tracking = false;
 
       if (!shouldRefresh) {
@@ -189,7 +217,7 @@ export class PullToRefreshComponent {
     window.addEventListener('touchcancel', onTouchEnd, { passive: true });
 
     effect(() => {
-      if (this.disabled()) {
+      if (this.ptrService.isDisabled()) {
         this.resetPull();
       }
     });
@@ -202,6 +230,16 @@ export class PullToRefreshComponent {
     });
   }
 
+  private isScrolledDown(target: HTMLElement | null): boolean {
+    if ((window.scrollY || document.documentElement.scrollTop || 0) > 0) return true;
+    let el: HTMLElement | null = target;
+    while (el && el !== document.body && el !== document.documentElement) {
+      if (el.scrollTop > 0) return true;
+      el = el.parentElement;
+    }
+    return false;
+  }
+
   private resetPull(): void {
     this.tracking = false;
     this.crossedThreshold = false;
@@ -212,62 +250,60 @@ export class PullToRefreshComponent {
 
 ---
 
-## 3. `src/app/area/open/component.ts` & `src/app/area/open/template.html`
+## 2. Mount Globally in `src/app/app.component.ts` & `src/app/app.template.html`
 
-### Why
-- Mount `<pull-to-refresh-component [disabled]="noHeaderFooter()" />` once in Open Area so every Open Area page gets Pull-to-Refresh while `/game/:id` (`noHeaderFooter() === true`) stays disabled.
-
-### Before (`open/template.html` `L7-L10`)
+### Before (`app.template.html` `L2-L5`)
 ```html
-@let noHeaderFooter = service.state.noHeaderFooter();
-<div [class]="noHeaderFooter ? '' : 'tw:flex tw:flex-col tw:min-h-dvh'">
+@if(service.splash.visible() === false){
+<global-progress-bar-component
+    class="bfw-safe-area-pt bfw-safe-area-px tw:fixed tw:block tw:top-0 tw:z-1000! tw:w-full tw:bg-transparent"></global-progress-bar-component>
+<router-outlet></router-outlet>
 ```
 
 ### After
 ```html
-@let noHeaderFooter = service.state.noHeaderFooter();
-<pull-to-refresh-component [disabled]="noHeaderFooter" />
-<div [class]="noHeaderFooter ? '' : 'tw:flex tw:flex-col tw:min-h-dvh'">
+@if(service.splash.visible() === false){
+<global-progress-bar-component
+    class="bfw-safe-area-pt bfw-safe-area-px tw:fixed tw:block tw:top-0 tw:z-1000! tw:w-full tw:bg-transparent"></global-progress-bar-component>
+<!-- NEWCODE -->
+<pull-to-refresh-component />
+<!-- NEWCODE -->
+<router-outlet></router-outlet>
 ```
-*(And import `PullToRefreshComponent` in `open/component.ts`.)*
+*(And import `PullToRefreshComponent` from `@base/pull-to-refresh/component` in `src/app/app.component.ts`.)*
 
 ---
 
-## 4. `src/app/module/business/dashboard/service.ts`
+## 3. Enable Safe Top-Zone Pull-to-Refresh on Game Board (`src/app/module/business/game/component.ts`)
 
 ### Why
-- Register `() => this.state.initGamesWs()` with `PullToRefreshService` so pulling down on the Dashboard refreshes the live game list and rules cleanly without reloading the entire SPA.
+- Calling `this.ptr.setTopZone(120, this.destroyRef)` in `BMGameComponent` enables Pull-to-Refresh from the top `120px` of the Game Board (reloading the game cleanly via `window.location.reload()`), without ever interfering with tile dragging in the bottom rack or scrolling in the discard area.
 
-### Before (`dashboard/service.ts` `L54-L62`)
 ```ts
-    constructor() {
-        this.initI18n();
-        this.setModuleInfo();
-        this.alterBreadcrumb();
-        void this.state.initGamesWs();
-```
-
-### After
-```ts
-    private readonly ptr = inject(PullToRefreshService);
-    private readonly destroyRef = inject(DestroyRef);
-    ...
-    constructor() {
-        this.initI18n();
-        this.setModuleInfo();
-        this.alterBreadcrumb();
-        void this.state.initGamesWs();
-        this.ptr.register(() => this.state.initGamesWs(), this.destroyRef);
+private readonly ptr = inject(PullToRefreshService);
+// in constructor:
+this.ptr.setTopZone(120, this.destroyRef);
 ```
 
 ---
 
-## 5. `src/theme/_utility.scss`
+## 4. Register Soft Refresh on Dashboard (`src/app/module/business/dashboard/service.ts`)
 
 ### Why
-- Prevent Android Chrome from firing its own native page reload alongside our custom Pull-to-Refresh indicator.
+- Pulling down on Dashboard calls `this.state.initGamesWs()` instead of reloading the whole app.
 
-### Before (`src/theme/_utility.scss` `L16-L18`)
+```ts
+private readonly ptr = inject(PullToRefreshService);
+private readonly destroyRef = inject(DestroyRef);
+// in constructor:
+this.ptr.register(() => this.state.initGamesWs(), this.destroyRef);
+```
+
+---
+
+## 5. Prevent Native Browser Double Pull-to-Refresh (`src/theme/_utility.scss`)
+
+### Before (`L16-L18`)
 ```scss
 html {
   color-scheme: light dark;
@@ -278,7 +314,7 @@ html {
 ```scss
 html {
   color-scheme: light dark;
-  /* NEWCODE: prevent browser native pull-to-refresh from colliding with custom PullToRefreshComponent */
+  /* NEWCODE: prevent browser native pull-to-refresh from colliding with PullToRefreshComponent */
   overscroll-behavior-y: contain;
 }
 ```
@@ -287,7 +323,7 @@ html {
 
 ## Verification Plan
 1. Run `tsc -p tsconfig.app.json --noEmit` to confirm zero TypeScript errors.
-2. On mobile / Capacitor / Chrome DevTools mobile emulation:
-   - On **Dashboard**: scroll to top, pull down > `72px`, release -> spinner appears and `initGamesWs()` refreshes the games list without a full page reload.
-   - When scrolled down (`scrollY > 0`): pulling down scrolls normally without triggering refresh.
-   - On **`/game/:id`**: pulling down on the board / tiles does **not** trigger Pull-to-Refresh.
+2. Verify in mobile / Capacitor / Chrome DevTools mobile emulation:
+   - **Dashboard**: pull down at top -> spinner appears and `initGamesWs()` refreshes live games/rules without full page reload.
+   - **Private / other pages**: pull down at top -> refreshes cleanly (including `.mat-drawer-content` pages).
+   - **Game Board (`/game/:id`)**: pull down from the top `120px` area -> spinner appears and reloads the game; dragging tiles in the rack or scrolling discards does **not** trigger pull-to-refresh.

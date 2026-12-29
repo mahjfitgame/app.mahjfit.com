@@ -1,6 +1,7 @@
 <!-- NEWCODE: show Mahjfit watermark behind transparent Phaser canvas until table:ready draws it -->
 @if (!sceneReady()) {
-<div class="tw:pointer-events-none tw:fixed tw:inset-0 tw:flex tw:items-center tw:justify-center tw:z-0" aria-hidden="true">
+<div class="tw:pointer-events-none tw:fixed tw:inset-0 tw:flex tw:items-center tw:justify-center tw:z-0"
+  aria-hidden="true">
   <img src="assets/majhfit-logo-blue.png" alt=""
     class="tw:select-none tw:w-56 tw:sm:w-72 tw:md:w-80 tw:h-auto tw:opacity-[0.12]" />
 </div>
@@ -55,87 +56,15 @@
 
 <!-- NEWCODE -->
 @for (btn of tileCloseButtonsOverlay(); track btn.kind + '-' + btn.tileId) {
-<!-- OLDCODE
-<button type="button" class="tile-close-btn" aria-label="Remove tile" [style.left.px]="btn.x" [style.top.px]="btn.y"
-  [style.width.px]="btn.size" [style.height.px]="btn.size" [style.fontSize.px]="btn.size * 0.72"
-  (pointerdown)="$event.stopPropagation()" (click)="$event.stopPropagation(); onTileCloseButtonClick(btn)">
-  <span class="material-symbols-rounded">close</span>
-</button>
-OLDCODE -->
 <button type="button" class="tile-close-btn" aria-label="Remove tile" [style.left.px]="btn.x" [style.top.px]="btn.y"
   [style.width.px]="btn.size" [style.height.px]="btn.size" [style.fontSize.px]="btn.size * 0.78"
   (pointerdown)="$event.stopPropagation()" (click)="$event.stopPropagation(); onTileCloseButtonClick(btn)">
   <span class="material-symbols-rounded">close</span>
 </button>
 }
-<!-- NEWCODE -->
-
-<!-- OLDCODE: hide game board HUD points for now
-@if (pointsState(); as state) {
-@if (state.visible) {
-<div class="hud-points" aria-hidden="false" [style.display]="'block'" [style.left.px]="state.x"
-  [style.top.px]="state.y - state.fontSize / 2" [style.fontSize.px]="state.fontSize">{{ state.text }}</div>
-<div class="hud-points-icon" aria-hidden="false" [style.display]="'block'"
-  [style.left.px]="state.iconX - state.iconSize / 2" [style.top.px]="state.iconY - state.iconSize / 2"
-  [style.fontSize.px]="state.iconSize">database</div>
-}
-}
-OLDCODE -->
-
 @if (instructionPanelOverlay(); as state) {
 @if (state.visible) {
-<!-- OLDCODE
-  <div class="instruction-panel" aria-hidden="false" [style.display]="'block'" [style.left.px]="state.x"
-    [style.top.px]="state.y" [style.width.px]="state.width" [style.height.px]="state.height"
-    [style.borderWidth.px]="state.borderWidth" [style.borderRadius.px]="state.radius"
-    [style.background]="state.borderWidth === 0 ? '#c7c22e' : '#f4f2ec'"
-    >
-  -->
-<!-- OLDCODE
-  <div class="instruction-panel" aria-hidden="false" [style.display]="'block'" [style.left.px]="state.x"
-    [style.top.px]="state.y" [style.width.px]="state.width" [style.height.px]="state.height"
-    [style.borderWidth.px]="state.borderWidth" [style.borderRadius.px]="state.radius"
-    [style.background]="'transparent'"
-    [style.borderColor]="'transparent'"
-    >
-  OLDCODE -->
-<!-- OLDCODE
-  <div class="instruction-panel" aria-hidden="false" [style.display]="'block'" [style.left.px]="state.x"
-    [style.top.px]="state.y" [style.width.px]="state.width" [style.height.px]="state.height"
-    [style.borderWidth.px]="state.borderWidth" [style.borderRadius.px]="state.radius"
-    [style.background]="state.borderWidth === 0 ? 'transparent' : '#f4f2ec'"
-    [style.borderColor]="state.borderWidth === 0 ? 'transparent' : '#c7c22e'"
-    [style.pointerEvents]="state.borderWidth === 0 ? 'none' : 'auto'"
-    >
-  <div class="instruction-panel__content" [style.left.px]="-state.borderWidth" [style.width.px]="state.width"
-    [style.top.px]="state.contentTop - state.borderWidth"
-    [style.flexDirection]="state.borderWidth === 0 ? 'row' : 'column'"
-    [style.height.px]="state.contentBottom - state.contentTop > 0 ? state.contentBottom - state.contentTop : 0">
-    <div class="instruction-panel__title" [style.fontSize.px]="state.titleFontSize"
-      [style.marginRight.px]="state.body ? state.titleGap : 0">{{ state.title }}</div>
-    <div class="instruction-panel__body" [style.fontSize.px]="state.bodyFontSize">{{ state.body }}</div>
-  </div>
-  OLDCODE -->
-<!-- OLDCODE
-  <div class="instruction-panel" [class.instruction-panel--pulse]="state.pulse"
-    aria-hidden="false" [style.display]="'block'" [style.left.px]="state.x"
-    [style.top.px]="state.y" [style.width.px]="state.width" [style.height.px]="state.height"
-    [style.borderWidth.px]="state.borderWidth" [style.borderRadius.px]="state.radius"
-    [style.background]="state.backgroundColor || (state.borderWidth === 0 ? 'transparent' : '#f4f2ec')"
-    [style.borderColor]="state.borderWidth === 0 ? 'transparent' : '#c7c22e'"
-    [style.pointerEvents]="state.borderWidth === 0 ? 'none' : 'auto'"
-    >
-  <div class="instruction-panel__content" [style.left.px]="-state.borderWidth" [style.width.px]="state.width"
-    [style.top.px]="state.contentTop - state.borderWidth"
-    [style.flexDirection]="state.borderWidth === 0 ? 'row' : 'column'"
-    [style.color]="state.textColor || '#264089'"
-    [style.height.px]="state.contentBottom - state.contentTop > 0 ? state.contentBottom - state.contentTop : 0">
-    <div class="instruction-panel__title" [style.fontSize.px]="state.titleFontSize"
-      [style.marginRight.px]="state.body ? state.titleGap : 0">{{ state.title }}</div>
-    <div class="instruction-panel__body" [style.fontSize.px]="state.bodyFontSize">{{ state.body }}</div>
-  </div>
-  OLDCODE -->
-<!-- NEWCODE -->
+
 <div class="instruction-panel" [class.instruction-panel--pulse]="state.pulse" aria-hidden="false"
   [style.display]="'block'" [style.left.px]="state.x" [style.top.px]="state.y" [style.width.px]="state.width"
   [style.height.px]="state.height" [style.borderWidth.px]="state.borderWidth" [style.borderRadius.px]="state.radius"
@@ -150,7 +79,6 @@ OLDCODE -->
       [style.marginRight.px]="state.body ? state.titleGap : 0">{{ state.title }}</div>
     <div class="instruction-panel__body" [style.fontSize.px]="state.bodyFontSize">{{ state.body }}</div>
   </div>
-  <!-- NEWCODE -->
   @if (state.button && state.button.width > 0 && state.button.label) {
   <button type="button" class="instruction-panel__button btn-primary"
     [style.left.px]="state.button.x - state.borderWidth" [style.top.px]="state.button.y - state.borderWidth"
@@ -251,33 +179,6 @@ OLDCODE -->
   @if (state.title) {
   <div class="mobile-drawer-overlay__title" [style.color]="'#0b56b3'">{{ state.title }}</div>
   }
-  <!-- OLDCODE
-  @for (item of state.items; track item) {
-  <div class="mobile-drawer-overlay__item" (pointerdown)="$event.stopPropagation(); onMobileDrawerItemClick(item)">{{
-    item }}</div>
-  }
-  OLDCODE -->
-  <!-- NEWCODE -->
-  <!-- OLDCODE
-  @for (item of state.items; track item) {
-  <div class="mobile-drawer-overlay__item" (click)="$event.stopPropagation(); onMobileDrawerItemClick(item)">{{
-    item }}</div>
-  }
-  OLDCODE -->
-  <!-- NEWCODE -->
-  <!-- OLDCODE
-  @for (item of state.items; track item) {
-  <div class="mobile-drawer-overlay__item" (pointerdown)="onMobileDrawerItemPointerDown($event, item)"
-    (pointerup)="onMobileDrawerItemPointerUp($event, item)" (click)="$event.stopPropagation()">{{ item }}</div>
-  }
-  OLDCODE -->
-  <!-- OLDCODE
-  @for (item of state.items; track item) {
-  <div class="mobile-drawer-overlay__item" (pointerdown)="onMobileDrawerItemPointerDown($event, item)"
-    (pointerup)="onMobileDrawerItemPointerUp($event, item)" (click)="onMobileDrawerItemDomClick($event, item)">{{ item }}</div>
-  }
-  OLDCODE -->
-  <!-- NEWCODE -->
   @for (item of state.items; track $index; let i = $index) {
   @let actionKey = state.itemKeys?.[i] ?? item;
   <div class="mobile-drawer-overlay__item" [attr.data-tour-drawer-item]="actionKey"
@@ -285,9 +186,6 @@ OLDCODE -->
     (pointerup)="onMobileDrawerItemPointerUp($event, actionKey)"
     (click)="onMobileDrawerItemDomClick($event, actionKey)">{{ item }}</div>
   }
-  <!-- NEWCODE -->
-  <!-- NEWCODE -->
-  <!-- NEWCODE -->
 </div>
 }
 }
@@ -354,12 +252,7 @@ OLDCODE -->
 }
 
 @if (deadHandClaimTarget(); as targetSeat) {
-<!-- OLDCODE
-<div class="dead-hand-popup" aria-hidden="false" [style.display]="'block'">
-OLDCODE -->
-<!-- NEWCODE -->
 <div class="dead-hand-popup" aria-hidden="false" [style.display]="'grid'">
-  <!-- NEWCODE -->
   <section>
     <h2>DECLARE {{ getDeadHandTargetLabel(targetSeat) }} DEAD</h2>
     <small>An incorrect claim can make your hand dead.</small>
@@ -384,106 +277,6 @@ OLDCODE -->
 </div>
 }
 
-<!-- OLDCODE
-@if (mahjongWinResult(); as result) {
-<div class="mahjong-win-popup" aria-hidden="false" [style.display]="'flex'">
-  @for (confetti of mahjongConfetti(); track $index) {
-  <div class="mahjong-win-popup__confetti" [style.left]="confetti.left" [style.top]="confetti.top"
-    [style.width]="confetti.width" [style.height]="confetti.height" [style.background]="confetti.background"
-    [style.--fall-duration]="confetti.fallDuration" [style.--fall-delay]="confetti.fallDelay"
-    [style.--start-rotate]="confetti.startRotate" [style.--end-rotate]="confetti.endRotate"
-    [style.--fall-distance]="confetti.fallDistance"></div>
-  }
-  <div class="mahjong-win-content" style="z-index: 1001; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-family: Outfit, Arial, sans-serif;">
-    <div class="mahjong-win-popup__title" style="color: #ffffff; text-shadow: 2px 4px 6px rgba(0,0,0,0.5); -webkit-text-stroke: 0px; font-size: clamp(48px, 10vw, 84px);">MAH JONGG!</div>
-    <div class="mahjong-win-popup__winner" style="color: #ffffff; text-shadow: 1px 2px 4px rgba(0,0,0,0.5); font-size: clamp(20px, 4vw, 36px);">{{ result.winner === 'bottom' ? 'YOU WIN!' : (result.winner.toUpperCase() + ' WINS!') }}</div>
-    <div class="mahjong-win-popup__actions" style="display: flex; gap: 16px; margin-top: 24px; justify-content: center;">
-      <button type="button" class="popup-button-active" (pointerup)="$event.stopPropagation(); onStartNewGame()">Play Again</button>
-      <button type="button" class="popup-button-secondary" (pointerup)="$event.stopPropagation(); onExitGame()">Exit</button>
-    </div>
-  </div>
-</div>
-}
-OLDCODE -->
-
-<!-- NEWCODE -->
-<!-- OLDCODE
-@if (mahjongWinResult(); as result) {
-<div class="mahjong-win-overlay" aria-hidden="false">
-  @for (confetti of mahjongConfetti(); track $index) {
-  <div class="mahjong-win-popup__confetti" [style.left]="confetti.left" [style.top]="confetti.top"
-    [style.width]="confetti.width" [style.height]="confetti.height" [style.background]="confetti.background"
-    [style.--fall-duration]="confetti.fallDuration" [style.--fall-delay]="confetti.fallDelay"
-    [style.--start-rotate]="confetti.startRotate" [style.--end-rotate]="confetti.endRotate"
-    [style.--fall-distance]="confetti.fallDistance"></div>
-  }
-
-  <div class="mahjong-win-card">
-    <header class="mahjong-win-header">
-      <h1 class="mahjong-win-title">MAH JONGG!</h1>
-      @if (winningOverlayData(); as winData) {
-        
-        <div class="mahjong-win-subtext-score">
-          Score: {{ winData.baseScore }} &nbsp;&bull;&nbsp; Self Picked Bonus: +{{ winData.bonus }}
-        </div>
-        <div class="mahjong-win-subtext-announcement">
-          {{ winData.winnerName === 'YOU' ? 'YOU WIN!' : winData.winnerName }} earned {{ winData.totalPoints }} points
-        </div>
-        
-        
-        <div class="mahjong-win-subtext-announcement">
-          {{ winData.winnerName === 'YOU' ? 'YOU WIN!' : (winData.winnerName + ' WINS!') }}
-        </div>
-        
-      } @else {
-        <div class="mahjong-win-subtext-announcement">
-          {{ result.winner === 'bottom' ? 'YOU WIN!' : (result.winner.toUpperCase() + ' WINS!') }}
-        </div>
-      }
-    </header>
-
-    @if (winningOverlayData(); as winData) {
-      <section class="mahjong-win-hand-section">
-        <div class="mahjong-win-hand-label">WINNING HAND & EXPOSURES</div>
-        <div class="mahjong-win-melds-container">
-          @for (group of winData.winningHandGroups; track $index) {
-            <div class="mahjong-win-meld-group">
-              @if (group.combinationName) {
-                <span class="mahjong-win-meld-tag">{{ group.combinationName }}</span>
-              }
-              <div class="mahjong-win-meld-tiles">
-                @for (tile of group.tiles; track tile.id || $index) {
-                  <div class="mahjong-tile-card" [attr.data-type]="tile.type" [attr.data-category]="tile.category">
-                    <span class="tile-corner-rank">{{ getTileCornerRank(tile) }}</span>
-                    <div class="tile-body-visual">
-                      <span class="tile-symbol">{{ getTileSymbol(tile) }}</span>
-                      @if (getTileSubSymbol(tile)) {
-                        <span class="tile-sub-symbol">{{ getTileSubSymbol(tile) }}</span>
-                      }
-                    </div>
-                  </div>
-                }
-              </div>
-            </div>
-          }
-        </div>
-      </section>
-    }
-
-    <footer class="mahjong-win-actions">
-      <button type="button" class="popup-button-active" (pointerup)="$event.stopPropagation(); onStartNewGame()">
-        Play Again
-      </button>
-      <button type="button" class="popup-button-secondary" (pointerup)="$event.stopPropagation(); onExitGame()">
-        Exit
-      </button>
-    </footer>
-  </div>
-</div>
-}
-OLDCODE -->
-
-<!-- NEWCODE -->
 <!-- MAH JONGG CONFETTI (whole game table, never blocks clicks) -->
 @if (mahjongConfetti().length > 0) {
 <div class="table-confetti-layer" aria-hidden="true">
@@ -498,13 +291,8 @@ OLDCODE -->
   }
 </div>
 }
-<!-- NEWCODE -->
-
-<!-- NEWCODE -->
-<!-- MAH JONGG WIN POPUP (Scoped to Discard Area) -->
 @if (mahjongWinResult(); as result) {
 @if (discardAreaRect(); as discardArea) {
-<!-- Floating Eye Restore Button (shown when popup is hidden) -->
 @if (isResultPopupHidden()) {
 <button type="button" class="result-popup-toggle-eye" [style.left.px]="discardArea.x + discardArea.width - 44"
   [style.top.px]="discardArea.y + 8" (click)="isResultPopupHidden.set(false)" title="Show Summary">
@@ -515,23 +303,9 @@ OLDCODE -->
   </svg>
 </button>
 } @else {
-<!-- Main Discard Area Card -->
 <div class="discard-area-result-card" [style.left.px]="discardArea.x" [style.top.px]="discardArea.y"
   [style.width.px]="discardArea.width" [style.height.px]="discardArea.height">
 
-  <!-- OLDCODE
-  Confetti within discard area
-  @for (confetti of mahjongConfetti(); track $index) {
-  <div class="mahjong-win-popup__confetti" [style.left]="confetti.left" [style.top]="confetti.top"
-    [style.width]="confetti.width" [style.height]="confetti.height" [style.background]="confetti.background"
-    [style.--fall-duration]="confetti.fallDuration" [style.--fall-delay]="confetti.fallDelay"
-    [style.--start-rotate]="confetti.startRotate" [style.--end-rotate]="confetti.endRotate"
-    [style.--fall-distance]="confetti.fallDistance"></div>
-  }
-  OLDCODE -->
-  <!-- NEWCODE: confetti moved to the full-table layer "table-confetti-layer" -->
-
-  <!-- Eye toggle button in top-right corner to hide -->
   <button type="button" class="result-card-eye-btn" (click)="isResultPopupHidden.set(true)" title="Hide Summary">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -574,23 +348,8 @@ OLDCODE -->
   <section class="result-card-hand-section">
     <div class="result-card-melds-container">
       @for (group of winData.winningHandGroups; track $index) {
-      <!-- OLDCODE
-                <div class="result-card-meld-group">
-                  @if (group.combinationName) {
-                    <span class="result-card-meld-tag">{{ group.combinationName }}</span>
-                  }
-                OLDCODE -->
-      <!-- NEWCODE -->
       <div class="result-card-meld-group" [class.is-exposed]="group.exposed">
-        <!-- @if (group.combinationName) {
-        <span class="result-card-meld-tag">
-          {{ group.combinationName }}
-          @if (group.exposed) {
-          <span class="result-card-exposed-badge">EXPOSED</span>
-          }
-        </span>
-        } -->
-        <!-- NEWCODE -->
+
         <div class="result-card-meld-tiles">
           @for (tile of group.tiles; track tile.id || $index) {
           <div class="atlas-tile-wrapper">
@@ -613,8 +372,6 @@ OLDCODE -->
     </div>
   </section>
   }
-
-  <!-- Action Controls -->
   <footer class="result-card-actions">
     <button type="button" class="result-btn-primary" (pointerup)="$event.stopPropagation(); onStartNewGame()">
       PLAY AGAIN
@@ -627,9 +384,6 @@ OLDCODE -->
 }
 }
 }
-<!-- NEWCODE -->
-<!-- NEWCODE -->
-
 @if (mahjongGameOver()) {
 <div class="wall-game-popup" aria-hidden="false">
   <div class="wall-game-popup__card">
@@ -652,32 +406,8 @@ OLDCODE -->
   [style.fontSize.px]="state.fontSize" [style.color]="state.color">{{ state.text }}</div>
 }
 }
-<!-- OLDCODE
-@if (wallGameOver()) {
-<div class="wall-game-popup" aria-hidden="false">
-  <div class="wall-game-popup__card">
-    <div class="wall-game-popup__title">{{ gameOverState().title || 'Game Over' }}</div>
-    <div class="wall-game-popup__winner">{{ gameOverState().message || 'Game ended.' }}</div>
-    @if (gameOverState().note) {
-      <div class="wall-game-popup__dead-note">
-        <span class="dead-note-icon">⚠️</span>
-        {{ gameOverState().note }}
-      </div>
-    }
-    <div class="wall-game-popup__actions">
-      <button type="button" class="popup-button-secondary" (pointerup)="$event.stopPropagation(); onExitGame()">EXIT GAME</button>
-      <button type="button" class="popup-button-active" (pointerup)="$event.stopPropagation(); onStartNewGame()">START NEW GAME</button>
-    </div>
-  </div>
-</div>
-}
-OLDCODE -->
-
-<!-- NEWCODE -->
-<!-- WALL GAME POPUP (Scoped to Discard Area) -->
 @if (wallGameOver()) {
 @if (discardAreaRect(); as discardArea) {
-<!-- Floating Eye Restore Button (shown when popup is hidden) -->
 @if (isResultPopupHidden()) {
 <button type="button" class="result-popup-toggle-eye" [style.left.px]="discardArea.x + discardArea.width - 44"
   [style.top.px]="discardArea.y + 8" (click)="isResultPopupHidden.set(false)" title="Show Summary">
@@ -727,56 +457,8 @@ OLDCODE -->
 }
 }
 }
-<!-- NEWCODE -->
-<!-- NEWCODE -->
-<!-- Hint Popup Tooltip above Bulb Icon -->
 @if (hintTooltipOverlay(); as hint) {
 @if (hint.visible) {
-<!-- OLDCODE
-    <div class="hint-callout-tooltip"
-         [style.left.px]="hint.x"
-         [style.top.px]="hint.y"
-         (pointerdown)="$event.stopPropagation(); onHintTooltipClick()">
-    OLDCODE -->
-<!-- NEWCODE -->
-<!-- OLDCODE
-    <div class="hint-callout-tooltip"
-         [class.hint-callout-tooltip--bottom]="hint.placement === 'bottom'"
-         [class.hint-callout-tooltip--top]="hint.placement === 'top'"
-         [style.left.px]="hint.x"
-         [style.top.px]="hint.y"
-         (pointerdown)="$event.stopPropagation(); onHintTooltipClick()">
-    OLDCODE -->
-<!-- NEWCODE -->
-<!-- OLDCODE
-Dynamic positioning: applies top or bottom classes and alignment to fit inside screen
-<div class="hint-callout-tooltip" [class.hint-callout-tooltip--bottom]="hint.placement === 'bottom'"
-  [class.hint-callout-tooltip--top]="hint.placement === 'top'"
-  [class.hint-callout-tooltip--align-right]="hint.align === 'right'"
-  [class.hint-callout-tooltip--align-left]="hint.align === 'left'"
-  [class.hint-callout-tooltip--align-center]="hint.align === 'center'"
-  [style.left]="hint.align === 'right' ? 'auto' : (hint.x + 'px')"
-  [style.right]="hint.align === 'right' ? (hint.right + 'px') : 'auto'" [style.top.px]="hint.y"
-  (pointerdown)="$event.stopPropagation(); onHintTooltipClick()">
-  <div class="hint-callout-content">
-    <span class="hint-callout-title">{{ hint.label }}</span>
-    <span class="hint-callout-badge" [class.hint-callout-badge--ready]="hint.isReady"
-      [class.hint-callout-badge--warning]="hint.isWarning">
-      {{ hint.distanceText }}
-    </span>
-  </div>
-  Arrow pointing directly to the bulb icon
-  <div class="hint-callout-arrow" [style.left]="hint.arrowLeft != null ? (hint.arrowLeft + 'px') : ''"
-    [style.right]="hint.arrowRight != null ? (hint.arrowRight + 'px') : ''">
-  </div>
-</div>
-OLDCODE -->
-<!-- NEWCODE -->
-<!-- OLDCODE
-<div class="hint-callout-tooltip tw:absolute tw:flex tw:items-center tw:gap-2 tw:bg-primary tw:text-white tw:px-3 tw:py-1.5 tw:rounded-lg tw:shadow-lg tw:border tw:border-white/20 tw:text-xs tw:font-medium tw:whitespace-nowrap tw:select-none tw:z-300 tw:cursor-pointer tw:pointer-events-auto tw:max-w-[calc(100vw-32px)]"
-OLDCODE -->
-<!-- NEWCODE -->
-<!-- Reusable Tailwind styling with Mahjfit Fuchsia (#B92A90) and NMJL suit colors -->
 <div
   class="hint-callout-tooltip tw:absolute tw:flex tw:items-center tw:gap-2 tw:bg-[#B92A90] tw:text-white tw:px-3 tw:py-1.5 tw:rounded-lg tw:shadow-lg tw:border tw:border-white/20 tw:text-xs tw:font-medium tw:whitespace-nowrap tw:select-none tw:z-300 tw:cursor-pointer tw:pointer-events-auto tw:max-w-[calc(100vw-32px)]"
   [class.hint-callout-tooltip--bottom]="hint.placement === 'bottom'"
@@ -788,7 +470,6 @@ OLDCODE -->
   [style.right]="hint.align === 'right' ? (hint.right + 'px') : 'auto'" [style.top.px]="hint.y"
   (pointerdown)="$event.stopPropagation(); onHintTooltipClick()">
 
-  <!-- Hand title with color-coded suit spans -->
   <span class="tw:max-w-[calc(100vw-160px)] tw:overflow-hidden tw:text-ellipsis tw:tracking-wide">
     @if (hint.segments && hint.segments.length > 0) {
     @for (seg of hint.segments; track $index) {
@@ -799,42 +480,30 @@ OLDCODE -->
     }
   </span>
 
-  <!-- Distance / Ready status badge -->
   <span
     class="tw:shrink-0 tw:bg-black/30 tw:border tw:border-white/20 tw:text-white tw:px-1.5 tw:py-0.5 tw:rounded tw:text-[11px] tw:font-bold"
     [class.tw:bg-green-600!]="hint.isReady" [class.tw:bg-red-600!]="hint.isWarning">
     {{ hint.distanceText }}
   </span>
 
-  <!-- Click-to-dismiss close button -->
   <button type="button"
     class="tw:bg-transparent tw:border-0 tw:text-white/70 hover:tw:text-white hover:tw:bg-white/20 tw:rounded tw:px-1 tw:py-0.5 tw:text-sm tw:leading-none tw:cursor-pointer tw:transition-colors"
     (pointerdown)="$event.stopPropagation(); onCloseHintTooltip($event)" title="Dismiss hint">
     &times;
   </button>
 
-  <!-- Triangular arrow pointing directly to the bulb button -->
   <div class="hint-callout-arrow" [style.left]="hint.arrowLeft != null ? (hint.arrowLeft + 'px') : ''"
     [style.right]="hint.arrowRight != null ? (hint.arrowRight + 'px') : ''">
   </div>
 </div>
-<!-- NEWCODE -->
 }
 }
-<!-- NEWCODE -->
-<!-- NEWCODE -->
-@if (wsConnectionState() === 'disconnected' || wsConnectionState() === 'reconnecting' || isWsResyncing()) {
-<!-- OLDCODE
-<div role="status" aria-live="polite"
-  class="tw:pointer-events-none tw:fixed tw:left-1/2 tw:top-3 tw:-translate-x-1/2 tw:z-[450] tw:flex tw:items-center tw:gap-2 tw:rounded-full tw:px-3.5 tw:py-1.5 tw:text-xs tw:font-semibold tw:text-white tw:shadow-lg tw:border tw:border-white/25 tw:backdrop-blur-xs"
-  [style.backgroundColor]="wsConnectionState() === 'disconnected' ? '#F04846' : '#264089'">
-  <span class="tw:inline-block tw:h-2.5 tw:w-2.5 tw:rounded-full tw:bg-white tw:animate-pulse"></span>
-OLDCODE -->
-<!-- NEWCODE -->
+@if (!isProdEnvironment && (wsConnectionState() === 'disconnected' || wsConnectionState() === 'reconnecting' ||
+isWsResyncing())) {
+
 <div role="status" aria-live="polite"
   class="tw:pointer-events-none tw:fixed tw:left-1/2 tw:top-3 tw:-translate-x-1/2 tw:z-[450] tw:flex tw:items-center tw:gap-2 tw:rounded-full tw:px-3.5 tw:py-1.5 tw:text-xs tw:font-semibold tw:text-white tw:bg-black/75 tw:shadow-lg tw:border tw:border-white/25 tw:backdrop-blur-xs">
   <span class="tw:inline-block tw:h-2.5 tw:w-2.5 tw:rounded-full tw:bg-[#F04846] tw:animate-pulse"></span>
-<!-- NEWCODE -->
   <span>
     @if (isWsResyncing()) {
     Syncing game state...
@@ -846,114 +515,5 @@ OLDCODE -->
   </span>
 </div>
 }
-<!-- NEWCODE -->
-<!-- NEWCODE -->
 <img id="phaser-drag-tile-proxy" class="drag-tile-proxy" alt="" aria-hidden="true" />
-<!-- NEWCODE -->
-
-<!-- NEWCODE: Interactive Game Board Tour Overlay -->
 <app-game-tour />
-<!-- NEWCODE -->
-
-<!-- NEWCODE: Sliding Rule Card Viewer Panel (Tailwind + theme tokens) -->
-<!-- OLDCODE
-<aside
-  [class]="'tw:fixed tw:inset-0 tw:z-[950] tw:flex tw:flex-col tw:bg-surface tw:text-secondary tw:transition-transform tw:duration-200 tw:will-change-transform ' + (cardPanelOpen() ? 'tw:ease-out tw:translate-x-0 tw:pointer-events-auto' : 'tw:ease-in tw:translate-x-full tw:pointer-events-none')"
-  [inert]="!cardPanelOpen()" role="dialog" aria-label="Rule Card Viewer"
-  (pointerdown)="$event.stopPropagation()">
-OLDCODE -->
-<!-- OLDCODE
-<aside
-  [class]="'tw:fixed tw:inset-0 tw:z-[950] tw:flex tw:flex-col tw:bg-surface tw:text-secondary tw:transition-transform tw:duration-150 tw:ease-out tw:will-change-transform ' + (cardPanelOpen() ? 'tw:translate-x-0 tw:pointer-events-auto' : 'tw:translate-x-full tw:pointer-events-none')"
-  [inert]="!cardPanelOpen()" role="dialog" aria-label="Rule Card Viewer"
-  (pointerdown)="$event.stopPropagation()">
-OLDCODE -->
-<!-- OLDCODE
-<aside
-  [class]="'tw:fixed tw:inset-0 tw:z-[950] tw:flex tw:flex-col tw:bg-surface tw:text-secondary tw:transition-transform tw:duration-150 tw:ease-out ' + (cardPanelOpen() ? 'tw:translate-x-0 tw:pointer-events-auto' : 'tw:translate-x-full tw:pointer-events-none')"
-  [inert]="!cardPanelOpen()" role="dialog" aria-label="Rule Card Viewer" (pointerdown)="$event.stopPropagation()">
-OLDCODE -->
-<!-- NEWCODE -->
-<!-- OLDCODE: moved to RuleCardViewerComponent via CDK Overlay
-@if (cardPanelOpen()) {
-<aside
-  class="tw:fixed tw:inset-0 tw:z-[950] tw:flex tw:flex-col tw:bg-surface tw:text-secondary card-panel-slide-in"
-  role="dialog" aria-label="Rule Card Viewer" (pointerdown)="$event.stopPropagation()">
-  <div
-    class="tw:flex tw:flex-wrap tw:landscape:flex-nowrap tw:items-center tw:justify-between tw:gap-2 tw:md:gap-3 tw:px-3 tw:md:px-4 tw:pb-2 tw:pt-[max(0.75rem,env(safe-area-inset-top))] tw:shrink-0">
-    <button type="button"
-      class="tw:order-1 tw:inline-flex tw:items-center tw:justify-center tw:gap-1 tw:h-10 tw:pl-2 tw:pr-3.5 tw:shrink-0 tw:rounded-[10px] tw:bg-primary tw:text-on-primary tw:text-sm tw:font-bold tw:tracking-wide tw:hover:bg-primary/90 tw:cursor-pointer tw:touch-manipulation"
-      (pointerup)="$event.stopPropagation(); closeCardPanel()" (click)="closeCardPanel()">
-      <span class="material-symbols-rounded" aria-hidden="true">chevron_left</span>
-      <span>Back</span>
-    </button>
-
-    <div
-      class="tw:order-3 tw:landscape:order-2 tw:basis-full tw:landscape:basis-auto tw:landscape:flex-1 tw:flex tw:items-center tw:justify-center tw:gap-0.5 tw:md:gap-1 tw:min-w-0 tw:px-1.5 tw:sm:px-2 tw:py-1.5 tw:rounded-xl tw:bg-secondary/10 tw:border tw:border-secondary/20"
-      aria-label="Your Rack">
-      @for (item of cardPanelRackItems(); track item.id ?? $index) {
-      @if (item.dividerBefore) {
-      <span class="tw:w-px tw:h-5 tw:sm:h-6 tw:bg-secondary/30 tw:mx-1 tw:sm:mx-1.5 tw:shrink-0"
-        aria-hidden="true"></span>
-      }
-      @if (item.imageUrl) {
-      <img [src]="item.imageUrl" [alt]="item.label"
-        [class]="'tw:min-w-0 tw:flex-1 tw:max-w-9 tw:md:max-w-10 tw:lg:max-w-13 tw:h-auto tw:object-contain tw:rounded ' + (item.gapBefore ? 'tw:ml-1.5 tw:sm:ml-2 tw:md:ml-2.5 ' : '') + (item.exposed ? 'tw:ring-1 tw:ring-primary/35' : '')"
-        draggable="false" />
-      }
-      }
-    </div>
-
-    <div class="tw:order-2 tw:landscape:order-3 tw:flex tw:items-center tw:gap-2 tw:shrink-0">
-      @if (cardPanelPhotos().length > 1) {
-      <button type="button"
-        class="tw:inline-flex tw:items-center tw:justify-center tw:size-10 tw:rounded-[10px] tw:bg-primary tw:text-on-primary tw:shadow-sm tw:hover:bg-primary/90 tw:active:scale-95 tw:transition tw:cursor-pointer"
-        aria-label="Previous card" (click)="scrollCardSlider(-1)">
-        <span class="material-symbols-rounded" aria-hidden="true">chevron_left</span>
-      </button>
-      <button type="button"
-        class="tw:inline-flex tw:items-center tw:justify-center tw:size-10 tw:rounded-[10px] tw:bg-primary tw:text-on-primary tw:shadow-sm tw:hover:bg-primary/90 tw:active:scale-95 tw:transition tw:cursor-pointer"
-        aria-label="Next card" (click)="scrollCardSlider(1)">
-        <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
-      </button>
-      }
-    </div>
-  </div>
-
-  <div
-    class="tw:flex-1 tw:min-h-0 tw:px-3 tw:md:px-4 tw:pt-1 tw:pb-[max(1rem,env(safe-area-inset-bottom))] tw:flex tw:items-center tw:justify-center">
-    @if (cardPanelLoading() && cardPanelPhotos().length === 0) {
-    <div
-      class="tw:max-w-md tw:px-6 tw:py-5 tw:rounded-2xl tw:bg-field-highlight tw:border tw:border-secondary/25 tw:text-secondary tw:text-center tw:text-sm tw:font-semibold">
-      Loading card photos...
-    </div>
-    } @else if (cardPanelPhotos().length === 0) {
-    <div
-      class="tw:max-w-md tw:px-6 tw:py-5 tw:rounded-2xl tw:bg-field-highlight tw:border tw:border-secondary/25 tw:text-secondary tw:text-center tw:text-sm tw:font-semibold tw:leading-relaxed">
-      No card photos uploaded yet. Upload your card photos in Profile → Game Preferences.
-    </div>
-    } @else {
-    <div #cardSlider
-      class="tw:flex tw:gap-4 tw:w-full tw:h-full tw:overflow-x-auto tw:overflow-y-hidden tw:snap-x tw:snap-mandatory tw:scroll-smooth tw:touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      @for (photo of cardPanelPhotos(); track photo.url) {
-      <div
-        class="tw:shrink-0 tw:grow-0 tw:basis-full tw:md:basis-[calc(50%-0.5rem)] tw:snap-start tw:flex tw:flex-col tw:items-center tw:justify-center tw:min-h-0 tw:h-full">
-        <div
-          class="tw:mb-2 tw:px-2.5 tw:py-0.5 tw:rounded-full tw:bg-field-highlight tw:border tw:border-secondary/25 tw:text-xs tw:font-bold tw:text-secondary tw:shrink-0">
-          {{ photo.label }}
-        </div>
-        <div
-          class="tw:flex-initial tw:min-h-0 tw:max-h-[calc(100%-2.25rem)] tw:w-full tw:flex tw:items-center tw:justify-center tw:overflow-hidden">
-          <img [src]="photo.url" [alt]="'Rule card ' + photo.label"
-            class="tw:max-w-full tw:max-h-full tw:w-auto tw:h-auto tw:object-contain tw:rounded-2xl tw:border-2 tw:border-secondary/20 tw:bg-white"
-            draggable="false" />
-        </div>
-      </div>
-      }
-    </div>
-    }
-  </div>
-</aside>
-}
-OLDCODE -->
-<!-- NEWCODE -->

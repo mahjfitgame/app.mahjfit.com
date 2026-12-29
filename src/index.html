@@ -20,6 +20,9 @@
   <!-- NEWCODE -->
   <meta name="viewport"
     content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <!-- NEWCODE: single unconditional theme-color tag so iOS Safari never auto-samples toast alert colors -->
+  <meta id="bfw-theme-color" name="theme-color" content="#FFFFFF" />
+  <!-- NEWCODE -->
 
   <!-- prevent Cross-Site Scripting (XSS) attacks. THIS NEED TO UPDATE IN PRODUCTION -->
   <script>
@@ -175,6 +178,16 @@
         // no stored mode leaves the attribute off, so html color-scheme follows the system
         if (mode === THEME_MODE_DARK || mode === THEME_MODE_LIGHT) {
           document.body.setAttribute(THEME_MODE_ATTRIBUTE, mode);
+          /* NEWCODE: sync theme-color meta tags before first paint when user has an explicit theme */
+          var tcColor = mode === THEME_MODE_DARK ? '#14172B' : '#FFFFFF';
+          var tcTags = document.querySelectorAll('meta[name="theme-color"]');
+          for (var i = 0; i < tcTags.length; i++) {
+            tcTags[i].setAttribute('content', tcColor);
+          }
+          /* NEWCODE */
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          var tcTag = document.getElementById('bfw-theme-color');
+          if (tcTag) tcTag.setAttribute('content', '#14172B');
         }
       } catch (e) { }
     })();

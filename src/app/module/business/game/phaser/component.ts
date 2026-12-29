@@ -476,6 +476,9 @@ export class PhaserComponent implements AfterViewInit {
   private wasWsResyncing = false;
   private lastErrorToastAt = 0;
   private lastErrorToastMessage = '';
+  /* NEWCODE: hide connection/disconnection popups in production */
+  public readonly isProdEnvironment = environment?.NODE_ENV === "production";
+  /* NEWCODE */
   /* NEWCODE: tracks active "Connection lost" toast IDs to auto-dismiss on reconnect */
   private connectionLostToastIds: number[] = [];
   /* NEWCODE */
@@ -1033,25 +1036,20 @@ export class PhaserComponent implements AfterViewInit {
         const prev = this.prevWsConnectionState;
         this.prevWsConnectionState = connState;
 
-        /* OLDCODE
-        if ((connState === 'disconnected' || connState === 'reconnecting') && prev === 'connected') {
-          this.notify.warning('Connection lost. Reconnecting to game server...', 'Connection');
-        } else if (connState === 'connected' && (prev === 'disconnected' || prev === 'reconnecting')) {
-          this.notify.success('Connection restored. Syncing table...', 'Connection');
-        }
-        OLDCODE */
-        /* NEWCODE: auto-dismiss Connection lost alerts when WS reconnects */
-        if ((connState === 'disconnected' || connState === 'reconnecting') && prev === 'connected') {
-          const toast = this.notify.warning('Connection lost. Reconnecting to game server...', 'Connection');
-          if (toast?.toastId != null) {
-            this.connectionLostToastIds.push(toast.toastId);
+        /* NEWCODE: auto-dismiss Connection lost alerts when WS reconnects (only shown outside production) */
+        if (!this.isProdEnvironment) {
+          if ((connState === 'disconnected' || connState === 'reconnecting') && prev === 'connected') {
+            const toast = this.notify.warning('Connection lost. Reconnecting to game server...', 'Connection');
+            if (toast?.toastId != null) {
+              this.connectionLostToastIds.push(toast.toastId);
+            }
+          } else if (connState === 'connected' && (prev === 'disconnected' || prev === 'reconnecting')) {
+            for (const toastId of this.connectionLostToastIds) {
+              this.notify.clear(toastId);
+            }
+            this.connectionLostToastIds = [];
+            this.notify.success('Connection restored. Syncing table...', 'Connection', { timeOut: 3000 });
           }
-        } else if (connState === 'connected' && (prev === 'disconnected' || prev === 'reconnecting')) {
-          for (const toastId of this.connectionLostToastIds) {
-            this.notify.clear(toastId);
-          }
-          this.connectionLostToastIds = [];
-          this.notify.success('Connection restored. Syncing table...', 'Connection', { timeOut: 3000 });
         }
         /* NEWCODE */
 
@@ -1065,16 +1063,11 @@ export class PhaserComponent implements AfterViewInit {
     effect(() => {
       const err = this.gameState.play_action_error();
       const ready = this.sceneReady();
-      /* OLDCODE
-      if (!this.phaser || !ready || !err) return;
-      OLDCODE */
-      /* NEWCODE */
       if (!this.phaser || !ready || !err) return;
       if (this.gameState.is_exiting_game()) {
         queueMicrotask(() => this.gameState.clearActionError());
         return;
       }
-      /* NEWCODE */
 
       untracked(() => {
         const phaser = this.phaser!;
@@ -2833,7 +2826,7 @@ export class PhaserComponent implements AfterViewInit {
             const candidate = fullName || s?.user_username || s?.username || s?.fname || s?.name || userObj?.username;
             if (candidate && typeof candidate === "string" && candidate.trim().length > 0) {
               /* NEWCODE: show (Bot) suffix when a human disconnected and a bot took over, and (Dead) if dead */
-              const displayName = isDisconnected ? `${candidate.trim()} (Bot)` : candidate.trim();
+              const displayName = isDisconnected ? `${candidate.trim()} (Offline)` : candidate.trim();
               return withDeadSuffix(displayName);
             }
           }
@@ -3708,7 +3701,7 @@ export class PhaserComponent implements AfterViewInit {
       /* NEWCODE */
       for (const exp of exposures) {
         const tileIds = this.extractTileIdsFromExp(exp);
-      /* NEWCODE */
+        /* NEWCODE */
         const tilesData: WinningTileData[] = [];
 
         for (const tid of tileIds) {

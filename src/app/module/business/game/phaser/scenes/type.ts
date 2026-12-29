@@ -141,7 +141,7 @@ export interface TableSceneCallbacks {
   readonly isMultiHumanGame?: () => boolean;
   // NEWCODE: returns true when the given seat is controlled by a bot (u_id == null or user_disconnected != null)
   readonly isBotSeat?: (seat: TableSeat) => boolean;
-/* NEWCODE */
+  /* NEWCODE */
   readonly onSelectionChanged: (ids: readonly number[]) => void;
   readonly onPassCompleted: (payload: { readonly tileIds: readonly number[]; readonly direction: PassDirection }) => void;
   readonly onPassWaitingStateChanged?: (payload: { readonly tileIds: readonly number[]; }) => void;
@@ -390,7 +390,7 @@ export interface UiLayoutCallbacks {
   // NEWCODE: returns true when the given seat is controlled by a bot (u_id == null or user_disconnected != null)
   readonly isBotSeat?: (seat: TableSeat) => boolean;
   readonly onHudAction?: (action: HudActionKey) => void;
-/* NEWCODE */
+  /* NEWCODE */
   readonly onToggleAutoPick?: (enabled: boolean) => void;
   /* NEWCODE */
   readonly onToggleGameAudio?: (enabled: boolean) => void;
