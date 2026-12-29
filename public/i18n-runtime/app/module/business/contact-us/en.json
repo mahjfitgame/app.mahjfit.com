@@ -1,0 +1,37 @@
+{
+  "BM_CONTACT_US": {
+    "EYEBROW": "Get in touch",
+    "TITLE": "Contact Us",
+    "SUBTITLE": "Questions, feedback or a problem with your game? Send us a message and we will get back to you.",
+    "FORM": {
+      "TITLE": "Send us a message",
+      "FNAME": "First name",
+      "FNAME_PLACEHOLDER": "Your first name",
+      "LNAME": "Last name",
+      "LNAME_PLACEHOLDER": "Your last name",
+      "EMAIL": "Email",
+      "EMAIL_PLACEHOLDER": "you@example.com",
+      "PHONE": "Phone number",
+      "PHONE_PLACEHOLDER": "+61 400 000 000",
+      "PHONE_HINT": "We may call you if we need more details.",
+      "COMMENT": "Message",
+      "COMMENT_PLACEHOLDER": "Tell us how we can help...",
+      "SUBMIT": "Send message",
+      "SENDING": "Sending..."
+    },
+    "SIDE": {
+      "TITLE": "Need an answer fast?",
+      "HOW_TO_PLAY_TITLE": "How to play",
+      "HOW_TO_PLAY_TEXT": "Learn the rules, tiles and scoring.",
+      "FAQ_TITLE": "FAQ",
+      "FAQ_TEXT": "Quick answers to common questions."
+    },
+    "AD": {
+      "LABEL": "Advertisement"
+    },
+    "MESSAGE": {
+      "SENT_SUCCESS": "Thanks! Your message has been sent. We will get back to you soon.",
+      "SEND_FAILED": "We could not send your message. Please try again."
+    }
+  }
+}

@@ -1,0 +1,4 @@
+{
+    "webnative.defaultPort": 20180,
+    "debug.javascript.autoAttachFilter": "onlyWithFlag"
+}

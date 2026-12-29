@@ -1,0 +1,587 @@
+<!-- file: src/app/module/shared/preboarding/signup/template.html -->
+<div class="tw:flex tw:min-h-[75dvh] tw:md:min-h-[80dvh] tw:items-center tw:justify-center">
+    <div class="tw:w-full tw:max-w-110">
+        <mat-card class="tw:bg-white tw:mb-6 tw:rounded-4xl! tw:overflow-hidden tw:shadow-none! tw:md:shadow-sm!">
+            <mat-card-header class="tw:flex-col! tw:items-stretch!">
+                <div class="tw:p-2 tw:w-full tw:text-center tw:lg:text-start">
+                    <!-- ██████████ HEADING AREA ██████████████████████████████████████ -->
+                    @defer (on idle) {
+                        <h1 class="tw:mb-1 tw:text-4xl tw:font-normal! tw:tracking-tight tw:text-primary">
+                            {{ 'PREBOARDING_SIGNUP.MODULE.TITLE' | transloco }}
+                        </h1>
+                        <small>{{ 'PREBOARDING_SIGNUP.MODULE.HINT' | transloco }}</small>
+                    } @placeholder (minimum 200ms) {
+                        <div class="tw:animate-pulse">
+                            <div class="tw:h-10 tw:w-3/4 tw:bg-gray-200 tw:rounded-lg tw:mb-2 tw:mx-auto tw:lg:mx-0"></div>
+                            <div class="tw:h-4 tw:w-1/2 tw:bg-gray-100 tw:rounded-lg tw:mx-auto tw:lg:mx-0"></div>
+                        </div>
+                    }
+                </div>
+                <div>
+                    <notify-banner-component></notify-banner-component>
+                </div>
+            </mat-card-header>
+            <mat-card-content class="tw:p-4! tw:sm:p-6!">
+                <form (submit)="$event.preventDefault(); service.onSubmit()" class="tw:space-y-3" novalidate>
+                    <!--  ─── FIELD: primary_email ────────────────────────────────────────────────── -->
+                    @let fo_pe = service.state.mutationFieldObj().primary_email;
+                    @let fs_pe = service.state.mutationForm.primary_email();
+                    @let ph_pe = fo_pe.placeholder | transloco;
+                    <mat-form-field appearance="outline" class="tw:[&_.mdc-text-field]:bg-field-highlight! tw:w-full">
+                        <mat-label>{{ fo_pe.label | transloco }}</mat-label>
+                        <input
+                            matInput
+                            type="email"
+                            autocomplete="email"
+                            [placeholder]="ph_pe === fo_pe.placeholder ? '' : ph_pe"
+                            [formField]="service.state.mutationForm.primary_email"
+                            (input)="service.state.clearMutationFormError()"
+                            (keydown.enter)="$event.preventDefault(); service.onSubmit()"
+                            autofocus
+                        />
+                        <mat-icon matSuffix class="material-symbols-rounded">mail</mat-icon>
+                        @if ((fs_pe.touched() || fs_pe.dirty()) && fs_pe.invalid()) {
+                            <mat-error class="tw:flex! tw:items-start tw:gap-1">
+                                <mat-icon class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
+                                <span>{{ service.fieldErrorMessage(fs_pe) | transloco }}</span>
+                            </mat-error>
+                        }
+                    </mat-form-field>
+
+                    <!--  ─── FIELD: username ─────────────────────────────────────────────────────── -->
+                    @let fo_un = service.state.mutationFieldObj().username;
+                    @let fs_un = service.state.mutationForm.username();
+                    @let ph_un = fo_un.placeholder | transloco;
+
+                    <mat-form-field appearance="outline" class="tw:[&_.mdc-text-field]:bg-field-highlight! tw:w-full">
+                        <mat-label>{{ fo_un.label | transloco }}</mat-label>
+                        <input
+                            matInput
+                            type="text"
+                            autocomplete="username"
+                            [placeholder]="ph_un === fo_un.placeholder ? '' : ph_un"
+                            [formField]="service.state.mutationForm.username"
+                            (input)="service.state.clearMutationFormError()"
+                            (keydown.enter)="$event.preventDefault(); service.onSubmit()"
+                        />
+                        <mat-icon matSuffix class="material-symbols-rounded">person</mat-icon>
+                        @if ((fs_un.touched() || fs_un.dirty()) && fs_un.invalid()) {
+                            <mat-error class="tw:flex! tw:items-start tw:gap-1">
+                                <mat-icon class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
+                                <span>
+                                    {{ service.fieldErrorMessage(fs_un) | transloco: {
+                                        min_length: fo_un.validation?.min_length?.value
+                                    } }}
+                                </span>
+                            </mat-error>
+                        }
+                    </mat-form-field>
+
+                    <!--  ─── FIELD: identify ─────────────────────────────────────────────────────── -->
+                    @let fo_i = service.state.mutationFieldObj().identify;
+                    @let fs_i = service.state.mutationForm.identify();
+                    @let ph_i = fo_i.placeholder | transloco;
+
+                    <mat-form-field appearance="outline" class="tw:[&_.mdc-text-field]:bg-field-highlight! tw:w-full">
+                        <mat-label>{{ fo_i.label | transloco }}</mat-label>
+                        <input
+                            matInput
+                            [type]="service.state.hidePassword() ? 'password' : 'text'"
+                            autocomplete="new-password"
+                            [placeholder]="ph_i === fo_i.placeholder ? '' : ph_i"
+                            [formField]="service.state.mutationForm.identify"
+                            (input)="service.state.clearMutationFormError()"
+                            (keydown.enter)="$event.preventDefault(); service.onSubmit()"
+                        />
+                        <button
+                            matIconButton
+                            matSuffix
+                            type="button"
+                            [disabled]="service.state.mutationFormProcessing()"
+                            (click)="service.toggleHidePassword()"
+                        >
+                            <mat-icon class="material-symbols-rounded">
+                                {{ service.state.hidePassword() ? 'visibility_off' : 'visibility' }}
+                            </mat-icon>
+                        </button>
+                        @if ((fs_i.touched() || fs_i.dirty()) && fs_i.invalid()) {
+                            <mat-error class="tw:flex! tw:items-start tw:gap-1">
+                                <mat-icon class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
+                                <span>
+                                    {{ service.fieldErrorMessage(fs_i) | transloco: {
+                                        min_length: fo_i.validation?.min_length?.value
+                                    } }}
+                                </span>
+                            </mat-error>
+                        }
+                    </mat-form-field>
+                      
+                    <!--  ─── FIELD: identify_confirm ─────────────────────────────────────────────── -->
+                    @let fo_ic = service.state.mutationFieldObj().identify_confirm;
+                    @let fs_ic = service.state.mutationForm.identify_confirm();
+                    @let ph_ic = fo_ic.placeholder | transloco;
+
+                    <mat-form-field appearance="outline" class="tw:[&_.mdc-text-field]:bg-field-highlight! tw:w-full">
+                        <mat-label>{{ fo_ic.label | transloco }}</mat-label>
+                        <input
+                            matInput
+                            [type]="service.state.hidePasswordConfirm() ? 'password' : 'text'"
+                            autocomplete="off"
+                            [placeholder]="ph_ic === fo_ic.placeholder ? '' : ph_ic"
+                            [formField]="service.state.mutationForm.identify_confirm"
+                            (input)="service.state.clearMutationFormError()"
+                            (copy)="service.preventClipboardAction($event)"
+                            (cut)="service.preventClipboardAction($event)"
+                            (paste)="service.preventClipboardAction($event)"
+                            (drop)="service.preventClipboardAction($event)"
+                            (keydown.enter)="$event.preventDefault(); service.onSubmit()"
+                        />
+                        <button
+                            matIconButton
+                            matSuffix
+                            type="button"
+                            [disabled]="service.state.mutationFormProcessing()"
+                            (click)="service.toggleHidePasswordConfirm()"
+                        >
+                            <mat-icon class="material-symbols-rounded">
+                                {{ service.state.hidePasswordConfirm() ? 'visibility_off' : 'visibility' }}
+                            </mat-icon>
+                        </button>
+                        @if ((fs_ic.touched() || fs_ic.dirty()) && fs_ic.invalid()) {
+                            <mat-error class="tw:flex! tw:items-start tw:gap-1">
+                                <mat-icon class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
+                                <span>
+                                    {{ service.fieldErrorMessage(fs_ic) | transloco: {
+                                        min_length: fo_ic.validation?.min_length?.value
+                                    } }}
+                                </span>
+                            </mat-error>
+                        }
+                    </mat-form-field>
+
+                    <!--  ─── FIELD: primary_mobile_cc + primary_mobile ───────────────────────────── -->
+                    <!-- Hidden: mobile + country code not asked; submit omits them (service.ts). Uncomment to show. -->
+                    <!--
+                    @let fo_pmcc = service.state.mutationFieldObj().primary_mobile_cc;
+                    @let fs_pmcc = service.state.mutationForm.primary_mobile_cc();
+                    @let ph_pmcc = fo_pmcc.placeholder | transloco;
+
+                    @let fo_pm = service.state.mutationFieldObj().primary_mobile;
+                    @let fs_pm = service.state.mutationForm.primary_mobile();
+                    @let ph_pm = fo_pm.placeholder | transloco;
+
+                    <div class="tw:flex tw:w-full tw:gap-3">
+                        <mat-form-field appearance="outline" class="tw:[&_.mdc-text-field]:bg-field-highlight! tw:w-36 tw:shrink-0">
+                            <mat-label>{{ fo_pmcc.label | transloco }}</mat-label>
+                            <input
+                                matInput
+                                type="number"
+                                inputmode="numeric"
+                                autocomplete="tel-country-code"
+                                [placeholder]="ph_pmcc === fo_pmcc.placeholder ? '' : ph_pmcc"
+                                [formField]="service.state.mutationForm.primary_mobile_cc"
+                                (input)="service.state.clearMutationFormError()"
+                                (keydown.enter)="$event.preventDefault(); service.onSubmit()"
+                            />
+                            @if ((fs_pmcc.touched() || fs_pmcc.dirty()) && fs_pmcc.invalid()) {
+                                <mat-error class="tw:flex! tw:items-start tw:gap-1">
+                                    <mat-icon class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
+                                    <span>
+                                        {{ service.fieldErrorMessage(fs_pmcc) | transloco: {
+                                            max_length: fo_pmcc.validation?.max_length?.value
+                                        } }}
+                                    </span>
+                                </mat-error>
+                            }
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline" class="tw:[&_.mdc-text-field]:bg-field-highlight! tw:min-w-0 tw:flex-1">
+                            <mat-label>{{ fo_pm.label | transloco }}</mat-label>
+                            <input
+                                matInput
+                                type="number"
+                                inputmode="numeric"
+                                autocomplete="tel-national"
+                                [placeholder]="ph_pm === fo_pm.placeholder ? '' : ph_pm"
+                                [formField]="service.state.mutationForm.primary_mobile"
+                                (input)="service.state.clearMutationFormError()"
+                                (keydown.enter)="$event.preventDefault(); service.onSubmit()"
+                            />
+                            <mat-icon matSuffix class="material-symbols-rounded">phone</mat-icon>
+                            @if ((fs_pm.touched() || fs_pm.dirty()) && fs_pm.invalid()) {
+                                <mat-error class="tw:flex! tw:items-start tw:gap-1">
+                                    <mat-icon class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
+                                    <span>
+                                        {{ service.fieldErrorMessage(fs_pm) | transloco: {
+                                            max_length: fo_pm.validation?.max_length?.value
+                                        } }}
+                                    </span>
+                                </mat-error>
+                            }
+                        </mat-form-field>
+                    </div>
+                    -->
+
+                    <!--  ─── FIELD: arole_id ─────────────────────────────────────────────────────── -->
+                    <!-- Hidden: signup always submits USER (default in state.ts). Uncomment to allow selection. -->
+                    <!--
+                    @let fo_ar = service.state.mutationFieldObj().arole_id;
+                    @let fs_ar = service.state.mutationForm.arole_id();
+                    @let ph_ar = fo_ar.placeholder | transloco;
+
+                    <mat-form-field appearance="outline" class="tw:[&_.mdc-text-field]:bg-field-highlight! tw:w-full">
+                        <mat-label>{{ fo_ar.label | transloco }}</mat-label>
+                        <mat-select
+                            [placeholder]="ph_ar === fo_ar.placeholder ? '' : ph_ar"
+                            [formField]="service.state.mutationForm.arole_id"
+                            (selectionChange)="service.state.clearMutationFormError()"
+                        >
+                            @for (option of service.AuthorisationRoleMapAddon | keyvalue; track option.key) {
+                                <mat-option [value]="option.value">{{ option.value }}</mat-option>
+                            }
+                        </mat-select>
+                        <mat-icon matSuffix class="material-symbols-rounded">badge</mat-icon>
+                        @if ((fs_ar.touched() || fs_ar.dirty()) && fs_ar.invalid()) {
+                            <mat-error class="tw:flex! tw:items-start tw:gap-1">
+                                <mat-icon class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
+                                <span>{{ service.fieldErrorMessage(fs_ar) | transloco }}</span>
+                            </mat-error>
+                        }
+                    </mat-form-field>
+                    -->
+
+                    <!--  ─── FIELD: connsrc_id ───────────────────────────────────────────────────── -->
+                    <!-- Hidden: value is 1 or ?src=<n> (set in service.ts). Uncomment to show. -->
+                    <!--
+                    @let fo_cs = service.state.mutationFieldObj().connsrc_id;
+                    @let fs_cs = service.state.mutationForm.connsrc_id();
+                    @let ph_cs = fo_cs.placeholder | transloco;
+
+                    <mat-form-field appearance="outline" class="tw:[&_.mdc-text-field]:bg-field-highlight! tw:w-full">
+                        <mat-label>{{ fo_cs.label | transloco }}</mat-label>
+                        <input
+                            matInput
+                            type="number"
+                            inputmode="numeric"
+                            autocomplete="off"
+                            [placeholder]="ph_cs === fo_cs.placeholder ? '' : ph_cs"
+                            [formField]="service.state.mutationForm.connsrc_id"
+                            (input)="service.state.clearMutationFormError()"
+                            (keydown.enter)="$event.preventDefault(); service.onSubmit()"
+                        />
+                        <mat-icon matSuffix class="material-symbols-rounded">link</mat-icon>
+                        @if ((fs_cs.touched() || fs_cs.dirty()) && fs_cs.invalid()) {
+                            <mat-error class="tw:flex! tw:items-start tw:gap-1">
+                                <mat-icon class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
+                                <span>{{ service.fieldErrorMessage(fs_cs) | transloco }}</span>
+                            </mat-error>
+                        }
+                    </mat-form-field>
+                    -->
+                    
+                    <!-- ██████████ BUTTONS AREA ██████████████████████████████████████ -->
+                    <div class="tw:flex tw:items-center tw:justify-end tw:gap-3">
+                        
+                        @defer (on idle){
+                            <a matButton="text" [routerLink]="service.SigninRoute.absolutePath()">
+                                {{ 'GL.MODULE.PREBOARDING.SIGNIN' | transloco }}
+                            </a>
+                        } @placeholder (minimum 200ms) {
+                            <div class="tw:h-10 tw:w-32 tw:animate-pulse tw:rounded-full tw:bg-gray-100"></div>
+                        }
+                        <button
+                            matButton="filled"
+                            type="submit"
+                            class="tw:relative tw:overflow-hidden"
+                            [disabled]="service.state.mutationForm().invalid() || service.state.mutationFormProcessing() || service.gpbs.processing"
+                        >{{ 'GL.MODULE.PREBOARDING.CREATE_ACCOUNT' | transloco }}
+                        </button>
+                    </div>
+                    
+                    <!-- ██████████ DEBUG AREA ██████████████████████████████████████ -->
+                    <!-- @if(service.conf.debug === true) {
+                        <div class="tw:mt-4 tw:rounded-2xl tw:bg-black/5 tw:p-3 tw:text-xs tw:leading-relaxed tw:dark:bg-white/5">
+                            <div class="tw:font-semibold">{{ 'GL.DEBUG.DEBUG_INFO' | transloco }}</div>
+                            <pre class="tw:mt-1 tw:whitespace-pre-wrap tw:wrap-break-word">{{ service.ctxp.state.debugState() | json }}</pre>
+                            <div class="tw:mt-2 tw:font-semibold">Form State</div>
+                            <pre class="tw:mt-1 tw:whitespace-pre-wrap tw:wrap-break-word">{{ service.state.debugState() | json }}</pre>
+                        </div>
+                    } -->
+                </form>
+            </mat-card-content>
+        </mat-card>
+    </div>
+</div>
+<!-- inject into auth area layout -->
+<!-- OLDCODE
+<ng-template cdkPortal [authAreaLayout]="service.AuthAreaLayoutStateRuntimeEnum.SLOT_START_SIDE">
+    <img
+    src="assets/signup-left-sdie-banner-optimised.png"
+    [alt]="'GL.AREA.AUTH.BANNER_ALT' | transloco"
+    class="tw:h-full tw:w-full tw:object-cover"
+    />
+</ng-template>
+-->
+<!-- NEWCODE: client design - laptop photo on top, features & benefits below -->
+<ng-template cdkPortal [authAreaLayout]="service.AuthAreaLayoutStateRuntimeEnum.SLOT_START_SIDE">
+    <!-- OLDCODE background banner with floating cards
+    <div class="tw:relative tw:h-full tw:w-full">
+        <img
+        src="assets/signup-left-sdie-banner-optimised.png"
+        [alt]="'GL.AREA.AUTH.BANNER_ALT' | transloco"
+        class="tw:absolute tw:inset-0 tw:h-full tw:w-full tw:object-cover"
+        />
+
+        <div class="tw:absolute tw:inset-0 tw:flex tw:overflow-y-auto tw:p-6">
+            <div class="tw:m-auto tw:flex tw:w-full tw:max-w-md tw:flex-col tw:gap-4 tw:2xl:max-w-xl">
+    -->
+    <!-- OLDCODE white panel: photo with a plain feature list
+    <div class="tw:flex tw:h-full tw:w-full tw:flex-col tw:overflow-y-auto tw:bg-white">
+
+    OLDCODE -->
+                <!-- OLDCODE photo with a CSS gameboard overlay
+                <div class="tw:overflow-hidden tw:rounded-3xl tw:bg-white tw:shadow-md">
+                    <div class="tw:relative tw:aspect-320/212">
+                        <img
+                        src="assets/signup/over-shoulder-laptop.png"
+                        [alt]="'PREBOARDING_SIGNUP.FEATURES.PHOTO_ALT' | transloco"
+                        class="tw:absolute tw:inset-0 tw:size-full"
+                        />
+                        <div class="tw:absolute tw:inset-0 tw:[clip-path:polygon(38%_5.9%,76.2%_18.3%,72.8%_52.5%,37.3%_37.5%)]">
+                            <img
+                            src="assets/signup/gameboard-screen.webp"
+                            alt=""
+                            class="tw:absolute tw:left-[38%] tw:top-[5.9%] tw:h-[35.4%] tw:w-[39%] tw:max-w-none tw:origin-top-left tw:object-cover tw:[transform:matrix(0.976,0.21,-0.093,0.996,0,0)]"
+                            />
+                        </div>
+                    </div>
+                </div>
+                -->
+
+    <!-- OLDCODE
+                (NEWCODE: client photo, gameboard already on the laptop screen. Shrinks (cropped at the bottom) on short screens so the panel never scrolls)
+                <img
+                src="assets/signup/laptop-gameboard.webp"
+                [alt]="'PREBOARDING_SIGNUP.FEATURES.PHOTO_ALT' | transloco"
+                width="1248"
+                height="832"
+                class="tw:h-auto tw:min-h-0 tw:w-full tw:object-cover tw:object-top"
+                />
+
+        (features & benefits)
+        <div class="tw:m-auto tw:w-full tw:shrink-0 tw:max-w-xl tw:px-6 tw:py-4 tw:xl:max-w-3xl">
+            <h2 class="tw:text-center tw:text-xl tw:xl:text-3xl tw:font-semibold tw:text-secondary">{{ 'PREBOARDING_SIGNUP.FEATURES.TITLE' | transloco }}</h2>
+            <ul class="tw:mt-2 tw:divide-y tw:divide-primary/30">
+                @for (key of ['BRAIN', 'GAME', 'BETA']; track key) {
+                    <li class="tw:flex tw:gap-3 tw:py-3">
+                        <img src="assets/home/dot-icon.svg" alt="" class="tw:mt-0.5 tw:size-5 tw:shrink-0" />
+                        <div>
+                            <h3 class="tw:text-sm tw:xl:text-lg tw:font-bold tw:text-secondary">{{ 'PREBOARDING_SIGNUP.FEATURES.' + key + '_TITLE' | transloco }}</h3>
+                            <p class="tw:mt-0.5 tw:text-sm tw:xl:text-lg tw:text-on-surface">{{ 'PREBOARDING_SIGNUP.FEATURES.' + key + '_TEXT' | transloco }}</p>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+    OLDCODE -->
+
+    <!-- OLDCODE brand-blue sheet with stacked cards
+    (NEWCODE: same photo and copy; brand-blue sheet over the photo, one card per feature, beta offer highlighted)
+    <div class="tw:flex tw:h-full tw:w-full tw:flex-col tw:overflow-y-auto tw:bg-[#264089]">
+
+        (photo takes the height the content leaves free)
+        <div class="tw:relative tw:min-h-56 tw:flex-1">
+            <img
+            src="assets/signup/laptop-gameboard.webp"
+            [alt]="'PREBOARDING_SIGNUP.FEATURES.PHOTO_ALT' | transloco"
+            width="1248"
+            height="832"
+            class="tw:absolute tw:inset-0 tw:size-full tw:object-cover tw:object-[center_25%]"
+            />
+        </div>
+
+        (features & benefits)
+        <div class="tw:relative tw:-mt-8 tw:shrink-0 tw:rounded-t-[2.5rem] tw:bg-linear-to-br tw:from-[#264089] tw:via-[#2b3a86] tw:to-[#5b2a86] tw:px-6 tw:pt-6 tw:pb-6 tw:shadow-[0_-12px_32px_rgba(20,30,80,0.25)] tw:xl:px-10">
+            <div class="tw:mx-auto tw:w-full tw:max-w-xl tw:2xl:max-w-3xl">
+                <h2 class="tw:m-0 tw:text-center tw:text-2xl tw:font-bold tw:leading-tight tw:text-white tw:2xl:text-4xl">{{ 'PREBOARDING_SIGNUP.FEATURES.TITLE' | transloco }}</h2>
+                <div class="tw:mx-auto tw:mt-3 tw:h-1 tw:w-20 tw:rounded-full tw:bg-linear-to-r tw:from-[#B92A90] tw:to-[#C7C22E]"></div>
+
+                <ul class="tw:m-0 tw:mt-4 tw:flex tw:list-none tw:flex-col tw:gap-3 tw:p-0">
+                    @for (item of [
+                        { key: 'BRAIN', icon: 'brain-icon', highlight: false },
+                        { key: 'GAME', icon: 'target-icon', highlight: false },
+                        { key: 'BETA', icon: 'progress-icon', highlight: true }
+                    ]; track item.key) {
+                        <li
+                            class="tw:flex tw:items-center tw:gap-4 tw:rounded-2xl tw:border tw:px-4 tw:py-3 tw:transition-transform tw:duration-200 tw:hover:-translate-y-0.5"
+                            [class]="item.highlight
+                                ? 'tw:border-[#EFACBF]/60 tw:bg-linear-to-r tw:from-[#B92A90] tw:to-[#8e2a8f] tw:shadow-lg'
+                                : 'tw:border-white/15 tw:bg-white/10'"
+                        >
+                            <span class="tw:flex tw:size-12 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-xl tw:bg-white tw:shadow-md">
+                                <img [src]="'assets/home/' + item.icon + '.svg'" alt="" class="tw:size-8" />
+                            </span>
+                            <div>
+                                <h3 class="tw:m-0 tw:text-base tw:font-bold tw:text-white tw:2xl:text-xl">{{ 'PREBOARDING_SIGNUP.FEATURES.' + item.key + '_TITLE' | transloco }}</h3>
+                                <p class="tw:m-0 tw:mt-0.5 tw:text-sm tw:leading-snug tw:text-white/85 tw:2xl:text-lg">{{ 'PREBOARDING_SIGNUP.FEATURES.' + item.key + '_TEXT' | transloco }}</p>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+    OLDCODE -->
+
+    <!-- NEWCODE: same photo and copy; light brand backdrop, headline, framed photo, two feature cards + beta banner -->
+    <!-- OLDCODE dark backdrop (too dark)
+    <div class="tw:relative tw:h-full tw:w-full tw:overflow-hidden tw:bg-linear-to-br tw:from-[#141b45] tw:via-[#222c6b] tw:to-[#451a5c]">
+
+        (soft colour glows)
+        <div class="tw:pointer-events-none tw:absolute tw:-top-24 tw:-left-24 tw:size-80 tw:rounded-full tw:bg-[#B92A90]/35 tw:blur-3xl"></div>
+        <div class="tw:pointer-events-none tw:absolute tw:-right-24 tw:-bottom-24 tw:size-96 tw:rounded-full tw:bg-[#4a6ad0]/30 tw:blur-3xl"></div>
+    OLDCODE -->
+    <!-- OLDCODE light backdrop with pink glows
+    <div class="tw:relative tw:h-full tw:w-full tw:overflow-hidden tw:bg-linear-to-br tw:from-white tw:via-[#f6ecf5] tw:to-[#DAB6D6]">
+
+        (soft colour glows)
+        <div class="tw:pointer-events-none tw:absolute tw:-top-24 tw:-left-24 tw:size-80 tw:rounded-full tw:bg-[#EFACBF]/45 tw:blur-3xl"></div>
+        <div class="tw:pointer-events-none tw:absolute tw:-right-24 tw:-bottom-24 tw:size-96 tw:rounded-full tw:bg-[#264089]/20 tw:blur-3xl"></div>
+    OLDCODE -->
+    <!-- OLDCODE medium brand blue (drew more attention than the content)
+    <div class="tw:relative tw:h-full tw:w-full tw:overflow-hidden tw:bg-linear-to-b tw:from-[#4a68b8] tw:to-[#2d4791]">
+    OLDCODE -->
+    <!-- OLDCODE quiet off-white (the split between the two sides looked poor)
+    <div class="tw:relative tw:h-full tw:w-full tw:overflow-hidden tw:bg-[#fbfafc]">
+    OLDCODE -->
+    <!-- OLDCODE framed photo on the page gradient, with divider
+    (NEWCODE: no background of its own, so one page gradient runs across both sides)
+    <div class="tw:relative tw:h-full tw:w-full tw:overflow-hidden">
+
+        (NEWCODE: divider between the two sides, fading out at both ends)
+        <div aria-hidden="true" class="tw:pointer-events-none tw:absolute tw:inset-y-10 tw:right-0 tw:z-10 tw:w-0.5 tw:rounded-full tw:bg-linear-to-b tw:from-transparent tw:via-[#B92A90]/60 tw:to-transparent"></div>
+
+        <div class="tw:relative tw:h-full tw:overflow-y-auto">
+            <div class="tw:mx-auto tw:flex tw:min-h-full tw:w-full tw:max-w-2xl tw:flex-col tw:gap-5 tw:p-6 tw:xl:p-8 tw:2xl:max-w-3xl tw:[@media(max-height:760px)]:gap-3 tw:[@media(max-height:760px)]:p-4">
+
+                (OLDCODE
+                <h2 class="tw:m-0 tw:shrink-0 tw:text-center tw:text-3xl tw:font-bold tw:leading-tight tw:text-balance tw:text-white tw:2xl:text-4xl tw:[@media(max-height:760px)]:text-2xl">{{ 'PREBOARDING_SIGNUP.FEATURES.TITLE' | transloco }}</h2>
+                OLDCODE)
+                (OLDCODE
+                <h2 class="tw:m-0 tw:shrink-0 tw:text-center tw:text-3xl tw:font-bold tw:leading-tight tw:text-balance tw:text-[#264089] tw:2xl:text-4xl tw:[@media(max-height:760px)]:text-2xl">{{ 'PREBOARDING_SIGNUP.FEATURES.TITLE' | transloco }}</h2>
+                OLDCODE)
+                (OLDCODE
+                <h2 class="tw:m-0 tw:shrink-0 tw:text-center tw:text-3xl tw:font-bold tw:leading-tight tw:text-balance tw:text-white tw:2xl:text-4xl tw:[@media(max-height:760px)]:text-2xl">{{ 'PREBOARDING_SIGNUP.FEATURES.TITLE' | transloco }}</h2>
+                OLDCODE)
+                (NEWCODE: blue headline)
+                <h2 class="tw:m-0 tw:shrink-0 tw:text-center tw:text-3xl tw:font-bold tw:leading-tight tw:text-balance tw:text-[#264089] tw:2xl:text-4xl tw:[@media(max-height:760px)]:text-2xl">{{ 'PREBOARDING_SIGNUP.FEATURES.TITLE' | transloco }}</h2>
+
+                (framed photo takes the height the content leaves free)
+                <div class="tw:relative tw:min-h-52 tw:flex-1 tw:overflow-hidden tw:rounded-4xl tw:border-6 tw:border-white tw:bg-white tw:shadow-[0_24px_48px_-16px_rgba(38,64,137,0.35)]">
+                    <img
+                    src="assets/signup/laptop-gameboard.webp"
+                    [alt]="'PREBOARDING_SIGNUP.FEATURES.PHOTO_ALT' | transloco"
+                    width="1248"
+                    height="832"
+                    class="tw:absolute tw:inset-0 tw:size-full tw:object-cover tw:object-[center_30%]"
+                    />
+                </div>
+
+                (features & benefits)
+                <ul class="tw:m-0 tw:grid tw:shrink-0 tw:list-none tw:grid-cols-2 tw:gap-3 tw:p-0">
+                    @for (item of [
+                        { key: 'BRAIN', icon: 'brain-icon', highlight: false },
+                        { key: 'GAME', icon: 'target-icon', highlight: false },
+                        { key: 'BETA', icon: 'progress-icon', highlight: true }
+                    ]; track item.key) {
+                        (NEWCODE: bordered white cards (OLDCODE: tw:bg-white tw:text-center tw:shadow-md, no border))
+                        (NEWCODE: solid fuchsia beta banner (OLDCODE: tw:bg-linear-to-r tw:from-[#B92A90] tw:to-[#264089]; earlier tw:to-[#7b2a9a] with tw:border tw:border-[#EFACBF]/60))
+                        <li
+                            class="tw:flex tw:rounded-3xl tw:p-4 tw:[@media(max-height:760px)]:p-3"
+                            [class]="item.highlight
+                                ? 'tw:col-span-2 tw:items-center tw:gap-4 tw:bg-[#B92A90] tw:shadow-lg'
+                                : 'tw:flex-col tw:items-center tw:gap-2 tw:border tw:border-[#264089]/10 tw:bg-white tw:text-center tw:shadow-sm'"
+                        >
+                            <span
+                                class="tw:flex tw:size-12 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:[@media(max-height:760px)]:size-10"
+                                [class]="item.highlight ? 'tw:bg-white' : 'tw:bg-[#DAB6D6]/40'"
+                            >
+                                <img [src]="'assets/home/' + item.icon + '.svg'" alt="" class="tw:size-8 tw:[@media(max-height:760px)]:size-7" />
+                            </span>
+                            <div>
+                                <h3 class="tw:m-0 tw:text-base tw:font-bold tw:2xl:text-lg" [class]="item.highlight ? 'tw:text-white' : 'tw:text-[#264089]'">{{ 'PREBOARDING_SIGNUP.FEATURES.' + item.key + '_TITLE' | transloco }}</h3>
+                                <p class="tw:m-0 tw:mt-1 tw:text-sm tw:leading-snug tw:2xl:text-base" [class]="item.highlight ? 'tw:text-white/90' : 'tw:text-[#264089]/80'">{{ 'PREBOARDING_SIGNUP.FEATURES.' + item.key + '_TEXT' | transloco }}</p>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+    OLDCODE -->
+
+    <!-- NEWCODE: same photo covers the whole panel; same copy overlaid on its lower part -->
+    <div class="tw:relative tw:h-full tw:w-full tw:overflow-hidden tw:bg-[#141b45]">
+        <img
+        src="assets/signup/laptop-gameboard.webp"
+        [alt]="'PREBOARDING_SIGNUP.FEATURES.PHOTO_ALT' | transloco"
+        width="1248"
+        height="832"
+        class="tw:absolute tw:inset-0 tw:size-full tw:object-cover tw:object-[55%_top]"
+        />
+
+        <div class="tw:absolute tw:inset-0 tw:flex tw:flex-col tw:overflow-y-auto">
+            <!-- shade fades in behind the text only, so the laptop screen stays clear -->
+            <div class="tw:mt-auto tw:shrink-0 tw:bg-linear-to-t tw:from-[#141b45] tw:via-[#141b45]/80 tw:to-transparent tw:px-6 tw:pt-20 tw:pb-6 tw:xl:px-10 tw:[@media(max-height:760px)]:pt-12 tw:[@media(max-height:760px)]:pb-4">
+                <div class="tw:mx-auto tw:w-full tw:max-w-2xl">
+                    <!-- OLDCODE headline directly on the photo
+                    <h2 class="tw:m-0 tw:text-center tw:text-3xl tw:font-bold tw:leading-tight tw:text-balance tw:text-white tw:drop-shadow-md tw:[@media(max-height:760px)]:text-2xl">{{ 'PREBOARDING_SIGNUP.FEATURES.TITLE' | transloco }}</h2>
+                    OLDCODE -->
+                    <!-- NEWCODE: headline on its own brand-blue plate, so it never blends into the photo -->
+                    <div class="tw:rounded-2xl tw:border tw:border-white/25 tw:bg-[#264089] tw:px-4 tw:py-3 tw:shadow-xl tw:[@media(max-height:760px)]:py-2">
+                        <h2 class="tw:m-0 tw:text-center tw:text-2xl tw:font-bold tw:leading-tight tw:text-balance tw:text-white tw:2xl:text-3xl tw:[@media(max-height:760px)]:text-xl">{{ 'PREBOARDING_SIGNUP.FEATURES.TITLE' | transloco }}</h2>
+                        <div class="tw:mx-auto tw:mt-2 tw:h-1 tw:w-24 tw:rounded-full tw:bg-linear-to-r tw:from-[#B92A90] tw:via-[#EFACBF] tw:to-[#C7C22E]"></div>
+                    </div>
+
+                    <ul class="tw:m-0 tw:mt-4 tw:grid tw:list-none tw:grid-cols-2 tw:gap-3 tw:p-0 tw:[@media(max-height:760px)]:mt-3 tw:[@media(max-height:760px)]:gap-2">
+                        @for (item of [
+                            { key: 'BRAIN', icon: 'brain-icon', highlight: false },
+                            { key: 'GAME', icon: 'target-icon', highlight: false },
+                            { key: 'BETA', icon: 'progress-icon', highlight: true }
+                        ]; track item.key) {
+                            <li
+                                class="tw:flex tw:items-start tw:gap-3 tw:rounded-2xl tw:p-3 tw:shadow-lg"
+                                [class]="item.highlight ? 'tw:col-span-2 tw:items-center tw:bg-[#B92A90]' : 'tw:bg-white/92'"
+                            >
+                                <span class="tw:flex tw:size-10 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full" [class]="item.highlight ? 'tw:bg-white' : 'tw:bg-[#DAB6D6]/40'">
+                                    <img [src]="'assets/home/' + item.icon + '.svg'" alt="" class="tw:size-7" />
+                                </span>
+                                <div>
+                                    <h3 class="tw:m-0 tw:text-sm tw:font-bold tw:2xl:text-base" [class]="item.highlight ? 'tw:text-white' : 'tw:text-[#264089]'">{{ 'PREBOARDING_SIGNUP.FEATURES.' + item.key + '_TITLE' | transloco }}</h3>
+                                    <p class="tw:m-0 tw:mt-0.5 tw:text-xs tw:leading-snug tw:2xl:text-sm" [class]="item.highlight ? 'tw:text-white/90' : 'tw:text-[#264089]/80'">{{ 'PREBOARDING_SIGNUP.FEATURES.' + item.key + '_TEXT' | transloco }}</p>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>
+<!--
+<ng-template cdkPortal [authAreaLayout]="service.AuthAreaLayoutStateRuntimeEnum.SLOT_START_SIDE">
+    <img
+    src="assets/space.webp"
+    alt="side-banner"
+    class="tw:h-full tw:w-full tw:object-cover"
+    />
+</ng-template>
+
+<ng-template cdkPortal [authAreaLayout]="service.AuthAreaLayoutStateRuntimeEnum.SLOT_END_SIDE_HEADER">
+
+</ng-template>
+<ng-template cdkPortal [authAreaLayout]="service.AuthAreaLayoutStateRuntimeEnum.SLOT_END_SIDE_FOOTER">
+
+</ng-template>
+-->

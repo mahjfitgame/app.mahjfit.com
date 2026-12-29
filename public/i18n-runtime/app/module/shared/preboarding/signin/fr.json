@@ -1,0 +1,68 @@
+{
+  "PREBOARDING_SIGNIN": {
+    "MODULE": {
+      "TITLE": "Se connecter",
+      "HINT": "Connectez-vous à votre compte."
+    },
+    "STEP": {
+      "USERNAME": { 
+        "HEADING": "Se connecter", 
+        "SUBHEADING": "Ravi de vous revoir ! C'est un plaisir de vous retrouver." 
+      },
+      "PASSWORD": { 
+        "HEADING": "Saisir le mot de passe", 
+        "SUBHEADING": "Veuillez vérifier votre identité pour continuer." 
+      },
+      "MFA_OPTION": { 
+        "HEADING": "Vérification 2FA", 
+        "SUBHEADING": "Sélectionnez une méthode de vérification." 
+      },
+      "VERIFY_OTP": { 
+        "HEADING": "Vérifier votre accès", 
+        "SUBHEADING": "Saisissez votre code de vérification de sécurité." 
+      },
+      "VERIFY_SQ_ANSWER": { 
+        "HEADING": "Vérifier votre accès", 
+        "SUBHEADING": "Saisissez la réponse à votre question de sécurité."
+      },
+      "FINISH": { 
+        "HEADING": "Bienvenue à bord", 
+        "SUBHEADING": "Vous vous êtes connecté avec succès." 
+      }
+    },
+    "FIELD_LABEL": {
+      "USERNAME": "Identifiant, e-mail ou mobile",
+      "PASSWORD": "Mot de passe",
+      "OTP": "OTP",
+      "SQ_ANSWER": "Réponse",
+      "KEEP_SIGNED_IN": "Rester connecté",
+      "RESEND_OTP": "Renvoyer l'OTP",
+      "MFA_OPTION": "Option d'authentification multifacteur"
+    },
+    "FIELD_PLACEHOLDER": {
+      "USERNAME": "Saisissez votre identifiant, e-mail ou mobile",
+      "PASSWORD": "Saisissez votre mot de passe",
+      "OTP": "Saisissez votre code de vérification",
+      "SQ_ANSWER": "Saisissez votre réponse de sécurité"
+    },
+    "MFA": {
+      "APP": { 
+        "HEADING": "Application d'authentification", 
+        "SUBHEADING": "Obtenez un code depuis votre application 2FA enregistrée." 
+      },
+      "EMAIL": { 
+        "HEADING": "Vérification par e-mail", 
+        "SUBHEADING": "Recevez un code de vérification à usage unique par e-mail." 
+      }
+    },
+    "OAUTH_OPTION": {
+      "CONTINUE_WITH": "Ou continuer avec"
+    },
+    "VALIDATION": {
+      "INVALID_USER": "Désolé, utilisateur introuvable.",
+      "INVALID_IDENTIFY": "Désolé, le mot de passe est incorrect.",
+      "ALREADY_SIGNED_IN": "Vous êtes déjà connecté(e).",
+      "SIGNIN_FAILED": "La connexion a échoué. Veuillez réessayer."
+    }
+  }
+}

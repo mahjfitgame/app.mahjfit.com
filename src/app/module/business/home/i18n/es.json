@@ -1,0 +1,12 @@
+{
+  "BM_HOME": {
+    "MODULE": {
+      "TITLE": "Inicio",
+      "HINT": "Página de inicio de la aplicación."
+    },
+    "CTA": {
+      "CREATE_ACCOUNT": "Crea tu cuenta gratuita",
+      "START_NEW_GAME": "Iniciar nueva partida"
+    }
+  }
+}

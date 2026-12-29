@@ -1,0 +1,4751 @@
+// file: src/app/module/business/game/phaser/component.ts
+import { Router } from "@angular/router"; import {
+  AfterViewInit,
+  /* NEWCODE */
+  ChangeDetectorRef,
+  /* NEWCODE */
+  Component,
+  DestroyRef,
+  ElementRef,
+  NgZone,
+  SimpleChanges,
+  ViewChild,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  computed,
+  Injector,
+  runInInjectionContext,
+  HostListener,
+  untracked,
+} from "@angular/core";
+import Phaser from "phaser";
+/* NEWCODE */
+import { Overlay, OverlayRef } from "@angular/cdk/overlay";
+import { ComponentPortal } from "@angular/cdk/portal";
+import { Subscription } from "rxjs";
+import { RULE_CARD_VIEWER_DATA, RuleCardViewerComponent } from "./rule-card-viewer.component";
+/* NEWCODE */
+import { GameTourComponent } from "../tour/component";
+import { GameTourService } from "../tour/service";
+/* NEWCODE */
+/* NEWCODE */
+import { Capacitor } from "@capacitor/core";
+import { GameWsConnectionState } from "../state/ws-action-coordinator";
+import { BMDashboardRoute } from "@module/business/dashboard/route";
+/* NEWCODE */
+import { BMNewGameRoute } from "@module/business/new-game/route";
+/* NEWCODE */
+import { PhaserScene } from "./scenes/scene";
+import { BotLevelModeEnum, GameDeadHandReasonEnum, GameHandSuggestionSegmentOutputDto, GamePhaseFirstRoundDirectionEnum, GameTileEntity, GameTileEntityGSDto, TileCategoryEnum, GamePlayActionEnum, TileCategoryEnumAddon, TileTypeEnumAddon, GamePhaseEnum, GameRackIDEnumAddon, GamePlayActionEnumAddon, GameTurnStageEnum, GameTileOrderEnumAddon, GameCharlestoneStageEnum } from "@bfw/api-sdk/graphql/endpoints/business";
+
+import {
+  ClaimPanelOverlayState,
+  DeadHandClaim,
+  DeadHandReason,
+  DeadHandSeatSelectionState,
+  DemoDiscardRequest,
+  HeaderLogoLayoutState,
+  InstructionPanelOverlayState,
+  JoinTableRequest,
+  JoinTableRequestDecision,
+  MahjongButtonOverlayState,
+  MahjongWinCelebration,
+  MahjongConfettiPiece,
+  MobileDrawerOverlayState,
+  MobileHeaderToggleOverlayState,
+  HamburgerOverlayState,
+  MobileActionOverlayState,
+  TileCloseButtonOverlayState,
+  PlayerAwayNotice,
+  PlayerLabelOverlayKey,
+  PlayerLabelOverlayState,
+  PlayerRemovalRequest,
+  PointsOverlayState,
+  ResolvedClaimPresentation,
+  TableOverlayBlockLevel,
+  TableSeat,
+  TileCallDecision,
+  TileCallOffer,
+  WallCountOverlayState
+} from "./scenes/type";
+
+import { COLOR_BLUE, COLOR_FUSHIA, COLOR_GRAY } from "./const";
+import { AUTO_PICK_DELAY_MS, MAHJONG_CONFETTI_ORIGIN, MAHJONG_CONFETTI_WAVES, MAHJONG_CONFETTI_WAVE_GAP_MS } from "./const";
+import { environment } from "../../../../../../env/env";
+export interface GameOverModalData {
+  readonly isVisible: boolean;
+  readonly title: string;
+  readonly message: string;
+  readonly note?: string;
+  readonly reason?: string;
+}
+
+export interface WinningTileData {
+  id?: number;
+  category: string;
+  type: string;
+  rank?: number;
+  label: string;
+  assetName: string;
+  imageUrl?: string;
+}
+
+export interface WinningMeldGroup {
+  combinationName?: string;
+  tiles: WinningTileData[];
+  exposed?: boolean;
+}
+
+export interface WinningOverlayData {
+  winnerSeat: TableSeat;
+  winnerName: string;
+  isSelfPick: boolean;
+  baseScore: number;
+  bonus: number;
+  totalPoints: number;
+  winningHandGroups: WinningMeldGroup[];
+  ruleLabel?: string;
+}
+import { GameHapticType, PassDirection } from "../type";
+import { GameHeptic } from "../haptics";
+
+import { PhaserLayoutDevice } from "./layout/device";
+import { PhaserLayoutGame } from "./layout/game";
+import { BMGameState } from "../state/state";
+import { BMGameService } from "../service";
+import { NotifyService } from "src/app/base/notify/service";
+import { ConfirmationDialogService } from "@base/confirmation-dialog/service";
+
+/* OLDCODE
+@Component({
+  selector: "app-phaser",
+  standalone: true,
+  templateUrl: './template.html',
+  styleUrl: './style.scss',
+  providers: [
+    PhaserLayoutDevice,
+    PhaserLayoutGame
+  ]
+})
+OLDCODE */
+/* NEWCODE */
+@Component({
+  selector: "app-phaser",
+  standalone: true,
+  imports: [GameTourComponent],
+  templateUrl: './template.html',
+  styleUrl: './style.scss',
+  providers: [
+    PhaserLayoutDevice,
+    PhaserLayoutGame
+  ]
+})
+/* NEWCODE */
+export class PhaserComponent implements AfterViewInit {
+  private pendingDiscardTileId: number | null = null;
+  private lastOptimisticDiscardTileId: number | null = null;
+  private claimPresentationGameKey: string | null = null;
+  private claimPresentationInitialized = false;
+  private lastResolvedClaimPresentationKey: string | null = null;
+  private exposurePresentationInitialized = false;
+  private readonly knownExposurePresentationKeys = new Set<string>();
+  private lastFinishedRevealKey: string | null = null;
+  private lastOpponentHandsRevealKey: string | null = null;
+  // NEWCODE: prevents repeating the mid-game dead-hand popup on every WS update
+  private hasShownLocalDeadPopup = false;
+  // NEWCODE: prevents opening duplicate inactive-player dialogs for the same seat
+  private activeInactiveAlertSeatId: number | null = null;
+  // NEWCODE: tracks locally submitted claim key (fromSeat:tileId) until claim window clears
+  // NEWCODE: Sliding Rule Card Viewer Panel state
+  /* OLDCODE
+  @ViewChild("cardSlider") private cardSliderRef?: ElementRef<HTMLDivElement>;
+  OLDCODE */
+  /* NEWCODE */
+  private readonly overlay = inject(Overlay);
+  private cardOverlayRef?: OverlayRef;
+  private cardOverlayEscSub?: Subscription;
+  /* NEWCODE */
+  public readonly cardPanelOpen = signal<boolean>(false);
+  public readonly cardPanelLoading = signal<boolean>(false);
+  public readonly cardPanelPhotos = computed(() =>
+    this.gameState.rule_card_urls().map((url, idx, arr) => ({
+      url,
+      label: `${idx + 1}/${arr.length}`,
+    })),
+  );
+  /* OLDCODE
+  public readonly cardPanelRackTiles = computed<WinningTileData[]>(() => {
+    if (!this.sceneReady()) return [];
+    const handMap = this.gameState.personal_seat_rack_first_hand() ?? {};
+    const order = this.gameState.personal_seat_rack_first_hand_order() ?? [];
+    const allTiles = this.gameState.game_all_tiles() ?? {};
+    const orderedIds = order.length > 0 ? order : Object.keys(handMap).map(Number);
+    const seen = new Set<number>();
+    const tiles: WinningTileData[] = [];
+
+    for (const rawId of orderedIds) {
+      const id = Number(rawId);
+      if (!Number.isFinite(id) || seen.has(id)) continue;
+      const handTile = (handMap as Record<string, any>)[id] ?? (handMap as Record<string, any>)[String(id)];
+      if (!handTile) continue;
+      seen.add(id);
+      const rawTile = (allTiles as Record<string, any>)[handTile.tile_id ?? id] ?? handTile;
+      tiles.push(this.mapRawTileToWinningTile(rawTile, handTile.tile_id ?? id));
+    }
+    return tiles;
+  });
+  OLDCODE */
+  /* NEWCODE */
+  public readonly cardPanelRackItems = computed<
+    Array<{
+      readonly id?: number;
+      readonly label: string;
+      readonly imageUrl?: string;
+      readonly exposed: boolean;
+      readonly gapBefore: boolean;
+      readonly dividerBefore: boolean;
+    }>
+  >(() => {
+    if (!this.sceneReady()) return [];
+
+    const exposures = this.gameState.personal_seat_rack_first_exposures_meld() ?? [];
+    const handMap = this.gameState.personal_seat_rack_first_hand() ?? {};
+    const order = this.gameState.personal_seat_rack_first_hand_order() ?? [];
+    const allTiles = (this.gameState.game_all_tiles() ?? {}) as Record<string, any>;
+
+    const items: Array<{
+      readonly id?: number;
+      readonly label: string;
+      readonly imageUrl?: string;
+      readonly exposed: boolean;
+      readonly gapBefore: boolean;
+      readonly dividerBefore: boolean;
+    }> = [];
+    const seen = new Set<number>();
+    let hasExposures = false;
+    let exposureGroupIndex = 0;
+
+    for (const exp of exposures) {
+      const tileIds = this.extractTileIdsFromExp(exp);
+      let isFirstInGroup = true;
+      let groupAdded = false;
+
+      for (const rawId of tileIds) {
+        const id = Number(rawId);
+        if (!Number.isFinite(id) || seen.has(id)) continue;
+        const handTile = (handMap as Record<string, any>)[id] ?? (handMap as Record<string, any>)[String(id)];
+        const rawTile = allTiles[handTile?.tile_id ?? id] ?? allTiles[id] ?? handTile;
+        if (!rawTile) continue;
+
+        seen.add(id);
+        const mapped = this.mapRawTileToWinningTile(rawTile, handTile?.tile_id ?? id);
+        items.push({
+          id: mapped.id,
+          label: mapped.label,
+          imageUrl: mapped.imageUrl,
+          exposed: true,
+          gapBefore: isFirstInGroup && exposureGroupIndex > 0,
+          dividerBefore: false,
+        });
+        isFirstInGroup = false;
+        groupAdded = true;
+        hasExposures = true;
+      }
+
+      if (groupAdded) {
+        exposureGroupIndex += 1;
+      }
+    }
+
+    const orderedIds = order.length > 0 ? order : Object.keys(handMap).map(Number);
+    let isFirstConcealed = true;
+    for (const rawId of orderedIds) {
+      const id = Number(rawId);
+      if (!Number.isFinite(id) || seen.has(id)) continue;
+      const handTile = (handMap as Record<string, any>)[id] ?? (handMap as Record<string, any>)[String(id)];
+      if (!handTile) continue;
+
+      seen.add(id);
+      const rawTile = allTiles[handTile.tile_id ?? id] ?? handTile;
+      const mapped = this.mapRawTileToWinningTile(rawTile, handTile.tile_id ?? id);
+      items.push({
+        id: mapped.id,
+        label: mapped.label,
+        imageUrl: mapped.imageUrl,
+        exposed: false,
+        gapBefore: false,
+        dividerBefore: isFirstConcealed && hasExposures,
+      });
+      isFirstConcealed = false;
+    }
+
+    return items;
+  });
+  /* NEWCODE */
+  private readonly locallySubmittedClaimKey = signal<string | null>(null);
+  // NEWCODE: tracks pending join request count to play Join_Game_Request sound on new requests
+  private lastJoinRequestCount = 0;
+  @ViewChild("host", { static: true })
+  private readonly hostRef!: ElementRef<HTMLDivElement>;
+
+  @ViewChild("headerLogo", { static: true })
+  private readonly headerLogoRef!: ElementRef<HTMLImageElement>;
+
+  @ViewChild("safeAreaProbe", { static: true })
+  private readonly safeAreaProbeRef!: ElementRef<HTMLDivElement>;
+
+
+
+  readonly passDirection = input<PassDirection>(GamePhaseFirstRoundDirectionEnum.RIGHT);
+  /** Debug-only sidebar state. Its CSS transition changes this host's width. */
+  readonly debugSidebarOpen = input(false);
+  /* NEWCODE */
+  readonly isLoadingSoundPlaying = input(false);
+  /* NEWCODE */
+  readonly selectionChanged = output<readonly number[]>();
+
+  /** Feed this from the future WebSocket when another player discards a tile. */
+  readonly tileCallOffer = input<TileCallOffer | null>(null);
+  /** Feed a server-approved Mah Jongg result here to show the celebration. */
+  readonly mahjongWin = input<MahjongWinCelebration | null>(null);
+  /** Feed this from the server when an opponent has been away too long. */
+  readonly playerAway = input<PlayerAwayNotice | null>(null);
+  readonly joinTableRequest = input<JoinTableRequest | null>(null);
+  /** Forward this intent to the future backend/WebSocket. */
+  readonly tileCallDecision = output<TileCallDecision>();
+  readonly playerRemovalRequested = output<PlayerRemovalRequest>();
+  /** Sends the chosen opponent and reason to the Angular/backend layer. */
+  readonly deadHandClaimed = output<DeadHandClaim>();
+  /** Resets the temporary Discard selector after its one test discard. */
+  readonly temporaryDiscardCompleted = output<void>();
+  readonly joinTableRequestDecision = output<JoinTableRequestDecision>();
+
+  private readonly zone = inject(NgZone);
+  private readonly destroyRef = inject(DestroyRef);
+  /* NEWCODE */
+  private readonly cdr = inject(ChangeDetectorRef);
+  /* NEWCODE */
+  private readonly confirmationDialog = inject(ConfirmationDialogService);
+  private readonly haptics = inject(GameHeptic);
+  private readonly el = inject(ElementRef);
+
+  // - Main Game service which interect with server --------------
+  private readonly gameService = inject(BMGameService);
+  private readonly gameState = inject(BMGameState);
+  /* NEWCODE */
+  private readonly gameTour = inject(GameTourService);
+  private tourOpenedDrawer: "hamburger" | "action" | null = null;
+  private readonly tourSyncEffect = effect(() => {
+    this.gameTour.setTeacherMode(this.gameState.is_teacher_mode());
+    const hasBlockingModal =
+      Boolean(this.mahjongWinResult()) ||
+      this.wallGameOver() ||
+      this.mahjongGameOver() ||
+      Boolean(this.deadHandSelectionState()?.visible) ||
+      this.cardPanelOpen();
+
+    if (hasBlockingModal) {
+      if (this.gameTour.isOpen()) {
+        this.gameTour.close(false);
+      }
+      return;
+    }
+
+    if (this.sceneReady()) {
+      void this.gameTour.maybeAutoStartFirstVisit();
+    }
+  });
+  private readonly tourDrawerEffect = effect(() => {
+    const isOpen = this.gameTour.isOpen();
+    const step = this.gameTour.currentStep();
+    const drawer = this.mobileDrawerState();
+    const desiredDrawer = isOpen ? (step?.openDrawer ?? null) : null;
+
+    if (this.tourOpenedDrawer && this.tourOpenedDrawer !== desiredDrawer) {
+      const prev = this.tourOpenedDrawer;
+      this.tourOpenedDrawer = null;
+      this.phaser?.events.emit(
+        prev === "hamburger" ? "hamburger:set-open" : "action-menu:set-open",
+        false,
+      );
+      this.gameTour.setDrawerTargets({});
+    }
+
+    if (desiredDrawer) {
+      if (!drawer?.visible && this.tourOpenedDrawer !== desiredDrawer) {
+        this.tourOpenedDrawer = desiredDrawer;
+        this.phaser?.events.emit(
+          desiredDrawer === "hamburger" ? "hamburger:set-open" : "action-menu:set-open",
+          true,
+        );
+        return;
+      }
+      if (drawer?.visible) {
+        this.tourOpenedDrawer = desiredDrawer;
+        requestAnimationFrame(() => this.measureDrawerTourTargets());
+      }
+    }
+  });
+  /* NEWCODE */
+
+  private phaser?: Phaser.Game;
+  /* OLDCODE
+  private readonly sceneReady = signal(false);
+  OLDCODE */
+  /* NEWCODE */
+  public readonly sceneReady = signal(false);
+  /* NEWCODE */
+  /* NEWCODE: local session-only background music toggle state (initialized from global User Preferences on load) */
+  private readonly localBackgroundMusicEnabled = signal<boolean | null>(null);
+  private backgroundMusicInitializedFromPrefs = false;
+  /* NEWCODE */
+  private readonly preloadedRuleCardUrls = new Set<string>();
+  /* NEWCODE */
+  /* NEWCODE */
+  private safeAreaRefreshTimer?: number;
+  private debugViewportRefreshTimer?: number;
+  private joinTablePopupTimer?: number;
+  private mahjongWinPopupTimer?: number;
+  // removes the confetti pieces after the last wave
+  private mahjongConfettiTimer?: number;
+
+  private lastWallCount: number = -1;
+  private lastDiscardCount: number = -1;
+  private knownDiscardTileIds = new Set<number>();
+  private lastKnownTurnSeatPos: TableSeat | undefined = undefined;
+
+  public readonly GameDeadHandReasonEnum = GameDeadHandReasonEnum;
+
+  readonly wallCountState = signal<WallCountOverlayState | null>(null);
+  readonly pointsState = signal<PointsOverlayState | null>(null);
+  readonly playerLabelStates = signal<readonly PlayerLabelOverlayState[]>([]);
+  readonly instructionPanelOverlay = signal<InstructionPanelOverlayState | undefined>(undefined);
+  readonly charlestonDirectionCapsule = signal<{ visible: boolean; text: string } | null>(null);
+  private charlestonCapsuleTimer?: ReturnType<typeof setTimeout>;
+  private lastCharlestonCapsuleKey: string | null = null;
+  readonly mahjongButtonOverlay = signal<MahjongButtonOverlayState | undefined>(undefined);
+  readonly claimPanelOverlay = signal<ClaimPanelOverlayState | undefined>(undefined);
+  readonly mahjongButtonProcessing = signal<boolean>(false);
+  readonly mahjongButtonShaking = signal<boolean>(false);
+  private mahjongCheckTimer?: number;
+  private mahjongShakeTimer?: number;
+
+  private lastAutoPickTurnKey: string | null = null;
+
+
+  readonly mobileHeaderToggleOverlay = signal<MobileHeaderToggleOverlayState | null>(null);
+
+  readonly hamburgerOverlay = signal<HamburgerOverlayState | null>(null);
+
+  readonly mobileActionOverlay = signal<MobileActionOverlayState | null>(null);
+
+  readonly tileCloseButtonsOverlay = signal<readonly TileCloseButtonOverlayState[]>([]);
+  readonly mobileDrawerState = signal<MobileDrawerOverlayState | null>(null);
+  readonly deadHandSelectionState = signal<DeadHandSeatSelectionState | null>(null);
+  readonly removePlayerNotice = signal<PlayerAwayNotice | null>(null);
+  readonly removePlayerRemaining = signal<number>(0);
+  readonly joinTableRequestState = signal<JoinTableRequest | null>(null);
+  readonly joinTableRemaining = signal<number>(0);
+  readonly deadHandClaimTarget = signal<Exclude<TableSeat, "bottom"> | null>(null);
+  readonly deadHandClaimReason = signal<DeadHandReason>(GameDeadHandReasonEnum.FALSE_MAHJONG);
+  readonly wallGameOver = signal<boolean>(false);
+
+  readonly gameOverState = signal<GameOverModalData>({
+    isVisible: false,
+    title: '',
+    message: '',
+  });
+
+  readonly mahjongGameOver = signal<boolean>(false);
+  readonly mahjongWinResult = signal<MahjongWinCelebration | null>(null);
+
+  readonly winningOverlayData = signal<WinningOverlayData | null>(null);
+  // Discard area bounds for anchoring the result popup
+
+  readonly discardAreaRect = signal<{ x: number; y: number; width: number; height: number; tileWidth?: number; tileHeight?: number } | null>(null);
+
+  // Toggle visibility of the result popup via the Eye icon
+  readonly isResultPopupHidden = signal<boolean>(false);
+
+  readonly wsConnectionState = this.gameState.ws_connection_state;
+  readonly isWsResyncing = this.gameState.is_ws_resyncing;
+  private prevWsConnectionState: GameWsConnectionState = 'idle';
+  private wasWsResyncing = false;
+  private lastErrorToastAt = 0;
+  private lastErrorToastMessage = '';
+  /* NEWCODE: hide connection/disconnection popups in production */
+  public readonly isProdEnvironment = environment?.NODE_ENV === "production";
+  /* NEWCODE */
+  /* NEWCODE: tracks active "Connection lost" toast IDs to auto-dismiss on reconnect */
+  private connectionLostToastIds: number[] = [];
+  /* NEWCODE */
+
+
+
+  // Reference to active Phaser scene for layout positions and tile highlights
+  public tableScene: PhaserScene | null = null;
+
+  // Controls visibility of the hint tooltip (stays open until clicked off)
+  readonly isHintTooltipVisible = signal<boolean>(false);
+
+  private showHintTooltip(): void {
+    this.isHintTooltipVisible.set(true);
+  }
+
+  private hideHintTooltip(): void {
+    this.isHintTooltipVisible.set(false);
+  }
+
+  private clearHintTooltipDismissTimer(): void {
+    this.hideHintTooltip();
+  }
+
+
+  /**
+   * Maps backend `label_segments` into readable Tailwind classes on Mahjfit Fuchsia (#B92A90):
+   * - Suit 1: White
+   * - Suit 2: Mint Green (#86EFAC)
+   * - Suit 3: Sky Blue (#7DD3FC)
+   * - Neutral / Flowers / Separators / Notes
+   */
+  private mapBackendHintSegments(
+    backendSegments: readonly GameHandSuggestionSegmentOutputDto[],
+  ): { text: string; cssClass: string }[] {
+    const result: { text: string; cssClass: string }[] = [];
+
+    for (const seg of backendSegments) {
+      if (!seg || !seg.text) continue;
+
+      const kind = (seg.kind || "GROUP").toUpperCase();
+
+      if (kind === "NOTE") {
+        result.push({ text: seg.text, cssClass: "tw:text-white/85 tw:text-[11px] tw:font-normal" });
+        continue;
+      }
+
+      if (kind === "SEPARATOR") {
+        result.push({ text: seg.text, cssClass: "tw:text-white/75 tw:font-semibold" });
+        continue;
+      }
+
+      if (kind === "FLOWER") {
+        result.push({ text: seg.text, cssClass: "tw:text-white tw:font-bold" });
+        continue;
+      }
+
+      if (seg.suit_index === 2) {
+        result.push({ text: seg.text, cssClass: "tw:text-[#86EFAC] tw:font-bold" });
+      } else if (seg.suit_index === 3) {
+        result.push({ text: seg.text, cssClass: "tw:text-[#7DD3FC] tw:font-bold" });
+      } else {
+        // suit_index === 1, 0, or null -> White
+        result.push({ text: seg.text, cssClass: "tw:text-white tw:font-bold" });
+      }
+    }
+
+    return result;
+  }
+
+  /**
+   * Fallback helper when backend `label_segments` is null or empty.
+   * Handles optional `OR` branches so both sides color properly.
+   */
+  private parseHintLabelSegmentsFallback(label: string): { text: string; cssClass: string }[] {
+    if (!label) return [];
+
+    const parenMatch = label.match(/^(.*?)\s*(\([^)]+\))\s*$/);
+    const mainText = parenMatch ? parenMatch[1].trim() : label.trim();
+    const parenText = parenMatch ? parenMatch[2].trim() : "";
+
+    // Split on OR separators so each branch gets colored independently
+    const parts = mainText.split(/\s+(-?OR-?|-?or-?)\s+/i);
+    const result: { text: string; cssClass: string }[] = [];
+
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i].trim();
+      if (!part) continue;
+
+      if (i % 2 === 1) {
+        result.push({ text: part, cssClass: "tw:text-white/75 tw:font-semibold" });
+      } else {
+        const branchLabel = parenText ? `${part} ${parenText}` : part;
+        const branchSegments = this.parseHintLabelSegments(branchLabel);
+        for (const seg of branchSegments) {
+          if (parenText && seg.text === parenText) continue;
+          result.push({
+            text: seg.text,
+            cssClass: seg.cssClass
+              .replace("tw:text-green-300", "tw:text-[#86EFAC]")
+              .replace("tw:text-sky-300", "tw:text-[#7DD3FC]"),
+          });
+        }
+      }
+    }
+
+    if (parenText) {
+      result.push({ text: parenText, cssClass: "tw:text-white/85 tw:text-[11px] tw:font-normal" });
+    }
+
+    return result;
+  }
+
+
+  /**
+   * Tokenizes NMJL hand label into colored suit segments using reusable Tailwind text utility classes:
+   * - Suit 1: tw:text-white (White)
+   * - Suit 2: tw:text-green-300 (Green)
+   * - Suit 3: tw:text-sky-300 (Blue)
+   * - Notes / Parentheses: tw:text-white/80 (Muted)
+   */
+  private parseHintLabelSegments(label: string): { text: string; cssClass: string }[] {
+    if (!label) return [];
+
+    // Separate main hand tile groups from parenthetical notes like (Any 2 suits) or (Concealed)
+    const parenMatch = label.match(/^(.*?)\s*(\([^)]+\))\s*$/);
+    const mainText = parenMatch ? parenMatch[1].trim() : label.trim();
+    const parenText = parenMatch ? parenMatch[2].trim() : "";
+
+    // Determine suit count from parenthetical description
+    let suitCount = 1;
+    const lowerParen = parenText.toLowerCase();
+    if (lowerParen.includes("3 suits") || lowerParen.includes("three suits")) {
+      suitCount = 3;
+    } else if (lowerParen.includes("2 suits") || lowerParen.includes("two suits")) {
+      suitCount = 2;
+    } else if (lowerParen.includes("1 suit") || lowerParen.includes("one suit")) {
+      suitCount = 1;
+    }
+
+    const tokens = mainText.split(/\s+/).filter(Boolean);
+    const segments: { text: string; cssClass: string }[] = [];
+
+    // Separate flower tokens (F, FF, FFF, FFFF) from number/dragon groups
+    const flowerTokens: string[] = [];
+    const nonFlowerTokens: string[] = [];
+    for (const t of tokens) {
+      if (/^F+$/i.test(t)) {
+        flowerTokens.push(t);
+      } else {
+        nonFlowerTokens.push(t);
+      }
+    }
+
+    // Flowers are rendered in Suit 1 (White)
+    if (flowerTokens.length > 0) {
+      segments.push({ text: flowerTokens.join(" "), cssClass: "tw:text-white tw:font-bold" });
+    }
+
+    if (nonFlowerTokens.length > 0) {
+      if (suitCount === 1) {
+        segments.push({ text: nonFlowerTokens.join(" "), cssClass: "tw:text-white tw:font-bold" });
+
+
+      } else if (suitCount === 2) {
+        // Special Case: "Ds match middle num / no" in runs with dragons (e.g. FFF 11 22 333 DDDD)
+        // Middle number (22) and Dragons (DDDD) share Suit 2 (Green); outer numbers (11, 333) share Suit 1 (White).
+        if (lowerParen.includes("middle") && nonFlowerTokens.length === 4) {
+          segments.push({ text: nonFlowerTokens[0], cssClass: "tw:text-white tw:font-bold" });
+          segments.push({ text: nonFlowerTokens[1], cssClass: "tw:text-green-300 tw:font-bold" });
+          segments.push({ text: nonFlowerTokens[2], cssClass: "tw:text-white tw:font-bold" });
+          segments.push({ text: nonFlowerTokens[3], cssClass: "tw:text-green-300 tw:font-bold" });
+        } else if ((lowerParen.includes("1st") || lowerParen.includes("first")) && nonFlowerTokens.length === 4) {
+          // First number and Dragons share Suit 2 (Green); remaining numbers share Suit 1 (White)
+          segments.push({ text: nonFlowerTokens[0], cssClass: "tw:text-green-300 tw:font-bold" });
+          segments.push({ text: nonFlowerTokens[1], cssClass: "tw:text-white tw:font-bold" });
+          segments.push({ text: nonFlowerTokens[2], cssClass: "tw:text-white tw:font-bold" });
+          segments.push({ text: nonFlowerTokens[3], cssClass: "tw:text-green-300 tw:font-bold" });
+        } else {
+          // Standard 2-suit split: first half = Suit 1 (White), second half = Suit 2 (Green)
+          const mid = Math.ceil(nonFlowerTokens.length / 2);
+          const suit1 = nonFlowerTokens.slice(0, mid).join(" ");
+          const suit2 = nonFlowerTokens.slice(mid).join(" ");
+          if (suit1) segments.push({ text: suit1, cssClass: "tw:text-white tw:font-bold" });
+          if (suit2) segments.push({ text: suit2, cssClass: "tw:text-green-300 tw:font-bold" });
+        }
+      } else {
+
+        // Divide non-flower tokens into 3 suits: Suit 1 (White), Suit 2 (Green), Suit 3 (Blue)
+        const n = nonFlowerTokens.length;
+        if (n <= 3) {
+          if (n >= 1) segments.push({ text: nonFlowerTokens[0], cssClass: "tw:text-white tw:font-bold" });
+          if (n >= 2) segments.push({ text: nonFlowerTokens[1], cssClass: "tw:text-green-300 tw:font-bold" });
+          if (n >= 3) segments.push({ text: nonFlowerTokens[2], cssClass: "tw:text-sky-300 tw:font-bold" });
+        } else {
+          // 4+ groups (e.g. 11 22 333 4444 or 2026 222 6666): split into 3 parts
+          const p1 = Math.floor(n / 3);
+          const p2 = Math.floor((2 * n) / 3);
+          const part1 = nonFlowerTokens.slice(0, p1).join(" ") || nonFlowerTokens[0];
+          const part2 = nonFlowerTokens.slice(p1, p2).join(" ");
+          const part3 = nonFlowerTokens.slice(p2).join(" ");
+          if (part1) segments.push({ text: part1, cssClass: "tw:text-white tw:font-bold" });
+          if (part2) segments.push({ text: part2, cssClass: "tw:text-green-300 tw:font-bold" });
+          if (part3) segments.push({ text: part3, cssClass: "tw:text-sky-300 tw:font-bold" });
+        }
+      }
+    }
+
+    if (parenText) {
+      segments.push({ text: parenText, cssClass: "tw:text-white/80 tw:text-[11px] tw:font-normal" });
+    }
+
+    return segments;
+  }
+  // Controls the popup box near the bulb icon, fitting safely inside screen
+  readonly hintTooltipOverlay = computed(() => {
+    // If the tooltip has timed out or is not visible, hide it
+    if (!this.isHintTooltipVisible()) {
+      return {
+        visible: false,
+        x: 0,
+        y: 0,
+        right: null,
+        arrowLeft: null,
+        arrowRight: null,
+        align: "center" as const,
+        placement: "bottom" as const,
+        label: "",
+        segments: [] as { text: string; cssClass: string }[],
+        distanceText: "",
+        isReady: false,
+        isWarning: false,
+      };
+    }
+    // Helper to calculate position so popup fits inside the screen without clipping
+    const getDynamicPosition = () => {
+
+
+      const btnPos = this.tableScene?.getHintButtonPosition();
+      const viewportWidth = window.innerWidth;
+      // On mobile (btnPos is null), center the tooltip safely below the header bar so it never covers the 3-dots button or arrow
+      const btnX = btnPos ? btnPos.x : Math.round(viewportWidth / 2);
+      const btnY = btnPos ? btnPos.y : 64;
+      const btnHeight = btnPos ? btnPos.height : 36;
+
+
+      // Show on bottom if not enough space on top (top header has spaceOnTop < 55)
+      const spaceOnTop = btnY - btnHeight / 2;
+      const placement: "top" | "bottom" = spaceOnTop < 55 ? "bottom" : "top";
+
+      // Place 8px below or above the bulb button
+      const posY = placement === "bottom"
+        ? btnY + btnHeight / 2 + 8
+        : btnY - btnHeight / 2 - 8;
+
+      // Horizontal alignment:
+      // If the bulb icon is near the right edge of the screen, anchor the tooltip to the right
+      // with a 16px safety margin so it will never cut off on the right edge.
+      const margin = 16;
+      let align: "right" | "left" | "center" = "center";
+      let posX = btnX;
+      let rightPx: number | null = null;
+      let arrowLeftPx: number | null = null;
+      let arrowRightPx: number | null = null;
+
+      if (viewportWidth - btnX < 260) {
+        // Bulb is near the right edge: align tooltip to right screen edge
+        align = "right";
+        rightPx = margin;
+        // Arrow points directly to the center of the bulb
+        arrowRightPx = Math.max(14, Math.round(viewportWidth - btnX - margin));
+      } else if (btnX < 260) {
+        // Bulb is near the left edge: align tooltip to left screen edge
+        align = "left";
+        posX = margin;
+        arrowLeftPx = Math.max(14, Math.round(btnX - margin));
+      } else {
+        // Bulb is in the middle: center the tooltip on the bulb
+        align = "center";
+        posX = Math.round(btnX);
+      }
+
+      return {
+        x: Math.round(posX),
+        y: Math.round(posY),
+        right: rightPx,
+        arrowLeft: arrowLeftPx,
+        arrowRight: arrowRightPx,
+        align,
+        placement,
+      };
+    };
+
+
+    const mode = this.gameState.hint_cycle_mode();
+    const suggestion = this.gameState.active_hint_suggestion();
+
+    // If hint is turned off or no suggestion exists, hide the popup
+    if (mode === 0 || !suggestion) {
+      return {
+        visible: false,
+        x: 0,
+        y: 0,
+        right: null,
+        arrowLeft: null,
+        arrowRight: null,
+        align: "center" as const,
+        placement: "bottom" as const,
+        label: "",
+        segments: [] as { text: string; cssClass: string }[],
+        distanceText: "",
+        isReady: false,
+        isWarning: false,
+      };
+    }
+
+    const pos = getDynamicPosition();
+    const dist = suggestion.raw_distance ?? 0;
+    const distanceText = dist === 0 ? "MAHJONG READY" : dist === 1 ? "1 tile away" : `${dist} tiles away`;
+
+    const rawLabel = suggestion.label || `Hand #${mode}`;
+    const hasBackendSegments =
+      Array.isArray(suggestion.label_segments) && suggestion.label_segments.length > 0;
+    const segments = hasBackendSegments
+      ? this.mapBackendHintSegments(suggestion.label_segments!)
+      : this.parseHintLabelSegmentsFallback(rawLabel);
+
+
+    return {
+      visible: true,
+      x: pos.x,
+      y: pos.y,
+      right: pos.right,
+      arrowLeft: pos.arrowLeft,
+      arrowRight: pos.arrowRight,
+      align: pos.align,
+      placement: pos.placement,
+      label: rawLabel,
+      segments,
+      distanceText,
+      isReady: dist === 0,
+      isWarning: false,
+    };
+
+  });
+
+
+  // Clicking the popup box cycles to the next hand or closes it
+  onHintTooltipClick(): void {
+    this.gameState.cycleHintMode();
+    if (!this.gameState.isHintOpen()) {
+      this.hideHintTooltip();
+    }
+    this.tableScene?.updateRackTileHighlights();
+  }
+
+
+  // Clicking the close (×) icon immediately dismisses the hint
+  onCloseHintTooltip(event?: Event): void {
+    event?.stopPropagation?.();
+    this.gameState.clearHintMode();
+    this.hideHintTooltip();
+    this.tableScene?.updateRackTileHighlights();
+  }
+
+
+
+
+
+
+  private readonly deviceLayout = inject(PhaserLayoutDevice);
+  private readonly injector = inject(Injector);
+  private readonly notify = inject(NotifyService);
+  private readonly router = inject(Router);
+
+  /*constructor() {
+    effect(() => {
+      if (!this.game || !this.sceneReady()) return;
+      this.game.events.emit("rack:set", this.rack());
+    });
+
+     effect(() => {
+      if (!this.game || !this.sceneReady()) return;
+      this.game.events.emit("pass:direction", this.passDirection());
+    }); 
+  } */
+
+  private getSortedRack(): GameTileEntityGSDto[] {
+    const order = this.gameState.personal_seat_rack_first_hand_order();
+    const hand = this.gameState.personal_seat_rack_first_hand();
+
+    if (order && order.length > 0) {
+      // First, get all tiles that exist in the hand AND are in the order array
+      const sortedTiles = order.map(id => hand[id]).filter(t => !!t);
+
+      // Then, find any tiles in the hand that are NOT in the order array
+      // (e.g. newly picked tiles or tiles received from Charleston)
+      const unassignedTiles = Object.values(hand).filter(t => !order.includes(t.tile_id!));
+
+      // Append unassigned tiles to the end of the rack
+      return [...sortedTiles, ...unassignedTiles];
+    }
+
+    // Fallback if hand_order is empty
+    const rack = Object.values(hand);
+
+    rack.sort((a, b) => {
+      let orderA: number | undefined;
+      let orderB: number | undefined;
+
+      if (a.in_rack_one !== null && a.sort_rack_one !== null) orderA = a.sort_rack_one;
+      else if (a.in_rack_two !== null && a.sort_rack_two !== null) orderA = a.sort_rack_two;
+
+      if (b.in_rack_one !== null && b.sort_rack_one !== null) orderB = b.sort_rack_one;
+      else if (b.in_rack_two !== null && b.sort_rack_two !== null) orderB = b.sort_rack_two;
+
+      if (orderA === undefined && orderB === undefined) return 0;
+      if (orderA === undefined) return 1;
+      if (orderB === undefined) return -1;
+
+      return orderA - orderB;
+    });
+
+    return rack;
+  }
+
+  public sortRackByRank(rack: GameTileEntityGSDto[]): GameTileEntityGSDto[] {
+    return [...rack].sort((a, b) => {
+      const aIsJoker = a.fr_tile?.category as any as TileCategoryEnumAddon === TileCategoryEnumAddon.JOKER;
+      const bIsJoker = b.fr_tile?.category as any as TileCategoryEnumAddon === TileCategoryEnumAddon.JOKER;
+
+      // Jokers go to the far left
+      if (aIsJoker && !bIsJoker) return -1;
+      if (!aIsJoker && bIsJoker) return 1;
+      if (aIsJoker && bIsJoker) return 0;
+
+      // Sort by rank
+      const aRank = a.fr_tile?.rank || '';
+      const bRank = b.fr_tile?.rank || '';
+      if (aRank !== bRank) {
+        return aRank.localeCompare(bRank);
+      }
+
+      // Sort by category
+      const aCategory = a.fr_tile?.category || '';
+      const bCategory = b.fr_tile?.category || '';
+      if (aCategory !== bCategory) {
+        return aCategory.localeCompare(bCategory);
+      }
+
+      // Sort by type
+      const aType = a.fr_tile?.type || '';
+      const bType = b.fr_tile?.type || '';
+      if (aType !== bType) {
+        return aType.localeCompare(bType);
+      }
+
+      // Sort by set
+      const aSet = a.fr_tile?.set || '';
+      const bSet = b.fr_tile?.set || '';
+      if (aSet !== bSet) {
+        return aSet.localeCompare(bSet);
+      }
+
+      // Sort by id if all else is equal
+      const aId = a.fr_tile?.id || 0;
+      const bId = b.fr_tile?.id || 0;
+      return aId - bId;
+    });
+  }
+
+  public sortRackBySuit(rack: GameTileEntityGSDto[]): GameTileEntityGSDto[] {
+    return [...rack].sort((a, b) => {
+      const aIsJoker = a.fr_tile?.category as any as TileCategoryEnumAddon === TileCategoryEnumAddon.JOKER;
+      const bIsJoker = b.fr_tile?.category as any as TileCategoryEnumAddon === TileCategoryEnumAddon.JOKER;
+
+      // Jokers go to the far left
+      if (aIsJoker && !bIsJoker) return -1;
+      if (!aIsJoker && bIsJoker) return 1;
+      if (aIsJoker && bIsJoker) return 0;
+
+      // Sort by category
+      const aCategory = a.fr_tile?.category || '';
+      const bCategory = b.fr_tile?.category || '';
+      if (aCategory !== bCategory) {
+        return aCategory.localeCompare(bCategory);
+      }
+
+      // Sort by type
+      const aType = a.fr_tile?.type || '';
+      const bType = b.fr_tile?.type || '';
+      if (aType !== bType) {
+        return aType.localeCompare(bType);
+      }
+
+      // Sort by set
+      const aSet = a.fr_tile?.set || '';
+      const bSet = b.fr_tile?.set || '';
+      if (aSet !== bSet) {
+        return aSet.localeCompare(bSet);
+      }
+
+      // Sort by rank
+      const aRank = a.fr_tile?.rank || '';
+      const bRank = b.fr_tile?.rank || '';
+      return aRank.localeCompare(bRank);
+    });
+  }
+
+  public onAutoSortClicked(): void {
+    const currentRack = this.getSortedRack();
+    const sortedRack = this.sortRackByRank(currentRack);
+
+    // Optimistically update the UI
+    if (this.phaser && this.sceneReady()) {
+      this.phaser.events.emit("rack:set", sortedRack);
+    }
+
+    // TODO: Persist the new order to the server when SDK supports ORDERINRACKONE WS call
+  }
+
+  private lastProcessedExchange: any = null;
+  private lastSeenJokerSeq: number = -1;
+
+  constructor() {
+    (window as any).testMahjongWin = (winnerSeat?: any) => this.testMahjongWin(winnerSeat);
+    (window as any).testWallGame = () => this.testWallGame();
+    (window as any).closeWallGame = () => this.closeWallGame();
+    effect(() => {
+      // ResizeObserver provides intermediate sizes during the sidebar
+      // animation. Re-apply the final measured size once that animation has
+      // completed, otherwise Phaser can retain an intermediate table layout.
+      this.debugSidebarOpen();
+      if (!this.phaser || typeof window === "undefined") return;
+
+      this.clearDebugViewportRefreshTimer();
+      this.debugViewportRefreshTimer = window.setTimeout(() => {
+        this.debugViewportRefreshTimer = undefined;
+        requestAnimationFrame(() => this.syncGameViewport());
+      }, 320);
+    });
+
+    // Process authoritative joker exchanges via play.joker_exchanges and seq pointer
+    effect(() => {
+      if (!this.phaser || !this.sceneReady()) return;
+      this.gameState.play();
+      this.emitNewJokerExchanges();
+    });
+    effect(() => {
+      const connState = this.gameState.ws_connection_state();
+      const resyncing = this.gameState.is_ws_resyncing();
+      const ready = this.sceneReady();
+
+      untracked(() => {
+        const prev = this.prevWsConnectionState;
+        this.prevWsConnectionState = connState;
+
+        /* NEWCODE: auto-dismiss Connection lost alerts when WS reconnects (only shown outside production) */
+        if (!this.isProdEnvironment) {
+          if ((connState === 'disconnected' || connState === 'reconnecting') && prev === 'connected') {
+            const toast = this.notify.warning('Connection lost. Reconnecting to game server...', 'Connection');
+            if (toast?.toastId != null) {
+              this.connectionLostToastIds.push(toast.toastId);
+            }
+          } else if (connState === 'connected' && (prev === 'disconnected' || prev === 'reconnecting')) {
+            for (const toastId of this.connectionLostToastIds) {
+              this.notify.clear(toastId);
+            }
+            this.connectionLostToastIds = [];
+            this.notify.success('Connection restored. Syncing table...', 'Connection', { timeOut: 3000 });
+          }
+        }
+        /* NEWCODE */
+
+        if (this.wasWsResyncing && !resyncing && ready) {
+          this.resyncSceneFromAuthoritativeState();
+        }
+        this.wasWsResyncing = resyncing;
+      });
+    });
+
+    effect(() => {
+      const err = this.gameState.play_action_error();
+      const ready = this.sceneReady();
+      if (!this.phaser || !ready || !err) return;
+      if (this.gameState.is_exiting_game()) {
+        queueMicrotask(() => this.gameState.clearActionError());
+        return;
+      }
+
+      untracked(() => {
+        const phaser = this.phaser!;
+
+        // If rejected locally because another action is already syncing, do not roll back the active move
+        if (err.isBusy) {
+          this.showActionErrorToast(err.message || 'Previous move is still syncing.');
+          return;
+        }
+        if (err.actionType !== 'order_tiles') {
+          this.pendingDiscardTileId = null;
+        }
+
+        switch (err.actionType) {
+          case 'charleston': {
+            phaser.events.emit("pass:failed", { tileIds: err.tileIds });
+            this.resyncSceneFromAuthoritativeState();
+            phaser.events.emit("ui:error-sound");
+            this.showActionErrorToast(err.message || 'Unable to pass tiles. Tiles returned to your hand.');
+            break;
+          }
+          case 'charleston_vote': {
+            this.hasVotedSecondDecision = false;
+            this.confirmStopCharleston.set(false);
+            phaser.events.emit("instruction-panel:sync", { visible: true });
+            this.resyncSceneFromAuthoritativeState();
+            this.renderInstructionPanelOverlay();
+            phaser.events.emit("ui:error-sound");
+            this.showActionErrorToast(err.message || 'Unable to submit Charleston vote.');
+            break;
+          }
+          case 'discard': {
+            const failedTileId = err.tileId ?? this.lastOptimisticDiscardTileId;
+            this.lastOptimisticDiscardTileId = null;
+            if (failedTileId != null) {
+              this.knownDiscardTileIds.delete(failedTileId);
+              phaser.events.emit("discard:failed", { tileId: failedTileId });
+            }
+            this.resyncSceneFromAuthoritativeState();
+            phaser.events.emit("ui:error-sound");
+            this.showActionErrorToast(err.message || 'Unable to discard tile.');
+            break;
+          }
+          case 'pick': {
+            phaser.events.emit("pick:failed");
+            this.resyncSceneFromAuthoritativeState();
+            phaser.events.emit("ui:error-sound");
+            this.showActionErrorToast(err.message || 'Unable to pick tile.');
+            break;
+          }
+          case 'claim': {
+            phaser.events.emit("claim:failed");
+            this.resyncSceneFromAuthoritativeState();
+            phaser.events.emit("ui:error-sound");
+            this.showActionErrorToast(err.message || 'Unable to submit call.');
+            break;
+          }
+          case 'reverse_call': {
+            phaser.events.emit("reverse-call:failed");
+            this.resyncSceneFromAuthoritativeState();
+            phaser.events.emit("ui:error-sound");
+            this.showActionErrorToast(err.message || 'Unable to reverse call.');
+            break;
+          }
+          case 'create_exposure': {
+            if (this.lastOptimisticDiscardTileId !== null) {
+              const failedDiscardId = this.lastOptimisticDiscardTileId;
+              this.lastOptimisticDiscardTileId = null;
+              this.knownDiscardTileIds.delete(failedDiscardId);
+              phaser.events.emit("discard:failed", { tileId: failedDiscardId });
+            }
+            phaser.events.emit("exposure:failed", { tileIds: err.tileIds });
+            this.resyncSceneFromAuthoritativeState();
+            phaser.events.emit("ui:error-sound");
+            this.showActionErrorToast(err.message || 'Unable to expose tiles.');
+            break;
+          }
+          case 'joker_exchange': {
+            phaser.events.emit("joker-exchange:failed");
+            this.resyncSceneFromAuthoritativeState();
+            phaser.events.emit("ui:error-sound");
+            this.showActionErrorToast(err.message || 'Unable to swap Joker.');
+            break;
+          }
+          case 'order_tiles': {
+            phaser.events.emit("order-tiles:failed");
+            phaser.events.emit("ui:error-sound");
+            this.showActionErrorToast(err.message || 'Unable to sort tiles.');
+            break;
+          }
+          case 'call_mahjong': {
+            this.handleMahjongFailure();
+            this.showActionErrorToast(err.message || 'Hand is not eligible for Mah Jongg.');
+            break;
+          }
+          case 'call_dead_hand': {
+            phaser.events.emit("ui:error-sound");
+            this.showActionErrorToast(err.message || 'Unable to process Dead Hand call.');
+            break;
+          }
+          default: {
+            if (err.event === 'game.subscribe.action.charlestone' || err.event === 'game.subscribe.action.pass_round') {
+              phaser.events.emit("pass:failed", { tileIds: err.tileIds });
+            } else if (this.lastOptimisticDiscardTileId !== null) {
+              const failedTileId = this.lastOptimisticDiscardTileId;
+              this.lastOptimisticDiscardTileId = null;
+              this.knownDiscardTileIds.delete(failedTileId);
+              phaser.events.emit("discard:failed", { tileId: failedTileId });
+            }
+            this.resyncSceneFromAuthoritativeState();
+            phaser.events.emit("ui:error-sound");
+            this.showActionErrorToast(err.message || 'Action failed. Restoring game state.');
+            break;
+          }
+        }
+
+        queueMicrotask(() => this.gameState.clearActionError());
+      });
+    });
+
+
+    effect(() => {
+      const rack = this.getSortedRack();
+      if (!this.phaser || !this.sceneReady()) return;
+      this.phaser.events.emit("rack:set", rack);
+    });
+
+    effect(() => {
+      const order = this.gameState.personal_seat_rack_first_hand_order();
+      if (!this.phaser || !this.sceneReady() || !order) return;
+      this.phaser.events.emit("rack:order", order);
+    });
+
+    effect(() => {
+      const allTiles = this.gameState.game_all_tiles();
+      if (!this.phaser || !this.sceneReady()) return;
+      this.phaser.events.emit("allTiles:set", allTiles);
+    });
+
+    effect(() => {
+      const mapping = this.gameState.seat_mapping();
+      if (!this.phaser || !this.sceneReady()) return;
+      this.phaser.events.emit("seat:mapping", mapping);
+    });
+
+
+    // Track active turn for fallback in discards
+    effect(() => {
+      const activeSeat = this.gameState.active_table_position();
+      if (activeSeat) {
+        this.lastKnownTurnSeatPos = activeSeat;
+      }
+    });
+
+    effect(() => {
+      const botLevel = this.gameState.game_botlvl_id();
+      if (!this.phaser || !this.sceneReady() || !botLevel) return;
+      this.phaser.events.emit("table:bot-level", botLevel);
+    });
+
+    // Wall Count
+    effect(() => {
+      const isReady = this.sceneReady();
+      const count = this.gameState.play_wall_count();
+      if (!this.phaser || !isReady) {
+        this.lastWallCount = count;
+        return;
+      }
+      this.phaser.events.emit("wall:set-count", count);
+
+      if (this.lastWallCount !== -1 && count < this.lastWallCount) {
+        const currentTurnPos = this.gameState.active_table_position();
+        if (currentTurnPos && currentTurnPos !== "bottom") {
+          this.phaser.events.emit("opponent:pick", { seat: currentTurnPos });
+        }
+      }
+      this.lastWallCount = count;
+    });
+
+    effect(() => {
+      const isReady = this.sceneReady();
+      const discards = this.gameState.play_discards_tiles();
+      const count = discards.length;
+      if (!this.phaser || !isReady) {
+        return;
+      }
+
+      if (this.lastDiscardCount === -1) {
+        this.phaser.events.emit("discards:set", discards);
+        this.lastDiscardCount = count;
+        this.knownDiscardTileIds.clear();
+        for (const tile of discards) {
+          if (tile.tile_id != null) {
+            this.knownDiscardTileIds.add(Number(tile.tile_id));
+          }
+        }
+        return;
+      }
+
+      /* OLDCODE
+      // A resolved claim removes a tile from the authoritative discard rack.
+      // Forget removed physical IDs so an approved reverse-CALL update can
+      // render that same tile back into the discard area later.
+      if (count < this.lastDiscardCount) {
+        const currentDiscardIds = new Set(
+          discards
+            .map((tile) => tile.tile_id)
+            .filter((tileId): tileId is number => tileId != null),
+        );
+        this.knownDiscardTileIds.clear();
+        for (const tileId of currentDiscardIds) {
+          this.knownDiscardTileIds.add(tileId);
+        }
+        // NEWCODE: reconcile any remaining discards not yet rendered
+        this.phaser.events.emit("discards:set", discards);
+        // NEWCODE
+        this.lastDiscardCount = count;
+        return;
+      }
+
+      if (count > this.lastDiscardCount) {
+        if (count - this.lastDiscardCount > 1) {
+          // Bulk load (e.g. from initial API fetch) - render them statically
+          this.phaser.events.emit("discards:set", discards);
+          for (const tile of discards) {
+            if (tile.tile_id != null) {
+              this.knownDiscardTileIds.add(tile.tile_id);
+            }
+          }
+        } else {
+          // Normal single discard - animate it
+          const newTiles = discards.filter(t => t.tile_id != null && !this.knownDiscardTileIds.has(t.tile_id));
+          for (const tile of newTiles) {
+            this.knownDiscardTileIds.add(tile.tile_id as number);
+            let seatPos: TableSeat | undefined | null = undefined;
+            if (tile.gseat_id) {
+              const seatPosFn = this.gameState.seat_position_by_gseat_id();
+              seatPos = seatPosFn(tile.gseat_id);
+            }
+
+            // Try to infer seat from claim state first
+            if (!seatPos) {
+              const claimFromSeatId = this.gameState.play_claim_from_seat();
+              if (claimFromSeatId) {
+                const seatPosFn = this.gameState.seat_position_by_gseat_id();
+                seatPos = seatPosFn(claimFromSeatId);
+              }
+            }
+
+            // Fallback based on the NEW active turn. The discarder is always the player just before the new active turn.
+            if (!seatPos) {
+              const currentActiveSeat = this.gameState.active_table_position();
+              if (currentActiveSeat) {
+                const order: TableSeat[] = ["bottom", "right", "top", "left"];
+                const currentIndex = order.indexOf(currentActiveSeat);
+                seatPos = order[(currentIndex + 3) % 4];
+              }
+            }
+
+            // Absolute fallback to last known turn if previous fallbacks fail
+            if (!seatPos && this.lastKnownTurnSeatPos) {
+              seatPos = this.lastKnownTurnSeatPos;
+            }
+
+            if (seatPos === "bottom" || !seatPos) {
+              this.phaser.events.emit("discards:set", discards);
+            } else {
+              if (discards.length > 1) {
+                this.phaser.events.emit("discards:set", discards.slice(0, -1));
+              }
+              this.phaser.events.emit("opponent:discard", { seat: seatPos, tile });
+            }
+          }
+        }
+        this.lastDiscardCount = count;
+      }
+      OLDCODE */
+      /* NEWCODE: ID-based discard sync so multi-device and background tabs never drift from server order */
+      const addedTiles = discards.filter(
+        (t) => t.tile_id != null && !this.knownDiscardTileIds.has(Number(t.tile_id)),
+      );
+
+      this.knownDiscardTileIds.clear();
+      for (const tile of discards) {
+        if (tile.tile_id != null) {
+          this.knownDiscardTileIds.add(Number(tile.tile_id));
+        }
+      }
+
+      // NEWCODE: temporary diagnostic log for multi-device discard sync
+      console.log('[DISCARD SYNC][component]', {
+        count,
+        lastDiscardCount: this.lastDiscardCount,
+        addedIds: addedTiles.map((t) => t.tile_id),
+        discardIds: discards.map((t) => t.tile_id),
+      });
+      // NEWCODE
+
+      if (addedTiles.length === 1 && count >= this.lastDiscardCount) {
+        const tile = addedTiles[0];
+        let seatPos: TableSeat | undefined | null = undefined;
+        if (tile.gseat_id) {
+          seatPos = this.gameState.seat_position_by_gseat_id()(tile.gseat_id);
+        }
+        if (!seatPos) {
+          const claimFromSeatId = this.gameState.play_claim_from_seat();
+          if (claimFromSeatId) {
+            seatPos = this.gameState.seat_position_by_gseat_id()(claimFromSeatId);
+          }
+        }
+        if (!seatPos) {
+          const currentActiveSeat = this.gameState.active_table_position();
+          if (currentActiveSeat) {
+            const order: TableSeat[] = ["bottom", "right", "top", "left"];
+            seatPos = order[(order.indexOf(currentActiveSeat) + 3) % 4];
+          }
+        }
+        if (!seatPos && this.lastKnownTurnSeatPos) {
+          seatPos = this.lastKnownTurnSeatPos;
+        }
+
+        if (seatPos && seatPos !== "bottom") {
+          const priorDiscards = discards.filter(
+            (t) => Number(t.tile_id) !== Number(tile.tile_id),
+          );
+          this.phaser.events.emit("discards:set", priorDiscards);
+          this.phaser.events.emit("opponent:discard", { seat: seatPos, tile });
+        } else {
+          this.phaser.events.emit("discards:set", discards);
+        }
+      } else {
+        this.phaser.events.emit("discards:set", discards);
+      }
+      /* NEWCODE */
+
+      if (this.lastOptimisticDiscardTileId !== null) {
+        const isConfirmed = discards.some(t => Number(t.tile_id) === this.lastOptimisticDiscardTileId);
+        if (isConfirmed) {
+          this.lastOptimisticDiscardTileId = null;
+        }
+      }
+
+      this.lastDiscardCount = count;
+    });
+
+    effect(() => {
+      const isReady = this.sceneReady();
+      const charlestonState = this.gameState.charlestonState();
+      const playPhase = this.gameState.play_phase();
+      if (!this.phaser || !isReady) return;
+      this.updateCharlestonDirectionCapsule(playPhase, charlestonState);
+      this.phaser.events.emit("charleston:state", charlestonState);
+    });
+
+    /* NEWCODE: keep Phaser informed so Charleston voice waits for Shuffle to finish */
+    effect(() => {
+      const playing = this.isLoadingSoundPlaying();
+      if (!this.phaser || !this.sceneReady()) return;
+      this.phaser.events.emit("ui:loading-sound-playing", playing);
+    });
+    /* NEWCODE */
+
+    /* NEWCODE: sync Charleston waiting-area selections received from another device */
+    effect(() => {
+      const draft = this.gameState.remoteDraftCharlestonSelection();
+      if (!draft || !this.phaser || !this.sceneReady()) return;
+      this.phaser.events.emit("charleston:sync-draft", draft.tileIds);
+    });
+    /* NEWCODE */
+
+
+
+    effect(() => {
+      const stage = this.gameState.play_pass_stage();
+      if (stage !== GameCharlestoneStageEnum.SECOND_DECISION) {
+        this.hasVotedSecondDecision = false;
+        this.confirmStopCharleston.set(false);
+      }
+    });
+
+    /* NEWCODE: refresh player label overlays when play_seats, seat_users_by_seat_id, seat_mapping, or dead states update */
+    effect(() => {
+      const seatsObj = this.gameState.play_seats();
+      const seatUsers = this.gameState.seat_users_by_seat_id();
+      const seatMapping = this.gameState.seat_mapping();
+      const deadStates = this.gameState.all_seat_dead_states();
+      const ready = this.sceneReady();
+      if (!ready || !seatsObj || !seatMapping) return;
+
+      void seatUsers;
+      void deadStates;
+      untracked(() => {
+        const current = this.playerLabelStates();
+        if (current.length === 0) return;
+        let changed = false;
+        const next = current.map((st) => {
+          const updatedText = this.getPlayerName(st.key).toUpperCase();
+          if (updatedText !== st.text) changed = true;
+          return updatedText === st.text ? st : { ...st, text: updatedText };
+        });
+        if (changed) {
+          this.playerLabelStates.set(next);
+        }
+      });
+    });
+
+    effect(() => {
+      const isReady = this.sceneReady();
+      const turnStage = this.gameState.play_turn_stage();
+      if (!this.phaser || !isReady) return;
+      this.phaser.events.emit("table:turn_stage", turnStage);
+
+      if (turnStage === GameTurnStageEnum.NEED_DISCARD && this.pendingDiscardTileId !== null) {
+
+        const tileIdToDiscard = this.pendingDiscardTileId;
+        this.pendingDiscardTileId = null;
+        this.lastOptimisticDiscardTileId = tileIdToDiscard;
+        this.gameState.publishDiscardTile(tileIdToDiscard).catch((err) => {
+          console.warn("publishDiscardTile failed:", err);
+          if (this.lastOptimisticDiscardTileId === tileIdToDiscard) {
+            this.lastOptimisticDiscardTileId = null;
+            this.knownDiscardTileIds.delete(tileIdToDiscard);
+            this.phaser?.events.emit("discard:failed", { tileId: tileIdToDiscard });
+            this.notify.error('Failed to discard tile. Please try again.');
+          }
+        });
+
+      }
+    });
+
+
+
+    effect(() => {
+      const isReady = this.sceneReady();
+      const canPick = this.gameState.canPickTile();
+      if (!this.phaser || !isReady) return;
+
+      this.phaser.events.emit("wall:set-pick-mode", canPick);
+    });
+
+
+    // Keep Phaser Settings menu label synced with user_preferences.auto_pick
+    effect(() => {
+      const isReady = this.sceneReady();
+      const autoPickEnabled = this.gameState.auto_pick_enabled();
+      if (!this.phaser || !isReady) return;
+      this.phaser.events.emit("settings:auto-pick", autoPickEnabled);
+    });
+
+
+    // Keep Phaser Settings menu label and PhaserSound mute synced with user_preferences.sound_off
+    effect(() => {
+      const isReady = this.sceneReady();
+      const gameAudioEnabled = this.gameState.game_audio_enabled();
+      if (!this.phaser || !isReady) return;
+      this.phaser.events.emit("settings:game-audio", gameAudioEnabled);
+    });
+
+    /* NEWCODE: initialize local session Background Music state from global User Preferences once on load/reload */
+    effect(() => {
+      const prefs = this.gameState.personal_user_preferences();
+      if (!this.backgroundMusicInitializedFromPrefs && prefs !== undefined) {
+        this.backgroundMusicInitializedFromPrefs = true;
+        this.localBackgroundMusicEnabled.set(!Boolean(prefs.sound_off));
+      }
+    });
+
+    // Keep Phaser Settings menu label and background music playback synced with local session toggle
+    effect(() => {
+      const isReady = this.sceneReady();
+      const bgmEnabled = this.effectiveBackgroundMusicEnabled();
+      if (!this.phaser || !isReady) return;
+      this.phaser.events.emit("settings:background-music", bgmEnabled);
+    });
+
+    /* NEWCODE: pre-warm rule card images once preferences arrive so opening the Card Viewer is instant */
+    effect(() => {
+      const urls = this.gameState.rule_card_urls();
+      if (typeof Image === "undefined" || urls.length === 0) return;
+      for (const url of urls) {
+        if (this.preloadedRuleCardUrls.has(url)) continue;
+        this.preloadedRuleCardUrls.add(url);
+        const img = new Image();
+        img.src = url;
+      }
+    });
+    /* NEWCODE */
+    /* NEWCODE */
+
+
+    // Automatically pick from wall when Auto Pick is On and it is the player's NEED_PICK turn
+    effect((onCleanup) => {
+      const isReady = this.sceneReady();
+      const autoPickEnabled = this.gameState.auto_pick_enabled();
+      const canPick = this.gameState.canPickTile();
+      const wallCount = this.gameState.play_wall_count();
+      const wsConnected = this.gameState.is_ws_connected();
+      const pendingAction = this.gameState.pending_ws_action();
+      const playRevision = this.gameState.play_revision();
+
+      if (!this.phaser || !isReady || !autoPickEnabled || !canPick) {
+        return;
+      }
+      if (wallCount <= 0 || !wsConnected || pendingAction?.type === "pick") {
+        return;
+      }
+
+      const turnKey = `${playRevision}-${this.gameState.personal_seat_id()}-${wallCount}`;
+      if (this.lastAutoPickTurnKey === turnKey) {
+        return;
+      }
+
+      const timer = setTimeout(() => {
+        if (!this.phaser || !this.gameState.auto_pick_enabled() || !this.gameState.canPickTile()) {
+          return;
+        }
+        this.lastAutoPickTurnKey = turnKey;
+        this.phaser.events.emit("instruction-panel:primary-action");
+      }, AUTO_PICK_DELAY_MS);
+
+      onCleanup(() => clearTimeout(timer));
+    });
+
+
+    effect(() => {
+      const isReady = this.sceneReady();
+      const canDiscard = this.gameState.canDiscard();
+      if (!this.phaser || !isReady) return;
+
+      this.phaser.events.emit("rack:set-discard-mode", canDiscard);
+    });
+
+    effect(() => {
+      const isReady = this.sceneReady();
+      const phase = this.gameState.play_phase();
+      const isClaimPhase = phase === GamePhaseEnum.CLAIM || phase === GamePhaseEnum.PLAYING;
+      if (!this.phaser || !isReady) return;
+
+      const targets: number[] = this.gameState.play_claim_target_seat() || [];
+      const submitted: Record<number, boolean> = this.gameState.play_claim_submissions() || {};
+      const mySeatId = this.gameState.personal_seat_id();
+      const myUid = this.gameState.personal_seat_u_id();
+      const claimTile = this.gameState.play_claim_tile();
+      const claimObj = this.gameState.play_claim();
+
+      const fromSeat = this.gameState.play_claim_from_seat();
+      const currentClaimKey = claimObj && claimTile ? `${fromSeat ?? ""}:${claimTile.tile_id ?? ""}` : null;
+      const localKey = this.locallySubmittedClaimKey();
+      if (!currentClaimKey && localKey !== null) {
+        untracked(() => this.locallySubmittedClaimKey.set(null));
+      }
+
+      const isTargeted = mySeatId !== undefined && (targets.length === 0 ? mySeatId !== fromSeat : targets.includes(mySeatId));
+      /* OLDCODE
+      const hasSubmitted = mySeatId !== undefined && !!submitted[mySeatId];
+      OLDCODE */
+      /* NEWCODE */
+      const hasSubmitted =
+        (mySeatId !== undefined && !!submitted[mySeatId]) ||
+        (myUid > 0 && !!submitted[myUid]) ||
+        (currentClaimKey !== null && localKey === currentClaimKey);
+
+      if (claimObj && claimTile && isTargeted && !hasSubmitted) {
+        this.phaser.events.emit("ui:show-claim-window", { tile: claimTile });
+      } else {
+        this.phaser.events.emit("ui:hide-claim-window");
+      }
+    });
+
+    /* NEWCODE: clear any open hint highlights as soon as a 2nd human joins */
+    effect(() => {
+      if (this.gameState.connected_human_count() > 1) {
+        this.gameState.clearHintMode();
+        if (this.phaser && this.sceneReady()) {
+          this.phaser.events.emit("hint:clear");
+        }
+      }
+    });
+
+    /* NEWCODE: play Join_Game_Request sound whenever a new join request arrives */
+    effect(() => {
+      const requests = this.gameState.pendingJoinRequests();
+      const prevCount = this.lastJoinRequestCount;
+      this.lastJoinRequestCount = requests.length;
+      if (requests.length > prevCount && this.phaser && this.sceneReady()) {
+        this.phaser.events.emit("ui:join-request-sound");
+      }
+    });
+
+    effect(() => {
+
+      const isReady = this.sceneReady();
+      const activePosition = this.gameState.active_table_position();
+      const currentSeatId = this.gameState.play_current_turn_seat_id();
+      const personalSeatId = this.gameState.personal_seat_id();
+      const hasOpenClaim = this.gameState.play_claim() != null;
+      const claimFromSeat = this.gameState.play_claim_from_seat();
+      const claimFromPos = claimFromSeat != null ? this.gameState.seat_position_by_gseat_id()(claimFromSeat) : null;
+      const displaySeat = hasOpenClaim ? (claimFromPos ?? activePosition) : activePosition;
+      /* OLDCODE
+      const isPersonalTurn = currentSeatId != null && personalSeatId != null && currentSeatId === personalSeatId;
+      OLDCODE */
+      /* NEWCODE: do not show local turn highlight / Pick a tile while a claim window is open */
+      const isPersonalTurn = !hasOpenClaim && currentSeatId != null && personalSeatId != null && currentSeatId === personalSeatId;
+      if (this.phaser && isReady) {
+
+        this.phaser.events.emit("table:active-seat", {
+          seat: displaySeat,
+          isPersonalTurn: isPersonalTurn,
+          isWaitingForCallers: hasOpenClaim,
+        });
+      }
+    });
+
+    effect(() => {
+      if (this.gameState.play_phase() !== GamePhaseEnum.FINISHED) {
+        this.lastFinishedRevealKey = null;
+        this.lastOpponentHandsRevealKey = null;
+      }
+    });
+
+    effect(() => {
+      const gameKey = this.gameState.game_keyid();
+      if (gameKey === this.claimPresentationGameKey) return;
+      this.claimPresentationGameKey = gameKey;
+      this.lastFinishedRevealKey = null;
+      this.lastOpponentHandsRevealKey = null;
+      this.claimPresentationInitialized = false;
+      this.lastResolvedClaimPresentationKey = null;
+      this.exposurePresentationInitialized = false;
+      this.knownExposurePresentationKeys.clear();
+      this.lastSeenJokerSeq = -1;
+      this.lastProcessedExchange = null;
+      this.phaser?.events.emit("claim:presentation:reset");
+      this.phaser?.events.emit("joker:exchange:reset");
+    });
+
+    effect(() => {
+
+      const isReady = this.sceneReady();
+      const exposures = this.gameState.all_seat_exposures();
+      if (this.phaser && isReady) {
+        // Emit new joker exchanges before exposures:update so Phaser always
+        // suppresses the "new exposure" slide-in and locates the target slot cleanly.
+        this.emitNewJokerExchanges();
+        const claimPresentationStarted = this.emitResolvedClaimPresentation(exposures);
+        this.emitExposureClaimPresentationFallback(exposures, claimPresentationStarted);
+        const isGameFinished =
+          this.gameState.play_phase() === GamePhaseEnum.FINISHED ||
+          this.gameState.play_finished_reason() === "WALL_EMPTY" ||
+          this.gameState.play_finished_reason() === "MAHJONG";
+        this.phaser.events.emit(
+          "exposures:update",
+          isGameFinished ? { ...exposures, suppressCallSound: true } : exposures,
+        );
+      }
+    });
+    // Send bot hand tiles to Phaser when in debug or teacher mode
+    effect(() => {
+
+      const isReady = this.sceneReady();
+      /* OLDCODE
+      if (!environment.DEBUG) return;
+      OLDCODE */
+      /* OLDCODE
+      if (!environment.DEBUG && this.gameState.game_botlvl_id() !== BotLevelModeEnum.TEACHER) return;
+      OLDCODE */
+      /* NEWCODE */
+      if (!environment.DEBUG && !this.gameState.is_teacher_mode()) return;
+      /* NEWCODE */
+      const hands = this.gameState.all_seat_rack_hands();
+      if (this.phaser && isReady) {
+
+        this.phaser.events.emit("debug:opponent-hands", hands);
+      }
+    });
+
+
+    effect(() => {
+      const isReady = this.sceneReady();
+      const deadStates = this.gameState.all_seat_dead_states();
+      const isFinished = this.gameState.play_phase() === GamePhaseEnum.FINISHED;
+      const deadNote = this.gameState.personal_seat_dead_note();
+      if (this.phaser && isReady) {
+
+        this.phaser.events.emit("ui:update-dead-states", deadStates);
+
+        if (deadStates.bottom) {
+          this.phaser.events.emit("rack:set-discard-mode", false);
+          this.phaser.events.emit("wall:set-pick-mode", false);
+
+          /* NEWCODE: show mid-game dead-hand popup once with API dead_info message */
+          if (!isFinished && !this.hasShownLocalDeadPopup) {
+            this.hasShownLocalDeadPopup = true;
+            const message = deadNote || "Your hand has been declared dead.";
+            void this.confirmationDialog.confirm(
+              {
+                titleKey: "Dead Hand",
+                messageKey: message,
+                confirmLabelKey: "OK",
+                cancelLabelKey: "Close",
+                danger: true,
+              },
+              {
+                panelClass: ["game-confirm-dialog"],
+              },
+            );
+          }
+        } else {
+          this.hasShownLocalDeadPopup = false;
+        }
+      }
+    });
+
+    /* NEWCODE: prompt connected players when another player has been inactive for 2 minutes */
+    effect(() => {
+      const alert = this.gameState.inactivePlayerAlert();
+      const isFinished = this.gameState.play_phase() === GamePhaseEnum.FINISHED;
+      if (!alert || isFinished) {
+        this.activeInactiveAlertSeatId = null;
+        return;
+      }
+      if (this.activeInactiveAlertSeatId === alert.inactive_seat_id) return;
+
+      this.activeInactiveAlertSeatId = alert.inactive_seat_id;
+      const user = alert.inactive_user as { username?: string; fname?: string; lname?: string } | undefined;
+      const fullName = `${user?.fname ?? ''} ${user?.lname ?? ''}`.trim();
+      const username = user?.username || fullName || `Player ${alert.inactive_u_id}`;
+
+      untracked(() => {
+        void this.confirmationDialog
+          .confirm(
+            {
+              titleKey: "Inactive Player",
+              messageKey: `${username} has been inactive for 2 minutes. Do you want to remove them from the game?`,
+              confirmLabelKey: "Remove Player",
+              cancelLabelKey: "Wait",
+              danger: true,
+            },
+            {
+              panelClass: ["game-confirm-dialog"],
+            },
+          )
+          .then((confirmed) => {
+            this.activeInactiveAlertSeatId = null;
+            if (confirmed) {
+              void this.gameState.removeInactivePlayer(alert);
+            } else {
+              this.gameState.clearInactivePlayerAlert();
+            }
+          });
+      });
+    });
+    /* NEWCODE */
+
+    effect(() => {
+
+      const isReady = this.sceneReady();
+
+      const isFinished = this.gameState.play_phase() === GamePhaseEnum.FINISHED;
+      const reason = this.gameState.play_finished_reason();
+      const winnerSeatIds = this.gameState.play_winner_seat_ids();
+      const wallCount = this.gameState.play_wall_count();
+
+      let winnerId = (reason === 'MAHJONG' && winnerSeatIds && winnerSeatIds.length > 0) ? winnerSeatIds[0] : null;
+
+      // 1. Check if the local player (bottom seat) won Mahjong
+      if (!winnerId && reason === 'MAHJONG') {
+        const isPersonalMahjong = this.gameState.personal_seat_rack_first_is_mahjong();
+        const isMyTurn = this.gameState.play_current_turn_seat_id() === this.gameState.personal_seat_id();
+        if (isPersonalMahjong || isMyTurn) {
+          winnerId = this.gameState.personal_seat_id() ?? null;
+        }
+      }
+
+      // 2. Check if an opponent bot won Mahjong in play_seats()
+      if (!winnerId) {
+        const seats = this.gameState.play_seats();
+        if (seats) {
+          for (const seatId of Object.keys(seats)) {
+            const seatData = (seats as any)[seatId];
+            if (seatData && seatData.racks) {
+              for (const rackKey of Object.keys(seatData.racks)) {
+                const rack = seatData.racks[rackKey];
+                if (rack && rack.is_mahjong) {
+                  winnerId = Number(seatId);
+                  break;
+                }
+              }
+            }
+            if (winnerId) break;
+          }
+        }
+      }
+
+
+      // const isWallGame = reason === 'WALL_EMPTY' || (wallCount === 0 && !winnerId); // OLDCODE
+      const isWallGame = reason === 'WALL_EMPTY';
+
+      if (this.phaser && isReady && (isFinished || isWallGame)) {
+
+        const gameKey = this.gameState.game_keyid() ?? "";
+        const finishKey = `${gameKey}:${reason ?? ""}:${winnerId ?? ""}`;
+
+        const alreadyOpenedPopup = this.lastFinishedRevealKey === finishKey;
+        const alreadyRevealedOpponents = this.lastOpponentHandsRevealKey === finishKey;
+        if (alreadyOpenedPopup && alreadyRevealedOpponents) return;
+
+        if (winnerId) {
+          const tableSeat = this.gameState.seat_position_by_gseat_id()(winnerId);
+
+          if (tableSeat) {
+
+            const opponentHands: Record<string, number[]> = {};
+
+            // 1. Primary source: read each opponent's hand from all_seat_rack_hands()
+            const allHands = this.gameState.all_seat_rack_hands();
+            const opponentSeatList: Array<'top' | 'left' | 'right'> = ['top', 'left', 'right'];
+
+
+            for (const seat of opponentSeatList) {
+              // The winner hand is already shown in the Mahjong popup - do not add winner to exposure
+              if (seat === tableSeat) continue;
+
+              const seatHand = allHands[seat];
+              const tileIdList: number[] = [];
+
+              if (seatHand && Array.isArray(seatHand)) {
+                for (const tileItem of seatHand) {
+                  const id = tileItem?.tile_id ?? tileItem?.id;
+                  if (typeof id === 'number') {
+                    tileIdList.push(id);
+                  }
+                }
+              }
+
+              if (tileIdList.length > 0) {
+                opponentHands[seat] = tileIdList;
+              }
+            }
+
+            // 2. Fallback: if any opponent seat is still empty, check play_seats()
+            const seats = this.gameState.play_seats();
+            if (seats) {
+              for (const seatId of Object.keys(seats)) {
+                const seatData = (seats as any)[seatId];
+                const seatPos = this.gameState.seat_position_by_gseat_id()(Number(seatId));
+
+                // Skip bottom player and skip the winner seat
+                if (seatPos && seatPos !== 'bottom' && seatPos !== tableSeat) {
+
+                  const alreadyHasTiles = opponentHands[seatPos] && opponentHands[seatPos].length > 0;
+                  if (!alreadyHasTiles && seatData && seatData.racks) {
+                    const fallbackTileIds: number[] = [];
+
+                    for (const rackKey of Object.keys(seatData.racks)) {
+                      const rack = seatData.racks[rackKey];
+
+                      if (Array.isArray(rack?.hand_order) && rack.hand_order.length > 0) {
+                        for (const rawId of rack.hand_order) {
+                          const id = Number(rawId);
+                          if (!isNaN(id) && !fallbackTileIds.includes(id)) {
+                            fallbackTileIds.push(id);
+                          }
+                        }
+                      } else if (rack && rack.hand && typeof rack.hand === 'object') {
+                        for (const handKey of Object.keys(rack.hand)) {
+                          const tileObj = rack.hand[handKey];
+                          const id = Number(tileObj?.tile_id ?? tileObj?.id ?? handKey);
+                          if (!isNaN(id) && !fallbackTileIds.includes(id)) {
+                            fallbackTileIds.push(id);
+                          }
+                        }
+                      }
+                    }
+
+                    if (fallbackTileIds.length > 0) {
+                      opponentHands[seatPos] = fallbackTileIds;
+                    }
+                  }
+                }
+              }
+            }
+            const hasOpponentHands = Object.keys(opponentHands).length > 0;
+            if (!alreadyOpenedPopup) {
+              this.lastFinishedRevealKey = finishKey;
+              if (hasOpponentHands) {
+                this.lastOpponentHandsRevealKey = finishKey;
+              }
+              this.setMahjongWinPopup({
+                winner: tableSeat,
+                requestId: 0,
+                opponentHands,
+              });
+            } else if (!alreadyRevealedOpponents && hasOpponentHands) {
+              this.lastOpponentHandsRevealKey = finishKey;
+              this.phaser.events.emit("mahjong:reveal-opponents", {
+                winner: tableSeat,
+                requestId: 0,
+                opponentHands,
+              });
+            }
+
+          }
+        } else if (isWallGame) {
+
+          const opponentHands = this.getOpponentHandsFromSeats();
+          const hasOpponentHands = Object.keys(opponentHands).length > 0;
+          if (!alreadyOpenedPopup) {
+            this.lastFinishedRevealKey = finishKey;
+            if (hasOpponentHands) {
+              this.lastOpponentHandsRevealKey = finishKey;
+            }
+            this.gameOverState.set({
+              isVisible: true,
+              title: 'Wall Game',
+              message: 'That means no one win the game.',
+              reason: 'WALL_EMPTY'
+            });
+            this.wallGameOver.set(true);
+            this.phaser?.events.emit("ui:wall-game-sound");
+            this.phaser?.events.emit("table:wall-game", hasOpponentHands ? opponentHands : undefined);
+          } else if (!alreadyRevealedOpponents && hasOpponentHands) {
+            this.lastOpponentHandsRevealKey = finishKey;
+            this.phaser?.events.emit("table:wall-game", opponentHands, true);
+          }
+        } else if (!alreadyOpenedPopup) {
+          this.lastFinishedRevealKey = finishKey;
+
+          // Dead Hand / No Active Racks Game Over
+          const deadNote = this.gameState.personal_seat_dead_note() || 'All active player hands are dead.';
+          this.gameOverState.set({
+            isVisible: true,
+            title: 'Game Over',
+            message: 'Game ended due to Dead Hand.',
+            note: deadNote,
+            reason: reason || 'NO_ACTIVE_RACKS'
+          });
+          this.wallGameOver.set(true);
+
+          const deadOpponentHands: Record<string, number[]> = {};
+          const deadSeats = this.gameState.play_seats();
+          const getDeadSeatPos = this.gameState.seat_position_by_gseat_id();
+          if (deadSeats && typeof deadSeats === 'object') {
+            for (const seat of Object.values(deadSeats) as any[]) {
+              const seatPos = getDeadSeatPos(seat?.id);
+              if (seatPos && seatPos !== 'bottom') {
+                const rack = seat?.racks?.[GameRackIDEnumAddon.RACK_FIRST] || seat?.racks?.["1"];
+                const ids: number[] = Array.isArray(rack?.hand_order) && rack.hand_order.length > 0
+                  ? rack.hand_order.map(Number)
+                  : (rack?.hand && typeof rack.hand === 'object' ? Object.keys(rack.hand).map(Number) : []);
+                if (ids.length > 0) {
+                  deadOpponentHands[seatPos] = ids;
+                }
+              }
+            }
+          }
+          this.phaser?.events.emit("ui:dead-hand-claimed", deadOpponentHands);
+        }
+      }
+    });
+
+    effect(() => {
+      const isReady = this.sceneReady();
+      const direction = this.gameState.play_pass_direction();
+      if (!this.phaser || !isReady || !direction) return;
+
+      this.phaser.events.emit("pass:direction", direction);
+    });
+
+    effect(() => {
+      const isReady = this.sceneReady();
+      const playPhase = this.gameState.play_phase();
+      if (!this.phaser || !isReady || !playPhase) return;
+
+      this.phaser.events.emit("table:phase", playPhase);
+    });
+
+    effect(() => {
+      const isReady = this.sceneReady();
+      const offer = this.tileCallOffer();
+      const isLocalDead = this.gameState.personal_seat_rack_first_is_dead();
+      if (!this.phaser || !isReady) return;
+
+      this.phaser.events.emit("tile-call:offer", isLocalDead ? null : offer);
+    });
+    effect(() => {
+      const result = this.mahjongWin();
+      this.setMahjongWinPopup(result);
+    });
+
+    effect(() => {
+      const notice = this.playerAway();
+      this.setRemovePlayerPopup(notice);
+    });
+
+    effect(() => {
+      const request = this.joinTableRequest();
+      this.setJoinTablePopup(request);
+    });
+    effect(() => {
+      const isOpen = this.gameState.isHintOpen();
+      const _ids = this.gameState.active_highlight_tile_ids();
+      if (isOpen) {
+        this.showHintTooltip();
+      } else {
+        this.hideHintTooltip();
+      }
+      if (!this.phaser || !this.sceneReady() || !this.tableScene) return;
+      this.tableScene.updateRackTileHighlights();
+    });
+  }
+
+  ngAfterViewInit(): void {
+    const host = this.hostRef.nativeElement;
+    const dpr = window.devicePixelRatio || 1; // 1. Determine device pixel ratio
+
+    const initialLayout = this.deviceLayout.forViewport(
+      host.clientWidth,
+      host.clientHeight,
+    ).layout;
+
+    this.setMobileHeaderCollapsed(
+      initialLayout === "phone-portrait" || initialLayout === "phone-landscape",
+    );
+
+    this.zone.runOutsideAngular(() => {
+      let scene!: PhaserScene;
+      runInInjectionContext(this.injector, () => {
+        scene = new PhaserScene(this.gameService, {
+
+          getUsername: () => this.gameState.ctxp.state.user_fullname || this.gameState.ctxp.state.user_username || "PLAYER",
+          getPlayerName: (seat: TableSeat) => this.getPlayerName(seat),
+          isMultiHumanGame: () => this.gameState.connected_human_count() > 1,
+          // NEWCODE
+          isBotSeat: (seat: TableSeat) => this.isBotSeat(seat),
+
+          onSelectionChanged: (ids) => this.zone.run(() => this.selectionChanged.emit(ids)),
+          onPassCompleted: async (payload) => {
+            // console.log("[PhaserBoardComponent] Publishing Charleston with tiles:", payload.tileIds);
+            await this.gameState.publishCharlestone(payload.tileIds);
+          },
+          /* NEWCODE: sync draft Charleston waiting-area selections to other devices of same user */
+          onPassWaitingStateChanged: ({ tileIds }) => {
+            void this.gameState.publishCharlestonSelection(tileIds);
+          },
+          /* NEWCODE */
+          onHaptic: (type: GameHapticType) => {
+            void this.haptics.play(type);
+          },
+          getDeviceLayout: (width, height) =>
+            this.deviceLayout.forViewport(width, height),
+          onMobileHeaderChanged: (collapsed) =>
+            this.setMobileHeaderCollapsed(collapsed),
+
+          onLocalPlayerDiscard: (tileId) => {
+            this.lastOptimisticDiscardTileId = tileId;
+            this.knownDiscardTileIds.add(tileId);
+
+            if (this.gameState.play_turn_stage() === GameTurnStageEnum.NEED_EXPOSURE) {
+              this.pendingDiscardTileId = tileId;
+            } else {
+              void this.gameState.publishDiscardTile(tileId);
+            }
+          },
+
+          onLocalPlayerExposureCreate: async (tileIds) => {
+            await this.gameState.publishMoveTilesToExposurePanel(tileIds, 0); // targetRackId isn't actually used in publishMoveTilesToExposurePanel's GraphQL call inside state.ts
+          },
+          onLocalPlayerReverseCall: async () => {
+            await this.gameState.publishReverseCallTile();
+          },
+          onLocalPlayerJokerExchange: async (targetJokerTileId, rackReplacementTileId, targetSeat) => {
+            let toSeatId = this.gameState.personal_seat_id();
+            if (targetSeat !== "bottom") {
+              const opponentSeat = Object.values(this.gameState.play_seats()).find((s: any) => this.gameState.seat_position_by_gseat_id()(s.id) === targetSeat);
+              if (opponentSeat) {
+                toSeatId = opponentSeat.id;
+              }
+            }
+            await this.gameState.publishJokerExchange(
+              targetJokerTileId,
+              rackReplacementTileId,
+              this.gameState.personal_seat_id(),
+              toSeatId,
+              GameRackIDEnumAddon.RACK_FIRST
+            );
+          },
+          onLocalPlayerPick: () => {
+            void this.gameState.publishPickTile();
+          },
+          onToggleAutoPick: (enabled: boolean) => {
+            this.zone.run(() => {
+              void this.gameState.setAutoPick(enabled);
+            });
+          },
+          onToggleGameAudio: (enabled: boolean) => {
+            this.zone.run(() => {
+              void this.gameState.setGameAudio(enabled);
+            });
+          },
+          /* NEWCODE */
+          onToggleBackgroundMusic: (enabled: boolean) => {
+            this.zone.run(() => {
+              this.backgroundMusicInitializedFromPrefs = true;
+              this.localBackgroundMusicEnabled.set(enabled);
+            });
+          },
+          /* NEWCODE */
+          onSortRequested: (mode) => {
+            let enumMode = GameTileOrderEnumAddon.BY_RANK;
+            if (mode === "suit") enumMode = GameTileOrderEnumAddon.BY_SUIT;
+            void this.gameState.publishOderPersonalRackTiles(enumMode);
+          },
+          // NEWCODE
+          onCardRequested: () => {
+            this.zone.run(() => {
+              void this.openCardPanel();
+            });
+          },
+          // NEWCODE
+          onMahjongDeclare: () => {
+            void this.gameState.publishMahjongDeclare();
+          },
+          isWsConnected: () => this.gameState.is_ws_connected(),
+          onWsBlockedAction: (actionLabel: string) => {
+            this.phaser?.events.emit("ui:error-sound");
+            /* OLDCODE
+            this.showActionErrorToast(`Connection lost. Cannot ${actionLabel} while reconnecting.`);
+            OLDCODE */
+            /* NEWCODE */
+            const toast = this.showActionErrorToast(`Connection lost. Cannot ${actionLabel} while reconnecting.`);
+            if (toast?.toastId != null) {
+              this.connectionLostToastIds.push(toast.toastId);
+            }
+            /* NEWCODE */
+            void this.gameState.reconnectWsIfNeeded();
+          },
+
+          onWallCountOverlay: (state) => this.setWallCountOverlay(state),
+          onPlayerLabelOverlay: (states) => this.setPlayerLabelOverlays(states),
+          onPointsOverlay: (state) => this.setPointsOverlay(state),
+          onMobileDrawerVisibilityChanged: (open) => this.setMobileDrawerOpen(open),
+          onMobileDrawerOverlay: (state) => this.setMobileDrawerOverlay(state),
+          onMobileHeaderToggleOverlay: (state) => this.setMobileHeaderToggleOverlay(state),
+          onHamburgerOverlay: (state) => this.setHamburgerOverlay(state),
+          onMobileActionOverlay: (state) => this.setMobileActionOverlay(state),
+          onTileCloseButtonsOverlay: (buttons) => this.tileCloseButtonsOverlay.set(buttons),
+          onInstructionPanelOverlay: (state) => this.setInstructionPanelOverlay(state),
+
+          onDiscardAreaOverlay: (rect) => this.discardAreaRect.set(rect),
+          isHintTooltipVisible: () => this.isHintTooltipVisible(),
+
+          onMahjongButtonOverlay: (state) => this.mahjongButtonOverlay.set(state),
+          onClaimPanelOverlay: (state) => this.setClaimPanelOverlay(state),
+          onTableOverlayBlocked: (level) => this.setTableOverlayBlocked(level),
+          onDeadHandSeatSelection: (state) => this.setDeadHandSeatSelection(state),
+          onHeaderLogoLayout: (state) => this.setHeaderLogoLayout(state),
+          onTileCallDecision: (decision) =>
+            this.zone.run(() => this.tileCallDecision.emit(decision)),
+          onPlayerRemovalRequested: (request) =>
+            this.zone.run(() => this.playerRemovalRequested.emit(request)),
+
+          // Directly submit claim upon seat selection without reason dialog
+          onDeadHandClaimPrompt: (targetSeat) =>
+            this.onSubmitDeadHandClaim(targetSeat, GameDeadHandReasonEnum.FALSE_MAHJONG),
+
+          onTemporaryDiscardCompleted: () =>
+            this.zone.run(() => this.temporaryDiscardCompleted.emit()),
+          /* OLDCODE
+          onRestartGame: () => this.zone.run(() => this.onStartNewGame()),
+          OLDCODE */
+          /* NEWCODE */
+          onRestartGame: () => this.zone.run(() => { void this.onConfirmRestartGame(); }),
+          /* NEWCODE */
+          /* NEWCODE */
+          onReloadGame: () => this.zone.run(() => this.onReloadGame()),
+          /* NEWCODE */
+          onQuitGame: () => this.zone.run(() => { void this.onConfirmQuitGame(); }),
+          /* NEWCODE */
+          onOpenTour: () => this.zone.run(() => this.gameTour.start()),
+          onTourTargetsChanged: (targets) => this.zone.run(() => this.gameTour.setTargets(targets)),
+          /* NEWCODE */
+        });
+        this.tableScene = scene;
+      });
+
+      this.phaser = new Phaser.Game({
+        type: Phaser.AUTO,
+        parent: host,
+        // 2. Scale up base width and height by the DPR to match hardware pixels
+        width: Math.max(1, host.clientWidth) * dpr,
+        height: Math.max(1, host.clientHeight) * dpr,
+        transparent: true,
+        /* OLDCODE
+        backgroundColor: "#2f4d99",
+        OLDCODE */
+
+        // Use Scale.NONE so Phaser does not overwrite the DPR-scaled canvas buffer via its internal interval
+        scale: {
+          mode: Phaser.Scale.NONE,
+          autoCenter: Phaser.Scale.CENTER_BOTH,
+        },
+        render: {
+          antialias: true,
+          antialiasGL: true,
+          roundPixels: true,
+          pixelArt: false,
+          mipmapFilter: "LINEAR_MIPMAP_LINEAR",
+        },
+
+
+        input: {
+          activePointers: 4,
+        },
+
+        scene: [scene],
+      });
+
+      // 5. Force the canvas DOM element to fit your container using CSS
+      const canvas = this.phaser.canvas;
+      if (canvas) {
+        canvas.style.width = '100%';
+        canvas.style.height = '100%';
+      }
+
+      // console.log('300 sceneReady', this.sceneReady());
+
+      this.phaser.events.once("table:ready", () => {
+        this.sceneReady.set(true);
+        // console.log('304 sceneReady', this.sceneReady());
+        // The scene has now registered its resize listener, so apply the
+        // initial iOS/Android inset measurement through the normal layout
+        // path instead of only storing it for a later resize.
+        this.syncGameViewport();
+
+        this.phaser?.events.emit(
+          "tile-call:offer",
+          this.gameState.personal_seat_rack_first_is_dead() ? null : this.tileCallOffer(),
+        );
+        const rack = this.getSortedRack();
+        this.phaser?.events.emit("allTiles:set", this.gameState.game_all_tiles());
+        this.phaser?.events.emit("rack:set", rack);
+        const initialDiscards = this.gameState.play_discards_tiles();
+        this.lastDiscardCount = initialDiscards.length;
+        this.knownDiscardTileIds.clear();
+        for (const tile of initialDiscards) {
+          if (tile.tile_id != null) {
+            this.knownDiscardTileIds.add(tile.tile_id);
+          }
+        }
+        this.phaser?.events.emit("discards:set", initialDiscards);
+
+        const initialExposures = this.gameState.all_seat_exposures();
+        this.phaser?.events.emit("exposures:update", {
+          ...initialExposures,
+          suppressCallSound: true,
+        });
+        this.phaser?.events.emit(
+          "tile-call:offer",
+          this.gameState.personal_seat_rack_first_is_dead() ? null : this.tileCallOffer(),
+        );
+        this.phaser?.events.emit("wall:set-pick-mode", this.gameState.canPickTile());
+        this.phaser?.events.emit("rack:set-discard-mode", this.gameState.canDiscard());
+
+        const initialBotLevel = this.gameState.game_botlvl_id();
+        if (initialBotLevel) {
+          this.phaser?.events.emit("table:bot-level", initialBotLevel);
+        }
+
+        /* OLDCODE
+        const playPhase = this.gameState.play_phase();
+        if (playPhase) {
+          this.phaser?.events.emit("table:phase", playPhase);
+        }
+
+        // NEWCODE: sync loading-sound state & emit pass:direction before charleston:state
+        this.phaser?.events.emit("ui:loading-sound-playing", this.isLoadingSoundPlaying());
+        OLDCODE */
+        /* NEWCODE: sync audio mute and loading-sound state before table:phase drives BGM */
+        this.phaser?.events.emit("settings:game-audio", this.gameState.game_audio_enabled());
+        this.phaser?.events.emit("settings:background-music", this.effectiveBackgroundMusicEnabled());
+        this.phaser?.events.emit("ui:loading-sound-playing", this.isLoadingSoundPlaying());
+
+        const playPhase = this.gameState.play_phase();
+        if (playPhase) {
+          this.phaser?.events.emit("table:phase", playPhase);
+        }
+        /* NEWCODE */
+
+        const direction = this.gameState.play_pass_direction();
+        if (direction) {
+          this.phaser?.events.emit("pass:direction", direction);
+        }
+
+        const charleston = this.gameState.charlestonState();
+        if (charleston) {
+          this.phaser?.events.emit("charleston:state", charleston);
+        }
+        /* NEWCODE */
+
+        /* NEWCODE: restore draft Charleston selections on reload / late join */
+        if (playPhase === GamePhaseEnum.PASSING && !this.gameState.is_waiting_other_humans_pass()) {
+          const draftTiles = this.gameState.personal_pass_draft_selections();
+          if (draftTiles.length > 0) {
+            this.phaser?.events.emit("charleston:sync-draft", draftTiles);
+          }
+        }
+        /* NEWCODE */
+
+        const turnStage = this.gameState.play_turn_stage();
+        if (turnStage) {
+          this.phaser?.events.emit("table:turn_stage", turnStage);
+        }
+
+        const mapping = this.gameState.seat_mapping();
+        if (mapping) {
+          this.phaser?.events.emit("seat:mapping", mapping);
+        }
+
+
+        const activePosition = this.gameState.active_table_position();
+
+        const currentSeatId = this.gameState.play_current_turn_seat_id();
+        const personalSeatId = this.gameState.personal_seat_id();
+        const hasOpenClaim = this.gameState.play_claim() != null;
+        const claimFromSeat = this.gameState.play_claim_from_seat();
+        const claimFromPos = claimFromSeat != null ? this.gameState.seat_position_by_gseat_id()(claimFromSeat) : null;
+        const displaySeat = hasOpenClaim ? (claimFromPos ?? activePosition) : activePosition;
+        /* OLDCODE
+        const isPersonalTurn = currentSeatId != null && personalSeatId != null && currentSeatId === personalSeatId;
+        OLDCODE */
+        /* NEWCODE */
+        const isPersonalTurn = !hasOpenClaim && currentSeatId != null && personalSeatId != null && currentSeatId === personalSeatId;
+
+        this.phaser?.events.emit("table:active-seat", {
+          seat: displaySeat,
+          isPersonalTurn,
+          isWaitingForCallers: hasOpenClaim,
+        });
+
+        const wallCount = this.gameState.play_wall_count();
+        if (wallCount !== undefined && wallCount !== null) {
+          this.phaser?.events.emit("wall:set-count", wallCount);
+        }
+
+        const rackOrder = this.gameState.personal_seat_rack_first_hand_order();
+        if (rackOrder) {
+          this.phaser?.events.emit("rack:order", rackOrder);
+        }
+        const win = this.mahjongWin();
+        if (win) this.setMahjongWinPopup(win);
+        this.phaser?.events.on(
+
+          "charleston:animation-complete",
+
+          () => {
+
+            // console.log("Charleston animation finished");
+
+            /**
+             * Development only.
+             *
+             * Here we will later replace the racks
+             * with the received tiles.
+             */
+          }
+
+        );
+      });
+    });
+
+    const resizeObserver = new ResizeObserver(() => {
+      this.syncGameViewport();
+    });
+
+    resizeObserver.observe(host);
+
+    // A single deferred read handles WebKit's post-rotation env() update
+    // without adding any recurring work to the render loop.
+    const refreshSafeAreaAfterOrientation = (): void => {
+      this.clearSafeAreaRefreshTimer();
+      this.safeAreaRefreshTimer = window.setTimeout(() => {
+        this.safeAreaRefreshTimer = undefined;
+        this.syncGameViewport();
+      }, 180);
+    };
+    window.addEventListener("orientationchange", refreshSafeAreaAfterOrientation, { passive: true });
+
+    this.destroyRef.onDestroy(() => {
+      resizeObserver.disconnect();
+      window.removeEventListener("orientationchange", refreshSafeAreaAfterOrientation);
+      this.clearSafeAreaRefreshTimer();
+      this.clearDebugViewportRefreshTimer();
+      this.clearJoinTablePopupTimer();
+      this.clearMahjongWinPopupTimer();
+      this.clearMahjongConfetti();
+      this.clearMahjongCheckTimer();
+      this.clearMahjongShakeTimer();
+      this.hideHintTooltip();
+      /* NEWCODE */
+      this.closeCardPanel();
+      /* NEWCODE */
+      this.phaser?.destroy(true);
+      this.phaser = undefined;
+      this.tableScene = null;
+      this.sceneReady.set(false);
+    });
+  }
+
+  private readSafeAreaInsets(): {
+    readonly top: number;
+    readonly right: number;
+    readonly bottom: number;
+    readonly left: number;
+  } {
+    const probeStyles = getComputedStyle(this.safeAreaProbeRef.nativeElement);
+
+    const insets = {
+      top: this.readCssPx(probeStyles.paddingTop),
+      right: this.readCssPx(probeStyles.paddingRight),
+      bottom: this.readCssPx(probeStyles.paddingBottom),
+      left: this.readCssPx(probeStyles.paddingLeft),
+    };
+    // Use device-reported safe area insets directly without artificial 8px top/bottom reserves
+    return insets;
+  }
+
+  /** Covers native Capacitor, Safari, and installed iPad/iPhone PWAs. */
+  private isIosRuntime(): boolean {
+    if (Capacitor.getPlatform() === "ios") return true;
+
+    const userAgent = navigator.userAgent;
+    return (
+      /iPad|iPhone|iPod/i.test(userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+    );
+  }
+
+  /** Sends the current viewport and latest resolved safe area to Phaser. */
+  private syncGameViewport(): void {
+    if (!this.phaser) return;
+
+    const host = this.hostRef.nativeElement;
+    const width = Math.max(1, Math.round(host.clientWidth));
+    const height = Math.max(1, Math.round(host.clientHeight));
+
+    const safeArea = this.readSafeAreaInsets();
+    // Keep DOM header assets aligned with Phaser's resolved iOS fallback inset.
+    host.style.setProperty("--game-safe-top", `${safeArea.top}px`);
+
+    // Allow DPR up to 3 to natively match 3x Super Retina displays (iPhone 12/13/14/15/16 Pro)
+    // with zero compositor scaling blur
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const bufferWidth = Math.round(width * dpr);
+    const bufferHeight = Math.round(height * dpr);
+
+
+    this.phaser.scale.resize(bufferWidth, bufferHeight);
+    const canvas = this.phaser.canvas;
+    if (canvas) {
+      canvas.style.width = "100%";
+      canvas.style.height = "100%";
+    }
+    this.phaser.events.emit("table:safe-area", safeArea);
+    this.phaser.events.emit("table:resize", width, height, dpr);
+    /* NEWCODE */
+    this.gameTour.setSafeArea(safeArea);
+    this.gameTour.setViewport(width, height);
+    /* NEWCODE */
+
+  }
+
+  private clearSafeAreaRefreshTimer(): void {
+    if (this.safeAreaRefreshTimer === undefined) return;
+    window.clearTimeout(this.safeAreaRefreshTimer);
+    this.safeAreaRefreshTimer = undefined;
+  }
+
+  private clearDebugViewportRefreshTimer(): void {
+    if (this.debugViewportRefreshTimer === undefined) return;
+    window.clearTimeout(this.debugViewportRefreshTimer);
+    this.debugViewportRefreshTimer = undefined;
+  }
+
+  private setMobileHeaderCollapsed(collapsed: boolean): void {
+    this.hostRef.nativeElement.classList.toggle(
+      "mobile-header-collapsed",
+      collapsed,
+    );
+    /* OLDCODE
+    this.headerLogoRef.nativeElement.hidden = collapsed;
+    OLDCODE */
+    // NEWCODE
+    if (this.headerLogoRef?.nativeElement) {
+      this.headerLogoRef.nativeElement.hidden = collapsed;
+    }
+    // NEWCODE
+
+  }
+
+
+  /**
+   * Uses browser-native text for the small wall count while Phaser continues
+   * to own the tile icon and all layout calculations.
+   */
+  private setWallCountOverlay(state: WallCountOverlayState): void {
+    this.wallCountState.set(state);
+  }
+
+  /** Uses native text for the mobile points value; Phaser still draws its icon. */
+  private setPointsOverlay(state: PointsOverlayState): void {
+    this.pointsState.set(state);
+  }
+
+  /**
+   * Phaser calculates all seat coordinates while the browser draws the
+   * label text sharply at every viewport size.
+   */
+  private setPlayerLabelOverlays(states: readonly PlayerLabelOverlayState[]): void {
+    this.playerLabelStates.set(states);
+  }
+
+  /**
+   * Native text sits above the Phaser canvas to remain sharp. A Phaser drawer
+   * therefore explicitly suspends those overlays, then restores their most
+   * recent layout state after the drawer closes.
+   */
+  private setMobileDrawerOpen(open: boolean): void {
+    // The native drawer itself now covers the menu region, so sharp labels
+    // remain visible outside it and never need a blurry Phaser fallback.
+  }
+
+  toggleMobileHeader(): void {
+    if (!this.phaser) return;
+    this.phaser.events.emit("mobile-header:toggle");
+  }
+
+
+  toggleHamburgerMenu(): void {
+    if (!this.phaser) return;
+    this.phaser.events.emit("hamburger:toggle");
+  }
+
+  toggleMobileActionMenu(): void {
+    if (!this.phaser) return;
+    this.phaser.events.emit("mobile-action:toggle");
+  }
+
+
+  onTileCloseButtonClick(btn: TileCloseButtonOverlayState): void {
+    if (!this.phaser) return;
+    this.phaser.events.emit("tile-close:click", { tileId: btn.tileId, kind: btn.kind });
+  }
+
+
+
+  private setMobileDrawerOverlay(state: MobileDrawerOverlayState): void {
+    this.mobileDrawerState.set(state);
+  }
+
+  private setMobileHeaderToggleOverlay(state: MobileHeaderToggleOverlayState): void {
+    this.mobileHeaderToggleOverlay.set(state);
+  }
+
+
+  private setHamburgerOverlay(state: HamburgerOverlayState): void {
+    this.hamburgerOverlay.set(state);
+  }
+
+  private setMobileActionOverlay(state: MobileActionOverlayState): void {
+    this.mobileActionOverlay.set(state);
+  }
+
+
+
+  /**
+   * Centre instruction card. Phaser resolves every coordinate from the layout
+   * engine; the browser paints the card, its copy, and its primary button so
+   * the text stays sharp on any screen size or pixel ratio.
+   */
+  /**
+   * Yields the native overlay layer while a Phaser popup is open.
+   *
+   * HTML always paints above the canvas, so a Phaser popup such as CALL/SKIP
+   * can only come forward if the overlays covering it step aside first.
+   */
+  private setTableOverlayBlocked(level: TableOverlayBlockLevel): void {
+    const host = this.el.nativeElement.classList;
+    host.toggle("table-popup-center", level === "center");
+    host.toggle("table-popup-screen", level === "screen");
+  }
+
+  public onMobileDrawerClose(): void {
+    this.phaser?.events.emit("mobile-drawer:close");
+  }
+
+
+  @HostListener("document:pointerdown", ["$event"])
+  public onDocumentPointerDown(event: PointerEvent): void {
+    const drawer = this.mobileDrawerState();
+    if (!drawer?.visible) return;
+
+    const target = event.target as HTMLElement | null;
+    if (
+      target?.closest(".mobile-drawer-overlay") ||
+      target?.closest(".hud-hamburger-btn") ||
+      target?.closest(".hud-mobile-action-btn")
+    ) return;
+
+    const rect = this.hostRef?.nativeElement?.getBoundingClientRect();
+    if (
+      rect &&
+      this.tableScene?.isPointOnActiveHudAction?.(
+        event.clientX - rect.left,
+        event.clientY - rect.top,
+      )
+    ) {
+      return;
+    }
+
+    this.onMobileDrawerClose();
+  }
+
+
+  private drawerItemPointerStart?: { readonly x: number; readonly y: number; readonly item: string };
+  private drawerItemPointerHandledAt = 0;
+  private drawerItemLastPointerType = "";
+
+  public onMobileDrawerItemPointerDown(event: PointerEvent, item: string): void {
+    event.stopPropagation();
+    this.drawerItemLastPointerType = event.pointerType;
+    // On desktop mouse, execute immediately on pointerdown so Phaser/layout updates cannot swallow pointerup
+    if (event.pointerType === "mouse") {
+      event.preventDefault();
+      this.drawerItemPointerStart = undefined;
+      this.drawerItemPointerHandledAt = Date.now();
+      this.onMobileDrawerItemClick(item);
+      return;
+    }
+    this.drawerItemPointerStart = {
+      x: event.clientX,
+      y: event.clientY,
+      item,
+    };
+  }
+
+  public onMobileDrawerItemPointerUp(event: PointerEvent, item: string): void {
+    event.stopPropagation();
+    this.drawerItemLastPointerType = event.pointerType;
+    const start = this.drawerItemPointerStart;
+    this.drawerItemPointerStart = undefined;
+    if (!start || start.item !== item) return;
+
+    const dx = Math.abs(event.clientX - start.x);
+    const dy = Math.abs(event.clientY - start.y);
+    // Treat as a genuine tap if finger moved <= 12px (not a scroll)
+    if (dx <= 12 && dy <= 12) {
+      event.preventDefault();
+      this.drawerItemPointerHandledAt = Date.now();
+      this.onMobileDrawerItemClick(item);
+    }
+  }
+
+  // Fallback for keyboard / synthetic clicks not preceded by pointerdown
+  public onMobileDrawerItemDomClick(event: MouseEvent, item: string): void {
+    event.stopPropagation();
+    const isDesktopMouseOrKeyboard = this.drawerItemLastPointerType === "mouse" || this.drawerItemLastPointerType === "";
+    if (Date.now() - this.drawerItemPointerHandledAt < 350) {
+      return;
+    }
+    this.onMobileDrawerItemClick(item);
+  }
+
+
+
+  public onMobileDrawerItemClick(item: string): void {
+    this.phaser?.events.emit("hamburger:html-action", item);
+  }
+  public getMobileDrawerHeight(state: MobileDrawerOverlayState): number {
+    const nativeRowHeight = 44; // 16px font * 1.55 line-height + 16px vertical padding
+    const nativeTitleHeight = state.title ? 38 : 0;
+    const nativePaddingHeight = state.title ? 30 : 72;
+    const requiredHeight = nativeTitleHeight + nativePaddingHeight + state.items.length * nativeRowHeight;
+    return Math.max(Math.round(state.height), requiredHeight);
+  }
+
+
+  public getMobileDrawerMaxHeight(state: MobileDrawerOverlayState): number {
+    const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+    return Math.max(120, Math.floor(viewportHeight - state.y - 8));
+  }
+
+
+  public getInstructionButtonBackground(enabled: boolean): string {
+    const color = enabled ? COLOR_FUSHIA : "#777777";
+    return `linear-gradient(180deg, rgb(255 255 255 / 12%), rgb(255 255 255 / 0%) 48%), ${color}`;
+  }
+
+  public getInstructionButtonShadow(action: any): string {
+    const alpha = action.enabled ? 34 : 20;
+    return `0 ${action.shadowY}px ${action.shadowBlur}px rgb(7 20 47 / ${alpha}%)`;
+  }
+
+  public onDeadHandSeatSelect(seat: TableSeat): void {
+    this.phaser?.events.emit("dead-hand:select-seat", seat);
+  }
+
+  public onDeadHandCancel(): void {
+    this.phaser?.events.emit("dead-hand:cancel");
+  }
+
+  public getFormattedElapsed(notice: PlayerAwayNotice): string {
+    const elapsed = Math.max(0, Date.now() - notice.awaySinceMs);
+    return `${Math.floor(elapsed / 60000)}:${String(Math.floor(elapsed / 1000) % 60).padStart(2, "0")}`;
+  }
+
+  public getFormattedLimit(notice: PlayerAwayNotice): string {
+    const limit = notice.removeAfterMs ?? 120000;
+    return `${Math.floor(limit / 60000)}:${String(Math.floor(limit / 1000) % 60).padStart(2, "0")}`;
+  }
+
+  public getFormattedRemaining(remaining: number): string {
+    return `${Math.floor(remaining / 60000)}:${String(Math.floor(remaining / 1000) % 60).padStart(2, "0")}`;
+  }
+
+
+  public getPlayerName(seat: TableSeat): string {
+    const isDead = Boolean(this.gameState.all_seat_dead_states()[seat]);
+    const withDeadSuffix = (name: string): string => (isDead ? `${name} (Dead)` : name);
+
+    if (seat === "bottom") {
+      const ownName = this.gameState.ctxp.state.user_fullname || this.gameState.ctxp.state.user_username || "You";
+      return withDeadSuffix(ownName);
+    }
+
+    const defaultNames: Record<Exclude<TableSeat, "bottom">, string> = {
+      right: "Player 1",
+      top: "Player 2",
+      left: "Player 3",
+    };
+
+    const seatsObj = this.gameState.play_seats();
+    const seatUsers = this.gameState.seat_users_by_seat_id();
+    if (seatsObj) {
+      for (const [id, s] of Object.entries(seatsObj)) {
+        if (this.gameState.seat_position_by_gseat_id()(Number(id)) === seat) {
+          const seatUserEntry = seatUsers[Number(id)];
+          const effectiveUid = s?.u_id ?? seatUserEntry?.u_id;
+          const isDisconnected = s?.user_disconnected != null || Boolean(seatUserEntry?.user_disconnected);
+
+          // If real user (u_id is present and valid number > 0)
+          if (effectiveUid) {
+            const userObj = s?.user || s?.fr_user || seatUserEntry?.user;
+            const fullName = s?.user_fullname || (userObj?.fname ? `${userObj.fname} ${userObj.lname ?? ""}`.trim() : null) || s?.fullname;
+            const candidate = fullName || s?.user_username || s?.username || s?.fname || s?.name || userObj?.username;
+            if (candidate && typeof candidate === "string" && candidate.trim().length > 0) {
+              /* NEWCODE: show (Bot) suffix when a human disconnected and a bot took over, and (Dead) if dead */
+              const displayName = isDisconnected ? `${candidate.trim()} (Offline)` : candidate.trim();
+              return withDeadSuffix(displayName);
+            }
+          }
+          // If bot profile has a specific name
+          const profile = this.gameState.game_bot_profile() as any;
+          if (profile && profile[Number(id)]?.name) {
+            return withDeadSuffix(profile[Number(id)].name);
+          }
+          break;
+        }
+      }
+    }
+
+    return withDeadSuffix(defaultNames[seat]);
+  }
+
+  // NEWCODE
+  public isBotSeat(seat: TableSeat): boolean {
+    if (seat === "bottom") return false;
+    const seatsObj = this.gameState.play_seats();
+    if (!seatsObj) return true;
+    for (const [id, s] of Object.entries(seatsObj)) {
+      if (this.gameState.seat_position_by_gseat_id()(Number(id)) === seat) {
+        return !s?.u_id || s?.user_disconnected != null;
+      }
+    }
+    return true;
+  }
+
+  public getDeadHandTargetLabel(targetSeat: Exclude<TableSeat, "bottom">): string {
+    const name = this.getPlayerName(targetSeat).toUpperCase();
+    const seatSuffix = targetSeat === "top" ? "TOP" : targetSeat === "right" ? "RIGHT" : "LEFT";
+    return `${name} (${seatSuffix})`;
+  }
+
+
+  private rawInstructionPanelState?: InstructionPanelOverlayState;
+  public confirmStopCharleston = signal(false);
+  private hasVotedSecondDecision = false;
+
+
+  private updateCharlestonDirectionCapsule(playPhase: GamePhaseEnum | undefined, state: any): void {
+    if (playPhase !== GamePhaseEnum.PASSING || !state || state.stage === GameCharlestoneStageEnum.SECOND_DECISION) {
+      if (this.charlestonCapsuleTimer) {
+        clearTimeout(this.charlestonCapsuleTimer);
+        this.charlestonCapsuleTimer = undefined;
+      }
+      this.lastCharlestonCapsuleKey = null;
+      this.charlestonDirectionCapsule.set(null);
+      return;
+    }
+
+    const isSecondRound = state.stage === GameCharlestoneStageEnum.SECOND;
+    const dir = state.direction;
+    const dirStr = String(dir ?? "").toUpperCase();
+    const isRight = dir === GamePhaseFirstRoundDirectionEnum.RIGHT || dirStr === "RIGHT" || (isSecondRound ? dir === 2 : dir === 0);
+    const isLeft = dir === GamePhaseFirstRoundDirectionEnum.LEFT || dirStr === "LEFT" || (isSecondRound ? dir === 0 : dir === 2);
+    const isAcross = dir === GamePhaseFirstRoundDirectionEnum.ACROSS || dirStr === "ACROSS" || dir === 1;
+
+    const isCourtesyRound = state.stage === GameCharlestoneStageEnum.COURTESY;
+    let directionTitle = "Across";
+    if (isCourtesyRound) {
+      directionTitle = "Optional Across";
+    } else if (isSecondRound) {
+      if (isAcross) directionTitle = "Second Across";
+      else if (isLeft) directionTitle = "Second Left";
+      else if (isRight) directionTitle = "Final Right";
+    } else {
+      if (isRight) directionTitle = "First Right";
+      else if (isLeft) directionTitle = "First Left";
+      else directionTitle = "Across";
+    }
+
+
+    const gameKey = this.gameState.game_keyid() ?? "";
+    const capsuleKey = `${gameKey}:${state.stage}:${state.round}:${directionTitle}`;
+    if (this.lastCharlestonCapsuleKey === capsuleKey) return;
+    this.lastCharlestonCapsuleKey = capsuleKey;
+
+    if (this.charlestonCapsuleTimer) {
+      clearTimeout(this.charlestonCapsuleTimer);
+    }
+    this.charlestonDirectionCapsule.set({ visible: true, text: directionTitle });
+    this.charlestonCapsuleTimer = setTimeout(() => {
+      this.charlestonDirectionCapsule.set(null);
+      this.charlestonCapsuleTimer = undefined;
+    }, 2800);
+  }
+
+
+  private setInstructionPanelOverlay(state: InstructionPanelOverlayState): void {
+    const isPassingPhase = this.gameState.play_phase() === GamePhaseEnum.PASSING;
+    if (!isPassingPhase) {
+      this.hasVotedSecondDecision = false;
+    }
+    const isSecondDecision = isPassingPhase
+      && this.gameState.play_pass_stage() === GameCharlestoneStageEnum.SECOND_DECISION;
+
+    /* OLDCODE
+    // Suppress re-triggering while in SECOND_DECISION if already voted
+    if (isSecondDecision && this.hasVotedSecondDecision) {
+    OLDCODE */
+    /* NEWCODE: also suppress on second device when server personal.pass.second_votes has our vote */
+    const mySeatId = this.gameState.personal_seat_id();
+    const hasServerVote = mySeatId != null && this.gameState.personal_pass_second_votes()?.[mySeatId] !== undefined;
+    if (isSecondDecision && (this.hasVotedSecondDecision || hasServerVote)) {
+      /* NEWCODE */
+      this.instructionPanelOverlay.set(undefined);
+      this.phaser?.events.emit("instruction-panel:sync", { visible: false });
+      return;
+    }
+    this.rawInstructionPanelState = state;
+    this.renderInstructionPanelOverlay();
+  }
+
+
+  private renderInstructionPanelOverlay(): void {
+    let state = this.rawInstructionPanelState;
+    if (state && this.confirmStopCharleston()) {
+      state = {
+        ...state,
+        title: "Are you sure?",
+        body: "",
+        button: {
+          ...state.button,
+          label: "YES",
+          action: "stop-confirm"
+        },
+        secondaryButton: {
+          ...state.secondaryButton!,
+          label: "NO",
+          action: "stop-cancel"
+        }
+      };
+    }
+    //this.zone.run(() => this.instructionPanelOverlay.set(state)); // OLDCODE
+    this.zone.run(() => {
+      this.instructionPanelOverlay.set(state);
+      this.phaser?.events.emit("instruction-panel:sync", state);
+    });
+  }
+
+  setClaimPanelOverlay(state: ClaimPanelOverlayState): void {
+    this.zone.run(() => this.claimPanelOverlay.set(state));
+  }
+
+  public onInstructionPanelClick(action?: string): void {
+    const state = this.instructionPanelOverlay();
+    if (!state) return;
+
+
+    const isSecondDecision = this.gameState.play_phase() === GamePhaseEnum.PASSING
+      && this.gameState.play_pass_stage() === GameCharlestoneStageEnum.SECOND_DECISION;
+
+
+    if (isSecondDecision && action === "pass") {
+      // Chose NO: hide immediately and send vote
+      this.hasVotedSecondDecision = true;
+      this.confirmStopCharleston.set(false);
+      this.rawInstructionPanelState = undefined;
+      this.instructionPanelOverlay.set(undefined);
+      this.phaser?.events.emit("instruction-panel:sync", { visible: false });
+      this.gameState.publishCharlestoneSecondRoundVote(true);
+    } else if (action === "stop") {
+      // Chose YES: switch to confirmation popup ("Are you sure?")
+      this.confirmStopCharleston.set(true);
+      this.renderInstructionPanelOverlay();
+    } else if (action === "stop-confirm") {
+      // Confirmed YES: hide completely and send vote (will NOT re-open 1st popup)
+      this.hasVotedSecondDecision = true;
+      this.confirmStopCharleston.set(false);
+      this.rawInstructionPanelState = undefined;
+      this.instructionPanelOverlay.set(undefined);
+      this.phaser?.events.emit("instruction-panel:sync", { visible: false });
+      this.phaser?.events.emit("play-stop-charleston");
+      this.gameState.publishCharlestoneSecondRoundVote(false);
+    } else if (action === "stop-cancel") {
+      // Cancelled on "Are you sure?": revert back to first popup
+      this.confirmStopCharleston.set(false);
+      this.renderInstructionPanelOverlay();
+    } else {
+      if (!state.button.enabled) return;
+      this.phaser?.events.emit("instruction-panel:primary-action");
+    }
+  }
+
+
+
+  /**
+   * First Dead Hand step. Phaser resolves the exposure boxes from the layout
+   * engine, so the highlights stay locked to the table; the browser draws the
+   * dimmer, arrows, and copy so the text is sharp at any pixel ratio.
+   */
+  private setDeadHandSeatSelection(state: DeadHandSeatSelectionState): void {
+    this.deadHandSelectionState.set(state);
+  }
+
+  private removePlayerPopupTimer?: number;
+
+  private setRemovePlayerPopup(notice: PlayerAwayNotice | null): void {
+    this.removePlayerNotice.set(notice);
+    this.clearRemovePlayerPopupTimer();
+
+    if (!notice) return;
+
+    const limit = notice.removeAfterMs ?? 120000;
+
+    const refreshCountdown = (): void => {
+      const elapsed = Math.max(0, Date.now() - notice.awaySinceMs);
+      const remaining = Math.max(0, limit - elapsed);
+      this.removePlayerRemaining.set(remaining);
+    };
+
+    this.removePlayerPopupTimer = window.setInterval(refreshCountdown, 250);
+    refreshCountdown();
+  }
+
+  private clearRemovePlayerPopupTimer(): void {
+    if (this.removePlayerPopupTimer !== undefined) {
+      window.clearInterval(this.removePlayerPopupTimer);
+      this.removePlayerPopupTimer = undefined;
+    }
+  }
+
+  public onRemovePlayer(notice: PlayerAwayNotice): void {
+    this.zone.run(() => this.playerRemovalRequested.emit({ seat: notice.seat, requestId: notice.requestId }));
+  }
+
+  public onKeepWaitingPlayer(): void {
+    this.setRemovePlayerPopup(null);
+  }
+
+  /**
+   * Native join-request popup. Keeping this outside Phaser makes its text and
+   * controls sharp, responsive, and above the game table on every device.
+   */
+  private setJoinTablePopup(request: JoinTableRequest | null): void {
+    this.joinTableRequestState.set(request);
+    this.clearJoinTablePopupTimer();
+
+    if (!request) return;
+
+    const expiresAt = request.expiresAtMs ?? Date.now() + 15_000;
+    const refreshCountdown = (): void => {
+      const seconds = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
+      this.joinTableRemaining.set(seconds);
+      if (seconds === 0) this.setJoinTablePopup(null);
+    };
+    this.joinTablePopupTimer = window.setInterval(refreshCountdown, 250);
+    refreshCountdown();
+  }
+
+  private clearJoinTablePopupTimer(): void {
+    if (this.joinTablePopupTimer !== undefined) {
+      window.clearInterval(this.joinTablePopupTimer);
+      this.joinTablePopupTimer = undefined;
+    }
+  }
+
+  public onJoinTableAction(request: JoinTableRequest, action: JoinTableRequestDecision["action"]): void {
+    this.zone.run(() => this.joinTableRequestDecision.emit({ requestId: request.requestId, action }));
+    this.setJoinTablePopup(null);
+  }
+
+  public onDeadHandReasonSelect(reason: DeadHandReason): void {
+    this.deadHandClaimReason.set(reason);
+  }
+
+
+  // Submits dead hand claim, plays SFX, emits UI event, and sends WebSocket mutation to backend
+  public onSubmitDeadHandClaim(
+    targetSeat: Exclude<TableSeat, "bottom">,
+    reason: DeadHandReason = GameDeadHandReasonEnum.FALSE_MAHJONG
+  ): void {
+    this.phaser?.events.emit("ui:dead-hand-claimed");
+    this.zone.run(() => this.deadHandClaimed.emit({ targetSeat, reason }));
+    this.setDeadHandPopup(null);
+
+    const mapping = this.gameState.seat_mapping();
+    const seats = this.gameState.ordered_seats();
+    const targetSeatIndex = mapping[targetSeat];
+    const targetSeatObj = seats[targetSeatIndex];
+    if (targetSeatObj?.id) {
+      void this.gameState.publishDeclareDead(targetSeatObj.id, reason);
+    }
+  }
+
+
+  public onCancelDeadHandClaim(): void {
+    this.setDeadHandPopup(null);
+  }
+
+
+  public onMahjongButtonClick(): void {
+    console.log("Mahjong button clicked!");
+    if (this.mahjongButtonProcessing()) return;
+
+    this.mahjongButtonProcessing.set(true);
+    this.mahjongButtonShaking.set(false);
+    this.clearMahjongCheckTimer();
+
+    this.phaser?.events.emit("instruction-panel:mahjong");
+
+    // Give backend time to evaluate and declare mahjong if valid.
+    // If no mahjong win is confirmed within timeout, trigger shake and error sound.
+    this.mahjongCheckTimer = window.setTimeout(() => {
+      const isFinished = this.gameState.play_phase() === GamePhaseEnum.FINISHED;
+      const isMahjong = this.gameState.play_finished_reason() === "MAHJONG"
+        || Boolean(this.mahjongWinResult())
+        || this.gameState.personal_seat_rack_first_is_mahjong();
+      if (!isFinished && !isMahjong) {
+        this.handleMahjongFailure();
+      } else {
+        this.mahjongButtonProcessing.set(false);
+      }
+    }, 1200);
+  }
+
+
+
+  /**
+   * Emits unseen Joker exchange events to Phaser in ascending `seq` order.
+   * No toast notifier is shown; Phaser handles sound and exposure flip visuals.
+   */
+  private emitNewJokerExchanges(): void {
+    if (!this.phaser || !this.sceneReady()) return;
+
+    const playData = this.gameState.play() as any;
+    if (!playData) return;
+
+    const exchanges: any[] = Array.isArray(playData.joker_exchanges) ? playData.joker_exchanges : [];
+    let maxArraySeq = 0;
+    for (const item of exchanges) {
+      if (item && typeof item.seq === 'number' && item.seq > maxArraySeq) {
+        maxArraySeq = item.seq;
+      }
+    }
+
+    const currentSeq = Math.max(playData.joker_exchange_seq ?? 0, maxArraySeq);
+
+    // First hydration or reconnect: record high-watermark without replaying old swaps
+    if (this.lastSeenJokerSeq === -1) {
+      this.lastSeenJokerSeq = currentSeq;
+      this.lastProcessedExchange = playData.last_joker_exchange ?? null;
+      return;
+    }
+
+    const hasAuthoritativeSchema =
+      playData.joker_exchanges !== undefined || playData.joker_exchange_seq !== undefined;
+
+    if (hasAuthoritativeSchema) {
+      if (exchanges.length === 0) return;
+
+      const newEntries = exchanges
+        .filter((e) => e && typeof e.seq === 'number' && e.seq > this.lastSeenJokerSeq)
+        .sort((a, b) => a.seq - b.seq);
+
+      for (const entry of newEntries) {
+        this.lastSeenJokerSeq = entry.seq;
+        this.lastProcessedExchange = playData.last_joker_exchange ?? null;
+
+        const fromSeat = this.gameState.seat_position_by_gseat_id()(entry.from_gseat_id);
+        const toSeat = this.gameState.seat_position_by_gseat_id()(entry.to_gseat_id);
+
+        this.phaser.events.emit("joker:exchange", {
+          ...entry,
+          from_seat: fromSeat,
+          to_seat: toSeat,
+        });
+      }
+      return;
+    }
+
+    // Legacy fallback only when joker_exchanges/joker_exchange_seq are absent from payload
+    const exchange = this.gameState.play_last_joker_exchange();
+    if (exchange && JSON.stringify(this.lastProcessedExchange) !== JSON.stringify(exchange)) {
+      this.lastProcessedExchange = exchange;
+      const fromSeat = this.gameState.seat_position_by_gseat_id()(exchange.from_gseat_id);
+      const toSeat = this.gameState.seat_position_by_gseat_id()(exchange.to_gseat_id);
+
+      this.phaser.events.emit("joker:exchange", {
+        ...exchange,
+        from_seat: fromSeat,
+        to_seat: toSeat,
+      });
+    }
+  }
+
+
+  /**
+   * Emits before the matching exposure event so Phaser can stage a bot's
+   * otherwise missed discard. The first received play state is deliberately
+   * recorded as a baseline to avoid replaying an old claim on hydration.
+   */
+  private emitResolvedClaimPresentation(exposures: Record<TableSeat, any[]>): boolean {
+    const revision = this.gameState.play_revision();
+    const claim = this.gameState.play_last_claim();
+    const gameKey = this.gameState.game_keyid();
+    if (revision === 0) return false;
+
+    const tile = claim?.tile;
+    const fromSeatId = claim?.from_seat;
+    const claimKey = tile?.tile_id != null && fromSeatId != null
+      ? `${gameKey}:${tile.tile_id}:${fromSeatId}:${claim?.deadline_at ?? revision}`
+      : null;
+
+    if (!this.claimPresentationInitialized) {
+      this.claimPresentationInitialized = true;
+      this.lastResolvedClaimPresentationKey = claimKey;
+      return false;
+    }
+    if (!claimKey || claimKey === this.lastResolvedClaimPresentationKey) return false;
+    this.lastResolvedClaimPresentationKey = claimKey;
+
+
+    // Skip blocking claim animation once the game has already finished
+    if (this.gameState.play_phase() === GamePhaseEnum.FINISHED) {
+      return false;
+    }
+
+    const tileId = Number(tile!.tile_id);
+    const exposureContainsClaimedTile = Object.values(exposures).some((melds: any[]) =>
+      (melds ?? []).some((meld: any) => {
+        const meldTiles = meld?.tiles
+          ? (Array.isArray(meld.tiles) ? meld.tiles : Object.values(meld.tiles))
+          : (meld?.tile ? [meld.tile] : []);
+        return meldTiles.some((meldTile: any) => Number(meldTile?.tile_id) === tileId);
+      }),
+    );
+    if (!exposureContainsClaimedTile) return false;
+
+    const discardedBy = this.gameState.seat_position_by_gseat_id()(Number(fromSeatId));
+    if (!discardedBy || !this.phaser || !this.sceneReady()) return false;
+    let calledBy: TableSeat | undefined = undefined;
+    for (const [seat, melds] of Object.entries(exposures)) {
+      const match = (melds ?? []).some((meld: any) => {
+        const meldTiles = meld?.tiles
+          ? (Array.isArray(meld.tiles) ? meld.tiles : Object.values(meld.tiles))
+          : (meld?.tile ? [meld.tile] : []);
+        return meldTiles.some((meldTile: any) => Number(meldTile?.tile_id) === tileId);
+      });
+      if (match) {
+        calledBy = seat as TableSeat;
+        break;
+      }
+    }
+    const payload: ResolvedClaimPresentation = { key: claimKey, tile: tile!, discardedBy, calledBy };
+    this.phaser.events.emit("claim:resolved", payload);
+    return true;
+
+  }
+
+  /**
+   * Fallback for bot updates that arrive with the completed exposure but no
+   * usable `last_claim`. A new meld retains its discarded source (`from_seat`)
+   * and claimed tile, which is sufficient for the same presentation flow.
+   */
+  private emitExposureClaimPresentationFallback(exposures: Record<TableSeat, any[]>, suppressPresentation: boolean): void {
+
+    if (this.gameState.play_phase() === GamePhaseEnum.FINISHED) {
+      return;
+    }
+
+    const candidates: Array<{ key: string; tile: GameTileEntityGSDto; fromSeatId: number; calledBy: TableSeat }> = [];
+
+    for (const [seat, melds] of Object.entries(exposures)) {
+      // The local player finalizes CALL into Pung/Kong/Quint after choosing a
+      // group. That is not a new discard and must never synthesize one.
+      // Immediate-resolution fallback is only needed for opponent bot melds.
+      if (seat === "bottom") continue;
+      for (const meld of melds ?? []) {
+        const tile = meld?.tile as GameTileEntityGSDto | undefined;
+        const fromSeatId = Number(meld?.from_seat);
+        if (!tile || tile.tile_id == null || !Number.isFinite(fromSeatId)) continue;
+
+        // A manual CALL becomes Pung/Kong/Quint by changing `kind`; retain one
+        // identity across that lifecycle so it cannot be presented twice.
+        const key = `${fromSeatId}:${tile.tile_id}:${meld?.to_seat ?? ""}`;
+        const isNew = !this.knownExposurePresentationKeys.has(key);
+        this.knownExposurePresentationKeys.add(key);
+        if (this.exposurePresentationInitialized && isNew) {
+          candidates.push({ key, tile, fromSeatId, calledBy: seat as TableSeat });
+        }
+      }
+    }
+    if (!this.exposurePresentationInitialized) {
+      this.exposurePresentationInitialized = true;
+      return;
+    }
+    if (suppressPresentation) return;
+
+    for (const candidate of candidates) {
+      const discardedBy = this.gameState.seat_position_by_gseat_id()(candidate.fromSeatId);
+      if (!discardedBy || !this.phaser || !this.sceneReady()) continue;
+      this.phaser.events.emit("claim:resolved", {
+        key: `exposure:${this.gameState.game_keyid()}:${candidate.key}`,
+        tile: candidate.tile,
+        discardedBy,
+        calledBy: candidate.calledBy,
+      } satisfies ResolvedClaimPresentation);
+    }
+
+  }
+
+  public onClaimPanelClick(action: "call" | "skip" | "mahjong" | "pick"): void {
+    if (action === "pick") {
+      this.phaser?.events.emit("instruction-panel:primary-action");
+      return;
+    }
+
+    const claimTile = this.gameState.play_claim_tile();
+    if (!claimTile) return;
+
+
+    // Clear hint highlights when user makes a claim decision
+    this.gameState.clearHintMode();
+    this.phaser?.events.emit("hint:clear");
+
+    /* NEWCODE: mark this claim as locally submitted so WS updates don't re-open it while waiting */
+    const fromSeat = this.gameState.play_claim_from_seat();
+    this.locallySubmittedClaimKey.set(`${fromSeat ?? ""}:${claimTile.tile_id ?? ""}`);
+
+
+    if (action === "call") {
+      void this.gameState.publishClaimAction(GamePlayActionEnumAddon.CALL, claimTile.tile_id as number);
+      this.phaser?.events.emit("ui:claim-submitted", { tile_id: claimTile.tile_id, action });
+
+
+    } else if (action === "skip") {
+      this.phaser?.events.emit("ui:skip-clicked");
+      void this.gameState.publishClaimAction(GamePlayActionEnumAddon.PASS, claimTile.tile_id as number);
+    }
+    else if (action === "mahjong") {
+      void this.gameState.publishClaimAction(GamePlayActionEnumAddon.MAHJONG, claimTile.tile_id as number);
+      this.phaser?.events.emit("ui:claim-submitted", { tile_id: claimTile.tile_id, action });
+    }
+  }
+
+  /**npm run
+   * Native Dead Hand claim dialog. Phaser retains the exposure highlights and
+   * seat arrows; this overlay owns the readable reason-selection controls.
+   */
+  private setDeadHandPopup(targetSeat: Exclude<TableSeat, "bottom"> | null): void {
+    this.deadHandClaimTarget.set(targetSeat);
+    if (targetSeat) {
+      this.deadHandClaimReason.set(GameDeadHandReasonEnum.FALSE_MAHJONG);
+    }
+  }
+
+  /**
+   * Native MAH JONGG win celebration popup. Phaser no longer renders the
+   * overlay; the browser paints the card, confetti and all copy so the text
+   * stays sharp at any device pixel ratio.
+   */
+
+  private getOpponentHandsFromSeats(skipSeat?: TableSeat): Record<string, number[]> {
+    const opponentHands: Record<string, number[]> = {};
+    const seats = this.gameState.play_seats();
+    if (!seats || typeof seats !== "object") {
+      return opponentHands;
+    }
+
+    const getSeatPos = this.gameState.seat_position_by_gseat_id();
+
+    for (const [seatId, seatData] of Object.entries(seats) as Array<[string, any]>) {
+      const seatPos = getSeatPos(Number(seatId));
+      if (!seatPos || seatPos === "bottom" || seatPos === skipSeat) {
+        continue;
+      }
+
+      const racks = seatData?.racks;
+      if (!racks || typeof racks !== "object") {
+        continue;
+      }
+
+      const tileIds: number[] = [];
+      for (const rack of Object.values(racks) as any[]) {
+        if (Array.isArray(rack?.hand_order) && rack.hand_order.length > 0) {
+          for (const rawId of rack.hand_order) {
+            const id = Number(rawId);
+            if (!isNaN(id) && !tileIds.includes(id)) {
+              tileIds.push(id);
+            }
+          }
+        } else if (rack?.hand && typeof rack.hand === "object") {
+          for (const [handKey, tileObj] of Object.entries(rack.hand) as Array<[string, any]>) {
+            const id = Number(tileObj?.tile_id ?? tileObj?.id ?? handKey);
+            if (!isNaN(id) && !tileIds.includes(id)) {
+              tileIds.push(id);
+            }
+          }
+        }
+      }
+
+      if (tileIds.length > 0) {
+        opponentHands[seatPos] = tileIds;
+      }
+    }
+
+    return opponentHands;
+  }
+
+  readonly mahjongConfetti = signal<MahjongConfettiPiece[]>([]);
+
+
+  private setMahjongWinPopup(result: MahjongWinCelebration | null): void {
+    this.mahjongWinResult.set(result);
+    this.clearMahjongWinPopupTimer();
+
+    // stop old confetti, a new win starts it again below
+    this.clearMahjongConfetti();
+
+
+    if (result) {
+      this.clearMahjongCheckTimer();
+      this.mahjongButtonProcessing.set(false);
+      this.mahjongButtonShaking.set(false);
+    }
+
+    this.setTableOverlayBlocked(result ? "screen" : "none");
+
+    if (!result) {
+
+      this.winningOverlayData.set(null);
+
+      return;
+    }
+
+
+    try {
+      const winData = this.buildWinningOverlayData(result);
+      this.winningOverlayData.set(winData);
+    } catch (e) {
+      console.warn("Error building winning overlay data:", e);
+    }
+
+
+    this.phaser?.events.emit("mahjong:win", result);
+    void this.haptics.play("pass-submit" as any);
+
+    this.playMahjongConfetti();
+  }
+
+
+  private readonly confettiColors = ["#f6c542", "#B92A90", "#60a5fa", "#34d399", "#ffffff"];
+
+  // confetti on the whole game table, in waves
+  private playMahjongConfetti(): void {
+    const host = this.hostRef.nativeElement;
+    const tableWidth = Math.max(1, host.clientWidth);
+    const tableHeight = Math.max(1, host.clientHeight);
+
+    // "reduce motion" on the device: play only one wave
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const waves = reduceMotion ? 1 : MAHJONG_CONFETTI_WAVES;
+
+    const pieces: MahjongConfettiPiece[] = [];
+    for (let wave = 0; wave < waves; wave++) {
+      const waveDelay = wave * MAHJONG_CONFETTI_WAVE_GAP_MS;
+
+      pieces.push(...this.buildRainConfetti(tableWidth, tableHeight, waveDelay));
+
+      if (MAHJONG_CONFETTI_ORIGIN === "bottom") {
+        pieces.push(...this.buildBurstConfetti("left", tableWidth, tableHeight, waveDelay));
+        pieces.push(...this.buildBurstConfetti("right", tableWidth, tableHeight, waveDelay));
+      }
+    }
+    this.mahjongConfetti.set(pieces);
+
+    // remove the pieces from the page after the last wave is done
+    // (longest piece: 2400ms fall + 450ms delay, plus a small margin)
+    const lastWaveStart = (waves - 1) * MAHJONG_CONFETTI_WAVE_GAP_MS;
+    this.mahjongConfettiTimer = window.setTimeout(() => {
+      this.mahjongConfettiTimer = undefined;
+      this.mahjongConfetti.set([]);
+    }, lastWaveStart + 3100);
+  }
+
+  // rain: pieces start above the table and fall to the bottom
+  private buildRainConfetti(tableWidth: number, tableHeight: number, waveDelay: number): MahjongConfettiPiece[] {
+    const count = Math.max(30, Math.min(60, Math.round(tableWidth / 15)));
+    const pieces: MahjongConfettiPiece[] = [];
+
+    for (let i = 0; i < count; i++) {
+      const size = 5 + Math.random() * 5;
+      const startY = -(Math.random() * tableHeight * 0.25);
+      const startRotate = (Math.random() - 0.5) * 80;
+
+      pieces.push({
+        kind: "rain",
+        left: `${Math.random() * tableWidth}px`,
+        top: `${startY}px`,
+        width: `${size}px`,
+        height: `${Math.round(size * 0.55)}px`,
+        background: this.confettiColors[i % this.confettiColors.length],
+        fallDuration: `${Math.round(1300 + Math.random() * 1100)}ms`,
+        fallDelay: `${Math.round(waveDelay + Math.random() * 450)}ms`,
+        startRotate: `${startRotate}deg`,
+        endRotate: `${startRotate + 240 + Math.random() * 300}deg`,
+        fallDistance: `${tableHeight + 24 - startY}px`,
+        burstX: "0px",
+        burstY: "0px",
+        burstDrop: "0px",
+      });
+    }
+    return pieces;
+  }
+
+  // side burst: pieces start below a bottom corner, shoot up and inward, then drop and fade
+  private buildBurstConfetti(side: "left" | "right", tableWidth: number, tableHeight: number, waveDelay: number): MahjongConfettiPiece[] {
+    const count = Math.max(12, Math.min(24, Math.round(tableWidth / 40)));
+    const direction = side === "left" ? 1 : -1;
+    const pieces: MahjongConfettiPiece[] = [];
+
+    for (let i = 0; i < count; i++) {
+      const size = 5 + Math.random() * 5;
+      const cornerOffset = Math.random() * tableWidth * 0.05;
+      const startX = side === "left" ? cornerOffset : tableWidth - cornerOffset;
+      const startRotate = (Math.random() - 0.5) * 80;
+
+      pieces.push({
+        kind: "burst",
+        left: `${startX}px`,
+        top: `${tableHeight + 10}px`,
+        width: `${size}px`,
+        height: `${Math.round(size * 0.55)}px`,
+        background: this.confettiColors[i % this.confettiColors.length],
+        fallDuration: `${Math.round(1400 + Math.random() * 800)}ms`,
+        fallDelay: `${Math.round(waveDelay + Math.random() * 200)}ms`,
+        startRotate: `${startRotate}deg`,
+        endRotate: `${startRotate + 360 + Math.random() * 360}deg`,
+        fallDistance: "0px",
+        // sideways toward the middle, up 45%–85% of the table, then drop a little
+        burstX: `${direction * (0.15 + Math.random() * 0.4) * tableWidth}px`,
+        burstY: `${-(0.45 + Math.random() * 0.4) * tableHeight}px`,
+        burstDrop: `${(0.15 + Math.random() * 0.15) * tableHeight}px`,
+      });
+    }
+    return pieces;
+  }
+
+  private clearMahjongConfetti(): void {
+    if (this.mahjongConfettiTimer !== undefined) {
+      window.clearTimeout(this.mahjongConfettiTimer);
+      this.mahjongConfettiTimer = undefined;
+    }
+    this.mahjongConfetti.set([]);
+  }
+
+
+
+  private buildWinningOverlayData(result: MahjongWinCelebration): WinningOverlayData {
+    const winnerPos = result.winner;
+
+    // 1. Resolve Winner Name (Matching the player label on the table, or real player username)
+    let winnerName = '';
+    const labelState = this.playerLabelStates()?.find(s => s.key === winnerPos);
+    if (labelState && labelState.text && labelState.text.trim().length > 0) {
+      winnerName = labelState.text.trim();
+    } else {
+      winnerName = this.getPlayerName(winnerPos);
+    }
+
+    // 2. Locate the Winner's Authoritative Winning Hand Data from Backend (state.play.winning_hands)
+    let winnerSeatId = 0;
+    const seatsObj = this.gameState.play_seats();
+    if (seatsObj) {
+      for (const [id, s] of Object.entries(seatsObj)) {
+        if (this.gameState.seat_position_by_gseat_id()(Number(id)) === winnerPos) {
+          winnerSeatId = Number(id);
+          break;
+        }
+      }
+    }
+    const isSiamese = (this.gameState.game_mode() as any) === 'TWO_PLAYERS_SIAMESE' || (this.gameState.game_mode() as any) === 'SIAMESE';
+
+    const winningHands: any[] = this.gameState.play()?.winning_hands || (this.gameState as any).play_winning_hands?.() || [];
+    const winningHand = winningHands.find(
+      (entry: any) => Number(entry.seat_id) === winnerSeatId && (!isSiamese || entry.rack_id === 1)
+    );
+
+    // Score & Rule Description
+    const baseScore = winningHand?.value_mult != null ? Number(winningHand.value_mult) : 25;
+    const bonus = 25;
+    const totalPoints = baseScore + bonus;
+    const ruleLabel = winningHand?.label || undefined;
+
+    // 3. Extract Tiles & Melds
+    const winningHandGroups: WinningMeldGroup[] = [];
+    const allTilesMap = this.gameState.game_all_tiles();
+
+    // Check if Authoritative Server Layout is available (no guessing needed!)
+    if (winningHand && Array.isArray(winningHand.groups) && winningHand.groups.length > 0) {
+      // Sort groups by server index in exact card order
+      const sortedGroups = [...winningHand.groups].sort((a: any, b: any) => (a.index ?? 0) - (b.index ?? 0));
+      for (const grp of sortedGroups) {
+        const tileIds: number[] = grp.tile_ids || [];
+        const tilesData: WinningTileData[] = [];
+        for (const tid of tileIds) {
+          const rawTile = allTilesMap?.[tid];
+          if (rawTile) {
+            tilesData.push(this.mapRawTileToWinningTile(rawTile, tid));
+          }
+        }
+        if (tilesData.length > 0) {
+          winningHandGroups.push({
+            combinationName: grp.title || `${tilesData.length} Tiles`,
+            tiles: tilesData,
+            exposed: grp.exposed === true
+          });
+        }
+      }
+    } else {
+      // Fallback: Legacy recorded game or test helper without server winning_hands
+      let winnerSeatData: any = null;
+      if (seatsObj) {
+        for (const [id, s] of Object.entries(seatsObj)) {
+          if (this.gameState.seat_position_by_gseat_id()(Number(id)) === winnerPos) {
+            winnerSeatData = s;
+            break;
+          }
+        }
+      }
+
+      const rack = winnerSeatData?.racks?.[1] || winnerSeatData?.racks?.[GameRackIDEnumAddon.RACK_FIRST];
+      const exposures = rack?.exposures_meld || [];
+      const processedTileIds = new Set<number>();
+
+      /* OLDCODE
+      const extractTileIdsFromExp = (exp: any): number[] => {
+        const resultIds: number[] = [];
+        if (!exp) return resultIds;
+
+        if (Array.isArray(exp.tile_ids)) {
+          for (const item of exp.tile_ids) {
+            if (typeof item === 'number') resultIds.push(item);
+          }
+          return resultIds;
+        }
+
+        if (Array.isArray(exp.tiles)) {
+          for (const item of exp.tiles) {
+            if (typeof item === 'number') {
+              resultIds.push(item);
+            } else if (item && typeof item === 'object') {
+              const id = item.tile_id ?? item.id;
+              if (typeof id === 'number') resultIds.push(id);
+            }
+          }
+          return resultIds;
+        }
+
+        if (exp.tiles && typeof exp.tiles === 'object') {
+          for (const key of Object.keys(exp.tiles)) {
+            const item = exp.tiles[key];
+            if (typeof item === 'number') {
+              resultIds.push(item);
+            } else if (item && typeof item === 'object') {
+              const id = item.tile_id ?? item.id;
+              if (typeof id === 'number') resultIds.push(id);
+            }
+          }
+          return resultIds;
+        }
+
+        return resultIds;
+      };
+
+      for (const exp of exposures) {
+        const tileIds = extractTileIdsFromExp(exp);
+      OLDCODE */
+      /* NEWCODE */
+      for (const exp of exposures) {
+        const tileIds = this.extractTileIdsFromExp(exp);
+        /* NEWCODE */
+        const tilesData: WinningTileData[] = [];
+
+        for (const tid of tileIds) {
+          processedTileIds.add(tid);
+          const rawTile = allTilesMap?.[tid];
+          if (rawTile) {
+            tilesData.push(this.mapRawTileToWinningTile(rawTile, tid));
+          }
+        }
+
+        if (tilesData.length > 0) {
+          const combName = exp.combination || this.describeMeldGroup(tilesData);
+          winningHandGroups.push({
+            combinationName: combName,
+            tiles: tilesData,
+            exposed: true
+          });
+        }
+      }
+
+      const handTileIds: number[] = [];
+      if (rack?.hand_order && Array.isArray(rack.hand_order)) {
+        for (const id of rack.hand_order) {
+          if (!processedTileIds.has(id)) handTileIds.push(id);
+        }
+      } else if (rack?.tiles && Array.isArray(rack.tiles)) {
+        for (const id of rack.tiles) {
+          if (!processedTileIds.has(id)) handTileIds.push(id);
+        }
+      } else if (rack?.hand && typeof rack.hand === 'object') {
+        for (const idStr of Object.keys(rack.hand)) {
+          const handObj = rack.hand[idStr];
+          const id = typeof handObj === 'number' ? handObj : handObj?.tile_id ?? handObj?.id ?? Number(idStr);
+          if (typeof id === 'number' && !processedTileIds.has(id)) {
+            handTileIds.push(id);
+          }
+        }
+      }
+
+      if (handTileIds.length === 0) {
+        const seatHand = this.gameState.all_seat_rack_hands()?.[winnerPos] || [];
+        for (const t of seatHand) {
+          const tid = t?.tile_id ?? t?.id;
+          if (typeof tid === 'number' && !processedTileIds.has(tid)) {
+            handTileIds.push(tid);
+          }
+        }
+      }
+
+      const concealedTiles: WinningTileData[] = [];
+      for (const tid of handTileIds) {
+        const rawTile = allTilesMap?.[tid];
+        if (rawTile) {
+          concealedTiles.push(this.mapRawTileToWinningTile(rawTile, tid));
+        }
+      }
+
+      if (concealedTiles.length > 0) {
+        const groupedConcealed = this.groupConcealedTiles(concealedTiles);
+        winningHandGroups.push(...groupedConcealed);
+      }
+
+      winningHandGroups.sort((a, b) => {
+        const orderA = this.getWinningGroupSortOrder(a);
+        const orderB = this.getWinningGroupSortOrder(b);
+        return orderA - orderB;
+      });
+
+      if (winningHandGroups.length === 0) {
+        winningHandGroups.push(
+          {
+            combinationName: '3 Flowers',
+            tiles: [
+              { id: 1, assetName: 'f1', category: 'FLOWER', type: 'FLOWER', rank: 1, label: 'Flower 1' },
+              { id: 2, assetName: 'f2', category: 'FLOWER', type: 'FLOWER', rank: 2, label: 'Flower 2' },
+              { id: 3, assetName: 'f3', category: 'FLOWER', type: 'FLOWER', rank: 3, label: 'Flower 3' }
+            ]
+          },
+          {
+            combinationName: 'Pung 1-Bam',
+            tiles: [
+              { id: 4, assetName: 'b1', category: 'SUITED', type: 'BAM', rank: 1, label: '1 Bam' },
+              { id: 5, assetName: 'b1', category: 'SUITED', type: 'BAM', rank: 1, label: '1 Bam' },
+              { id: 6, assetName: 'b1', category: 'SUITED', type: 'BAM', rank: 1, label: '1 Bam' }
+            ]
+          },
+          {
+            combinationName: 'Kong 5-Crack',
+            tiles: [
+              { id: 7, assetName: 'c5', category: 'SUITED', type: 'CHAR', rank: 5, label: '5 Crack' },
+              { id: 8, assetName: 'c5', category: 'SUITED', type: 'CHAR', rank: 5, label: '5 Crack' },
+              { id: 9, assetName: 'c5', category: 'SUITED', type: 'CHAR', rank: 5, label: '5 Crack' },
+              { id: 10, assetName: 'c5', category: 'SUITED', type: 'CHAR', rank: 5, label: '5 Crack' }
+            ]
+          },
+          {
+            combinationName: 'Pair Jokers',
+            tiles: [
+              { id: 11, assetName: 'jk', category: 'JOKER', type: 'JOKER', rank: 0, label: 'Joker' },
+              { id: 12, assetName: 'jk', category: 'JOKER', type: 'JOKER', rank: 0, label: 'Joker' }
+            ]
+          }
+        );
+      }
+    }
+
+    return {
+      winnerSeat: winnerPos,
+      winnerName,
+      isSelfPick: true,
+      baseScore,
+      bonus,
+      totalPoints,
+      winningHandGroups,
+      ruleLabel
+    };
+
+  }
+
+  private mapRawTileToWinningTile(rawTile: any, tileId: number): WinningTileData {
+    const assetName = this.gameService.assetBaseName(rawTile);
+    const category = String(rawTile.category || '');
+    const type = String(rawTile.type || '');
+    const rank = rawTile.rank;
+
+    const isJoker = (category as any) === TileCategoryEnumAddon.JOKER || category === 'JOKER' || type.includes('JOKER') || (type as any) === TileTypeEnumAddon.JOKER || (type as any) === 15 || (type as any) === '15';
+    const isFlower = (category as any) === TileCategoryEnumAddon.FLOWER || category === 'FLOWER' || type.includes('FLOWER') || ((type as any) >= 11 && (type as any) <= 14);
+    const isWind = (category as any) === TileCategoryEnumAddon.WIND || category === 'WIND' || type.includes('WIND') || ((type as any) >= 4 && (type as any) <= 7);
+    const isDragon = (category as any) === TileCategoryEnumAddon.DRAGON || category === 'DRAGON' || type.includes('DRAGON') || ((type as any) >= 8 && (type as any) <= 10);
+
+    let label = '';
+    if (isJoker) {
+      label = 'Joker';
+    } else if (isFlower) {
+      const flowerRank = rank ? ` ${rank}` : '';
+      label = `Flower${flowerRank}`;
+    } else if (isWind) {
+      if (type === 'WIND_EAST' || (type as any) === 4 || (type as any) === '4') label = 'East';
+      else if (type === 'WIND_SOUTH' || (type as any) === 5 || (type as any) === '5') label = 'South';
+      else if (type === 'WIND_WEST' || (type as any) === 6 || (type as any) === '6') label = 'West';
+      else if (type === 'WIND_NORTH' || (type as any) === 7 || (type as any) === '7') label = 'North';
+      else label = 'Wind';
+    } else if (isDragon) {
+      if (type === 'DRAGON_RED' || (type as any) === 8 || (type as any) === '8') label = 'Red Dragon';
+      else if (type === 'DRAGON_GREEN' || (type as any) === 9 || (type as any) === '9') label = 'Green Dragon';
+      else if (type === 'DRAGON_WHITE' || (type as any) === 10 || (type as any) === '10') label = 'White Dragon';
+      else label = 'Dragon';
+    } else {
+      let suitName = 'Crack';
+      if (type === 'BAM' || (type as any) === 1 || (type as any) === '1') {
+        suitName = 'Bam';
+      } else if (type === 'CHAR' || (type as any) === 2 || (type as any) === '2') {
+        suitName = 'Crack';
+      } else if (type === 'DOT' || (type as any) === 3 || (type as any) === '3') {
+        suitName = 'Dot';
+      }
+      const rankText = rank ? `${rank} ` : '';
+      label = `${rankText}${suitName}`;
+    }
+
+    let imageUrl: string | undefined;
+    // The Phaser scene is registered under the key "table-scene"
+    const scene = (this.phaser?.scene?.getScene("table-scene") || this.phaser?.scene?.scenes?.[0]) as any;
+    if (scene && typeof scene.getTileDataUrl === 'function') {
+      // Directly pass the strongly-typed TileEntityGSDto object to getTileDataUrl
+      const tileObj = rawTile ?? (tileId != null ? this.gameState.game_all_tiles()?.[tileId] : undefined);
+      if (tileObj) {
+        imageUrl = scene.getTileDataUrl(tileObj);
+      }
+    }
+
+
+    return {
+      id: tileId,
+      assetName,
+      category,
+      type,
+      rank,
+      label,
+      imageUrl
+    };
+
+  }
+
+  // Group winning hand tiles cleanly according to American Mahjongg card rules
+  private groupConcealedTiles(tiles: WinningTileData[]): WinningMeldGroup[] {
+    const melds: WinningMeldGroup[] = [];
+    if (!tiles || tiles.length === 0) return melds;
+
+    // Separate tiles into buckets
+    const flowerTiles: WinningTileData[] = [];
+    const jokerTiles: WinningTileData[] = [];
+    const naturalTiles: WinningTileData[] = [];
+
+    for (const tile of tiles) {
+      const label = tile.label || '';
+      if (tile.category === 'FLOWER' || label.includes('Flower')) {
+        flowerTiles.push(tile);
+      } else if (label.includes('Joker') || tile.category === 'JOKER' || tile.type.includes('JOKER')) {
+        jokerTiles.push(tile);
+      } else {
+        naturalTiles.push(tile);
+      }
+    }
+
+    // 1. Group Flowers (FF, FFFF)
+    if (flowerTiles.length > 0) {
+      const count = flowerTiles.length;
+      melds.push({
+        combinationName: count === 1 ? '1 Flower' : `${count} Flowers`,
+        tiles: flowerTiles
+      });
+    }
+
+    // 2. Check for NEWS Winds combination (1 East, 1 South, 1 West, 1 North)
+    const eastIdx = naturalTiles.findIndex(t => t.type === 'WIND_EAST' || t.label === 'East');
+    const southIdx = naturalTiles.findIndex(t => t.type === 'WIND_SOUTH' || t.label === 'South');
+    const westIdx = naturalTiles.findIndex(t => t.type === 'WIND_WEST' || t.label === 'West');
+    const northIdx = naturalTiles.findIndex(t => t.type === 'WIND_NORTH' || t.label === 'North');
+
+    if (eastIdx !== -1 && southIdx !== -1 && westIdx !== -1 && northIdx !== -1) {
+      // Remove the 4 wind tiles in reverse order so indexes stay correct
+      const newsIndices = [eastIdx, southIdx, westIdx, northIdx].sort((a, b) => b - a);
+      const newsTiles: WinningTileData[] = [];
+      for (const idx of newsIndices) {
+        newsTiles.unshift(naturalTiles.splice(idx, 1)[0]);
+      }
+      // Sort in clean East, South, West, North order
+      newsTiles.sort((a, b) => {
+        const order: Record<string, number> = { East: 1, South: 2, West: 3, North: 4 };
+        return (order[a.label || ''] || 0) - (order[b.label || ''] || 0);
+      });
+      melds.push({
+        combinationName: 'NEWS',
+        tiles: newsTiles
+      });
+    }
+
+    // 3. Check for White Dragon pairs (used as '00' in year hands like 2026)
+    const whiteDragonTiles = naturalTiles.filter(t => t.type === 'DRAGON_WHITE' || t.label?.includes('White Dragon'));
+    if (whiteDragonTiles.length === 2) {
+      // Remove both White Dragons from the pool
+      for (const wd of whiteDragonTiles) {
+        const idx = naturalTiles.indexOf(wd);
+        if (idx !== -1) naturalTiles.splice(idx, 1);
+      }
+      melds.push({
+        combinationName: 'Pair of White Dragon',
+        tiles: whiteDragonTiles
+      });
+    }
+
+    // 4. Check for Suited Runs / Sequences (e.g. 113579, 246, 135)
+    // In American Mahjongg, runs and pairs cannot contain Jokers
+    const suits = ['Crack', 'Bam', 'Dot'];
+    for (const suit of suits) {
+      const suitTiles = naturalTiles.filter(t => (t.label || '').includes(suit));
+      if (suitTiles.length === 0) continue;
+
+      // Group tiles by their number rank in this suit
+      const rankCounts = new Map<number, WinningTileData[]>();
+      for (const t of suitTiles) {
+        const rank = t.rank || 0;
+        if (!rankCounts.has(rank)) rankCounts.set(rank, []);
+        rankCounts.get(rank)!.push(t);
+      }
+
+      // Pattern 4A: 113579 (Odd run with a pair: e.g. 1, 1, 3, 5, 7, 9)
+      const hasOddSingles = [3, 5, 7, 9].every(r => (rankCounts.get(r)?.length || 0) >= 1);
+      const pairRank = [1, 3, 5, 7, 9].find(r => (rankCounts.get(r)?.length || 0) >= 2);
+      if (hasOddSingles && pairRank !== undefined) {
+        const runTiles: WinningTileData[] = [];
+        // Take the pair
+        runTiles.push(...rankCounts.get(pairRank)!.splice(0, 2));
+        // Take one of each other odd rank
+        for (const r of [1, 3, 5, 7, 9]) {
+          if (r !== pairRank) {
+            runTiles.push(rankCounts.get(r)!.splice(0, 1)[0]);
+          }
+        }
+        // Remove from naturalTiles
+        for (const t of runTiles) {
+          const idx = naturalTiles.indexOf(t);
+          if (idx !== -1) naturalTiles.splice(idx, 1);
+        }
+        runTiles.sort((a, b) => (a.rank || 0) - (b.rank || 0));
+        melds.push({
+          combinationName: `113579 ${suit}`,
+          tiles: runTiles
+        });
+        continue;
+      }
+
+      // Pattern 4B: 246 Even Run (single 2, single 4, single 6)
+      const has246 = (rankCounts.get(2)?.length === 1) &&
+        (rankCounts.get(4)?.length === 1) &&
+        (rankCounts.get(6)?.length === 1);
+      if (has246) {
+        const runTiles: WinningTileData[] = [
+          rankCounts.get(2)!.splice(0, 1)[0],
+          rankCounts.get(4)!.splice(0, 1)[0],
+          rankCounts.get(6)!.splice(0, 1)[0]
+        ];
+        for (const t of runTiles) {
+          const idx = naturalTiles.indexOf(t);
+          if (idx !== -1) naturalTiles.splice(idx, 1);
+        }
+        melds.push({
+          combinationName: `246 ${suit}`,
+          tiles: runTiles
+        });
+        continue;
+      }
+
+      // Pattern 4C: 135 Odd Run (single 1, single 3, single 5)
+      const has135 = (rankCounts.get(1)?.length === 1) &&
+        (rankCounts.get(3)?.length === 1) &&
+        (rankCounts.get(5)?.length === 1);
+      if (has135) {
+        const runTiles: WinningTileData[] = [
+          rankCounts.get(1)!.splice(0, 1)[0],
+          rankCounts.get(3)!.splice(0, 1)[0],
+          rankCounts.get(5)!.splice(0, 1)[0]
+        ];
+        for (const t of runTiles) {
+          const idx = naturalTiles.indexOf(t);
+          if (idx !== -1) naturalTiles.splice(idx, 1);
+        }
+        melds.push({
+          combinationName: `135 ${suit}`,
+          tiles: runTiles
+        });
+        continue;
+      }
+    }
+
+    // 5. Group remaining identical natural tiles into combinations
+    const naturalGroupsMap = new Map<string, WinningTileData[]>();
+    for (const tile of naturalTiles) {
+      const key = `${tile.type}_${tile.rank ?? ''}_${tile.label ?? ''}`;
+      if (!naturalGroupsMap.has(key)) {
+        naturalGroupsMap.set(key, []);
+      }
+      naturalGroupsMap.get(key)!.push(tile);
+    }
+
+    const groupedLists: WinningTileData[][] = Array.from(naturalGroupsMap.values());
+
+    // 6. Assign Jokers to incomplete melds:
+    // Jokers can only be used in Pungs (3), Kongs (4), Quints (5).
+    // Pairs must never receive a Joker.
+
+    // Case A: 3 natural tiles + 1 Joker -> Kong of 4 tiles (e.g. 111J)
+    for (const list of groupedLists) {
+      if (jokerTiles.length > 0 && list.length === 3) {
+        list.push(jokerTiles.pop()!);
+      }
+    }
+
+    // Case B: 1 natural tile + 2 Jokers -> Pung of 3 tiles (e.g. 6JJ)
+    for (const list of groupedLists) {
+      if (jokerTiles.length >= 2 && list.length === 1) {
+        list.push(jokerTiles.pop()!);
+        list.push(jokerTiles.pop()!);
+      }
+    }
+
+    // Case C: 2 natural tiles + 1 Joker -> Pung of 3 tiles (e.g. 88J)
+    for (const list of groupedLists) {
+      if (jokerTiles.length >= 1 && list.length === 2) {
+        list.push(jokerTiles.pop()!);
+      }
+    }
+
+    // 7. Add grouped identical combinations with clear names
+    for (const list of groupedLists) {
+      const combName = this.describeMeldGroup(list);
+      melds.push({
+        combinationName: combName,
+        tiles: list
+      });
+    }
+
+    // 8. Any remaining Jokers (fallback)
+    if (jokerTiles.length > 0) {
+      const count = jokerTiles.length;
+      melds.push({
+        combinationName: count === 1 ? '1 Joker' : `${count} Jokers`,
+        tiles: jokerTiles
+      });
+    }
+
+    return melds;
+  }
+
+  // Label the group in simple plain English
+  private describeMeldGroup(group: WinningTileData[]): string {
+    if (group.length === 0) return '';
+
+    // Find the first natural tile to get the name
+    let rep = group[0];
+    for (const t of group) {
+      if (!t.label?.includes('Joker')) {
+        rep = t;
+        break;
+      }
+    }
+
+    const count = group.length;
+    if (rep.category === 'FLOWER' || rep.label?.includes('Flower')) {
+      return count === 1 ? '1 Flower' : `${count} Flowers`;
+    }
+    if (rep.label?.includes('Joker')) {
+      return count === 1 ? '1 Joker' : `${count} Jokers`;
+    }
+
+    if (count === 2) return `Pair of ${rep.label}`;
+    if (count === 3) return `Pung of ${rep.label}`;
+    if (count === 4) return `Kong of ${rep.label}`;
+    if (count === 5) return `Quint of ${rep.label}`;
+    if (count === 6) return `Sextet of ${rep.label}`;
+
+    return `${count} ${rep.label}`;
+  }
+
+  // Card sort order: Flowers (100) -> Suited Units (200 + suit) -> Dragons (400) -> Winds (500)
+  private getWinningGroupSortOrder(group: WinningMeldGroup): number {
+    if (!group.tiles || group.tiles.length === 0) return 999;
+
+    const combName = group.combinationName || '';
+
+    // 1. Flowers first
+    if (combName.includes('Flower')) return 100;
+
+    // 2. NEWS winds
+    if (combName === 'NEWS') return 500;
+
+    // 3. White Dragon / Dragons
+    if (combName.includes('White Dragon') || combName.includes('Dragon')) return 400;
+
+    // 4. Suited combinations: Keep suit and run together
+    let rep = group.tiles[0];
+    for (const t of group.tiles) {
+      if (!t.label?.includes('Joker')) {
+        rep = t;
+        break;
+      }
+    }
+
+    const label = rep.label || combName;
+    let suitOffset = 0;
+    if (label.includes('Crack')) suitOffset = 10;
+    else if (label.includes('Dot')) suitOffset = 20;
+    else if (label.includes('Bam')) suitOffset = 30;
+
+    const minRank = Math.min(...group.tiles.map(t => t.rank || 9));
+    return 200 + suitOffset * 5 + minRank;
+  }
+
+
+
+  public getTileCornerRank(tile: WinningTileData): string {
+    if ((tile.category as any) === TileCategoryEnumAddon.JOKER || tile.category === 'JOKER' || tile.type.includes('JOKER')) return 'J';
+    if ((tile.category as any) === TileCategoryEnumAddon.FLOWER || tile.category === 'FLOWER' || tile.type.includes('FLOWER')) return 'F';
+    if (tile.type === 'WIND_EAST') return 'E';
+    if (tile.type === 'WIND_SOUTH') return 'S';
+    if (tile.type === 'WIND_WEST') return 'W';
+    if (tile.type === 'WIND_NORTH') return 'N';
+    if (tile.type === 'DRAGON_RED') return 'R';
+    if (tile.type === 'DRAGON_GREEN') return 'G';
+    if (tile.type === 'DRAGON_WHITE') return 'D';
+    return tile.rank ? String(tile.rank) : '';
+  }
+
+  public getTileSymbol(tile: WinningTileData): string {
+    if ((tile.category as any) === TileCategoryEnumAddon.JOKER || tile.category === 'JOKER' || tile.type.includes('JOKER')) return '🪭';
+    if ((tile.category as any) === TileCategoryEnumAddon.FLOWER || tile.category === 'FLOWER' || tile.type.includes('FLOWER')) return '🌸';
+
+    if (tile.type === 'WIND_EAST') return '東';
+    if (tile.type === 'WIND_SOUTH') return '南';
+    if (tile.type === 'WIND_WEST') return '西';
+    if (tile.type === 'WIND_NORTH') return '北';
+
+    if (tile.type === 'DRAGON_RED') return '中';
+    if (tile.type === 'DRAGON_GREEN') return '發';
+    if (tile.type === 'DRAGON_WHITE') return '⬜';
+
+    if (tile.type === 'CHAR') {
+      const charRanks: Record<number, string> = { 1: '一', 2: '二', 3: '三', 4: '四', 5: '五', 6: '六', 7: '七', 8: '八', 9: '九' };
+      return charRanks[tile.rank || 1] || String(tile.rank);
+    }
+
+    if (tile.type === 'BAM') {
+      if (tile.rank === 1) return '🦚';
+      return '🎋';
+    }
+
+    if (tile.type === 'DOT') return '🪙';
+
+    return String(tile.rank || '');
+  }
+
+  public getTileSubSymbol(tile: WinningTileData): string {
+    if (tile.type === 'CHAR') return '萬';
+    if ((tile.category as any) === TileCategoryEnumAddon.JOKER || tile.category === 'JOKER' || tile.type.includes('JOKER')) return 'JKR';
+    return '';
+  }
+
+
+  public onDismissMahjongWinPopup(): void {
+    this.setMahjongWinPopup(null);
+    this.mahjongGameOver.set(true);
+  }
+
+
+  public testMahjongWin(winnerSeat: TableSeat = "bottom"): void {
+    const allTilesMap = this.gameState.game_all_tiles();
+    const tileIds = Object.keys(allTilesMap || {}).map(Number);
+
+    let topIds: number[] = [];
+    let leftIds: number[] = [];
+    let rightIds: number[] = [];
+
+    if (tileIds.length >= 42) {
+      topIds = tileIds.slice(0, 14);
+      leftIds = tileIds.slice(14, 28);
+      rightIds = tileIds.slice(28, 42);
+    } else {
+      topIds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+      leftIds = [15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28];
+      rightIds = [29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42];
+    }
+
+    const mockWinResult: MahjongWinCelebration = {
+      winner: winnerSeat,
+      requestId: Date.now(),
+      opponentHands: {
+        top: topIds,
+        left: leftIds,
+        right: rightIds
+      }
+    };
+    this.setMahjongWinPopup(mockWinResult);
+  }
+
+  // Dummy Wall Game test helper - callable via console: testWallGame()
+  public testWallGame(): void {
+    this.gameOverState.set({
+      isVisible: true,
+      title: 'Wall Game',
+      message: 'That means no one win the game.',
+      reason: 'WALL_EMPTY'
+    });
+    this.isResultPopupHidden.set(false);
+    this.wallGameOver.set(true);
+
+    // Fallback discard area rect if not yet computed by Phaser layout
+    if (!this.discardAreaRect()) {
+      const host = this.hostRef?.nativeElement;
+      const width = host?.clientWidth || 800;
+      const height = host?.clientHeight || 600;
+      this.discardAreaRect.set({
+        x: Math.round(width * 0.2),
+        y: Math.round(height * 0.25),
+        width: Math.round(width * 0.6),
+        height: Math.round(height * 0.5)
+      });
+    }
+
+    const allTilesMap = this.gameState.game_all_tiles();
+    const tileIds = Object.keys(allTilesMap || {}).map(Number);
+
+    // 1. Check if real seats are present in active state
+    const seats = this.gameState.play_seats();
+    const getSeatPos = this.gameState.seat_position_by_gseat_id();
+    const opponentHands: Record<string, number[]> = {};
+
+    if (seats && typeof seats === 'object') {
+      for (const seat of Object.values(seats) as any[]) {
+        const seatPos = getSeatPos(seat?.id);
+        if (seatPos && seatPos !== 'bottom') {
+          const rack = seat?.racks?.[1] || seat?.racks?.["1"];
+          const ids: number[] = rack?.hand_order && Array.isArray(rack.hand_order)
+            ? rack.hand_order
+            : rack?.hand && typeof rack.hand === 'object'
+              ? Object.keys(rack.hand).map(Number)
+              : [];
+          if (ids.length > 0) {
+            opponentHands[seatPos] = ids;
+          }
+        }
+      }
+    }
+
+    // 2. Fallback to sample mock tiles if empty so user can test anytime
+    if (!opponentHands['top'] || opponentHands['top'].length === 0) {
+      opponentHands['top'] = tileIds.length >= 42
+        ? tileIds.slice(0, 14)
+        : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+    }
+    if (!opponentHands['left'] || opponentHands['left'].length === 0) {
+      opponentHands['left'] = tileIds.length >= 42
+        ? tileIds.slice(14, 28)
+        : [15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28];
+    }
+    if (!opponentHands['right'] || opponentHands['right'].length === 0) {
+      opponentHands['right'] = tileIds.length >= 42
+        ? tileIds.slice(28, 42)
+        : [29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42];
+    }
+
+    this.phaser?.events.emit("table:wall-game", opponentHands);
+  }
+
+  public closeWallGame(): void {
+    this.wallGameOver.set(false);
+    this.isResultPopupHidden.set(false);
+  }
+
+  public async onExitGame(): Promise<void> {
+    await this.gameState.publishExitGame();
+    await this.router.navigate(BMDashboardRoute.absolutePathArr());
+  }
+
+
+  public async onConfirmQuitGame(): Promise<void> {
+
+    const confirmed = await this.confirmationDialog.confirm(
+      {
+        titleKey: "Quit Game",
+        messageKey: "Are you sure you would like to leave this game?",
+        confirmLabelKey: "Yes",
+        cancelLabelKey: "No",
+        danger: false,
+      },
+      {
+        panelClass: ["game-confirm-dialog"],
+      },
+    );
+
+
+    if (confirmed) {
+      await this.onExitGame();
+    }
+  }
+
+
+  /* NEWCODE */
+  public async onConfirmRestartGame(): Promise<void> {
+    const confirmed = await this.confirmationDialog.confirm(
+      {
+        titleKey: "Restart Game",
+        messageKey: "Are you sure you would like to restart and start a new game?",
+        confirmLabelKey: "Yes",
+        cancelLabelKey: "No",
+        danger: false,
+      },
+      {
+        panelClass: ["game-confirm-dialog"],
+      },
+    );
+
+    if (confirmed) {
+      this.onStartNewGame();
+    }
+  }
+  /* NEWCODE */
+
+  /* NEWCODE */
+  public onReloadGame(): void {
+    window.location.reload();
+  }
+  /* NEWCODE */
+
+  public onStartNewGame(): void {
+    /* OLDCODE
+    // Start a new game on /game route
+    window.location.href = "/game";
+    OLDCODE */
+    /* NEWCODE */
+    void this.router.navigate(BMNewGameRoute.absolutePathArr());
+    /* NEWCODE */
+  }
+
+
+  private clearMahjongWinPopupTimer(): void {
+    if (this.mahjongWinPopupTimer !== undefined) {
+      window.clearTimeout(this.mahjongWinPopupTimer);
+      this.mahjongWinPopupTimer = undefined;
+    }
+  }
+
+
+  private clearMahjongCheckTimer(): void {
+    if (this.mahjongCheckTimer !== undefined) {
+      window.clearTimeout(this.mahjongCheckTimer);
+      this.mahjongCheckTimer = undefined;
+    }
+  }
+
+  private clearMahjongShakeTimer(): void {
+    if (this.mahjongShakeTimer !== undefined) {
+      window.clearTimeout(this.mahjongShakeTimer);
+      this.mahjongShakeTimer = undefined;
+    }
+  }
+
+  private handleMahjongFailure(): void {
+    this.clearMahjongCheckTimer();
+    this.mahjongButtonProcessing.set(false);
+    this.mahjongButtonShaking.set(true);
+
+    this.phaser?.events.emit("ui:error-sound");
+
+
+    this.clearMahjongShakeTimer();
+    this.mahjongShakeTimer = window.setTimeout(() => {
+      this.mahjongButtonShaking.set(false);
+      this.mahjongShakeTimer = undefined;
+    }, 600);
+  }
+
+
+
+  /* OLDCODE
+  private showActionErrorToast(message: string): void {
+    const now = Date.now();
+    if (this.lastErrorToastMessage === message && now - this.lastErrorToastAt < 1500) {
+      return;
+    }
+    this.lastErrorToastAt = now;
+    this.lastErrorToastMessage = message;
+    this.notify.error(message);
+  }
+  OLDCODE */
+  /* NEWCODE */
+  private showActionErrorToast(message: string) {
+    const now = Date.now();
+    if (this.lastErrorToastMessage === message && now - this.lastErrorToastAt < 1500) {
+      return undefined;
+    }
+    this.lastErrorToastAt = now;
+    this.lastErrorToastMessage = message;
+    return this.notify.error(message);
+  }
+  /* NEWCODE */
+
+  private resyncSceneFromAuthoritativeState(): void {
+    if (!this.phaser || !this.sceneReady()) return;
+
+    const phaser = this.phaser;
+    const playPhase = this.gameState.play_phase();
+    if (playPhase) {
+      phaser.events.emit("table:phase", playPhase);
+    }
+
+    /* NEWCODE: sync loading-sound state & emit pass:direction before charleston:state */
+    phaser.events.emit("ui:loading-sound-playing", this.isLoadingSoundPlaying());
+
+    const direction = this.gameState.play_pass_direction();
+    if (direction) {
+      phaser.events.emit("pass:direction", direction);
+    }
+
+    const charleston = this.gameState.charlestonState();
+    phaser.events.emit("charleston:state", charleston);
+    /* NEWCODE */
+
+    const turnStage = this.gameState.play_turn_stage();
+    if (turnStage) {
+      phaser.events.emit("table:turn_stage", turnStage);
+    }
+
+    const activePosition = this.gameState.active_table_position();
+    const currentSeatId = this.gameState.play_current_turn_seat_id();
+    const personalSeatId = this.gameState.personal_seat_id();
+    const isPersonalTurn = currentSeatId != null && personalSeatId != null && currentSeatId === personalSeatId;
+    phaser.events.emit("table:active-seat", {
+      seat: activePosition,
+      isPersonalTurn,
+    });
+
+    phaser.events.emit("wall:set-pick-mode", this.gameState.canPickTile());
+    phaser.events.emit("rack:set-discard-mode", this.gameState.canDiscard());
+
+    const discards = this.gameState.play_discards_tiles();
+    this.lastDiscardCount = discards.length;
+    this.knownDiscardTileIds.clear();
+    for (const tile of discards) {
+      if (tile.tile_id != null) {
+        this.knownDiscardTileIds.add(tile.tile_id);
+      }
+    }
+    phaser.events.emit("discards:set", discards);
+
+    const exposures = this.gameState.all_seat_exposures();
+    phaser.events.emit("exposures:update", {
+      ...exposures,
+      suppressCallSound: true,
+    });
+
+    const rack = this.getSortedRack();
+    phaser.events.emit("rack:set", rack);
+
+    const rackOrder = this.gameState.personal_seat_rack_first_hand_order();
+    if (rackOrder && rackOrder.length > 0) {
+      phaser.events.emit("rack:order", rackOrder);
+    }
+
+    const targets: number[] = this.gameState.play_claim_target_seat() || [];
+    const submitted: Record<number, boolean> = this.gameState.play_claim_submissions() || {};
+    const myUid = this.gameState.personal_seat_u_id();
+    const claimTile = this.gameState.play_claim_tile();
+    const claimObj = this.gameState.play_claim();
+    const fromSeat = this.gameState.play_claim_from_seat();
+    const currentClaimKey = claimObj && claimTile ? `${fromSeat ?? ""}:${claimTile.tile_id ?? ""}` : null;
+    const isTargeted = personalSeatId !== undefined && (targets.length === 0 ? personalSeatId !== fromSeat : targets.includes(personalSeatId));
+    /* OLDCODE
+    const hasSubmitted = personalSeatId !== undefined && !!submitted[personalSeatId];
+    OLDCODE */
+    /* NEWCODE */
+    const hasSubmitted =
+      (personalSeatId !== undefined && !!submitted[personalSeatId]) ||
+      (myUid > 0 && !!submitted[myUid]) ||
+      (currentClaimKey !== null && this.locallySubmittedClaimKey() === currentClaimKey);
+    if (claimObj && claimTile && isTargeted && !hasSubmitted) {
+      phaser.events.emit("ui:show-claim-window", { tile: claimTile });
+    } else {
+      phaser.events.emit("ui:hide-claim-window");
+    }
+  }
+
+
+  /** Aligns the DOM logo to the exact Phaser hamburger HUD centre. */
+  private setHeaderLogoLayout(state: HeaderLogoLayoutState): void {
+    /* OLDCODE
+    const logo = this.headerLogoRef.nativeElement;
+    logo.style.top = `${Math.round(state.top)}px`;
+    logo.style.height = `${Math.round(state.height)}px`;
+    OLDCODE */
+    // NEWCODE
+    const logo = this.headerLogoRef?.nativeElement;
+    if (!logo) return;
+    logo.style.top = `${Math.round(state.top)}px`;
+    logo.style.height = `${Math.round(state.height)}px`;
+    // NEWCODE
+  }
+
+  public onHeaderLogoClick(): void {
+    void this.router.navigate(["/"]);
+  }
+
+  private readCssPx(value: string): number {
+    const parsed = Number.parseFloat(value);
+    return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
+  }
+
+  // NEWCODE: Sliding Rule Card Viewer Panel actions
+  /* OLDCODE
+  public async openCardPanel(): Promise<void> {
+    this.cardPanelOpen.set(true);
+    const slider = this.cardSliderRef?.nativeElement;
+    if (slider) {
+      slider.scrollLeft = 0;
+    }
+    this.cardPanelLoading.set(true);
+    try {
+      await this.gameState.loadRuleCardUrls();
+    } finally {
+      this.cardPanelLoading.set(false);
+    }
+  }
+
+  @HostListener("document:keydown.escape")
+  public onEscapeKeyDown(): void {
+    if (this.cardPanelOpen()) {
+      this.closeCardPanel();
+    }
+  }
+
+  public closeCardPanel(): void {
+    if (!this.cardPanelOpen()) return;
+    const active = document.activeElement;
+    if (active instanceof HTMLElement) {
+      active.blur();
+    }
+    this.cardPanelOpen.set(false);
+    this.cdr.detectChanges();
+  }
+
+  public scrollCardSlider(direction: -1 | 1): void {
+    const slider = this.cardSliderRef?.nativeElement;
+    if (!slider) return;
+    const isDesktop = slider.clientWidth >= 720;
+    const step = isDesktop ? Math.max(240, slider.clientWidth * 0.5) : Math.max(240, slider.clientWidth);
+    slider.scrollBy({ left: direction * step, behavior: "smooth" });
+  }
+  OLDCODE */
+  /* NEWCODE */
+  public async openCardPanel(): Promise<void> {
+    if (!this.cardOverlayRef) {
+      const overlayRef = this.overlay.create({
+        hasBackdrop: false,
+        positionStrategy: this.overlay.position().global().width("100%").height("100%"),
+        scrollStrategy: this.overlay.scrollStrategies.noop(),
+      });
+      const portalInjector = Injector.create({
+        parent: this.injector,
+        providers: [
+          {
+            provide: RULE_CARD_VIEWER_DATA,
+            useValue: {
+              photos: this.cardPanelPhotos,
+              rackItems: this.cardPanelRackItems,
+              loading: this.cardPanelLoading,
+              onClose: () => this.closeCardPanel(),
+            },
+          },
+        ],
+      });
+      overlayRef.attach(new ComponentPortal(RuleCardViewerComponent, null, portalInjector));
+      this.cardOverlayEscSub = overlayRef.keydownEvents().subscribe((event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          this.closeCardPanel();
+        }
+      });
+      this.cardOverlayRef = overlayRef;
+    }
+
+    this.cardPanelOpen.set(true);
+    this.cardPanelLoading.set(true);
+    try {
+      await this.gameState.loadRuleCardUrls();
+    } finally {
+      this.cardPanelLoading.set(false);
+    }
+  }
+
+  public closeCardPanel(): void {
+    if (!this.cardOverlayRef && !this.cardPanelOpen()) return;
+    this.cardOverlayEscSub?.unsubscribe();
+    this.cardOverlayEscSub = undefined;
+    this.cardOverlayRef?.dispose();
+    this.cardOverlayRef = undefined;
+    this.cardPanelOpen.set(false);
+  }
+  /* NEWCODE */
+  // NEWCODE
+
+  /* NEWCODE */
+  /* NEWCODE */
+  private extractTileIdsFromExp(exp: any): number[] {
+    const resultIds: number[] = [];
+    if (!exp) return resultIds;
+
+    if (Array.isArray(exp.tile_ids)) {
+      for (const item of exp.tile_ids) {
+        if (typeof item === "number") resultIds.push(item);
+      }
+      return resultIds;
+    }
+
+    if (Array.isArray(exp.tiles)) {
+      for (const item of exp.tiles) {
+        if (typeof item === "number") {
+          resultIds.push(item);
+        } else if (item && typeof item === "object") {
+          const id = item.tile_id ?? item.id;
+          if (typeof id === "number") resultIds.push(id);
+        }
+      }
+      return resultIds;
+    }
+
+    if (exp.tiles && typeof exp.tiles === "object") {
+      for (const key of Object.keys(exp.tiles)) {
+        const item = exp.tiles[key];
+        if (typeof item === "number") {
+          resultIds.push(item);
+        } else if (item && typeof item === "object") {
+          const id = item.tile_id ?? item.id;
+          if (typeof id === "number") resultIds.push(id);
+        }
+      }
+      return resultIds;
+    }
+
+    return resultIds;
+  }
+
+  private effectiveBackgroundMusicEnabled(): boolean {
+    const local = this.localBackgroundMusicEnabled();
+    return local !== null ? local : this.gameState.game_audio_enabled();
+  }
+
+  /* NEWCODE */
+  private measureDrawerTourTargets(): void {
+    const hostEl = this.el.nativeElement as HTMLElement | undefined;
+    if (!hostEl) return;
+
+    const drawerEl = hostEl.querySelector(".mobile-drawer-overlay") as HTMLElement | null;
+    if (!drawerEl) {
+      this.zone.run(() => this.gameTour.setDrawerTargets({}));
+      return;
+    }
+
+    const toRect = (el: HTMLElement | null, radius = 10) => {
+      if (!el) return undefined;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return undefined;
+      return {
+        x: Math.round(r.left),
+        y: Math.round(r.top),
+        width: Math.round(r.width),
+        height: Math.round(r.height),
+        radius,
+        visible: true,
+      };
+    };
+
+    const findItem = (...keys: string[]): HTMLElement | null => {
+      for (const k of keys) {
+        const el = drawerEl.querySelector(`[data-tour-drawer-item="${k}"]`) as HTMLElement | null;
+        if (el) return el;
+      }
+      return null;
+    };
+
+    const drawerRect = toRect(drawerEl, 14);
+    const next = {
+      "hamburger-drawer": drawerRect,
+      "hamburger-reload": toRect(findItem("Reload Game"), 8),
+      "hamburger-restart": toRect(findItem("Restart Game"), 8),
+      "hamburger-quit": toRect(findItem("Quit/exit", "Quit Game"), 8),
+      "action-drawer": drawerRect,
+      "action-autopick": toRect(findItem("settings:toggle-auto-pick"), 8),
+      "action-audio": toRect(findItem("settings:toggle-game-audio"), 8),
+      "action-music": toRect(findItem("settings:toggle-background-music"), 8),
+      "action-dead-hand": toRect(findItem("settings:call-dead-hand", "Call DEAD Hand", "Call Dead Hand"), 8),
+      "action-help": toRect(findItem("settings:help", "Help"), 8),
+    };
+
+    this.zone.run(() => this.gameTour.setDrawerTargets(next));
+  }
+  /* NEWCODE */
+}

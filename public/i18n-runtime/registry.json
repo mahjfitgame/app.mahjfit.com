@@ -1,0 +1,327 @@
+{
+  "generated_at": "2026-12-29T05:59:33.537Z",
+  "items": [
+    {
+      "key": "global",
+      "source": "src/lang/i18n",
+      "path": "/i18n-runtime/src/lang",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": true
+    },
+    {
+      "key": "app.area.open",
+      "source": "src/app/area/open/i18n",
+      "path": "/i18n-runtime/app/area/open",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.base.cookie-consent",
+      "source": "src/app/base/cookie-consent/i18n",
+      "path": "/i18n-runtime/app/base/cookie-consent",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.base.crud",
+      "source": "src/app/base/crud/i18n",
+      "path": "/i18n-runtime/app/base/crud",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.base.internationalization",
+      "source": "src/app/base/internationalization/i18n",
+      "path": "/i18n-runtime/app/base/internationalization",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.business.contact-us",
+      "source": "src/app/module/business/contact-us/i18n",
+      "path": "/i18n-runtime/app/module/business/contact-us",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.business.dashboard",
+      "source": "src/app/module/business/dashboard/i18n",
+      "path": "/i18n-runtime/app/module/business/dashboard",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.business.faq",
+      "source": "src/app/module/business/faq/i18n",
+      "path": "/i18n-runtime/app/module/business/faq",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.business.home",
+      "source": "src/app/module/business/home/i18n",
+      "path": "/i18n-runtime/app/module/business/home",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.business.how-to-play",
+      "source": "src/app/module/business/how-to-play/i18n",
+      "path": "/i18n-runtime/app/module/business/how-to-play",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.business.new-game",
+      "source": "src/app/module/business/new-game/i18n",
+      "path": "/i18n-runtime/app/module/business/new-game",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.business.profile",
+      "source": "src/app/module/business/profile/i18n",
+      "path": "/i18n-runtime/app/module/business/profile",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.business.progress-card",
+      "source": "src/app/module/business/progress-card/i18n",
+      "path": "/i18n-runtime/app/module/business/progress-card",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.shared.dashboard",
+      "source": "src/app/module/shared/dashboard/i18n",
+      "path": "/i18n-runtime/app/module/shared/dashboard",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.shared.http-status.forbidden",
+      "source": "src/app/module/shared/http-status/forbidden/i18n",
+      "path": "/i18n-runtime/app/module/shared/http-status/forbidden",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.shared.http-status.not-found",
+      "source": "src/app/module/shared/http-status/not-found/i18n",
+      "path": "/i18n-runtime/app/module/shared/http-status/not-found",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.shared.http-status.service-unavailable",
+      "source": "src/app/module/shared/http-status/service-unavailable/i18n",
+      "path": "/i18n-runtime/app/module/shared/http-status/service-unavailable",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.shared.onboarding.my-profile",
+      "source": "src/app/module/shared/onboarding/my-profile/i18n",
+      "path": "/i18n-runtime/app/module/shared/onboarding/my-profile",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.shared.onboarding.signout",
+      "source": "src/app/module/shared/onboarding/signout/i18n",
+      "path": "/i18n-runtime/app/module/shared/onboarding/signout",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.shared.preboarding.forgot-password",
+      "source": "src/app/module/shared/preboarding/forgot-password/i18n",
+      "path": "/i18n-runtime/app/module/shared/preboarding/forgot-password",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.shared.preboarding.recover-password",
+      "source": "src/app/module/shared/preboarding/recover-password/i18n",
+      "path": "/i18n-runtime/app/module/shared/preboarding/recover-password",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.shared.preboarding.signin",
+      "source": "src/app/module/shared/preboarding/signin/i18n",
+      "path": "/i18n-runtime/app/module/shared/preboarding/signin",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    },
+    {
+      "key": "app.module.shared.preboarding.signup",
+      "source": "src/app/module/shared/preboarding/signup/i18n",
+      "path": "/i18n-runtime/app/module/shared/preboarding/signup",
+      "langs": [
+        "ar",
+        "en",
+        "es",
+        "fr",
+        "gu",
+        "hi"
+      ],
+      "global": false
+    }
+  ]
+}

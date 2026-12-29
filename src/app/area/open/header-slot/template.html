@@ -1,0 +1,11 @@
+<!-- file: src/app/area/open/header-slot/template.html -->
+<ng-template cdkPortal [openAreaLayout]="OpenAreaLayoutStateRuntimeEnum.SLOT_HEADER_START">
+  <button mat-icon-button type="button" (click)="back()" [attr.aria-label]="'GL.COMMON.BACK' | transloco" class="tw:inline-flex! tw:items-center! tw:justify-center! tw:w-12! tw:h-12! tw:p-0! tw:text-primary!">
+    <mat-icon class="material-symbols-rounded tw:rtl:-scale-x-100">arrow_back_ios_new</mat-icon>
+  </button>
+</ng-template>
+@if (title(); as title) {
+  <ng-template cdkPortal [openAreaLayout]="OpenAreaLayoutStateRuntimeEnum.SLOT_HEADER_CENTER">
+    <h1 class="tw:min-w-0 tw:truncate tw:text-xl tw:font-bold tw:tracking-tight tw:text-secondary">{{ title | transloco }}</h1>
+  </ng-template>
+}

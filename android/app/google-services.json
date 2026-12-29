@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "723203537365",
+    "project_id": "mahjfit",
+    "storage_bucket": "mahjfit.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:723203537365:android:92357a5820a66375bd655c",
+        "android_client_info": {
+          "package_name": "com.thatsend.mahjfit"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB0di1TwPPxbKN9KtfGbcb62crLm4ZoZoU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

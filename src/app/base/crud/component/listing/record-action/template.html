@@ -1,0 +1,189 @@
+<!-- file: src/app/base/crud/default/listing/record-action/template.html -->
+@let index = service.state.getRecordIndexColumnValue(row());
+<!--
+  No index, no url and no action: hide the WHOLE menu, not just its items.
+  The gate used to sit inside matMenuContent, so the button still rendered
+  and opened an empty menu.
+-->
+@if (service.state.action.hasRecordAction() && index !== null) {
+<button mat-icon-button
+    [matMenuTriggerFor]="menu" 
+    [attr.aria-label]="'GL.COMMON.ACTIONS_MENU' | transloco"
+>
+    <mat-icon class="material-symbols-rounded">more_vert</mat-icon>
+</button>
+<mat-menu #menu="matMenu" xPosition="before">
+<!-- lazily render menu contents using [matMenuContent] -->
+<ng-template matMenuContent>
+        <!-- ████ SUB_MODULE: one item per child module, scoped to this row -->
+        @let subModules = service.state.action.permittedSubModule();
+        @for (sm of subModules; track $index) {
+            @let subModuleUrl = service.url.getSubModuleActionUrl(sm, row());
+            @if (subModuleUrl) {
+                <a
+                    mat-menu-item
+                    [routerLink]="subModuleUrl"
+                    [state]="service.url.getSubModuleNavigationState()"
+                >
+                    <mat-icon class="material-symbols-rounded tw:lg:text-lg! tw:lg:h-6! tw:lg:w-6! tw:lg:flex! tw:lg:items-center! tw:lg:justify-center!">{{ sm.icon }}</mat-icon>
+                    <span>{{ sm.label | transloco }}</span>
+                </a>
+            }
+        }
+        @if (subModules.length > 0) {
+            <mat-divider></mat-divider>
+        }
+        
+        <!-- ████ EDIT -->
+        @if (service.state.action.hasUpdate()) {
+            <a
+                mat-menu-item
+                [routerLink]="service.url.getUpdateActionUrl(index)"
+                [state]="service.url.getCrudActionNavigationState()"
+            >
+                <mat-icon class="material-symbols-rounded tw:lg:text-lg! tw:lg:h-6! tw:lg:w-6! tw:lg:flex! tw:lg:items-center! tw:lg:justify-center!">edit</mat-icon>
+                <span>{{ 'GL.ACTION.UPDATE' | transloco }}</span>
+            </a>
+        }
+
+        <!-- ████ UPLOAD -->
+        @if (service.state.action.hasUpload() && service.state.upload.hasUploadableField()) {
+            <a
+                mat-menu-item
+                [routerLink]="service.url.getUploadActionUrl(index)"
+                [state]="service.url.getCrudActionNavigationState()"
+            >
+                <mat-icon class="material-symbols-rounded tw:lg:text-lg! tw:lg:h-6! tw:lg:w-6! tw:lg:flex! tw:lg:items-center! tw:lg:justify-center!">upload</mat-icon>
+                <span>{{ 'GL.ACTION.UPLOAD' | transloco }}</span>
+            </a>
+        }
+
+        <!-- ████ VIEW -->
+        @if (service.state.action.hasView()) {
+            <a
+                mat-menu-item
+                [routerLink]="service.url.getViewActionUrl(index)"
+                [state]="service.url.getCrudActionNavigationState()"
+            >
+                <mat-icon class="material-symbols-rounded tw:lg:text-lg! tw:lg:h-6! tw:lg:w-6! tw:lg:flex! tw:lg:items-center! tw:lg:justify-center!">visibility</mat-icon>
+                <span>{{ 'GL.ACTION.VIEW' | transloco }}</span>
+            </a>
+        }
+
+        <!-- ████ ACTIVE, INACTIVE -->
+        @let activeField = service.state.activeField();
+        @if(activeField) {
+            @let active = row()[activeField];
+            @if(active !== undefined) {
+                @if(active === null) {
+                    @if (service.state.action.hasInactive()) {
+                        <!-- record is already active so show INACTIVE -->
+                        <button mat-menu-item (click)="service.action.runInactive(index)">
+                            <mat-icon class="material-symbols-rounded tw:lg:text-lg! tw:lg:h-6! tw:lg:w-6! tw:lg:flex! tw:lg:items-center! tw:lg:justify-center!">do_not_disturb_on</mat-icon>
+                            <span>{{ 'GL.ACTION.INACTIVE' | transloco }}</span>
+                        </button>
+                    }
+                } @else {
+                    @if (service.state.action.hasActive()) {
+                        <!-- record is inactive so show ACTIVE -->
+                        <button mat-menu-item (click)="service.action.runActive(index)">
+                            <mat-icon class="material-symbols-rounded tw:lg:text-lg! tw:lg:h-6! tw:lg:w-6! tw:lg:flex! tw:lg:items-center! tw:lg:justify-center!">check_circle_unread</mat-icon>
+                            <span>{{ 'GL.ACTION.ACTIVE' | transloco }}</span>
+                        </button>
+                    }
+                }
+            }
+        }
+
+        <!-- ████ MARK_AS_MAIN -->
+        @let isMainField = service.state.isMainField();
+        @if(isMainField) {
+            @let isMain = row()[isMainField];
+            <!-- the api has no un-mark path, so only a NOT-main row offers the action -->
+            @if(isMain === null && service.state.action.hasMarkAsMain()) {
+                <!-- the group value is read off THIS row, exactly like index above -->
+                @let refGroupRelationFieldValue = service.state.getIsMainFieldRefGroupRelationFieldValue(row());
+                <button mat-menu-item (click)="service.action.runMarkAsMain(index, isMainField, refGroupRelationFieldValue)">
+                    <mat-icon class="material-symbols-rounded tw:lg:text-lg! tw:lg:h-6! tw:lg:w-6! tw:lg:flex! tw:lg:items-center! tw:lg:justify-center!">flag</mat-icon>
+                    <span>{{ 'GL.ACTION.MARK_AS_MAIN' | transloco }}</span>
+                </button>
+            }
+        }
+
+        <!-- ████ RECORD_POSITION: deliberately NO item here. The drag handle column in
+             ../template.html is this action's UI - a drop needs a "to" row, which a menu
+             click does not have. See coding-rules "RECORD_POSITION ..." -->
+
+        <!-- ████ DUPLICATE -->
+        @if (service.state.action.hasDuplicate()) {
+            <a
+                mat-menu-item
+                [routerLink]="service.url.getDuplicateActionUrl(index)"
+                [state]="service.url.getCrudActionNavigationState()"
+            >
+                <mat-icon class="material-symbols-rounded tw:lg:text-lg! tw:lg:h-6! tw:lg:w-6! tw:lg:flex! tw:lg:items-center! tw:lg:justify-center!">content_copy</mat-icon>
+                <span>{{ 'GL.ACTION.DUPLICATE' | transloco }}</span>
+            </a>
+        }
+
+        <!-- ████ PRINT -->
+        @if (service.state.action.hasPrint()) {
+            <a
+                mat-menu-item
+                [routerLink]="service.url.getPrintActionUrl(index)"
+                [state]="service.url.getCrudActionNavigationState()"
+            >
+                <mat-icon class="material-symbols-rounded tw:lg:text-lg! tw:lg:h-6! tw:lg:w-6! tw:lg:flex! tw:lg:items-center! tw:lg:justify-center!">print</mat-icon>
+                <span>{{ 'GL.ACTION.PRINT' | transloco }}</span>
+            </a>
+        }
+
+        <!-- ████ SHARE -->
+
+        
+        <!-- ████ SOFT DELETE, RESTORE, DELETE -->
+        @let deletedField = service.state.deletedField();
+        @if(deletedField) {
+            @let deleted = row()[deletedField];
+            @if(deleted !== undefined) {
+
+                @if(deleted === null) {
+                    @if (service.state.action.hasSoftDelete()) {
+                        <mat-divider></mat-divider>
+                        <!-- record is not in the bin so show SOFT DELETE -->
+                        <button
+                            mat-menu-item
+                            class="tw:text-yellow-600!"
+                            (click)="service.action.runSoftDelete(index)"
+                        >
+                            <mat-icon class="material-symbols-rounded tw:text-yellow-600! tw:lg:text-lg! tw:lg:h-6! tw:lg:w-6! tw:lg:flex! tw:lg:items-center! tw:lg:justify-center!">delete</mat-icon>
+                            <span>{{ 'GL.ACTION.SOFT_DELETE' | transloco }}</span>
+                        </button>
+                    }
+                } @else {
+                    @if(service.state.action.hasRestore() || service.state.action.hasDelete()){
+                        <mat-divider></mat-divider>
+                    }
+                    <!-- record is in the bin so show RESTORE and permanent DELETE -->
+                    @if (service.state.action.hasRestore()) {
+                        <button mat-menu-item (click)="service.action.runRestore(index)">
+                            <mat-icon class="material-symbols-rounded tw:lg:text-lg! tw:lg:h-6! tw:lg:w-6! tw:lg:flex! tw:lg:items-center! tw:lg:justify-center!">restore_from_trash</mat-icon>
+                            <span>{{ 'GL.ACTION.RESTORE' | transloco }}</span>
+                        </button>
+                    }
+                    @if (service.state.action.hasDelete()) {
+                        <button
+                            mat-menu-item
+                            class="tw:text-red-700!"
+                            (click)="service.action.runDelete(index)"
+                        >
+                            <mat-icon class="material-symbols-rounded tw:text-red-700! tw:lg:text-lg! tw:lg:h-6! tw:lg:w-6! tw:lg:flex! tw:lg:items-center! tw:lg:justify-center!">delete_forever</mat-icon>
+                            <span>{{ 'GL.ACTION.DELETE' | transloco }}</span>
+                        </button>
+                    }
+                }
+            }
+        }
+</ng-template>
+</mat-menu>
+}

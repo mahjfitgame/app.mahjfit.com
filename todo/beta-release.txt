@@ -1,0 +1,292 @@
+[GAME BOARD - Corrections and fix as per testing feedback]
+2]
+This includes the require tune up and issue fix on backend API and frontend UI.
+There is no fix criteria for this task, it's as per test use case result and feedback, and this is continue process until we release the final version.
+This work involve 25 -30 minutes to an hour or a day of work while working on any fix.
+So, this is not a road block, its normal process we will continue as we will move forward, but we need to consider it as important part of our project as it make game play accurate.
+
+3]
+Game board design change
+This is not decided yet, but during last meeting we decided to try with possible easy to go option from developer side and update UI.
+Major is spacing related things, requires small size tile and after this can be done.
+There is no fix time, as it requires try of 3-4 hours of work and if all goes well then done and if not then again try with what is require.
+So, try-and-error case, not a major work.
+Depends on how we decide and how we want to have game board to look like. 
+We will take this part at the end of beta release or after beta release.
+
+
+[GAME BOARD - Pending feature]
+4]
+Dead hand integration
+It's working but we found its not working properly
+There are 2 types of dead hand process
+- System declare the dead hand when single human player
+- User declare the dead hand when multiple human player
+Estimated time: 2-3 days
+
+5]
+Hand suggestion when single human player with boat
+Develop Hint/Help feature
+Estimated time: 2-3 days
+
+6]
+User settings sync on game start
+Estimated time: 1-2 days
+If we require some work on API/backend side then 2-3 days
+
+
+7]
+Audio settings
+Estimated time: 1-2 days might be only few hours
+
+8]
+Tile setting
+Estimated time: 1-2 days
+We will skip this feature as for that we need multiple tile stype atlast (means different tile style design), which we don't have at this moment.
+
+9]
+Rule set photo upload feature (3 images feature)
+Required to add new module in API/backend
+Estimated time: 2-3 days
+
+10]
+Long time away player remove
+Estimated time: a day
+Need to discuss logic for this
+
+11] 
+Player join
+There are 2 types of join
+- Invitation 
+- Random user join request
+Estimated time: 5 days (not sure here)
+This requires website part development first, to list already started game and some invitation feature development.
+
+12]
+Mobile and tablet test
+We need to fix some issues in small and medium device
+Depends on test use case and issues we find.
+Estimated time: few minutes or few hours of work to adjust layout.
+80% of work is done here but need to work for perfection.
+We don't have to work too much here as its cross platform app.
+
+13]
+Point system
+This part can be developed once player join feature get done
+This requires some work in API and backend also.
+We can also go for this once we release the beta version.
+We need to finalise the point system and I can say how long it will take to get done.
+But at least consider 2-3 days
+Because we also have some other types of points also regular activity, event based etc.
+So, this is something first we need to clear the picture.
+
+14]
+DB entry for each game play action
+We will do it as require because this is not so important part
+This requires 2-3 hours of work when we decide to log the specific part of game.
+We have already done it for 50% of game play remain require to analyse the whole and decide.
+This is developer side job, and might Take 2-3 days when we will go for it.
+In future, if we update game with certain condition we might have to add logging it means this task is side by side.
+
+
+[REMAIN WEBPAGE DEVELOPMENT]
+15]
+Home page design and development 
+Estimated time: 3-4 days
+Later on few minutes to couple of hours as per require change
+
+16]
+Login
+Signin
+Forgot password
+Forgot password reset process (reset link in email redirect to website)
+Total 4 web pages
+Now we need to create the HTML design as per mockup and integrate along with functional part.
+Estimated time: 2-3 days for design
+Estimated time: 2-3 days for integration
+
+17]
+User login area
+Need to decide what to show in user login area and according design the page and integrate the functionality.
+
+18]
+Start Game
+Here when user will click on start game button they will be redirected to new page with a form or open form in popup.
+Where user set the parameters for game and start the game.
+This require to design web page of popup form and after integration,
+Estimated time: 2-3 days
+
+19]
+On going game list to join
+Design the web page and integrate the functionality
+Estimated time: 2-3 days
+
+Before christmast we will be able to relese the working game.
+
+BY DEVELOPER]
+DONE - 20]
+Joker swap by bot logic test. 
+
+
+DONE - 21]
+Initial rack didn’t load sometime, I fixed that.
+
+DONE - 22]
+Some time revert pass tile didn’t able to add again to the pass waiting area during charleson round. fixed that as well.
+
+DONE - 23]
+Highlight issue on some computer device beacuase of WebGl/Canvas not enable for the Chrome browser.
+User may not have idea what is WebGl so we need to handle this from the code base.
+Required, Code Enhancement (Support Both WebGL and Canvas Mode).
+Estimated time: 2-3 hours
+
+DONE - 24]
+Mobile header action button fridged the app after few time clicked on the submenu.
+
+DONE - 25]
+ALSO- for the second across, can you please change the copy to “Second Across”, and then for the last right, revise the copy to “Final Right”
+
+DONE - 26]
+Warning in console
+Phaser.GameObjects.Components.Mask.setMask: This method is not supported in WebGL. Create a Mask filter instead.
+
+DONE - 27]
+Discarded Tile	
+Any time a tile is discarded, whether you can call it or not, include an enlarged visial of it for the user
+Need to add the discarded tile at the center of the buttons only for the visual 
+
+DONE - 28]
+scene.ts:2491 [TILE FRAME MISSING] mahjong-tiles-2x @2x.png 
+Object
+reconcileRackTiles	@	scene.ts:2491
+
+DONE - 29]
+I want to update the UI for the exposure panel
+Need the full height exposure panel of side (Left and right) in all device, and no gap between the table and exposure.
+For the top and bottom exposure, 
+Full width size minus the left and right exposure width so the top and bottom exposure set between the left and right exposure. 
+
+
+DONE - 30]
+Make some space between the exposure and around the table and exposure.
+
+DONE - 31]
+Adjust the hint tool tip and set the color as per the suit and matching rule set for it.
+
+DONE - 32]
+As we changed the game board design now need to adjust the header part as well, adjust header same as the mobile design for all devices.
+Make the header common across all device, want same header like mobile, default invisible and when click on arrow down it visible the header and when click arrow up 
+
+
+DONE - 33]
+Remove the charleston instruction popup and just make the small capcule type instruction which show the direction only and set text to instruction panel and show the PASS button at same place where other buttons are.
+
+34]
+Mobile adjust the buttons Mahjong, Dead Hand, Wall Game.
+
+DONE - 35]
+Error handling for [WS] Connection error: Bad request, while game play.
+Need proper error handling for the all actions, if we get any error from the API response then manage it properly.
+Manage when WS is disconnect and revert the action or show proper message.
+For example while Charlestone
+Suppose bottom seat pass 3 tiles to right and if it fails
+then it should revert the action and tiles should be in the hand.
+
+Do that type of error handling for all actions with revert ability.
+
+There are still bugs in the charleston too. When I pass three tiles to the right, the animation takes the tiles away, but I don't get any new tiles and the animation still says “pass to the right”
+
+DONE - 36]
+Upgrade the logic for the joker exchange, and also check the Joker exchaned animation for the batter UI.
+When the bot selects a tile to discard that matches an exposed tile containing a joker, it will first replace the joker with the matching tile from its hand. Then, it will select another tile from its hand and discard it.
+
+DONE - 37]
+When exposure have scroll that time it load the duplicate tile, the tile must be 13 only with or without exposure.
+
+DONE - 38]
+Change the game board layout
+Remove the table borers
+Change the arrow up and down icon with the hamburder icon
+Change the close button icon every where need it looks sharp and very clear.
+Display the tile count same as mobile device, as It should be right side of the top exposure.
+Added main blue logo as water mark in center of game board.
+Move header menu action icons at bottom exposure, left side.
+
+39]
+Auto pick 
+DONE - Add logo as water marked in center of discard area.
+
+DONE - 40]
+When wall game its play the CALL sound and then play the wall game sound, why its like that?
+
+DONE - 41]
+Confetti, want multiple confetti play when mahjong means for few seconds it should be shown and right now it is start inside the mahjong popup but need this in whole game table.
+
+DONE - 42]
+Dead hand (when game end, only one real player and if that real player hand is dead), I checked the last state of game play and play_seats have all seats data with the all tiles in rack hand. But it still now reveal the all tiles to the exposed section. 
+
+DONE - 43]
+When double-clicking a rack tile on the bottom seat to discard it, the flight animation gets interrupted mid-flight by the incoming WebSocket state update, causing the tile to travel only part of the way (around the bottom exposure panel) before snapping directly into the discard area.
+
+DONE - 44]
+On quitt game, open confirmation dialog with below text and Yes No buttons.
+Are you sure you would like to leave this game?
+
+DONE - 45]
+On reload why everythig is getting blank, it working properly before.
+
+DONE - 46]
+In iPad and Desktop device, add small table border.
+
+DONE - 47]
+Cross check the Flowers tiles image, might be atlast have multiple 8 flowers and we need to load that all right now might be it load two type of flowers. 
+Need to adjust in database table
+
+DONE - 48]
+Shoe WINNER text in the center of exposure panel of wiiner seat.
+
+DONE - 49]
+Adjust the all exposure tile size same as bottom exposure tile size and also adjust the exposure size.
+
+DONE - 50]
+Setting dropdown menu position adjustment.
+Revert sort botton and add tooltip for Sort by suit and Sort by rank
+
+
+DONE - 51]
+Make the point in center of the top exposure and beetween the arrow and the wall count.
+Move the main heade hamburger menu direct at arrow up and arrow down button and remove the header.
+For the mobile move action button to after the wall tile count.
+
+52]
+Joker swap with own seat exposure.
+Mobile device UI is not behaving proper.
+When swap joker with own seat exposure and rack, the joker tile image get bigger and then it placed to the rack. 
+It should be nicely replace the joker. Also should be work properly in the responsive mode, work properly with the all devices.
+When joker swap with own seat rack in real mobile device the replaced joker tile is showing to big and then it place to the rack.
+
+
+DONE -  53]
+Mobile landscap scroll didn't behave properly for the discard area and also for the side exposure tiles.
+
+DONE - 54]
+Close button icon should be invishible at same time tile move to specific seat. Right now it pass the tiles and closed button are there and aftere few milisecond it invisible.
+
+
+
+QUEUE]
+- Addition note with ? icon. Need to check the whole.
+- Game decision and bot algorithm excel sheet to be sent
+
+
+#]
+Console error when play free game, [nav] "BM_HOME" resolves to no path, no area owns it
+
+#]
+DONE - Need to adjust animation for tile discard for current user. It's not shoing at all.
+- SKIP and CALL is not working after hint
+- Some after blind pass if I pass withouth tile it still allow me pass the real time. This is sometime issue. Pass dialough also apper again, kind of blink.
+- Tour functionlity in user account and game board so users lern how to wrok within it.
+
+#]
+Code cleanup, remove the commented and unwanted code from the file.

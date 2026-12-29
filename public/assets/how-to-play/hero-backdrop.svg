@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C9CEDF" />
+      <stop offset="100%" stop-color="#EDD0E2" />
+    </linearGradient>
+    <linearGradient id="orbA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#B92A90" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#EFACBF" stop-opacity="0.06" />
+    </linearGradient>
+    <linearGradient id="orbB" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#264089" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#C9CEDF" stop-opacity="0.04" />
+    </linearGradient>
+    <linearGradient id="rackGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#264089" />
+      <stop offset="65%" stop-color="#264089" />
+      <stop offset="100%" stop-color="#B92A90" />
+    </linearGradient>
+  </defs>
+  <rect width="640" height="480" rx="32" fill="url(#bg)" />
+  <circle cx="515" cy="95" r="145" fill="url(#orbA)" />
+  <circle cx="110" cy="395" r="165" fill="url(#orbB)" />
+  <circle cx="320" cy="240" r="185" stroke="#264089" stroke-opacity="0.09" stroke-width="2" stroke-dasharray="8 10" />
+  <circle cx="320" cy="240" r="132" stroke="#B92A90" stroke-opacity="0.12" stroke-width="2" />
+  <!-- Subtle floating accent diamonds -->
+  <rect x="86" y="76" width="22" height="22" rx="6" transform="rotate(18 86 76)" fill="#C7C22E" fill-opacity="0.45" />
+  <rect x="540" y="346" width="28" height="28" rx="8" transform="rotate(-14 540 346)" fill="#B92A90" fill-opacity="0.24" />
+  <rect x="468" y="64" width="16" height="16" rx="4" transform="rotate(28 468 64)" fill="#11B364" fill-opacity="0.35" />
+  <rect x="128" y="168" width="14" height="14" rx="4" transform="rotate(-22 128 168)" fill="#264089" fill-opacity="0.2" />
+  <!-- Stylized rack shelf at the bottom -->
+  <rect x="76" y="376" width="488" height="26" rx="13" fill="url(#rackGrad)" fill-opacity="0.92" />
+  <rect x="92" y="381" width="456" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.28" />
+</svg>
+

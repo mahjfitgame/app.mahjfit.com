@@ -1,0 +1,75 @@
+<!-- file: src/app/base/ui-input/file/advance/template.html -->
+<div class="tw:w-full tw:min-w-0" [attr.id]="inputId() || name()">
+    @if (label()) {
+        <div class="tw:mb-2 tw:flex tw:items-center tw:gap-1 tw:h-8!">
+            <mat-label class="tw:truncate tw:text-sm">
+                {{ label() }}@if (required()) {<span class="tw:text-error">&nbsp;*</span>}
+            </mat-label>
+        </div>
+    }
+
+    <uppy-dashboard [uppy]="service.uppy" [props]="service.state.dashboardProps()" />
+
+    <!-- error/hint footer: hand-drawn, no <mat-form-field> to project into (radio pattern) -->
+    @if (error()) {
+        <div class="tw:mt-1 tw:flex tw:items-center tw:gap-1 tw:text-xs tw:text-error">
+            <mat-icon class="material-symbols-rounded tw:text-xs! tw:h-4! tw:w-4! tw:shrink-0">error</mat-icon>
+            <span>{{ error() }}</span>
+        </div>
+    } @else if (hint()) {
+        <div class="tw:mt-1 tw:flex tw:items-start tw:gap-1 tw:text-xs">
+            <mat-icon class="material-symbols-rounded tw:text-xs! tw:h-4! tw:w-4! tw:shrink-0">info</mat-icon>
+            <span>{{ hint() }}</span>
+        </div>
+    }
+</div>
+
+<!-- existing file: same markup as regular/template.html -->
+@if (!service.state.hasPickedValue() && value() && (fileValue()?.direct || fileValue()?.thumb)) {
+    @if (isImage()) {
+        @let previewSrc = fileValue()!.thumb || fileValue()!.direct;
+        @let previewClass = 'tw:size-32 tw:rounded-xl tw:border tw:border-outline/20 tw:object-cover tw:shadow-md';
+        <div class="tw:relative tw:my-2 tw:inline-block">
+            @if (slideshow()) {
+                <!-- [slideshow] opt-in by PRESENCE: a real <button> for Enter/Space and the focus ring -->
+                <button
+                    type="button"
+                    class="tw:block tw:cursor-zoom-in tw:rounded-xl tw:border-0 tw:bg-transparent tw:p-0 tw:focus-visible:outline-2 tw:focus-visible:outline-primary"
+                    [attr.aria-label]="'GL.SLIDESHOW.OPEN' | transloco"
+                    (click)="onSlideshowOpenClick($event)"
+                >
+                    <img [class]="previewClass" [src]="previewSrc" alt="">
+                </button>
+            } @else {
+                <img [class]="previewClass" [src]="previewSrc" alt="">
+            }
+            @if (canDeleteExisting() && !disabled()) {
+                <button mat-icon-button
+                    type="button"
+                    class="tw:absolute! tw:-top-2 tw:-right-2 tw:flex! tw:items-center! tw:justify-center! tw:size-6! tw:p-0! tw:bg-error! tw:text-on-error!"
+                    [attr.aria-label]="'GL.ACTION.UPLOAD_DELETE' | transloco"
+                    (click)="onUploadDeleteClick($event)">
+                    <mat-icon class="material-symbols-rounded tw:text-sm! tw:size-auto! tw:leading-none">delete</mat-icon>
+                </button>
+            }
+        </div>
+    } @else {
+        <div class="tw:mb-2 tw:flex tw:items-center tw:gap-3 tw:rounded-xl tw:border tw:border-outline/30 tw:bg-surface-container/50 tw:p-2">
+            <!-- middle ellipsis: head truncates, last 8 chars always visible -->
+            @let fileName = value()!;
+            <a class="tw:min-w-0 tw:flex-1 tw:flex tw:text-sm" [href]="fileValue()!.direct" [download]="fileName" [title]="fileName" target="_blank" rel="noopener">
+                <span class="tw:truncate">{{ fileName.slice(0, -10) }}</span>
+                <span class="tw:shrink-0">{{ fileName.slice(-10) }}</span>
+            </a>
+            @if (canDeleteExisting() && !disabled()) {
+                <button mat-icon-button
+                    type="button"
+                    class="tw:leading-0 tw:text-error!"
+                    [attr.aria-label]="'GL.ACTION.UPLOAD_DELETE' | transloco"
+                    (click)="onUploadDeleteClick($event)">
+                    <mat-icon class="material-symbols-rounded">delete</mat-icon>
+                </button>
+            }
+        </div>
+    }
+}

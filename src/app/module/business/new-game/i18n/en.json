@@ -1,0 +1,75 @@
+{
+  "BM_NEW_GAME": {
+    "MODULE": {
+      "TITLE": "Start New Game",
+      "HINT": "Pick your card, set the pace and choose who joins your table.",
+      "NOTE": "Free during beta. All features included."
+    },
+    "MESSAGE": {
+      "ERROR": "Could not start the game. Please try again.",
+      "GRULE_ID_LOADING": "Loading cards...",
+      "GRULE_ID_EMPTY": "No cards are available right now.",
+      "GRULE_ID_ERROR": "Could not load the cards."
+    },
+    "CTA": {
+      "START": "Start",
+      "STARTING": "Starting...",
+      "RETRY": "Try again"
+    },
+    "FIELD_LABEL": {
+      "GRULE_ID": "Select Card",
+      "BOTLVL_ID": "Game Difficulty",
+      "MODE": "Mode",
+      "ALLOW_JOIN": "Playing Options",
+      "HINT": "Hand Suggestion",
+      "TILEST_ID": "Tile Set"
+    },
+    "FIELD_HINT": {
+      "GRULE_ID": "MahjFit does not provide or distribute Mah Jongg cards and is not affiliated with or endorsed by the National Mah Jongg League. Cards may be purchased directly from their respective publishers.",
+      "BOTLVL_ID": "How quickly the bots take their turns.",
+      "MODE": "2 players, two hands each.",
+      "HINT": "Show suggested hands while you play in Practice Mode and Friends Only games."
+    },
+    "OPTION": {
+      "BOTLVL_ID": {
+        "EASY": "Beginner",
+        "NORMAL": "Intermediate",
+        "FAST": "Advanced",
+        "TEACHER": "Teacher"
+      },
+      "MODE": {
+        "FOUR_PLAYERS": "4 Players",
+        "SIAMESE": "2 Players"
+      },
+      "ALLOW_JOIN": {
+        "ONLY_BOT": "Practice Mode",
+        "ONLY_FRIEND": "Friends only",
+        "PUBLIC": "Open table",
+        "TEACHER": "Teacher"
+      }
+    },
+    "OPTION_HINT": {
+      "ALLOW_JOIN": {
+        "ONLY_BOT": "Play solo against FitBot players.",
+        "ONLY_FRIEND": "Invite friends to a private table.",
+        "PUBLIC": "Any MahjFit member can join.",
+        "TEACHER": "Play with bots and see everyone's tiles."
+      }
+    },
+    "AD": {
+      "LABEL": "Advertisement"
+    },
+    "FIELD_PLACEHOLDER": {
+      "GRULE_ID": "Choose a card"
+    },
+    "VALIDATION": {
+      "GRULE_ID": "Please select a card.",
+      "BOTLVL_ID": "Please select a game difficulty.",
+      "MODE": "Please select a mode.",
+      "ALLOW_JOIN": "Please choose who can join."
+    },
+    "BADGE": {
+      "COMING_SOON": "Coming soon"
+    }
+  }
+}

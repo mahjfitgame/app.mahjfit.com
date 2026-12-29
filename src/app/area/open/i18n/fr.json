@@ -1,0 +1,19 @@
+{
+  "OPEN_AREA": {
+    "NEWSLETTER": {
+      "TITLE": "Restez dans la partie",
+      "TEXT": "Abonnez-vous pour recevoir des conseils de mahjong exclusifs, un accès anticipé et des récompenses premium.",
+      "EMAIL": "E-mail",
+      "EMAIL_PLACEHOLDER": "Saisissez votre e-mail",
+      "SUBMIT": "S'abonner",
+      "SENDING": "Abonnement en cours...",
+      "SUCCESS": "Vous êtes inscrit ! 🎉 Merci de vous être abonné à Mahjfit. Surveillez votre boîte mail : conseils de Mahjong, accès anticipé et récompenses vous attendent.",
+      "FAILED": "Nous n'avons pas pu vous abonner pour le moment. Vérifiez votre adresse e-mail et réessayez."
+    },
+    "SOCIAL": {
+      "TITLE": "Restez connecté",
+      "TEXT": "Retrouvez-nous sur les réseaux sociaux pour des conseils de Mahjong exclusifs et des récompenses premium.",
+      "FOLLOW": "Suivez-nous"
+    }
+  }
+}

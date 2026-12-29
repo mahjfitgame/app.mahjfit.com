@@ -1,0 +1,17 @@
+{
+  "BM_FAQ": {
+    "EYEBROW": "Help Center",
+    "TITLE": "Frequently Asked Questions",
+    "SUBTITLE": "Quick answers about playing, accounts and getting started with MahjFit.",
+    "ALL": "All",
+    "QUESTIONS": "questions",
+    "EMPTY_TITLE": "No questions yet",
+    "EMPTY_TEXT": "We are still adding answers. Please check back soon.",
+    "ERROR_TITLE": "We could not load the FAQs",
+    "ERROR_TEXT": "Please try again.",
+    "RETRY": "Try again",
+    "CTA_TITLE": "Still have a question?",
+    "CTA_TEXT": "Send us a message and a real person will get back to you.",
+    "CTA_BUTTON": "Contact us"
+  }
+}

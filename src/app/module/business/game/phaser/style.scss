@@ -1,0 +1,2040 @@
+@reference "tailwindcss";
+
+:host {
+  display: block;
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  /* OLDCODE
+  background: #2f4d99;
+  OLDCODE */
+  /* NEWCODE: scale 120% to crop the 8% baked-in border of game-board-bg.png edge-to-edge */
+  background: #dfc8db url("/assets/game/game-board-bg.png") center / 120% 120% no-repeat;
+  /* NEWCODE */
+
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+  --game-safe-top: env(safe-area-inset-top, 0px);
+  --game-logo-top: 6px;
+}
+
+/* The parent game shell applies this class only in the debug environment,
+   where the host needs to occupy the width remaining beside the sidebar. */
+:host(.debug-game-board) {
+  width: 100%;
+  height: 100%;
+}
+
+.phaser-host {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* Computed padding resolves iOS env() values reliably after rotation. */
+.safe-area-probe {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  visibility: hidden;
+  pointer-events: auto;
+}
+
+/* Native DOM text stays sharp at every device pixel density. */
+.hud-wall-count {
+  position: absolute;
+  z-index: 30;
+  display: none;
+  pointer-events: auto;
+  white-space: nowrap;
+  font-family: Outfit, Arial, sans-serif;
+  font-weight: 500;
+  line-height: 1;
+  color: #264089;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+.hud-wall-icon {
+  position: absolute;
+  z-index: 30;
+  display: none;
+  pointer-events: auto;
+  font-family: "Material Symbols Rounded";
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  color: #264089;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mobile-header-toggle {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -50%);
+  color: #264089;
+  font-family: "Material Symbols Rounded", "Material Icons";
+  /* NEWCODE */
+  font-size: 30px;
+  /* NEWCODE */
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 240;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+/* NEWCODE */
+.hud-hamburger-btn,
+.hud-mobile-action-btn {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 240;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+
+  .material-symbols-rounded,
+  .material-symbols-outlined {
+    font-size: inherit;
+    font-weight: normal;
+    font-style: normal;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .material-symbols-rounded {
+    font-family: "Material Symbols Rounded", "Material Icons";
+  }
+
+  .material-symbols-outlined {
+    font-family: "Material Symbols Outlined", "Material Symbols Rounded", "Material Icons";
+  }
+}
+
+/* NEWCODE */
+.tile-close-btn {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid #ffffff;
+  border-radius: 9999px;
+  background: #ff1f1f;
+  color: #ffffff;
+  transform: translate(-50%, -50%);
+  /* OLDCODE
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  OLDCODE */
+  /* NEWCODE */
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  /* NEWCODE */
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 45;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+
+  /* NEWCODE */
+  .tile-close-icon {
+    width: 62%;
+    height: 62%;
+    display: block;
+    pointer-events: none;
+
+    path {
+      stroke: currentColor;
+      stroke-width: 3.2;
+      stroke-linecap: round;
+      fill: none;
+    }
+  }
+
+  /* NEWCODE */
+
+  .material-symbols-rounded {
+    font-family: "Material Symbols Rounded", "Material Icons";
+    font-size: inherit;
+    font-weight: 700;
+    font-style: normal;
+    line-height: 1;
+    /* NEWCODE */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    /* NEWCODE */
+    pointer-events: none;
+  }
+}
+
+/* NEWCODE */
+
+/* NEWCODE */
+
+.hud-points {
+  position: absolute;
+  z-index: 30;
+  display: none;
+  pointer-events: auto;
+  white-space: nowrap;
+  font-family: Outfit, Arial, sans-serif;
+  font-weight: 500;
+  line-height: 1;
+  /* OLDCODE
+  color: #f8fafc;
+  OLDCODE */
+  /* NEWCODE */
+  color: #264089;
+  /* NEWCODE */
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+.hud-points-icon {
+  position: absolute;
+  z-index: 30;
+  display: none;
+  pointer-events: auto;
+  font-family: "Material Symbols Rounded";
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  /* OLDCODE
+  color: #d4d12a;
+  OLDCODE */
+  /* NEWCODE */
+  color: #264089;
+  /* NEWCODE */
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+/*
+       * Centre "YOUR TURN" card. Phaser supplies every coordinate; the browser
+       * paints it so the copy and button label stay sharp at any pixel ratio.
+       */
+/* NEWCODE */
+.instruction-panel {
+  position: absolute;
+  z-index: 25;
+  display: none;
+  box-sizing: border-box;
+  pointer-events: auto;
+  background: #f4f2ec;
+  border-style: solid;
+  border-color: #c7c22e;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* NEWCODE */
+
+/*
+       * Copy occupies the band between the top inset and the button, and is
+       * centred inside it. Overflow is clipped rather than allowed to spill
+       * over the button on very small cards.
+       */
+.instruction-panel__content {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  text-align: center;
+  color: #264089;
+  font-family: Outfit, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+.instruction-panel__title {
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  white-space: pre-wrap;
+}
+
+.instruction-panel__body {
+  font-weight: 500;
+  line-height: 1.32;
+  white-space: pre-line;
+}
+
+.instruction-panel__body:empty {
+  display: none;
+}
+
+.instruction-panel__button {
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  color: #ffffff;
+  font-family: Outfit, Arial, sans-serif;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+
+  &[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+  }
+}
+
+/* NEWCODE */
+.instruction-panel__button--shake {
+  animation: mahjongButtonShake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes mahjongButtonShake {
+
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  15% {
+    transform: translate3d(-6px, 0, 0) rotate(-1.5deg);
+  }
+
+  30% {
+    transform: translate3d(6px, 0, 0) rotate(1.5deg);
+  }
+
+  45% {
+    transform: translate3d(-4px, 0, 0) rotate(-1deg);
+  }
+
+  60% {
+    transform: translate3d(4px, 0, 0) rotate(1deg);
+  }
+
+  75% {
+    transform: translate3d(-2px, 0, 0) rotate(-0.5deg);
+  }
+
+  90% {
+    transform: translate3d(2px, 0, 0) rotate(0.5deg);
+  }
+}
+
+/* NEWCODE */
+
+/* NEWCODE */
+.instruction-panel--pulse .instruction-panel__content {
+  animation: instructionMessagePulse 1.6s ease-in-out infinite;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+@keyframes instructionMessagePulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(1.05);
+    opacity: 0.86;
+  }
+}
+
+/* NEWCODE */
+
+.mobile-drawer-overlay {
+  position: absolute;
+  /* OLDCODE
+  z-index: 80;
+  OLDCODE */
+  /* NEWCODE */
+  z-index: 250;
+  /* NEWCODE */
+  display: none;
+  pointer-events: auto;
+  /* OLDCODE
+  overflow: hidden;
+  OLDCODE */
+  /* NEWCODE */
+  /* OLDCODE
+  max-height: calc(100vh - 16px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  OLDCODE */
+  /* NEWCODE */
+  max-height: calc(100dvh - 16px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  /* NEWCODE */
+  /* NEWCODE */
+  box-sizing: border-box;
+  padding: 14px 18px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 8px 14px rgb(7 20 47 / 28%);
+  color: #264089;
+  font-family: Outfit, Arial, sans-serif;
+}
+
+.mobile-drawer-overlay__close {
+  position: absolute;
+  left: 14px;
+  top: 13px;
+  cursor: pointer;
+  pointer-events: auto;
+  color: #B92A90;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.mobile-drawer-overlay__title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-left: 36px;
+  margin-bottom: 14px;
+}
+
+.mobile-drawer-overlay__item {
+  pointer-events: auto;
+  cursor: pointer;
+  color: #B92A90;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.55;
+  /* OLDCODE
+  padding: 8px 0;
+  OLDCODE */
+  /* NEWCODE */
+  margin: 0 -18px;
+  padding: 10px 18px;
+  touch-action: manipulation;
+  /* NEWCODE */
+  white-space: nowrap;
+}
+
+/*
+       * Dead Hand seat picker. The dimmer sits above the whole native overlay
+       * layer, so the HUD and instruction card are dimmed rather than hidden,
+       * and it swallows taps to block table interaction while it is open.
+       */
+.dead-hand-seats {
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  display: none;
+  pointer-events: auto;
+  background: rgb(2 6 23 / 58%);
+  font-family: Outfit, Arial, sans-serif;
+}
+
+/*
+       * The picker's children are built at runtime, so they never receive this
+       * component's emulated-encapsulation attribute and no rule written here
+       * would match them. Their styles are applied inline in
+       * setDeadHandSeatSelection(), as with the other dynamic popups above.
+       */
+
+.remove-player-popup {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  place-items: center;
+  background: rgb(7 20 47 / 38%);
+  font-family: Outfit, Arial, sans-serif;
+}
+
+.remove-player-popup section {
+  width: min(420px, calc(100% - 32px));
+  padding: 24px;
+  border: 2px solid #B92A90;
+  border-radius: 14px;
+  background: #07142f;
+  color: #fff;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.remove-player-popup h2 {
+  margin: 0 0 12px;
+  font-size: 22px;
+}
+
+.remove-player-popup p {
+  margin: 0 0 8px;
+}
+
+.remove-player-popup small {
+  display: block;
+  margin-bottom: 16px;
+  color: #f6c542;
+}
+
+.remove-player-popup button {
+  display: block;
+  width: auto;
+  min-width: 150px;
+  margin: 8px auto 0;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #B92A90;
+  color: #fff;
+  font: 600 15px Outfit, Arial, sans-serif;
+}
+
+.remove-player-popup button:last-child {
+  background: #475569;
+}
+
+.remove-player-popup button:disabled {
+  opacity: .55;
+}
+
+/*
+       * Native MAH JONGG win celebration. Replaces the Phaser canvas popup so
+       * the title, subtitle and dismiss text stay sharp at every pixel ratio.
+       */
+
+/* NEWCODE */
+/*.mahjong-win-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(4, 12, 28, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 16px;
+  font-family: var(--font-family, 'Outfit', sans-serif);
+  animation: winOverlayFadeIn 0.3s ease-out forwards;
+}
+
+.mahjong-win-card {
+  position: relative;
+  z-index: 1001;
+  background: linear-gradient(145deg, rgba(15, 34, 69, 0.96) 0%, rgba(7, 18, 41, 0.98) 100%);
+  border: 3.5px solid #f6c542;
+  border-radius: 24px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  width: clamp(320px, 92vw, 780px);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 20px 24px;
+  overflow-y: auto;
+  text-align: center;
+  animation: winModalScaleUp 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(246, 197, 66, 0.4);
+    border-radius: 3px;
+  }
+}
+
+.mahjong-win-header {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+*/
+.mahjong-win-title {
+  font-size: clamp(36px, 7vw, 64px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 1px;
+  color: #f6c542;
+  background: linear-gradient(180deg, #fff7d6 0%, #f6c542 50%, #d97706 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+  margin: 0 0 8px 0;
+  animation: mahjongTitlePulse 2.5s ease-in-out infinite alternate;
+}
+
+.mahjong-win-subtext-score {
+  font-size: clamp(14px, 2.5vw, 19px);
+  font-weight: 600;
+  color: #fef08a;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  margin-bottom: 4px;
+}
+
+.mahjong-win-subtext-announcement {
+  font-size: clamp(16px, 3vw, 24px);
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.mahjong-win-hand-section {
+  width: 100%;
+  margin-bottom: 24px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(246, 197, 66, 0.25);
+  border-radius: 16px;
+  padding: 16px 12px;
+}
+
+.mahjong-win-hand-label {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #f6c542;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+.mahjong-win-melds-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 14px;
+  width: 100%;
+}
+
+.mahjong-win-meld-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+  padding: 6px 8px 8px;
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+}
+
+.mahjong-win-meld-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: #93c5fd;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.mahjong-win-meld-tiles {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.mahjong-tile-card {
+  width: 44px;
+  height: 60px;
+  background: linear-gradient(180deg, #ffffff 0%, #f7f4ea 100%);
+  border: 1.5px solid #d2caa8;
+  border-radius: 7px;
+  box-shadow: 0 3.5px 0 #b0a68a, 0 5px 10px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 4px 4px;
+  position: relative;
+  user-select: none;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+
+  .tile-corner-rank {
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    align-self: flex-start;
+    color: #1e293b;
+  }
+
+  .tile-body-visual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    line-height: 1;
+  }
+
+  .tile-symbol {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .tile-sub-symbol {
+    font-size: 10px;
+    font-weight: 800;
+    margin-top: 1px;
+  }
+
+  &[data-type="CHAR"] {
+
+    .tile-corner-rank,
+    .tile-symbol,
+    .tile-sub-symbol {
+      color: #dc2626;
+    }
+  }
+
+  &[data-type="BAM"] {
+
+    .tile-corner-rank,
+    .tile-symbol {
+      color: #16a34a;
+    }
+  }
+
+  &[data-type="DOT"] {
+
+    .tile-corner-rank,
+    .tile-symbol {
+      color: #2563eb;
+    }
+  }
+
+  &[data-type="DRAGON_RED"] {
+
+    .tile-corner-rank,
+    .tile-symbol {
+      color: #dc2626;
+    }
+  }
+
+  &[data-type="DRAGON_GREEN"] {
+
+    .tile-corner-rank,
+    .tile-symbol {
+      color: #16a34a;
+    }
+  }
+
+  &[data-category="JOKER"] {
+    background: linear-gradient(180deg, #fffbee 0%, #fef3c7 100%);
+    border-color: #f59e0b;
+    box-shadow: 0 3.5px 0 #d97706, 0 5px 10px rgba(0, 0, 0, 0.4);
+
+    .tile-corner-rank,
+    .tile-symbol,
+    .tile-sub-symbol {
+      color: #b45309;
+    }
+  }
+}
+
+.mahjong-win-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  align-items: center;
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+    width: 100%;
+
+    button {
+      width: 100%;
+    }
+  }
+}
+
+@keyframes winOverlayFadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes winModalScaleUp {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* NEWCODE */
+
+.mahjong-win-popup__confetti {
+  position: absolute;
+  z-index: 1;
+  border-radius: 1px;
+  will-change: transform;
+  animation: mahjongConfettiFall var(--fall-duration, 1800ms) var(--fall-delay, 0ms) linear forwards;
+}
+
+@keyframes mahjongTitleBounceIn {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+
+  70% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes mahjongConfettiFall {
+  0% {
+    transform: translateY(0) rotate(var(--start-rotate, 0deg));
+    opacity: 1;
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(var(--fall-distance, 110vh)) rotate(var(--end-rotate, 720deg));
+    opacity: 0;
+  }
+}
+
+/* NEWCODE */
+// confetti layer over the whole game table, above the result card (z-index 1000)
+// pointer-events none: buttons under the confetti still work
+.table-confetti-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1100;
+}
+
+// side burst piece: shoots up from a bottom corner, then drops and fades
+.mahjong-win-popup__confetti--burst {
+  animation: mahjongConfettiBurst var(--fall-duration, 1800ms) var(--fall-delay, 0ms) linear forwards;
+}
+
+@keyframes mahjongConfettiBurst {
+  0% {
+    transform: translate(0, 0) rotate(var(--start-rotate, 0deg));
+    opacity: 1;
+    // fast start, slow down at the top
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1);
+  }
+
+  50% {
+    transform: translate(var(--burst-x, 0px), var(--burst-y, -60vh)) rotate(var(--end-rotate, 360deg));
+    opacity: 1;
+    // slow start, speed up while dropping
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+  }
+
+  100% {
+    transform: translate(var(--burst-x, 0px), calc(var(--burst-y, -60vh) + var(--burst-drop, 20vh))) rotate(var(--end-rotate, 360deg));
+    opacity: 0;
+  }
+}
+
+/* NEWCODE */
+
+/* Phaser drawers must sit visually above the native sharp-text overlays. */
+:host(.mobile-drawer-open) .hud-wall-count,
+:host(.mobile-drawer-open) .hud-wall-icon,
+:host(.mobile-drawer-open) .hud-points,
+:host(.mobile-drawer-open) .hud-points-icon,
+:host(.mobile-drawer-open) .hud-player-label,
+:host(.mobile-drawer-open) .tile-close-btn {
+  display: none !important;
+}
+
+/*
+       * A Phaser popup is drawn on the canvas, which the browser paints below
+       * every HTML overlay. These rules stand the native layer down so the
+       * popup is genuinely the topmost thing on screen.
+       *
+       * A centred popup only needs the instruction card to move aside; a
+       * full-screen dimmer needs the whole native HUD to go with it.
+       */
+/* NEWCODE */
+.charleston-direction-capsule {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  z-index: 26;
+  pointer-events: none;
+  user-select: none;
+  padding: 8px 22px;
+  border-radius: 9999px;
+  background: #f4f2ec;
+  border: 3px solid #c7c22e;
+  color: #264089;
+  font-family: Outfit, Arial, sans-serif;
+  font-weight: 700;
+  font-size: clamp(14px, 2.2vw, 20px);
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+}
+
+/* NEWCODE */
+
+/* OLDCODE
+:host(.table-popup-center) .instruction-panel,
+:host(.table-popup-screen) .instruction-panel,
+:host(.table-popup-screen) .hud-wall-count,
+:host(.table-popup-screen) .hud-wall-icon,
+:host(.table-popup-screen) .hud-points,
+:host(.table-popup-screen) .hud-points-icon,
+:host(.table-popup-screen) .hud-player-label,
+:host(.table-popup-screen) .hud-logo,
+:host(.table-popup-screen) .hud-hamburger-btn,
+:host(.table-popup-screen) .hud-mobile-action-btn,
+:host(.table-popup-screen) .tile-close-btn {
+  display: none !important;
+}
+OLDCODE */
+/* NEWCODE: keep hamburger, wall count, points, logo, and exposure player names visible during Mahjong */
+:host(.table-popup-center) .instruction-panel,
+:host(.table-popup-screen) .instruction-panel,
+:host(.table-popup-screen) .hud-mobile-action-btn,
+:host(.table-popup-screen) .tile-close-btn {
+  display: none !important;
+}
+
+/* Native player labels remain sharp while Phaser owns layout. */
+.hud-player-label {
+  position: absolute;
+  z-index: 30;
+  display: none;
+  pointer-events: auto;
+  white-space: nowrap;
+  font-family: Outfit, Arial, sans-serif;
+  font-weight: 700;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  transform-origin: center center;
+}
+
+.hud-logo {
+  position: absolute;
+  z-index: 20;
+  pointer-events: auto;
+  user-select: none;
+
+  left: max(56px, calc(env(safe-area-inset-left, 0px) + 56px));
+  top: var(--game-logo-top);
+
+  /* The desktop/tablet HUD is at least 54px tall. */
+  width: auto;
+  height: 46px;
+
+  image-rendering: auto;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  transition: opacity 160ms ease, transform 160ms ease, visibility 160ms;
+}
+
+:host(.mobile-header-collapsed) .hud-logo {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-12px) translateZ(0);
+}
+
+::ng-deep .mahjong-win-popup {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  place-items: center;
+  background: rgba(2, 6, 23, 0.66);
+  pointer-events: auto;
+  /* OLDCODE
+  overflow: hidden;
+  OLDCODE */
+  /* NEWCODE */
+  /* OLDCODE
+  max-height: calc(100vh - 16px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  OLDCODE */
+  /* NEWCODE */
+  max-height: calc(100dvh - 16px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  /* NEWCODE */
+  /* NEWCODE */
+}
+
+
+
+::ng-deep .mahjong-win-popup__title {
+  color: #ffffff;
+  font-weight: 700;
+  font-size: clamp(28px, 7vw, 58px);
+  margin: 0 0 12px 0;
+  animation: mahjong-title-pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards,
+    mahjong-title-pulse 2s ease-in-out 0.5s infinite alternate;
+}
+
+@keyframes mahjong-title-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes mahjong-title-pulse {
+  0% {
+    transform: scale(1);
+  }
+
+  100% {
+    transform: scale(1.05);
+  }
+}
+
+::ng-deep .mahjong-win-popup__winner {
+  color: #ffffff;
+  font-weight: 700;
+  font-size: clamp(15px, 3.15vw, 26px);
+  margin: 0 0 18px 0;
+}
+
+::ng-deep .mahjong-win-popup__dismiss {
+  color: #dbeafe;
+  font-weight: 600;
+  font-size: clamp(10px, 1.54vw, 14px);
+  margin: 0;
+}
+
+::ng-deep .mahjong-win-popup__confetti {
+  position: absolute;
+  z-index: 999;
+}
+
+/* Compact mobile portrait */
+@media (max-width: 680px) and (orientation: portrait) {
+  .hud-logo {
+    /* 44px hamburger target + 6px edge pad + 8px visual gap. */
+    left: max(58px, calc(env(safe-area-inset-left, 0px) + 58px));
+    top: var(--game-logo-top);
+    height: 32px;
+  }
+}
+
+/* Small landscape phones */
+@media (max-height: 520px) and (orientation: landscape) {
+  .hud-logo {
+    left: max(58px, calc(env(safe-area-inset-left, 0px) + 58px));
+    top: var(--game-logo-top);
+    height: 28px;
+  }
+}
+
+.dead-hand-seats__target {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  background: rgb(185 42 144 / 22%);
+  cursor: pointer;
+}
+
+.dead-hand-seats__arrow {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -50%);
+  color: #ffffff;
+  font-family: "Material Symbols Rounded";
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dead-hand-seats__instruction {
+  position: absolute;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  white-space: pre-line;
+  color: #ffffff;
+  font-family: Outfit, Arial, sans-serif;
+  font-weight: 700;
+  line-height: 1.25;
+  pointer-events: auto;
+}
+
+/* NEWCODE */
+.dead-hand-seats__cancel {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -50%);
+  color: #ffffff;
+  font-family: "Material Symbols Rounded";
+  font-size: 38px;
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* NEWCODE */
+
+/* NEWCODE */
+.join-table-popup,
+.dead-hand-popup {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: rgb(7 20 47 / 38%);
+  font-family: Outfit, Arial, sans-serif;
+}
+
+.join-table-popup section,
+.dead-hand-popup section {
+  width: min(380px, calc(100% - 32px));
+  padding: 24px;
+  border: 2px solid #B92A90;
+  border-radius: 14px;
+  background: #07142f;
+  color: #fff;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* NEWCODE */
+// Dead hand dialog card: responsive bounds and padding to prevent overflow
+.dead-hand-popup section {
+  width: min(420px, calc(100% - 24px));
+  max-height: 92dvh;
+  overflow: hidden;
+  padding: clamp(12px, 2vh, 20px) clamp(14px, 2.5vw, 24px);
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* NEWCODE */
+// Responsive typography and buttons for Dead Hand dialog (larger title on desktop)
+.join-table-popup h2,
+.dead-hand-popup h2 {
+  margin: 0 0 clamp(4px, 1vh, 8px);
+  font-size: clamp(15px, 2.8vw, 20px);
+
+  @media (min-width: 1024px) {
+    font-size: clamp(22px, 2.2vw, 28px);
+    margin-bottom: 10px;
+  }
+}
+
+/* NEWCODE */
+
+.join-table-popup p,
+.dead-hand-popup p {
+  margin: 0 0 clamp(4px, 0.8vh, 8px);
+}
+
+.join-table-popup small,
+.dead-hand-popup small {
+  display: block;
+  margin-bottom: clamp(6px, 1.2vh, 12px);
+  font-size: clamp(10px, 1.8vw, 12px);
+  color: #f6c542;
+}
+
+.join-table-popup button,
+.dead-hand-popup button {
+  display: block;
+  width: auto;
+  min-width: min(170px, 85%);
+  margin: clamp(4px, 0.8vh, 6px) auto 0;
+  padding: clamp(5px, 1vh, 8px) clamp(10px, 2vw, 16px);
+  border: 0;
+  border-radius: 7px;
+  background: #B92A90;
+  color: #fff;
+  font: 600 clamp(11px, 2vw, 13px) Outfit, Arial, sans-serif;
+  cursor: pointer;
+}
+
+.dead-hand-popup button {
+  min-width: min(180px, 85%);
+}
+
+/* NEWCODE */
+
+.popup-button-secondary {
+  background: #475569 !important;
+}
+
+.popup-button-active {
+  background: #B92A90 !important;
+}
+
+.wall-game-popup {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  &__card {
+    background: #0b56b3;
+    padding: 40px 30px;
+    border-radius: 12px;
+    text-align: center;
+    color: white;
+    font-family: var(--font-family);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    border: 4px solid #fff;
+    width: 440px;
+    max-width: 95%;
+  }
+
+  &__title {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  &__winner {
+    font-size: 20px;
+    font-weight: 500;
+    margin-bottom: 24px;
+  }
+
+  /* NEWCODE */
+  &__dead-note {
+    font-size: 15px;
+    margin-bottom: 20px;
+    padding: 10px 14px;
+    background: rgba(0, 0, 0, 0.35);
+    border-left: 4px solid #ff4d4f;
+    border-radius: 6px;
+    color: #ffe6e6;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    line-height: 1.4;
+
+    .dead-note-icon {
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+  }
+
+  /* NEWCODE */
+
+  &__actions {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 24px;
+
+    @media (max-width: 680px) and (orientation: portrait) {
+      flex-direction: column;
+
+      button {
+        width: 100%;
+      }
+    }
+
+    button {
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      color: white;
+      text-transform: uppercase;
+    }
+  }
+}
+
+.btn-primary {
+  @apply bg-[#B92A90] text-white rounded-[8px] transition-colors border-2 border-transparent shadow-md;
+
+  &:hover:not(:disabled):not([aria-disabled="true"]) {
+    @apply bg-[#C453A3];
+  }
+
+  &:active:not(:disabled):not([aria-disabled="true"]) {
+    @apply bg-[#921D70];
+  }
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    @apply bg-[#9EB5C1] text-white cursor-not-allowed opacity-100;
+  }
+}
+
+.btn-secondary {
+  @apply bg-white text-[#B92A90] border-2 border-[#B92A90] rounded-[8px] transition-colors shadow-md;
+
+  &:hover:not(:disabled):not([aria-disabled="true"]) {
+    @apply bg-[#fdf0f8];
+  }
+
+  &:active:not(:disabled):not([aria-disabled="true"]) {
+    @apply bg-[#f3dcee];
+  }
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    @apply border-[#9EB5C1] text-[#9EB5C1] cursor-not-allowed opacity-100;
+  }
+}
+
+/* NEWCODE */
+#phaser-drag-tile-proxy,
+.drag-tile-proxy {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  pointer-events: none;
+  display: none;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+
+// Discard Area Anchored Result Card
+
+/* NEWCODE */
+// Discard area popup card: removed scroll and added responsive padding
+.discard-area-result-card {
+  position: absolute;
+  z-index: 1000;
+  background: linear-gradient(145deg, rgba(15, 34, 69, 0.88) 0%, rgba(7, 18, 41, 0.94) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(6px, 1.4vh, 12px) clamp(8px, 1.5vw, 14px);
+  overflow: hidden; // Remove vertical and horizontal scroll
+  text-align: center;
+  font-family: 'Outfit', sans-serif;
+  box-sizing: border-box;
+
+  /* NEWCODE */
+  // Wall Game & Dead Hand Game Over: larger title on desktop since there are no meld tiles below
+  &.wall-game-theme {
+    border: none;
+    justify-content: space-between;
+
+    .result-card-header {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      width: 100%;
+
+      .result-card-title {
+        @media (min-width: 1024px) {
+          font-size: clamp(46px, 5.2vw, 68px);
+          margin-bottom: 6px;
+        }
+      }
+
+      .wall-game-popup__dead-note {
+        text-align: center;
+        justify-content: center;
+        margin: clamp(4px, 1vh, 8px) auto 0;
+        padding: clamp(4px, 0.8vh, 8px) 10px;
+        font-size: clamp(10px, 1.8vw, 13px);
+      }
+    }
+
+    .result-card-actions {
+      margin-top: clamp(4px, 1vh, 8px);
+      margin-bottom: 2px;
+    }
+  }
+
+  /* NEWCODE */
+  /* NEWCODE */
+}
+
+/* NEWCODE */
+
+// Eye Toggle Buttons
+.result-card-eye-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  color: #ffffff;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  z-index: 10;
+
+  &:hover {
+    background: rgba(185, 42, 144, 0.4);
+    color: #ffffff;
+  }
+}
+
+.result-popup-toggle-eye {
+  position: absolute;
+  z-index: 1000;
+  background: #264089;
+  border: 1.5px solid #C7C22E;
+  border-radius: 8px;
+  color: #ffffff;
+  padding: 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: scale(1.08);
+    background: #B92A90;
+  }
+}
+
+/* NEWCODE */
+// Popup title: larger on desktop devices, scaling down responsively on tablet and mobile
+.result-card-title {
+  font-family: 'Outfit', 'Outfit', sans-serif;
+  font-size: clamp(24px, 3.5vw, 42px);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.5px;
+  color: #f6c542;
+  background: linear-gradient(180deg, #fff7d6 0%, #f6c542 50%, #d97706 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
+  margin: 0 0 2px 0;
+
+  // Desktop devices: display a noticeably larger title
+  @media (min-width: 1024px) {
+    font-size: clamp(40px, 4.5vw, 62px);
+  }
+
+  // Mobile phones: compact size to prevent vertical scrollbars
+  @media (max-width: 480px) {
+    font-size: clamp(18px, 5.5vw, 24px);
+  }
+}
+
+/* NEWCODE */
+
+// Responsive subtitle, score, and announcement text
+.result-card-rule-label {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(10px, 1.5vw, 13px);
+  font-weight: 700;
+  color: #f6c542;
+  letter-spacing: 0.5px;
+  margin-top: 1px;
+  line-height: 1.2;
+}
+
+.result-card-score {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(9px, 1.3vw, 12px);
+  font-weight: 500;
+  color: #DAB6D6;
+  margin-top: 1px;
+  line-height: 1.2;
+}
+
+.result-card-announcement {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(10px, 1.5vw, 13px);
+  font-weight: 600;
+  color: #ffffff;
+  margin-top: 1px;
+  line-height: 1.2;
+}
+
+/* NEWCODE */
+
+/* NEWCODE */
+// Responsive tile melds container: min-height 0 lets it shrink neatly without scrollbars
+.result-card-hand-section {
+  width: 100%;
+  margin: 2px 0;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.result-card-melds-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(4px, 1vw, 8px);
+  justify-content: center;
+  align-items: flex-end;
+}
+
+/* NEWCODE */
+
+.result-card-meld-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+
+  /* NEWCODE */
+  &.is-exposed {
+    position: relative;
+  }
+
+  /* NEWCODE */
+}
+
+.result-card-meld-tag {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(9px, 1.2vw, 11px);
+  font-weight: 600;
+  color: #C7C22E;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* NEWCODE */
+.result-card-exposed-badge {
+  font-size: 8px;
+  font-weight: 700;
+  padding: 1px 4px;
+  background: rgba(199, 194, 46, 0.25);
+  border: 1px solid #C7C22E;
+  border-radius: 4px;
+  color: #ffffff;
+  letter-spacing: 0.5px;
+  vertical-align: middle;
+  line-height: 1.2;
+}
+
+/* NEWCODE */
+
+.result-card-meld-tiles {
+  display: flex;
+  gap: 2px;
+}
+
+// Atlas Tile Artwork
+.atlas-tile-wrapper {
+  display: inline-flex;
+}
+
+/* NEWCODE */
+// Popup tile matches exact rack tile dimensions with sharp edges
+.atlas-tile-img {
+  display: block;
+  border-radius: 6px;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+  object-fit: contain;
+  image-rendering: -webkit-optimize-contrast;
+}
+
+/* NEWCODE */
+
+/* NEWCODE */
+
+.atlas-tile-fallback {
+  font-family: 'Outfit', sans-serif;
+  font-size: 10px;
+  background: #ffffff;
+  color: #000;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+/* NEWCODE */
+// Responsive action buttons: padding and font adapt to small and large displays
+.result-card-actions {
+  display: flex;
+  gap: clamp(6px, 1.5vw, 12px);
+  margin-top: clamp(2px, 0.8vh, 6px);
+  width: 100%;
+  justify-content: center;
+}
+
+.result-btn-primary {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(10px, 1.5vw, 13px);
+  font-weight: 600;
+  background: #B92A90;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: clamp(4px, 0.8vh, 7px) clamp(10px, 1.8vw, 16px);
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: #C453A3;
+  }
+
+  &:active {
+    background: #921D70;
+  }
+}
+
+.result-btn-secondary {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(10px, 1.5vw, 13px);
+  font-weight: 600;
+  background: transparent;
+  color: #ffffff;
+  border: 1.5px solid #264089;
+  border-radius: 6px;
+  padding: clamp(4px, 0.8vh, 7px) clamp(10px, 1.8vw, 16px);
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background: rgba(38, 64, 137, 0.25);
+    border-color: #DAB6D6;
+  }
+}
+
+/* NEWCODE */
+/* NEWCODE */
+// Hint popup tooltip placement transforms and arrow pointing to bulb
+// (Visual styling is handled via Tailwind 'tw:' utilities and theme tokens in template.html)
+.hint-callout-tooltip {
+
+  // Placement transforms based on bulb position
+  &--align-center {
+    transform: translate(-50%, -100%);
+  }
+
+  &--align-right {
+    transform: translateY(-100%);
+  }
+
+  &--align-left {
+    transform: translateY(-100%);
+  }
+
+  // Default placed on top
+  transform: translate(-50%, -100%);
+
+  // When placed on bottom side of the bulb icon:
+  &--bottom {
+    transform: translate(-50%, 0);
+
+    &.hint-callout-tooltip--align-right {
+      transform: none;
+    }
+
+    &.hint-callout-tooltip--align-left {
+      transform: none;
+    }
+
+    .hint-callout-arrow {
+      top: -6px;
+      bottom: auto;
+      border-top: none;
+      /* OLDCODE
+      border-bottom: 6px solid var(--mat-sys-primary);
+      OLDCODE */
+      /* NEWCODE */
+      border-bottom: 6px solid #B92A90;
+      /* NEWCODE */
+    }
+  }
+
+  // When placed on top side of the bulb icon:
+  &--top {
+    &.hint-callout-tooltip--align-right {
+      transform: translateY(-100%);
+    }
+
+    &.hint-callout-tooltip--align-left {
+      transform: translateY(-100%);
+    }
+
+    .hint-callout-arrow {
+      bottom: -6px;
+      top: auto;
+      /* OLDCODE
+      border-top: 6px solid var(--mat-sys-primary);
+      OLDCODE */
+      /* NEWCODE */
+      border-top: 6px solid #B92A90;
+      /* NEWCODE */
+      border-bottom: none;
+    }
+  }
+
+  // Arrow triangle pointing to bulb icon
+  .hint-callout-arrow {
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    /* OLDCODE
+    border-top: 6px solid var(--mat-sys-primary);
+    OLDCODE */
+    /* NEWCODE */
+    border-top: 6px solid #B92A90;
+    /* NEWCODE */
+    border-bottom: none;
+  }
+
+  &--align-right {
+    .hint-callout-arrow {
+      left: auto;
+      transform: translateX(50%);
+    }
+  }
+
+  &--align-left {
+    .hint-callout-arrow {
+      right: auto;
+      transform: translateX(-50%);
+    }
+  }
+}
+
+/* OLDCODE: replaced by Tailwind + theme tokens in template.html
+.card-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #e7d9e5 0%, #decbe0 100%);
+  color: #264089;
+  transform: translateX(100%);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 280ms;
+
+  &--open {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0s;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: max(12px, env(safe-area-inset-top)) 16px 10px;
+    flex-shrink: 0;
+  }
+
+  &__nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 40px;
+    border: 1.5px solid #961e73;
+    border-radius: 10px;
+    background: #b92a90;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(185, 42, 144, 0.28);
+    transition: background 150ms ease, transform 120ms ease;
+
+    &:hover {
+      background: #a1227d;
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+  }
+
+  &__back-btn {
+    padding: 0 14px 0 8px;
+    flex-shrink: 0;
+  }
+
+  &__arrows {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  &__arrow-btn {
+    width: 40px;
+    padding: 0;
+  }
+
+  &__rack {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+    padding: 6px 10px;
+    border-radius: 12px;
+    background: rgba(38, 64, 137, 0.08);
+    border: 1px solid rgba(38, 64, 137, 0.16);
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &__rack-tile {
+    height: 66px;
+    width: auto;
+    flex-shrink: 0;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.24);
+
+    @media (max-width: 1023px) {
+      height: 54px;
+    }
+
+    @media (max-width: 767px) {
+      height: 36px;
+      border-radius: 4px;
+    }
+  }
+
+  &__body {
+    flex: 1;
+    min-height: 0;
+    padding: 4px 16px max(16px, env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__empty {
+    max-width: 420px;
+    padding: 20px 24px;
+    border-radius: 14px;
+    background: #f4f2ec;
+    border: 1.5px solid #264089;
+    color: #264089;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  &__slider {
+    display: flex;
+    gap: 16px;
+    width: 100%;
+    height: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    touch-action: pan-x;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &__slide {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    height: 100%;
+
+    @media (min-width: 768px) {
+      flex: 0 0 calc(50% - 8px);
+    }
+  }
+
+  &__counter {
+    margin-bottom: 8px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #f4f2ec;
+    border: 1px solid rgba(38, 64, 137, 0.25);
+    font-size: 13px;
+    font-weight: 700;
+    color: #264089;
+    flex-shrink: 0;
+  }
+
+  &__image-wrap {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: calc(100% - 34px);
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  &__image {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 16px;
+    border: 2px solid rgba(38, 64, 137, 0.18);
+    box-shadow: 0 8px 24px rgba(38, 64, 137, 0.18);
+    background: #ffffff;
+  }
+}
+OLDCODE */
+
+/* NEWCODE */
+@keyframes cardPanelSlideIn {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.card-panel-slide-in {
+  animation: cardPanelSlideIn 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  touch-action: auto;
+}
+
+/* NEWCODE */

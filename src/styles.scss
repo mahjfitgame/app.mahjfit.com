@@ -1,0 +1,76 @@
+// ./src/styles.scss
+/* You can add global styles to this file, and also import other style files */
+@use './theme/open/main.scss';
+
+//@source "./**/*.{html,ts}";
+//@source "../node_modules/@material-tailwind/html/**/*.js";
+/* 
+@theme {
+  --font-poppins: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-outfit: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-poppins);
+
+  --color-game-navy: #2f4d99;
+  --color-game-board: #324f9a;
+  --color-game-panel: #2f4592;
+  --color-game-lavender: #6675ac;
+  --color-game-accent: #cb2aa3;
+  --color-game-lime: #e4f22c;
+}
+
+html,
+body,
+app-root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  font-family: "Poppins", system-ui, sans-serif;
+  background: #2f4d99;
+}
+ */
+canvas {
+  display: block;
+  image-rendering: auto;
+}
+/* NEWCODE */
+.game-confirm-dialog mat-dialog-actions button {
+  border-radius: 9px !important;
+  font-family: Outfit, Arial, sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  min-width: 84px !important;
+  height: 36px !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important;
+}
+
+.game-confirm-dialog mat-dialog-actions button[mat-flat-button] {
+  background-color: #B92A90 !important;
+  color: #ffffff !important;
+}
+
+.game-confirm-dialog mat-dialog-actions button[mat-flat-button]:hover {
+  background-color: #C453A3 !important;
+}
+
+.game-confirm-dialog mat-dialog-actions button[mat-flat-button]:active {
+  background-color: #921D70 !important;
+}
+
+.game-confirm-dialog mat-dialog-actions button[mat-button] {
+  background-color: #ffffff !important;
+  color: #B92A90 !important;
+  border: 2px solid #B92A90 !important;
+}
+
+.game-confirm-dialog mat-dialog-actions button[mat-button]:hover {
+  background-color: #fdf0f8 !important;
+}
+
+.game-confirm-dialog mat-dialog-actions button[mat-button]:active {
+  background-color: #f3dcee !important;
+}
+/* NEWCODE */

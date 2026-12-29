@@ -1,0 +1,194 @@
+<!-- file: src/app/base/crud/default/view/record/template.html -->
+<div>
+    @if (service.state.view.viewRecordProcessing()) {
+        <p class="tw:m-0 tw:p-3 tw:text-sm tw:opacity-70 tw:text-center">
+            {{ 'GL.COMMON.LOADING' | transloco }}...
+        </p>
+    }
+    @else if (service.state.view.viewRecord(); as record) {
+        <div class="tw:grid tw:grid-cols-1 tw:gap-2 tw:lg:grid-cols-12 tw:print:grid-cols-12">
+            @for (entry of fields(); track entry[0]) {
+                @let key = entry[0];
+                @let field = entry[1];
+
+                @if (field.type === service.CrudFieldUiTypeEnum.NONE) {
+                    @let label = field.label | transloco;
+                    @let icon = field.mat_icon_prepend ?? field.mat_icon_append ?? 'docs';
+                    <!--
+                    hide_label on a NONE group degrades the heading to a plain
+                    divider, while the label stays available to the listing's
+                    column header / Column Position picker for the same key.
+                    -->
+                    @if (label && !field.hide_label) {
+                        <header class="tw:col-span-full tw:flex tw:items-center tw:gap-1 tw:mb-2 tw:text-primary">
+                            <span class="tw:grid tw:place-content-center tw:h-8 tw:w-8 tw:shrink-0 tw:rounded-full tw:shadow-sm tw:bg-primary/20">
+                                <mat-icon class="material-symbols-rounded">{{ icon }}</mat-icon>
+                            </span>
+                            <h2>{{ label }}</h2>
+                        </header>
+                    } @else {
+                        <mat-divider class="tw:col-span-full"></mat-divider>
+                    }
+                }
+                @else {
+                    @let colspan = field.colspan ?? 12;
+                    <section
+                        class="tw:min-w-0 tw:rounded-xl tw:border tw:border-outline/30 tw:p-2"
+                        [class.tw:lg:col-span-1]="colspan === 1"
+                        [class.tw:lg:col-span-2]="colspan === 2"
+                        [class.tw:lg:col-span-3]="colspan === 3"
+                        [class.tw:lg:col-span-4]="colspan === 4"
+                        [class.tw:lg:col-span-5]="colspan === 5"
+                        [class.tw:lg:col-span-6]="colspan === 6"
+                        [class.tw:lg:col-span-7]="colspan === 7"
+                        [class.tw:lg:col-span-8]="colspan === 8"
+                        [class.tw:lg:col-span-9]="colspan === 9"
+                        [class.tw:lg:col-span-10]="colspan === 10"
+                        [class.tw:lg:col-span-11]="colspan === 11"
+                        [class.tw:lg:col-span-12]="colspan === 12"
+                        [class.tw:print:col-span-1]="colspan === 1"
+                        [class.tw:print:col-span-2]="colspan === 2"
+                        [class.tw:print:col-span-3]="colspan === 3"
+                        [class.tw:print:col-span-4]="colspan === 4"
+                        [class.tw:print:col-span-5]="colspan === 5"
+                        [class.tw:print:col-span-6]="colspan === 6"
+                        [class.tw:print:col-span-7]="colspan === 7"
+                        [class.tw:print:col-span-8]="colspan === 8"
+                        [class.tw:print:col-span-9]="colspan === 9"
+                        [class.tw:print:col-span-10]="colspan === 10"
+                        [class.tw:print:col-span-11]="colspan === 11"
+                        [class.tw:print:col-span-12]="colspan === 12"
+                    >
+                        <!--
+                        hide_label draws the value alone - drop the whole <h4>
+                        rather than leave an empty line above it. An icon still
+                        earns the <h4>, and then renders on its own.
+                        -->
+                        @if (!field.hide_label || field.mat_icon_prepend || field.mat_icon_append) {
+                        <h4 class="tw:m-0 tw:flex tw:items-center tw:gap-1 tw:text-sm tw:font-semibold tw:opacity-40">
+                            @if (field.mat_icon_prepend) {
+                                <mat-icon class="material-symbols-rounded tw:text-base!">
+                                    {{ field.mat_icon_prepend }}
+                                </mat-icon>
+                            }
+                            @if (!field.hide_label) {
+                                <span>{{ field.label | transloco }}</span>
+                            }
+                            @if (field.mat_icon_append) {
+                                <mat-icon class="material-symbols-rounded tw:text-base!">
+                                    {{ field.mat_icon_append }}
+                                </mat-icon>
+                            }
+                        </h4>
+                        }
+                        <div class="tw:mt-1 tw:wrap-break-word tw:whitespace-pre-wrap tw:text-sm">
+                            @if (field.type === service.CrudFieldUiTypeEnum.FILE) {
+                                <!--
+                                FILE draws no text, so it never reaches
+                                formatViewFieldValue(). [file.is_image] picks the
+                                half - a picture, or a link to the file itself -
+                                the same two halves as the listing cell
+                                (component/listing/template.html), sized for a
+                                record panel.
+
+                                The picture draws the THUMB (a 128px box needs no
+                                original); the click and the file link use DIRECT.
+                                -->
+                                @let fileUrl = service.utility.getFileFieldUrl(record, field, 'direct');
+                                @let empty = field.default ?? '—';
+
+                                @if (field.file?.is_image) {
+                                    @let monogram = service.utility.getFileFieldMonogram(record, field);
+                                    @let imgClass = 'tw:size-32 tw:rounded-xl tw:border tw:border-outline/20 tw:object-cover tw:shadow-md';
+                                    @let previewUrl = service.utility.getFileFieldUrl(record, field, 'thumb') ?? fileUrl;
+                                    @if (previewUrl) {
+                                        <!--
+                                        ⚠ no loading="lazy" here, unlike the
+                                        listing cell. This is the only <img>
+                                        inside a #printArea, and lazy would be
+                                        one more reason for it to be undecoded
+                                        when /print/:index fires printRecord()
+                                        from afterNextRender(). A single-record
+                                        panel gains nothing from lazy anyway.
+
+                                        ⚠ this REDUCES that risk, it does not
+                                        remove it: PrintService.whenReadyToPrint()
+                                        waits for stylesheets only, never images,
+                                        so a cold cache can still print a blank
+                                        box. The real fix is an image wait there,
+                                        or a `delay` from printRecord().
+                                        -->
+                                        @if (field.slideshow) {
+                                            <!--
+                                            [slideshow] opt-in by PRESENCE: a
+                                            real <button>, so Enter/Space and the
+                                            focus ring come for free - an
+                                            <img tabindex> would give neither.
+                                            tw:block because an inline button
+                                            adds a baseline gap under the preview
+                                            that the bare <img> never had.
+                                            -->
+                                            <button
+                                                type="button"
+                                                class="tw:block tw:cursor-zoom-in tw:rounded-xl tw:border-0 tw:bg-transparent tw:p-0 tw:focus-visible:outline-2 tw:focus-visible:outline-primary"
+                                                [attr.aria-label]="'GL.SLIDESHOW.OPEN' | transloco"
+                                                [matTooltip]="'GL.SLIDESHOW.OPEN' | transloco"
+                                                matTooltipPosition="below"
+                                                (click)="service.view.openImageFileFieldSlideshow(record, field)"
+                                            >
+                                                <img [src]="previewUrl" [alt]="field.label | transloco" [class]="imgClass" />
+                                            </button>
+                                        } @else {
+                                            <img [src]="previewUrl" [alt]="field.label | transloco" [class]="imgClass" />
+                                        }
+                                    } @else if (monogram) {
+                                        <span class="tw:flex tw:size-32 tw:items-center tw:justify-center tw:rounded-xl tw:bg-primary tw:text-on-primary tw:text-3xl tw:font-semibold">{{ monogram }}</span>
+                                    } @else {
+                                        <span>{{ empty }}</span>
+                                    }
+                                } @else {
+                                    <!--
+                                    A plain anchor, name from the field's OWN
+                                    column value, middle-truncated with the full
+                                    name as the tooltip - which is what makes
+                                    truncating safe. ⚠ for a CROSS-ORIGIN url
+                                    browsers ignore [download] and follow the
+                                    server's Content-Disposition instead, which
+                                    is accepted, not overlooked.
+
+                                    ⚠ toStringValue() is not decoration:
+                                    CrudRecordType is Record<string, unknown>, so
+                                    a bare record[key] does not type-check
+                                    against [download]/[matTooltip]. The listing
+                                    cell only gets away with it because its
+                                    `let-row` context is `any`.
+                                    -->
+                                    @if (fileUrl) {
+                                        @let fileName = service.utility.toStringValue(record[key]);
+                                        <a
+                                            [href]="fileUrl"
+                                            [download]="fileName"
+                                            target="_blank"
+                                            rel="noopener"
+                                            [matTooltip]="fileName"
+                                            matTooltipPosition="below"
+                                            [attr.aria-label]="'GL.COMMON.DOWNLOAD' | transloco"
+                                            class="tw:inline-flex tw:items-center tw:gap-1 tw:text-primary tw:hover:underline"
+                                        >
+                                            <span>{{ service.utility.truncateFileName(fileName) }}</span>
+                                            <mat-icon class="material-symbols-rounded tw:text-sm! tw:w-4! tw:h-4! -tw:leading-none!">download</mat-icon>
+                                        </a>
+                                    } @else {
+                                        <span>{{ empty }}</span>
+                                    }
+                                }
+                            } @else {
+                                {{ service.view.formatViewFieldValue(key, field, record) }}
+                            }
+                        </div>
+                    </section>
+                }
+            }
+        </div>
+    }
+</div>

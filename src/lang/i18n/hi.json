@@ -1,0 +1,280 @@
+{
+    "GL": {
+        "APP": {
+            "TITLE": "बीएफडब्ल्यू एंगुलर पीडब्ल्यूए",
+            "BRAND_NAME": "बीएफडब्ल्यू पीडब्ल्यूए",
+            "BRAND_DESCRIPTOR": "ईआरपी",
+            "BRAND_VENDOR": "द्वारा दैट्स एंड",
+            "BRAND_LOGO_ALT": "लोगो",
+            "COPYRIGHT": "© {{year}} दैट्स एंड."
+        },
+        "LANGUAGE": {
+            "LABEL": "भाषा",
+            "ENGLISH": "अंग्रेज़ी",
+            "HINDI": "हिन्दी",
+            "GUJARATI": "गुजराती",
+            "SPANISH": "स्पेनिश",
+            "FRENCH": "फ़्रेंच",
+            "ARABIC": "अरबी"
+        },
+        "COMMON": {
+            "ADD_NEW": "नया जोड़ें",
+            "SAVE": "सेव करें",
+            "RESET": "रीसेट करें",
+            "TRY_AGAIN": "फिर से प्रयास करें",
+            "CANCEL": "रद्द करें",
+            "DELETE": "हटाएं",
+            "RESTORE": "पुनर्स्थापित करें",
+            "MOVE_TO_TRASH": "ट्रैश में ले जाएं",
+            "CREATE": "जोड़ें",
+            "UPDATE": "अपडेट करें",
+            "SEARCH": "खोजें",
+            "NEXT": "अगला",
+            "BACK": "वापस",
+            "CONTINUE": "जारी रखें",
+            "PROCEED_FURTHER": "आगे बढ़ें",
+            "PREVIOUS": "पिछला",
+            "LOADING": "लोड हो रहा है...",
+            "PROCESSING": "प्रक्रिया जारी है...",
+            "REDIRECTING": "पुनर्निर्देशित किया जा रहा है...",
+            "PREPARING": "तैयारी हो रही है...",
+            "NO_RECORDS": "कोई रिकॉर्ड नहीं मिला",
+            "NO_DATA": "कोई डेटा नहीं मिला.",
+            "SELECT_ALL": "सभी चुनें",
+            "SELECT_RECORD": "रिकॉर्ड चुनें",
+            "SELECTED_RECORD_ACTION": "बल्क कार्रवाई",
+            "OPEN": "खोलें",
+            "CLOSE": "बंद करें",
+            "ACCOUNT_MENU": "खाता मेनू",
+            "CONTROL_CENTRE": "नियंत्रण केंद्र",
+            "NOTIFICATION": "सूचना",
+            "TAB": "टैब {{number}}",
+            "FOOTER_NAVIGATION": "फ़ुटर नेविगेशन",
+            "APPLY": "लागू करें",
+            "ACTIONS_MENU": "कार्रवाई मेनू",
+            "MODULE_ACTIONS": "मॉड्यूल कार्रवाइयाँ",
+            "RECORD_KEY": "रिकॉर्ड कुंजी",
+            "DATA_LOADING_FAILED": "डेटा लोड करने में विफल.",
+            "AUTHENTICATION_REQUIRED": "जारी रखने के लिए कृपया साइन इन करें।",
+            "AUTHENTICATION_EXPIRED": "आपका सत्र समाप्त हो गया है। कृपया फिर से साइन इन करें।",
+            "AUTHENTICATION_INTERRUPTED": "आपका सत्र बाधित हो गया। कृपया फिर से साइन इन करें।",
+            "AUTHORISATION_REQUIRED": "आपको इसे एक्सेस करने की अनुमति नहीं है।",
+            "STEP": "चरण",
+            "DOWNLOAD": "डाउनलोड",
+            "NO": "नहीं",
+            "NO_MATCH": "कोई मिलान नहीं मिला",
+            "YES": "हाँ"
+        },
+        "PAGINATION": {
+            "PAGE": "पृष्ठ",
+            "PAGE_OF_TOTAL": "{total} में से",
+            "GO": "जाएँ",
+            "ITEMS_PER_PAGE": "प्रति पृष्ठ आइटम:",
+            "NEXT_PAGE": "अगला पृष्ठ",
+            "PREVIOUS_PAGE": "पिछला पृष्ठ",
+            "FIRST_PAGE": "पहला पृष्ठ",
+            "LAST_PAGE": "अंतिम पृष्ठ"
+        },
+        "DEBUG": {
+            "DEBUG_INFO": "डीबग जानकारी"
+        },
+        "ACTION": {
+            "CREATE": "जोड़ें",
+            "DELETE": "हटाएं",
+            "DUPLICATE": "प्रतिलिपि",
+            "EXPORT": "निर्यात",
+            "FILE_RELOCATION": "फ़ाइल स्थानांतरित करें",
+            "IMPORT": "आयात",
+            "INSIGHT": "अंतर्दृष्टि",
+            "PRINT": "प्रिंट",
+            "QUICK_UPDATE": "त्वरित अपडेट",
+            "RESTORE": "पुनर्स्थापित करें",
+            "SEARCH": "खोजें",
+            "SHARE": "साझा करें",
+            "TRASH": "ट्रैश",
+            "UPDATE": "संपादित करें",
+            "UPLOAD": "अपलोड",
+            "UPLOAD_DELETE": "अपलोड हटाएँ",
+            "VIEW": "देखें"
+        },
+        "NUMBER": {
+            "0": "०",
+            "1": "१",
+            "2": "२",
+            "3": "३",
+            "4": "४",
+            "5": "५",
+            "6": "६",
+            "7": "७",
+            "8": "८",
+            "9": "९"
+        },
+        "VALIDATION": {
+            "REQUIRED": "कृपया एक मान्य मान दर्ज करें.",
+            "MIN_LENGTH": "कम से कम {{min_length}} अक्षरों का होना चाहिए.",
+            "MAX_LENGTH": "{{max_length}} अक्षरों से अधिक नहीं हो सकता.",
+            "MIN": "न्यूनतम अनुमत मान {{min}} है.",
+            "MAX": "अधिकतम अनुमत मान {{max}} है.",
+            "PATTERN": "प्रारूप अमान्य है.",
+            "EMAIL": "कृपया एक मान्य ईमेल पता दर्ज करें.",
+            "DATE": "कृपया एक मान्य तारीख दर्ज करें.",
+            "TIME": "कृपया एक मान्य समय दर्ज करें.",
+            "DATETIME": "कृपया एक मान्य तारीख और समय दर्ज करें.",
+            "URL": "कृपया एक मान्य URL दर्ज करें.",
+            "MATCH_FIELD": "{{expected}} से मेल खाना चाहिए.",
+            "COLOR": "कृपया एक मान्य रंग चुनें.",
+            "DIGIT": "एक पूर्ण संख्या होनी चाहिए.",
+            "DECIMAL": "एक मान्य संख्या या दशमलव होना चाहिए.",
+            "TEXT": "कृपया मान्य टेक्स्ट दर्ज करें.",
+            "EXTENSION": "अमान्य फ़ाइल प्रारूप. अनुमत प्रकार: {{allowed}}.",
+            "OPTION_RANGE": "चयनित मान सीमा से बाहर है.",
+            "FN": "दिया गया मान अमान्य है.",
+            "FILE_EXTENSION": "अमान्य फ़ाइल प्रारूप. अनुमत प्रकार: {{allowed}}.",
+            "FILE_SIZE": "फ़ाइल का आकार अधिकतम अनुमत सीमा {{max_size}} से अधिक है (वर्तमान: {{current_size}}).",
+            "MAX_FILES": "आप अधिकतम {{max_files}} फ़ाइलें चुन सकते हैं (चयनित: {{current_files}}).",
+            "MEDIA_DIMENSION_UNSUPPORTED": "फ़ाइल के आयाम निर्धारित नहीं किए जा सके."
+        },
+        "FIELD": {
+            "COMMON": {
+                "CLEAR": "साफ़ करें",
+                "SELECT": "चुनें",
+                "ACTION": "कार्रवाई",
+                "ALL": "सभी",
+                "DESELECT": "चयन हटाएँ",
+                "SELECTED_COUNT": "{{count}} चयनित",
+                "TEMPLATE_MISSING": "फ़ील्ड टेम्पलेट अनुपलब्ध",
+                "CUSTOM_GROUP": "कस्टम",
+                "MAX_SELECTED": "अधिकतम {{max}} की अनुमति",
+                "QUICK_CLOUD_SAVE": "यह मान सहेजें",
+                "SELECT_GROUP": "समूह चुनें",
+                "USE_CUSTOM": "\"{{value}}\" का उपयोग करें"
+            },
+            "SWITCH": {
+                "ON": "चालू",
+                "OFF": "बंद"
+            },
+            "FLAG": {
+                "NOT_SET": "नहीं",
+                "SET": "हाँ"
+            },
+            "PASSWORD": {
+                "SHOW": "पासवर्ड दिखाएँ",
+                "HIDE": "पासवर्ड छिपाएँ"
+            },
+            "COLOR": {
+                "SELECT": "रंग चुनें"
+            },
+            "URL": {
+                "OPEN": "लिंक खोलें"
+            },
+            "DATE": {
+                "CLEAR": "तारीख साफ़ करें",
+                "SELECT": "तारीख चुनें"
+            },
+            "TIME": {
+                "CLEAR": "समय साफ़ करें",
+                "SELECT": "समय चुनें"
+            },
+            "DATETIME": {
+                "CLEAR": "तारीख और समय साफ़ करें",
+                "SELECT": "तारीख और समय चुनें"
+            },
+            "AUTOSUGGEST": {
+                "SEARCH_BASED_GROUP": "समूह नहीं मिला। वांछित समूह में खोजें और पुनः प्रयास करें।"
+            },
+            "FILE": {
+                "CHOOSE": "फ़ाइल चुनें"
+            },
+            "PHONE_CODE": {
+                "PLACEHOLDER": "कोड या देश"
+            }
+        },
+        "AREA": {
+            "AUTH": {
+                "BANNER_ALT": "प्रमाणीकरण बैनर"
+            },
+            "PRIVATE": {
+                "TITLE": "बैक ऑफिस"
+            },
+            "PROTECTED": {
+                "TITLE": "मेरा खाता"
+            }
+        },
+        "MODULE": {
+            "HOME": "होम",
+            "DASHBOARD": "डैशबोर्ड",
+            "PREBOARDING": {
+                "SIGNUP": "साइन अप",
+                "SIGNIN": "साइन इन",
+                "FORGOT_PASSWORD": "पासवर्ड भूल गए",
+                "CREATE_ACCOUNT": "नया खाता बनाएं",
+                "RECOVER_PASSWORD": "पासवर्ड पुनर्प्राप्त करें"
+            },
+            "ONBOARDING": {
+                "SIGNOUT": "साइन आउट",
+                "MY_ACCOUNT": "मेरा खाता",
+                "MY_PROFILE": "मेरी प्रोफ़ाइल",
+                "PROFILE": "प्रोफ़ाइल",
+                "PROFILE_OVERVIEW": "अवलोकन",
+                "PROFILE_OVERVIEW_HINT": "सारांश और पूर्णता स्थिति",
+                "PROFILE_ACCOUNT": "खाता",
+                "PROFILE_ACCOUNT_HINT": "क्रेडेंशियल्स और संपर्क विवरण",
+                "PROFILE_GAME_PREFERENCE": "गेम प्राथमिकताएँ",
+                "PROFILE_GAME_PREFERENCE_HINT": "टाइल शैली, ऑटो पिक और आवाज़"
+            },
+            "START_NEW_GAME": "नया गेम शुरू करें",
+            "FRIENDS": "मित्र",
+            "PROGRESS_CARD": "प्रगति कार्ड",
+            "PREMIUM_PLAN": "प्रीमियम प्लान",
+            "HOW_TO_PLAY": "कैसे खेलें",
+            "FAQ": "सामान्य प्रश्न",
+            "CONTACT_US": "संपर्क करें",
+            "PRIVACY_POLICY": "गोपनीयता नीति",
+            "TERMS_OF_SERVICE": "सेवा की शर्तें",
+            "COOKIE_POLICY": "कुकी नीति",
+            "GAME": "गेम",
+            "GEO": {
+                "TITLE": "भूगोल",
+                "COUNTRY": "देश",
+                "STATE": "राज्य"
+            },
+            "HTTP_STATUS": {
+                "NOT_FOUND": "पृष्ठ नहीं मिला",
+                "FORBIDDEN": "पहुँच अस्वीकृत",
+                "SERVICE_UNAVAILABLE": "रखरखाव जारी है"
+            }
+        },
+        "CRUD": {
+            "MUTATION": {
+                "UPDATE_FAILED": "{{module}} अपडेट नहीं किया जा सका।"
+            },
+            "RECORD_NOT_FOUND": "{{module}} नहीं मिला ({{index}})। यह रिकॉर्ड हो सकता है कि डिलीट हो गया हो।",
+            "UPLOAD": {
+                "SUCCESS": "फ़ाइल सफलतापूर्वक अपलोड हुई।",
+                "FAILED": "फ़ाइल अपलोड नहीं हो सकी।",
+                "KEY_MISSING": "इस फ़ाइल को अपलोड करने के लिए आवश्यक कुंजी उपलब्ध नहीं है।",
+                "SELECT_REQUIRED": "कृपया कम से कम एक फ़ील्ड में फ़ाइल चुनें।",
+                "DELETE_SUCCESS": "फ़ाइल सफलतापूर्वक हटा दी गई।",
+                "DELETE_FAILED": "फ़ाइल हटाई नहीं जा सकी।",
+                "DELETE_ORPHAN": "रिकॉर्ड नहीं हटाया गया, क्योंकि उससे जुड़ी फ़ाइल पहले हटाई नहीं जा सकी।",
+                "DELETE_CONFIRM_TITLE": "यह फ़ाइल हटाएं?",
+                "DELETE_CONFIRM_MESSAGE": "इससे अपलोड की गई फ़ाइल स्थायी रूप से हट जाएगी। इस क्रिया को पूर्ववत नहीं किया जा सकता।"
+            }
+        },
+        "SLIDESHOW": {
+            "OPEN": "छवि व्यूअर खोलें",
+            "COUNTER": "{{total}} में से स्लाइड {{current}}",
+            "PLAY": "स्लाइडशो शुरू करें",
+            "PAUSE": "स्लाइडशो रोकें",
+            "ZOOM_IN": "ज़ूम इन",
+            "ZOOM_OUT": "ज़ूम आउट",
+            "RESIZE": "आकार बदलें",
+            "FULLSCREEN_ENTER": "पूर्ण स्क्रीन",
+            "FULLSCREEN_EXIT": "पूर्ण स्क्रीन से बाहर निकलें",
+            "THUMBNAILS": "थंबनेल",
+            "FORMAT_UNSUPPORTED": "आपकी .{{format}} छवि का इस ब्राउज़र में पूर्वावलोकन नहीं हो सकता।",
+            "PREVIEW_UNAVAILABLE": "इस छवि का इस ब्राउज़र में पूर्वावलोकन नहीं हो सकता।",
+            "ORIGINAL_KEPT": "हम आपकी मूल फ़ाइल सुरक्षित रखते हैं, देखने के लिए कृपया डाउनलोड करें"
+        }
+    }
+}

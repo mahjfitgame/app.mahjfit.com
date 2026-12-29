@@ -1,0 +1,12 @@
+{
+  "BM_PROGRESS_CARD": {
+    "BADGE": "قريبًا",
+    "TITLE": "بطاقة التقدم",
+    "HEADLINE": "نعمل على ذلك",
+    "TEXT": "ستجد هنا Fit Tracker و Fit Meter مع سلاسل فوزك وانتصاراتك وتحدياتك ونقاطك. نحتاج إلى مزيد من الوقت لإنجازها. شكرًا لصبرك.",
+    "FEATURE_TRACKER": "Fit Tracker",
+    "FEATURE_METER": "Fit Meter",
+    "FEATURE_CHALLENGES": "التحديات",
+    "BACK": "العودة إلى لوحة التحكم"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "BM_PROGRESS_CARD": {
+    "BADGE": "Bientôt disponible",
+    "TITLE": "Carte de progression",
+    "HEADLINE": "Nous y travaillons",
+    "TEXT": "Votre Fit Tracker et votre Fit Meter, avec vos séries, victoires, défis et points, seront ici. Il nous faut encore un peu de temps pour les créer. Merci de votre patience.",
+    "FEATURE_TRACKER": "Fit Tracker",
+    "FEATURE_METER": "Fit Meter",
+    "FEATURE_CHALLENGES": "Défis",
+    "BACK": "Retour au tableau de bord"
+  }
+}

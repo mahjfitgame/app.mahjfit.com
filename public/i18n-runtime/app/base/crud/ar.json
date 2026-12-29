@@ -1,0 +1,76 @@
+{
+    "CRUD": {
+        "MODULE": {
+            "TITLE": "",
+            "HINT": ""
+        },
+        "LIST_OPERATION": {
+            "QUICK_SEARCH": {
+                "LABEL": "بحث سريع",
+                "PLACEHOLDER": "اكتب للبحث",
+                "HINT": "بحث سريع ضمن السجلات المعروضة.",
+                "CLEAR_SEARCH": "مسح البحث",
+                "OPEN_QUICK_SEARCH": "فتح البحث السريع",
+                "VALIDATION": {
+                    "MAX_LENGTH": "نص البحث طويل جدًا."
+                }
+            },
+            "LISTING_COLUMN_POSITION": {
+                "LABEL": "ترتيب الأعمدة",
+                "VALIDATION": {
+                    "OPTION_RANGE": "اختيار عمود غير صالح."
+                }
+            },
+            "ROWS_PER_PAGE": {
+                "LABEL": "الصفوف لكل صفحة",
+                "VALIDATION": {
+                    "DIGIT": "يجب أن يكون عدد الصفوف لكل صفحة رقمًا."
+                }
+            },
+            "CURRENT_PAGE": {
+                "LABEL": "الصفحة الحالية",
+                "VALIDATION": {
+                    "MIN": "يجب أن تكون الصفحة الحالية أكبر من صفر."
+                }
+            },
+            "LISTING_SELECTED_ROWS": {
+                "LABEL": "الصفوف المحددة"
+            }
+        },
+        "VIEW_OPTION": {
+            "VIEW_OPTION": {
+                "LABEL": "خيار العرض"
+            },
+            "DISPLAY_FIELDS": {
+                "LABEL": "الحقول المعروضة",
+                "PLACEHOLDER": "اختر الحقول المراد عرضها على الشاشة",
+                "HINT": "إظهار/إخفاء الحقول في تخطيط البيانات.",
+                "VALIDATION": {
+                    "OPTION_RANGE": "اختيار حقل غير صالح."
+                }
+            },
+            "SORT_FIELDS": {
+                "LABEL": "حقل الفرز",
+                "PLACEHOLDER": "اختر حقلاً للفرز",
+                "HINT": "اختر الحقل المستخدم لترتيب بياناتك.",
+                "VALIDATION": {
+                    "OPTION_RANGE": "حقل فرز غير صالح."
+                }
+            },
+            "SORT_DIRECTION": {
+                "LABEL": "اتجاه الفرز",
+                "HINT": "اختر ترتيبًا تصاعديًا أو تنازليًا.",
+                "VALIDATION": {
+                    "OPTION_RANGE": "اتجاه فرز غير صالح."
+                }
+            }
+        },
+        "LISTING_SEARCH": {
+            "OPEN_LABEL": "فتح مرشح البحث",
+            "TAB_NAME": "تصفية"
+        },
+        "SUB_MODULE": {
+            "EXIT_LABEL": "إغلاق {{label}}"
+        }
+    }
+}

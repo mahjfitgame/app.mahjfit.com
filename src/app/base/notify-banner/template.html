@@ -1,0 +1,62 @@
+<!-- file: src/app/base/notify-banner/template.html -->
+ <!-- NEWCODE: brand status colors via Tailwind tw:bg-notify-* tokens in src/tailwind.css (OLDCODE was tw:bg-emerald-800/95, rose-800, amber-700, slate-900 + tw:text-slate-100) -->
+ <div class="tw:flex tw:flex-col tw:gap-2 tw:w-full tw:mb-2">
+    <!-- OLDCODE: service.state.alert() listed every alert; NEWCODE: alerts() lists only this banner's scope -->
+    @for (alert of alerts(); track alert.id) {
+    <div class="tw:flex tw:items-center tw:gap-2 tw:justify-between tw:px-2 tw:py-0.5 tw:rounded-lg tw:border tw:shadow-xs tw:transition-all tw:duration-300"
+         role="alert"
+         [ngClass]="{
+            'tw:bg-notify-success tw:text-notify-on-success tw:border-notify-border': alert.type === service.NotifyBannerTypeEnum.SUCCESS,
+            'tw:bg-notify-error tw:text-notify-on-error tw:border-notify-border': alert.type === service.NotifyBannerTypeEnum.ERROR,
+            'tw:bg-notify-warning tw:text-notify-on-warning tw:border-notify-border': alert.type === service.NotifyBannerTypeEnum.WARNING,
+            'tw:bg-notify-info tw:text-notify-on-info tw:border-notify-border': alert.type === service.NotifyBannerTypeEnum.INFO
+        }"
+    >
+        <div class="tw:flex tw:items-start tw:gap-2">
+            <mat-icon
+                class="
+                    material-symbols-rounded
+                    tw:text-current!
+                    tw:text-[18px]!
+                    tw:h-5!
+                    tw:w-5!
+                    tw:min-w-5!
+                    tw:leading-5!
+                    tw:flex!
+                    tw:items-center!
+                    tw:justify-center!
+                    tw:overflow-hidden!
+                    tw:shrink-0
+                "
+            >
+            @if (alert.type === service.NotifyBannerTypeEnum.SUCCESS) {
+                task_alt
+            } @else if (alert.type === service.NotifyBannerTypeEnum.ERROR) {
+                dangerous
+            } @else if (alert.type === service.NotifyBannerTypeEnum.WARNING) {
+                warning
+            } @else {
+                info
+            }
+            </mat-icon>
+            <span class="tw:text-sm">{{ alert.message }}</span>
+        </div>
+        <div class="tw:flex tw:items-start!">
+            <button (click)="service.state.removeAlert(alert.id)" 
+                matButton="text"
+                type="button" 
+                aria-label="Close notification banner"
+                class="
+                    tw:min-w-0! tw:p-3! tw:text-current!
+                    tw:[&&_.mat-mdc-button-persistent-ripple::before]:bg-transparent!
+                    tw:[&&_.mat-ripple-element]:bg-current!
+                    tw:[&&_.mat-mdc-button-persistent-ripple::before]:opacity-10!
+                    tw:[&&_.mat-ripple-element]:opacity-20!
+                    "
+            >
+                <mat-icon class="material-symbols-rounded tw:m-0!">close</mat-icon>
+            </button>
+        </div>
+    </div>
+    }
+</div>

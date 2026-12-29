@@ -1,0 +1,231 @@
+name: Deploy production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never run two deployments at once, and never cancel one half way.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  DEPLOY_PATH: ${{ secrets.PRD_WEB_DEPLOY_PATH }}
+  # PM2 service name and port, as defined in ecosystem/production.config.js
+  PM2_WEB_SERVICE: mahjfit.com_prod
+  WEB_PORT: 20180
+
+jobs:
+  precheck:
+    name: 1. Precheck
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check required secrets
+        env:
+          PRD_SSH_HOST: ${{ secrets.PRD_SSH_HOST }}
+          PRD_SSH_PORT: ${{ secrets.PRD_SSH_PORT }}
+          PRD_SSH_USER: ${{ secrets.PRD_SSH_USER }}
+          PRD_SSH_KEY: ${{ secrets.PRD_SSH_KEY }}
+          PRD_SSH_PASS: ${{ secrets.PRD_SSH_PASS }}
+          PRD_WEB_DEPLOY_PATH: ${{ secrets.PRD_WEB_DEPLOY_PATH }}
+        run: |
+          failed=0
+          for name in PRD_SSH_HOST PRD_SSH_PORT PRD_SSH_USER PRD_SSH_KEY PRD_SSH_PASS PRD_WEB_DEPLOY_PATH; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Secret $name is not set"
+              failed=1
+            fi
+          done
+          # The upload deletes extra files in this folder, so reject broad paths.
+          if [[ ! "$DEPLOY_PATH" =~ ^(/[A-Za-z0-9._-]+){3,}$ || "$DEPLOY_PATH" == *..* ]]; then
+            echo "::error::PRD_WEB_DEPLOY_PATH must be a full project path such as /var/www/app.mahjfit.com, without a trailing slash"
+            failed=1
+          fi
+          exit "$failed"
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-ssh
+        with:
+          host: ${{ secrets.PRD_SSH_HOST }}
+          user: ${{ secrets.PRD_SSH_USER }}
+          port: ${{ secrets.PRD_SSH_PORT }}
+          private-key: ${{ secrets.PRD_SSH_KEY }}
+          passphrase: ${{ secrets.PRD_SSH_PASS }}
+          known-hosts: ${{ secrets.PRD_SSH_KNOWN_HOSTS }} # optional
+      - name: Check files needed for the build
+        run: |
+          for file in package.json angular.json bfw-api-sdk-1.0.0.tgz workbox.build.js \
+            tools/sync-i18n.mjs env/env.ts env/default.env.ts env/production.env.ts ecosystem/production.config.js; do
+            [ -s "$file" ] || { echo "::error::$file is missing or empty"; exit 1; }
+          done
+      - name: Check server tools
+        run: |
+          ssh production "bash -l -s" <<'REMOTE'
+          [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
+          set -euo pipefail
+          for tool in node npm pm2 rsync curl; do
+            command -v "$tool" > /dev/null || { echo "$tool is not installed on the server"; exit 1; }
+          done
+          echo "node $(node -v), npm $(npm -v)"
+          # Versions accepted by Angular 22.
+          node -e '
+            const [major, minor, patch] = process.versions.node.split(".").map(Number);
+            const ok = (major === 22 && (minor > 22 || (minor === 22 && patch >= 3)))
+              || (major === 24 && minor >= 15) || major >= 26;
+            if (!ok) { console.log("Angular 22 needs Node ^22.22.3, ^24.15.0 or >=26"); process.exit(1); }
+          '
+          df -h "$HOME"
+          REMOTE
+
+  upload:
+    name: 2. Upload files
+    needs: precheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-ssh
+        with:
+          host: ${{ secrets.PRD_SSH_HOST }}
+          user: ${{ secrets.PRD_SSH_USER }}
+          port: ${{ secrets.PRD_SSH_PORT }}
+          private-key: ${{ secrets.PRD_SSH_KEY }}
+          passphrase: ${{ secrets.PRD_SSH_PASS }}
+          known-hosts: ${{ secrets.PRD_SSH_KNOWN_HOSTS }} # optional
+      - name: Upload with rsync
+        run: |
+          ssh production "mkdir -p '$DEPLOY_PATH'"
+          # Excluded folders are also protected from --delete on the server.
+          # /www/ is the live site, so it must stay in this list.
+          rsync -az --delete --no-owner --no-group --stats \
+            --exclude='/.git/' \
+            --exclude='/.github/' \
+            --exclude='/node_modules/' \
+            --exclude='/package-lock.json' \
+            --exclude='/dist/' \
+            --exclude='/dist.zip' \
+            --exclude='/www/' \
+            --exclude='/.angular/' \
+            --exclude='/android/' \
+            --exclude='/ios/' \
+            --exclude='/theme/' \
+            --exclude='/log/' \
+            --exclude='*.log' \
+            --exclude='/ssl/' \
+            --exclude='*.pem' \
+            --exclude='.env' \
+            --exclude='local.env' \
+            --exclude='/github.token.txt' \
+            ./ "production:$DEPLOY_PATH/"
+
+  build:
+    name: 3. Install and build
+    needs: upload
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-ssh
+        with:
+          host: ${{ secrets.PRD_SSH_HOST }}
+          user: ${{ secrets.PRD_SSH_USER }}
+          port: ${{ secrets.PRD_SSH_PORT }}
+          private-key: ${{ secrets.PRD_SSH_KEY }}
+          passphrase: ${{ secrets.PRD_SSH_PASS }}
+          known-hosts: ${{ secrets.PRD_SSH_KNOWN_HOSTS }} # optional
+      - name: Install packages, build and publish
+        run: |
+          ssh production "DEPLOY_PATH='$DEPLOY_PATH' bash -l -s" <<'REMOTE'
+          [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
+          set -euo pipefail
+          cd "$DEPLOY_PATH"
+          # Dev dependencies are required: they contain the Angular CLI and Workbox.
+          npm install --include=dev --no-audit --no-fund < /dev/null
+          # Remove the old build so the checks below cannot pass on stale files.
+          rm -rf dist
+          npm run build.prod < /dev/null
+          out=dist/bfw-angular-pwa/browser
+          test -s "$out/index.html"
+          # workbox.build.js exits successfully even when it fails, so check its file.
+          test -s "$out/service.worker.js"
+          # Publish only after a good build, so a failed build leaves the old site up.
+          mkdir -p www
+          rsync -a --delete-after --delay-updates "$out/" www/
+          REMOTE
+
+  restart:
+    name: 4. Restart PM2 services
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-ssh
+        with:
+          host: ${{ secrets.PRD_SSH_HOST }}
+          user: ${{ secrets.PRD_SSH_USER }}
+          port: ${{ secrets.PRD_SSH_PORT }}
+          private-key: ${{ secrets.PRD_SSH_KEY }}
+          passphrase: ${{ secrets.PRD_SSH_PASS }}
+          known-hosts: ${{ secrets.PRD_SSH_KNOWN_HOSTS }} # optional
+      - name: Start or restart the web service
+        run: |
+          ssh production "DEPLOY_PATH='$DEPLOY_PATH' PM2_WEB_SERVICE='$PM2_WEB_SERVICE' bash -l -s" <<'REMOTE'
+          [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
+          set -euo pipefail
+          cd "$DEPLOY_PATH"
+          # Starts the service on the first deploy and restarts it on later ones.
+          pm2 startOrReload ecosystem/production.config.js --only "$PM2_WEB_SERVICE" --update-env < /dev/null
+          # Remember the process list, so PM2 can restore it after a reboot.
+          pm2 save < /dev/null
+          REMOTE
+
+  health-check:
+    name: 5. Health check
+    needs: restart
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-ssh
+        with:
+          host: ${{ secrets.PRD_SSH_HOST }}
+          user: ${{ secrets.PRD_SSH_USER }}
+          port: ${{ secrets.PRD_SSH_PORT }}
+          private-key: ${{ secrets.PRD_SSH_KEY }}
+          passphrase: ${{ secrets.PRD_SSH_PASS }}
+          known-hosts: ${{ secrets.PRD_SSH_KNOWN_HOSTS }} # optional
+      - name: Check the web service
+        run: |
+          ssh production "PM2_WEB_SERVICE='$PM2_WEB_SERVICE' WEB_PORT='$WEB_PORT' bash -l -s" <<'REMOTE'
+          [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
+          set -euo pipefail
+          check() {
+            for attempt in $(seq 1 12); do
+              if curl -fsS --max-time 5 -o /dev/null "$1"; then
+                echo "OK: $1"
+                return 0
+              fi
+              echo "$1 is not ready (attempt $attempt of 12)"
+              sleep 5
+            done
+            echo "$1 failed. On the server, run: pm2 logs $PM2_WEB_SERVICE"
+            return 1
+          }
+          failed=0
+          check "http://localhost:$WEB_PORT/" || failed=1
+          check "http://localhost:$WEB_PORT/service.worker.js" || failed=1
+          # Another program on the port could answer, so check our process too.
+          pid=$(pm2 pid "$PM2_WEB_SERVICE" < /dev/null)
+          if [ -z "$pid" ] || [ "$pid" = "0" ]; then
+            echo "$PM2_WEB_SERVICE is not running"
+            failed=1
+          fi
+          pm2 status < /dev/null
+          exit "$failed"
+          REMOTE

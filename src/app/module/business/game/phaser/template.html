@@ -1,0 +1,519 @@
+<!-- NEWCODE: show Mahjfit watermark behind transparent Phaser canvas until table:ready draws it -->
+@if (!sceneReady()) {
+<div class="tw:pointer-events-none tw:fixed tw:inset-0 tw:flex tw:items-center tw:justify-center tw:z-0"
+  aria-hidden="true">
+  <img src="assets/majhfit-logo-blue.png" alt=""
+    class="tw:select-none tw:w-56 tw:sm:w-72 tw:md:w-80 tw:h-auto tw:opacity-[0.12]" />
+</div>
+}
+<!-- NEWCODE -->
+<div #host class="phaser-host"></div>
+<div #safeAreaProbe class="safe-area-probe" aria-hidden="true"></div>
+
+@if (wallCountState(); as state) {
+@if (state.visible) {
+<div class="hud-wall-count" aria-hidden="false" [style.display]="'block'" [style.left.px]="state.x"
+  [style.top.px]="state.y - state.fontSize / 2" [style.fontSize.px]="state.fontSize" [style.color]="'#264089'">{{
+  state.text }}</div>
+<div class="hud-wall-icon" aria-hidden="false" [style.display]="'block'" [style.color]="'#264089'"
+  [style.left.px]="state.iconX - state.iconSize / 2" [style.top.px]="state.iconY - state.iconSize / 2"
+  [style.fontSize.px]="state.iconSize">crop_2_3</div>
+}
+}
+
+@if (mobileHeaderToggleOverlay(); as state) {
+@if (state.visible) {
+<button type="button" class="mobile-header-toggle" aria-hidden="true" tabindex="-1" [style.left.px]="state.x"
+  [style.top.px]="state.y" (pointerdown)="$event.stopPropagation(); toggleMobileHeader()">
+  {{ state.icon }}
+</button>
+}
+}
+
+<!-- NEWCODE -->
+@if (hamburgerOverlay(); as state) {
+@if (state.visible) {
+<button type="button" class="hud-hamburger-btn" aria-label="Menu" [style.left.px]="state.x" [style.top.px]="state.y"
+  [style.fontSize.px]="state.fontSize" [style.color]="state.color" (pointerdown)="$event.stopPropagation()"
+  (click)="$event.stopPropagation(); toggleHamburgerMenu()">
+  <span class="material-symbols-rounded">menu</span>
+</button>
+}
+}
+<!-- NEWCODE -->
+
+<!-- NEWCODE -->
+@if (mobileActionOverlay(); as state) {
+@if (state.visible) {
+<button type="button" class="hud-mobile-action-btn" aria-label="Actions" [style.left.px]="state.x"
+  [style.top.px]="state.y" [style.fontSize.px]="state.fontSize" [style.color]="state.color"
+  (pointerdown)="$event.stopPropagation()" (click)="$event.stopPropagation(); toggleMobileActionMenu()">
+  <span class="material-symbols-outlined">more_vert</span>
+</button>
+}
+}
+<!-- NEWCODE -->
+
+<!-- NEWCODE -->
+@for (btn of tileCloseButtonsOverlay(); track btn.kind + '-' + btn.tileId) {
+<button type="button" class="tile-close-btn" aria-label="Remove tile" [style.left.px]="btn.x" [style.top.px]="btn.y"
+  [style.width.px]="btn.size" [style.height.px]="btn.size" [style.fontSize.px]="btn.size * 0.78"
+  (pointerdown)="$event.stopPropagation()" (click)="$event.stopPropagation(); onTileCloseButtonClick(btn)">
+  <span class="material-symbols-rounded">close</span>
+</button>
+}
+@if (instructionPanelOverlay(); as state) {
+@if (state.visible) {
+
+<div class="instruction-panel" [class.instruction-panel--pulse]="state.pulse" aria-hidden="false"
+  [style.display]="'block'" [style.left.px]="state.x" [style.top.px]="state.y" [style.width.px]="state.width"
+  [style.height.px]="state.height" [style.borderWidth.px]="state.borderWidth" [style.borderRadius.px]="state.radius"
+  [style.background]="state.borderWidth === 0 ? 'transparent' : (state.backgroundColor || '#f4f2ec')"
+  [style.borderColor]="state.borderWidth === 0 ? 'transparent' : '#c7c22e'"
+  [style.pointerEvents]="state.borderWidth === 0 ? 'none' : 'auto'">
+  <div class="instruction-panel__content" [style.left.px]="-state.borderWidth" [style.width.px]="state.width"
+    [style.top.px]="state.contentTop - state.borderWidth"
+    [style.flexDirection]="state.borderWidth === 0 ? 'row' : 'column'" [style.color]="state.textColor || '#264089'"
+    [style.height.px]="state.contentBottom - state.contentTop > 0 ? state.contentBottom - state.contentTop : 0">
+    <div class="instruction-panel__title" [style.fontSize.px]="state.titleFontSize"
+      [style.marginRight.px]="state.body ? state.titleGap : 0">{{ state.title }}</div>
+    <div class="instruction-panel__body" [style.fontSize.px]="state.bodyFontSize">{{ state.body }}</div>
+  </div>
+  @if (state.button && state.button.width > 0 && state.button.label) {
+  <button type="button" class="instruction-panel__button btn-primary"
+    [style.left.px]="state.button.x - state.borderWidth" [style.top.px]="state.button.y - state.borderWidth"
+    [style.width.px]="state.button.width" [style.height.px]="state.button.height"
+    [style.borderRadius.px]="state.button.radius" [style.fontSize.px]="state.button.fontSize"
+    [attr.aria-disabled]="!state.button.enabled"
+    (click)="state.button.enabled && onInstructionPanelClick(state.button.action)">{{ state.button.label }}</button>
+  }
+  @if (state.secondaryButton) {
+  <button type="button" class="instruction-panel__button btn-primary"
+    [style.left.px]="state.secondaryButton.x - state.borderWidth"
+    [style.top.px]="state.secondaryButton.y - state.borderWidth" [style.width.px]="state.secondaryButton.width"
+    [style.height.px]="state.secondaryButton.height" [style.borderRadius.px]="state.secondaryButton.radius"
+    [style.fontSize.px]="state.secondaryButton.fontSize" [attr.aria-disabled]="!state.secondaryButton.enabled"
+    (click)="state.secondaryButton.enabled && onInstructionPanelClick(state.secondaryButton.action)">{{
+    state.secondaryButton.label }}</button>
+  }
+</div>
+}
+}
+
+@if (charlestonDirectionCapsule(); as capsule) {
+@if (capsule.visible) {
+<div class="charleston-direction-capsule" aria-hidden="true">{{ capsule.text }}</div>
+}
+}
+
+@if (claimPanelOverlay(); as state) {
+@if (state.visible) {
+<div class="instruction-panel" aria-hidden="false" [style.display]="'block'" [style.left.px]="state.x"
+  [style.top.px]="state.y" [style.width.px]="state.width" [style.height.px]="state.height"
+  [style.borderWidth.px]="state.borderWidth" [style.borderRadius.px]="state.radius"
+  [style.background]="state.borderWidth === 0 ? 'transparent' : '#c7c22e'"
+  [style.pointerEvents]="state.borderWidth === 0 ? 'none' : 'auto'">
+
+  @if (state.pickButton) {
+  <button type="button" class="instruction-panel__button"
+    [style.left.px]="state.pickButton.x - state.x - state.borderWidth"
+    [style.top.px]="state.pickButton.y - state.y - state.borderWidth" [style.width.px]="state.pickButton.width"
+    [style.height.px]="state.pickButton.height" [style.borderRadius.px]="state.pickButton.radius"
+    [style.fontSize.px]="state.pickButton.fontSize"
+    [style.backgroundColor]="state.pickButton.enabled ? state.pickButton.background : '#9eb5c1'"
+    [style.color]="state.pickButton.color" [attr.aria-disabled]="!state.pickButton.enabled"
+    (click)="state.pickButton.enabled && onClaimPanelClick('pick')">{{ state.pickButton.label }}</button>
+  }
+
+  @if (state.callButton; as callBtn) {
+  <button type="button" class="instruction-panel__button" [style.left.px]="callBtn.x - state.x - state.borderWidth"
+    [style.top.px]="callBtn.y - state.y - state.borderWidth" [style.width.px]="callBtn.width"
+    [style.height.px]="callBtn.height" [style.borderRadius.px]="callBtn.radius" [style.fontSize.px]="callBtn.fontSize"
+    [style.backgroundColor]="callBtn.enabled ? callBtn.background : '#9eb5c1'" [style.color]="callBtn.color"
+    [attr.aria-disabled]="!callBtn.enabled" (click)="callBtn.enabled && onClaimPanelClick('call')">{{ callBtn.label
+    }}</button>
+  }
+
+  @if (state.tileDataUrl) {
+  <img [src]="state.tileDataUrl" alt="Claim Tile" style="position: absolute; pointer-events: none;"
+    [style.left.px]="state.tileX - state.x" [style.top.px]="state.tileY - state.y" [style.width.px]="state.tileWidth"
+    [style.height.px]="state.tileHeight">
+  }
+
+  @if (state.skipButton; as skipBtn) {
+  <button type="button" class="instruction-panel__button" [style.left.px]="skipBtn.x - state.x - state.borderWidth"
+    [style.top.px]="skipBtn.y - state.y - state.borderWidth" [style.width.px]="skipBtn.width"
+    [style.height.px]="skipBtn.height" [style.borderRadius.px]="skipBtn.radius" [style.fontSize.px]="skipBtn.fontSize"
+    [style.backgroundColor]="skipBtn.enabled ? skipBtn.background : '#9eb5c1'" [style.color]="skipBtn.color"
+    [attr.aria-disabled]="!skipBtn.enabled" (click)="skipBtn.enabled && onClaimPanelClick('skip')">{{ skipBtn.label
+    }}</button>
+  }
+
+  <!-- NEWCODE -->
+  @if (state.mahjongButton; as mahjongBtn) {
+  <button type="button" class="instruction-panel__button"
+    [class.instruction-panel__button--shake]="mahjongButtonShaking()"
+    [style.left.px]="mahjongBtn.x - state.x - state.borderWidth"
+    [style.top.px]="mahjongBtn.y - state.y - state.borderWidth" [style.width.px]="mahjongBtn.width"
+    [style.height.px]="mahjongBtn.height" [style.borderRadius.px]="mahjongBtn.radius"
+    [style.fontSize.px]="mahjongBtn.fontSize"
+    [style.backgroundColor]="(mahjongBtn.enabled && !mahjongButtonProcessing()) ? mahjongBtn.background : '#9eb5c1'"
+    [style.color]="mahjongBtn.color" [attr.aria-disabled]="!mahjongBtn.enabled || mahjongButtonProcessing()"
+    (click)="mahjongBtn.enabled && !mahjongButtonProcessing() && onMahjongButtonClick()">{{
+    mahjongBtn.label }}</button>
+  }
+  <!-- NEWCODE -->
+
+</div>
+}
+}
+
+
+
+@if (mobileDrawerState(); as state) {
+@if (state.visible) {
+<div class="mobile-drawer-overlay" aria-hidden="false" [style.display]="'block'" [style.left.px]="state.x"
+  [style.top.px]="state.y" [style.width.px]="state.width" [style.height.px]="getMobileDrawerHeight(state)"
+  [style.maxHeight.px]="getMobileDrawerMaxHeight(state)" [style.paddingTop]="state.title ? '16px' : '58px'">
+  <div class="mobile-drawer-overlay__close" (click)="onMobileDrawerClose()">×</div>
+  @if (state.title) {
+  <div class="mobile-drawer-overlay__title" [style.color]="'#0b56b3'">{{ state.title }}</div>
+  }
+  @for (item of state.items; track $index; let i = $index) {
+  @let actionKey = state.itemKeys?.[i] ?? item;
+  <div class="mobile-drawer-overlay__item" [attr.data-tour-drawer-item]="actionKey"
+    (pointerdown)="onMobileDrawerItemPointerDown($event, actionKey)"
+    (pointerup)="onMobileDrawerItemPointerUp($event, actionKey)"
+    (click)="onMobileDrawerItemDomClick($event, actionKey)">{{ item }}</div>
+  }
+</div>
+}
+}
+
+@if (deadHandSelectionState(); as state) {
+@if (state.visible) {
+<div class="dead-hand-seats" aria-hidden="false" [style.display]="'block'">
+  @for (option of state.options; track option.seat) {
+  <button type="button" class="dead-hand-seats__target" [attr.aria-label]="'Call the ' + option.seat + ' hand dead'"
+    [style.left.px]="option.x - state.borderWidth / 2" [style.top.px]="option.y - state.borderWidth / 2"
+    [style.width.px]="option.width + state.borderWidth" [style.height.px]="option.height + state.borderWidth"
+    [style.borderWidth.px]="state.borderWidth"
+    (pointerdown)="$event.stopPropagation(); onDeadHandSeatSelect(option.seat)">
+  </button>
+  <button type="button" class="dead-hand-seats__arrow" aria-hidden="true" tabindex="-1" [style.left.px]="option.arrowX"
+    [style.top.px]="option.arrowY" [style.fontSize.px]="state.arrowFontSize"
+    (pointerdown)="$event.stopPropagation(); onDeadHandSeatSelect(option.seat)">
+    {{ option.arrowIcon }}
+  </button>
+  }
+  <div class="dead-hand-seats__instruction" [style.left.px]="state.centerX" [style.top.px]="state.centerY"
+    [style.fontSize.px]="state.instructionFontSize">
+    {{ state.instruction }}
+  </div>
+  <button type="button" class="dead-hand-seats__cancel" aria-label="Cancel" [style.left.px]="state.centerX"
+    [style.top.px]="state.centerY - 58" (pointerdown)="$event.stopPropagation(); onDeadHandCancel()"><span
+      class="material-symbols-outlined">
+      cancel
+    </span></button>
+</div>
+}
+}
+
+@if (removePlayerNotice(); as notice) {
+<div class="remove-player-popup" aria-hidden="false" [style.display]="'block'">
+  <section>
+    <h2>REMOVE PLAYER?</h2>
+    <p>{{ notice.playerName }} has been away for {{ getFormattedElapsed(notice) }}.</p>
+    <small [style.color]="'#f6c542'">
+      @if (removePlayerRemaining() === 0) {
+      The {{ getFormattedLimit(notice) }} away limit has been reached.
+      } @else {
+      Removal available in {{ getFormattedRemaining(removePlayerRemaining()) }}.
+      }
+    </small>
+    <button type="button" [disabled]="removePlayerRemaining() > 0" (click)="onRemovePlayer(notice)"
+      [class.popup-button-active]="removePlayerRemaining() === 0">REMOVE PLAYER</button>
+    <button type="button" class="popup-button-secondary" (click)="onKeepWaitingPlayer()">KEEP WAITING</button>
+  </section>
+</div>
+}
+
+@if (joinTableRequestState(); as request) {
+<div class="join-table-popup" aria-hidden="false" [style.display]="'block'">
+  <section>
+    <h2>JOIN TABLE REQUEST</h2>
+    <p>{{ request.playerName }} wants to join.</p>
+    <small>{{ joinTableRemaining() }} second{{ joinTableRemaining() === 1 ? '' : 's' }} remaining</small>
+    <button type="button" class="popup-button-active" (click)="onJoinTableAction(request, 'accept')">ACCEPT</button>
+    <button type="button" class="popup-button-secondary"
+      (click)="onJoinTableAction(request, 'decline')">DECLINE</button>
+  </section>
+</div>
+}
+
+@if (deadHandClaimTarget(); as targetSeat) {
+<div class="dead-hand-popup" aria-hidden="false" [style.display]="'grid'">
+  <section>
+    <h2>DECLARE {{ getDeadHandTargetLabel(targetSeat) }} DEAD</h2>
+    <small>An incorrect claim can make your hand dead.</small>
+
+    <button type="button" [class.popup-button-active]="deadHandClaimReason() === GameDeadHandReasonEnum.FALSE_MAHJONG"
+      [class.popup-button-secondary]="deadHandClaimReason() !== GameDeadHandReasonEnum.FALSE_MAHJONG"
+      (click)="onDeadHandReasonSelect(GameDeadHandReasonEnum.FALSE_MAHJONG)">INVALID MAH JONGG</button>
+
+    <button type="button" [class.popup-button-active]="deadHandClaimReason() === GameDeadHandReasonEnum.IMPOSSIBLE_HAND"
+      [class.popup-button-secondary]="deadHandClaimReason() !== GameDeadHandReasonEnum.IMPOSSIBLE_HAND"
+      (click)="onDeadHandReasonSelect(GameDeadHandReasonEnum.IMPOSSIBLE_HAND)">HAND NOT VIABLE</button>
+
+    <button type="button"
+      [class.popup-button-active]="deadHandClaimReason() === GameDeadHandReasonEnum.INVALID_TILE_COUNT"
+      [class.popup-button-secondary]="deadHandClaimReason() !== GameDeadHandReasonEnum.INVALID_TILE_COUNT"
+      (click)="onDeadHandReasonSelect(GameDeadHandReasonEnum.INVALID_TILE_COUNT)">INCORRECT TILE COUNT</button>
+
+    <button type="button" class="popup-button-active"
+      (click)="onSubmitDeadHandClaim(targetSeat, deadHandClaimReason())">SUBMIT CLAIM</button>
+    <button type="button" class="popup-button-secondary" (click)="onCancelDeadHandClaim()">CANCEL</button>
+  </section>
+</div>
+}
+
+<!-- MAH JONGG CONFETTI (whole game table, never blocks clicks) -->
+@if (mahjongConfetti().length > 0) {
+<div class="table-confetti-layer" aria-hidden="true">
+  @for (confetti of mahjongConfetti(); track $index) {
+  <div class="mahjong-win-popup__confetti" [class.mahjong-win-popup__confetti--burst]="confetti.kind === 'burst'"
+    [style.left]="confetti.left" [style.top]="confetti.top" [style.width]="confetti.width"
+    [style.height]="confetti.height" [style.background]="confetti.background"
+    [style.--fall-duration]="confetti.fallDuration" [style.--fall-delay]="confetti.fallDelay"
+    [style.--start-rotate]="confetti.startRotate" [style.--end-rotate]="confetti.endRotate"
+    [style.--fall-distance]="confetti.fallDistance" [style.--burst-x]="confetti.burstX"
+    [style.--burst-y]="confetti.burstY" [style.--burst-drop]="confetti.burstDrop"></div>
+  }
+</div>
+}
+@if (mahjongWinResult(); as result) {
+@if (discardAreaRect(); as discardArea) {
+@if (isResultPopupHidden()) {
+<button type="button" class="result-popup-toggle-eye" [style.left.px]="discardArea.x + discardArea.width - 44"
+  [style.top.px]="discardArea.y + 8" (click)="isResultPopupHidden.set(false)" title="Show Summary">
+  <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+    <circle cx="12" cy="12" r="3"></circle>
+  </svg>
+</button>
+} @else {
+<div class="discard-area-result-card" [style.left.px]="discardArea.x" [style.top.px]="discardArea.y"
+  [style.width.px]="discardArea.width" [style.height.px]="discardArea.height">
+
+  <button type="button" class="result-card-eye-btn" (click)="isResultPopupHidden.set(true)" title="Hide Summary">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path
+        d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
+      </path>
+      <line x1="1" y1="1" x2="23" y2="23"></line>
+    </svg>
+  </button>
+
+  <header class="result-card-header">
+    <h2 class="result-card-title">MAH JONGG!</h2>
+    @if (winningOverlayData(); as winData) {
+    <!-- NEWCODE -->
+    <!--  @if (winData.ruleLabel) {
+    <div class="result-card-rule-label">{{ winData.ruleLabel }}</div>
+    } -->
+    <!-- OLDCODE: hide score and points on Mahjong result card for now
+    <div class="result-card-score">
+      Score: {{ winData.baseScore }} &nbsp;&bull;&nbsp; Bonus: +{{ winData.bonus }}
+    </div>
+    <div class="result-card-announcement">
+      {{ winData.winnerName }} earned {{ winData.totalPoints }} points
+    </div>
+    OLDCODE -->
+    <!-- NEWCODE -->
+    <div class="result-card-announcement">
+      {{ winData.winnerName === 'YOU' ? 'YOU WIN!' : (winData.winnerName + ' WINS!') }}
+    </div>
+    <!-- NEWCODE -->
+    } @else {
+    <div class="result-card-announcement">
+      {{ result.winner === 'bottom' ? 'YOU WIN!' : (result.winner.toUpperCase() + ' WINS!') }}
+    </div>
+    }
+  </header>
+
+  <!-- Winning Hand Groups with Atlas Tile Artwork -->
+  @if (winningOverlayData(); as winData) {
+  <section class="result-card-hand-section">
+    <div class="result-card-melds-container">
+      @for (group of winData.winningHandGroups; track $index) {
+      <div class="result-card-meld-group" [class.is-exposed]="group.exposed">
+
+        <div class="result-card-meld-tiles">
+          @for (tile of group.tiles; track tile.id || $index) {
+          <div class="atlas-tile-wrapper">
+            @if (tile.imageUrl) {
+            <!-- OLDCODE
+            <img [src]="tile.imageUrl" class="atlas-tile-img" [alt]="tile.label" draggable="false" />
+            OLDCODE -->
+            <!-- NEWCODE -->
+            <img [src]="tile.imageUrl" class="atlas-tile-img" [style.width.px]="discardArea.tileWidth"
+              [style.height.px]="discardArea.tileHeight" [alt]="tile.label" draggable="false" />
+            <!-- NEWCODE -->
+            } @else {
+            <div class="atlas-tile-fallback">{{ tile.label }}</div>
+            }
+          </div>
+          }
+        </div>
+      </div>
+      }
+    </div>
+  </section>
+  }
+  <footer class="result-card-actions">
+    <button type="button" class="result-btn-primary" (pointerup)="$event.stopPropagation(); onStartNewGame()">
+      PLAY AGAIN
+    </button>
+    <button type="button" class="result-btn-secondary" (pointerup)="$event.stopPropagation(); onExitGame()">
+      EXIT
+    </button>
+  </footer>
+</div>
+}
+}
+}
+@if (mahjongGameOver()) {
+<div class="wall-game-popup" aria-hidden="false">
+  <div class="wall-game-popup__card">
+    <div class="wall-game-popup__title">Game Over</div>
+    <div class="wall-game-popup__winner">The game has finished.</div>
+    <div class="wall-game-popup__actions">
+      <button type="button" class="popup-button-secondary" (pointerup)="$event.stopPropagation(); onExitGame()">EXIT
+        GAME</button>
+      <button type="button" class="popup-button-active" (pointerup)="$event.stopPropagation(); onStartNewGame()">START
+        NEW GAME</button>
+    </div>
+  </div>
+</div>
+}
+
+@for (state of playerLabelStates(); track state.key) {
+@if (state.visible) {
+<div class="hud-player-label" aria-hidden="false" [style.display]="'block'" [style.left.px]="state.x"
+  [style.top.px]="state.y" [style.transform]="'translate(-50%, -50%) rotate(' + state.angle + 'deg)'"
+  [style.fontSize.px]="state.fontSize" [style.color]="state.color">{{ state.text }}</div>
+}
+}
+@if (wallGameOver()) {
+@if (discardAreaRect(); as discardArea) {
+@if (isResultPopupHidden()) {
+<button type="button" class="result-popup-toggle-eye" [style.left.px]="discardArea.x + discardArea.width - 44"
+  [style.top.px]="discardArea.y + 8" (click)="isResultPopupHidden.set(false)" title="Show Summary">
+  <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+    <circle cx="12" cy="12" r="3"></circle>
+  </svg>
+</button>
+} @else {
+<div class="discard-area-result-card wall-game-theme" [style.left.px]="discardArea.x" [style.top.px]="discardArea.y"
+  [style.width.px]="discardArea.width" [style.height.px]="discardArea.height">
+
+  <!-- Eye toggle button in top-right corner to hide -->
+  <button type="button" class="result-card-eye-btn" (click)="isResultPopupHidden.set(true)" title="Hide Summary">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path
+        d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
+      </path>
+      <line x1="1" y1="1" x2="23" y2="23"></line>
+    </svg>
+  </button>
+
+  <header class="result-card-header">
+    <h2 class="result-card-title">{{ gameOverState().title || 'WALL GAME' }}</h2>
+    <div class="result-card-announcement">
+      {{ gameOverState().message || 'No one won the game. Wall tiles ran out.' }}
+    </div>
+    @if (gameOverState().note) {
+    <div class="wall-game-popup__dead-note" style="margin-top: 6px;">
+      <span class="dead-note-icon">⚠️</span>
+      {{ gameOverState().note }}
+    </div>
+    }
+  </header>
+
+  <footer class="result-card-actions">
+    <button type="button" class="result-btn-primary" (pointerup)="$event.stopPropagation(); onStartNewGame()">
+      PLAY AGAIN
+    </button>
+    <button type="button" class="result-btn-secondary" (pointerup)="$event.stopPropagation(); onExitGame()">
+      EXIT
+    </button>
+  </footer>
+</div>
+}
+}
+}
+@if (hintTooltipOverlay(); as hint) {
+@if (hint.visible) {
+<div
+  class="hint-callout-tooltip tw:absolute tw:flex tw:items-center tw:gap-2 tw:bg-[#B92A90] tw:text-white tw:px-3 tw:py-1.5 tw:rounded-lg tw:shadow-lg tw:border tw:border-white/20 tw:text-xs tw:font-medium tw:whitespace-nowrap tw:select-none tw:z-300 tw:cursor-pointer tw:pointer-events-auto tw:max-w-[calc(100vw-32px)]"
+  [class.hint-callout-tooltip--bottom]="hint.placement === 'bottom'"
+  [class.hint-callout-tooltip--top]="hint.placement === 'top'"
+  [class.hint-callout-tooltip--align-right]="hint.align === 'right'"
+  [class.hint-callout-tooltip--align-left]="hint.align === 'left'"
+  [class.hint-callout-tooltip--align-center]="hint.align === 'center'"
+  [style.left]="hint.align === 'right' ? 'auto' : (hint.x + 'px')"
+  [style.right]="hint.align === 'right' ? (hint.right + 'px') : 'auto'" [style.top.px]="hint.y"
+  (pointerdown)="$event.stopPropagation(); onHintTooltipClick()">
+
+  <span class="tw:max-w-[calc(100vw-160px)] tw:overflow-hidden tw:text-ellipsis tw:tracking-wide">
+    @if (hint.segments && hint.segments.length > 0) {
+    @for (seg of hint.segments; track $index) {
+    <span [class]="seg.cssClass">{{ seg.text }} </span>
+    }
+    } @else {
+    <span class="tw:text-white tw:font-bold">{{ hint.label }}</span>
+    }
+  </span>
+
+  <span
+    class="tw:shrink-0 tw:bg-black/30 tw:border tw:border-white/20 tw:text-white tw:px-1.5 tw:py-0.5 tw:rounded tw:text-[11px] tw:font-bold"
+    [class.tw:bg-green-600!]="hint.isReady" [class.tw:bg-red-600!]="hint.isWarning">
+    {{ hint.distanceText }}
+  </span>
+
+  <button type="button"
+    class="tw:bg-transparent tw:border-0 tw:text-white/70 hover:tw:text-white hover:tw:bg-white/20 tw:rounded tw:px-1 tw:py-0.5 tw:text-sm tw:leading-none tw:cursor-pointer tw:transition-colors"
+    (pointerdown)="$event.stopPropagation(); onCloseHintTooltip($event)" title="Dismiss hint">
+    &times;
+  </button>
+
+  <div class="hint-callout-arrow" [style.left]="hint.arrowLeft != null ? (hint.arrowLeft + 'px') : ''"
+    [style.right]="hint.arrowRight != null ? (hint.arrowRight + 'px') : ''">
+  </div>
+</div>
+}
+}
+@if (!isProdEnvironment && (wsConnectionState() === 'disconnected' || wsConnectionState() === 'reconnecting' ||
+isWsResyncing())) {
+
+<div role="status" aria-live="polite"
+  class="tw:pointer-events-none tw:fixed tw:left-1/2 tw:top-3 tw:-translate-x-1/2 tw:z-[450] tw:flex tw:items-center tw:gap-2 tw:rounded-full tw:px-3.5 tw:py-1.5 tw:text-xs tw:font-semibold tw:text-white tw:bg-black/75 tw:shadow-lg tw:border tw:border-white/25 tw:backdrop-blur-xs">
+  <span class="tw:inline-block tw:h-2.5 tw:w-2.5 tw:rounded-full tw:bg-[#F04846] tw:animate-pulse"></span>
+  <span>
+    @if (isWsResyncing()) {
+    Syncing game state...
+    } @else if (wsConnectionState() === 'reconnecting') {
+    Reconnecting to game server...
+    } @else {
+    Connection lost. Reconnecting...
+    }
+  </span>
+</div>
+}
+<img id="phaser-drag-tile-proxy" class="drag-tile-proxy" alt="" aria-hidden="true" />
+<app-game-tour />

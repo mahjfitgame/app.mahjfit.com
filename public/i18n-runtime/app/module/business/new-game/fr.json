@@ -1,0 +1,75 @@
+{
+  "BM_NEW_GAME": {
+    "MODULE": {
+      "TITLE": "Nouvelle partie",
+      "HINT": "Choisissez votre carte, réglez le rythme et décidez qui rejoint votre table.",
+      "NOTE": "Gratuit pendant la bêta. Toutes les fonctionnalités incluses."
+    },
+    "MESSAGE": {
+      "ERROR": "Impossible de lancer la partie. Veuillez réessayer.",
+      "GRULE_ID_LOADING": "Chargement des cartes...",
+      "GRULE_ID_EMPTY": "Aucune carte disponible pour le moment.",
+      "GRULE_ID_ERROR": "Impossible de charger les cartes."
+    },
+    "CTA": {
+      "START": "Commencer",
+      "STARTING": "Démarrage...",
+      "RETRY": "Réessayer"
+    },
+    "FIELD_LABEL": {
+      "GRULE_ID": "Choisir la carte",
+      "BOTLVL_ID": "Difficulté du jeu",
+      "MODE": "Mode",
+      "ALLOW_JOIN": "Options de jeu",
+      "HINT": "Suggestion de main",
+      "TILEST_ID": "Jeu de tuiles"
+    },
+    "FIELD_HINT": {
+      "GRULE_ID": "MahjFit ne fournit ni ne distribue de cartes de Mah Jongg et n'est ni affilié à la National Mah Jongg League ni approuvé par elle. Les cartes peuvent être achetées directement auprès de leurs éditeurs respectifs.",
+      "BOTLVL_ID": "La rapidité avec laquelle les bots jouent leur tour.",
+      "MODE": "2 joueurs, deux mains chacun.",
+      "HINT": "Affiche des mains suggérées pendant les parties en Mode entraînement et Amis uniquement."
+    },
+    "OPTION": {
+      "BOTLVL_ID": {
+        "EASY": "Débutant",
+        "NORMAL": "Intermédiaire",
+        "FAST": "Avancé",
+        "TEACHER": "Professeur"
+      },
+      "MODE": {
+        "FOUR_PLAYERS": "4 joueurs",
+        "SIAMESE": "2 joueurs"
+      },
+      "ALLOW_JOIN": {
+        "ONLY_BOT": "Mode entraînement",
+        "ONLY_FRIEND": "Amis uniquement",
+        "PUBLIC": "Table ouverte",
+        "TEACHER": "Professeur"
+      }
+    },
+    "OPTION_HINT": {
+      "ALLOW_JOIN": {
+        "ONLY_BOT": "Jouez en solo contre des joueurs FitBot.",
+        "ONLY_FRIEND": "Invitez des amis à une table privée.",
+        "PUBLIC": "Tout membre MahjFit peut rejoindre.",
+        "TEACHER": "Jouez avec des bots et voyez les tuiles de tous."
+      }
+    },
+    "AD": {
+      "LABEL": "Publicité"
+    },
+    "FIELD_PLACEHOLDER": {
+      "GRULE_ID": "Choisissez une carte"
+    },
+    "VALIDATION": {
+      "GRULE_ID": "Veuillez choisir une carte.",
+      "BOTLVL_ID": "Veuillez choisir une difficulté.",
+      "MODE": "Veuillez choisir un mode.",
+      "ALLOW_JOIN": "Veuillez choisir qui peut rejoindre."
+    },
+    "BADGE": {
+      "COMING_SOON": "Bientôt"
+    }
+  }
+}

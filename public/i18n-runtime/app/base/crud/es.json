@@ -1,0 +1,76 @@
+{
+    "CRUD": {
+        "MODULE": {
+            "TITLE": "",
+            "HINT": ""
+        },
+        "LIST_OPERATION": {
+            "QUICK_SEARCH": {
+                "LABEL": "Búsqueda rápida",
+                "PLACEHOLDER": "Escribe para buscar",
+                "HINT": "Búsqueda rápida en los registros listados.",
+                "CLEAR_SEARCH": "Borrar búsqueda",
+                "OPEN_QUICK_SEARCH": "Abrir búsqueda rápida",
+                "VALIDATION": {
+                    "MAX_LENGTH": "El texto de búsqueda es demasiado largo."
+                }
+            },
+            "LISTING_COLUMN_POSITION": {
+                "LABEL": "Posición de columna",
+                "VALIDATION": {
+                    "OPTION_RANGE": "Selección de columna no válida."
+                }
+            },
+            "ROWS_PER_PAGE": {
+                "LABEL": "Filas por página",
+                "VALIDATION": {
+                    "DIGIT": "Las filas por página deben ser un número."
+                }
+            },
+            "CURRENT_PAGE": {
+                "LABEL": "Página actual",
+                "VALIDATION": {
+                    "MIN": "La página actual debe ser mayor que cero."
+                }
+            },
+            "LISTING_SELECTED_ROWS": {
+                "LABEL": "Filas seleccionadas"
+            }
+        },
+        "VIEW_OPTION": {
+            "VIEW_OPTION": {
+                "LABEL": "Opción de vista"
+            },
+            "DISPLAY_FIELDS": {
+                "LABEL": "Campos mostrados",
+                "PLACEHOLDER": "Selecciona los campos a mostrar en pantalla",
+                "HINT": "Mostrar/ocultar campos en el diseño de datos.",
+                "VALIDATION": {
+                    "OPTION_RANGE": "Selección de campo no válida."
+                }
+            },
+            "SORT_FIELDS": {
+                "LABEL": "Campo de ordenación",
+                "PLACEHOLDER": "Selecciona un campo para ordenar",
+                "HINT": "Selecciona el campo usado para ordenar tus datos.",
+                "VALIDATION": {
+                    "OPTION_RANGE": "Campo de ordenación no válido."
+                }
+            },
+            "SORT_DIRECTION": {
+                "LABEL": "Dirección de ordenación",
+                "HINT": "Elige orden ascendente o descendente.",
+                "VALIDATION": {
+                    "OPTION_RANGE": "Dirección de ordenación no válida."
+                }
+            }
+        },
+        "LISTING_SEARCH": {
+            "OPEN_LABEL": "Abrir filtro de búsqueda",
+            "TAB_NAME": "Filtro"
+        },
+        "SUB_MODULE": {
+            "EXIT_LABEL": "Cerrar {{label}}"
+        }
+    }
+}
