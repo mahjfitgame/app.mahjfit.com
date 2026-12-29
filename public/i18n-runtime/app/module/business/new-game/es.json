@@ -18,31 +18,31 @@
     },
     "FIELD_LABEL": {
       "GRULE_ID": "Selecciona la carta",
-      "BOTLVL_ID": "Velocidad de juego",
+      "BOTLVL_ID": "Dificultad del juego",
       "MODE": "Modo",
-      "ALLOW_JOIN": "Jugar con otros miembros",
+      "ALLOW_JOIN": "Opciones de juego",
       "HINT": "Sugerencia de mano",
       "TILEST_ID": "Juego de fichas"
     },
     "FIELD_HINT": {
-      "GRULE_ID": "La carta de la que salen tus manos ganadoras.",
+      "GRULE_ID": "MahjFit no proporciona ni distribuye cartas de Mah Jongg y no está afiliada ni respaldada por la National Mah Jongg League. Las cartas pueden comprarse directamente a sus respectivos editores.",
       "BOTLVL_ID": "Qué tan rápido juegan sus turnos los bots.",
-      "MODE": "Siamés: 2 jugadores, dos manos cada uno.",
-      "HINT": "Muestra manos sugeridas mientras juegas."
+      "MODE": "2 jugadores, dos manos cada uno.",
+      "HINT": "Muestra manos sugeridas mientras juegas en partidas de Modo práctica y Solo amigos."
     },
     "OPTION": {
       "BOTLVL_ID": {
-        "EASY": "Fácil",
-        "NORMAL": "Normal",
-        "FAST": "Rápida",
+        "EASY": "Principiante",
+        "NORMAL": "Intermedio",
+        "FAST": "Avanzado",
         "TEACHER": "Profesor"
       },
       "MODE": {
         "FOUR_PLAYERS": "4 jugadores",
-        "SIAMESE": "Siamés"
+        "SIAMESE": "2 jugadores"
       },
       "ALLOW_JOIN": {
-        "ONLY_BOT": "Solo bots",
+        "ONLY_BOT": "Modo práctica",
         "ONLY_FRIEND": "Solo amigos",
         "PUBLIC": "Mesa abierta",
         "TEACHER": "Profesor"
@@ -50,7 +50,7 @@
     },
     "OPTION_HINT": {
       "ALLOW_JOIN": {
-        "ONLY_BOT": "Practica en solitario contra bots.",
+        "ONLY_BOT": "Juega en solitario contra jugadores FitBot.",
         "ONLY_FRIEND": "Invita a amigos a una mesa privada.",
         "PUBLIC": "Cualquier miembro de MahjFit puede unirse.",
         "TEACHER": "Juega con bots y ve las fichas de todos."
@@ -64,7 +64,7 @@
     },
     "VALIDATION": {
       "GRULE_ID": "Selecciona una carta.",
-      "BOTLVL_ID": "Selecciona una velocidad de juego.",
+      "BOTLVL_ID": "Selecciona una dificultad.",
       "MODE": "Selecciona un modo.",
       "ALLOW_JOIN": "Elige quién puede unirse."
     },

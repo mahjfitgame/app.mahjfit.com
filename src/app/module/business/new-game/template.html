@@ -66,8 +66,17 @@
             </p>
           } @else if (gr_opt && gr_opt.size === 0) {
             <p [class]="errorClass" role="alert">{{ 'BM_NEW_GAME.MESSAGE.GRULE_ID_EMPTY' | transloco }}</p>
-          } @else {
+          } @else if ((fs_gr.touched() || fs_gr.dirty()) && fs_gr.invalid()) {
             <ng-container *ngTemplateOutlet="FieldNote; context: { fs: fs_gr, hint: fo_gr.hint }" />
+          } @else {
+            <!-- OLDCODE
+            <ng-container *ngTemplateOutlet="FieldNote; context: { fs: fs_gr, hint: fo_gr.hint }" />
+            OLDCODE -->
+            <!-- NEWCODE: info icon in front of the card disclaimer -->
+            <p [class]="hintClass + ' tw:flex tw:items-start tw:gap-1.5'">
+              <mat-icon class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-base! tw:leading-none! tw:text-primary" aria-hidden="true">info</mat-icon>
+              <span>{{ fo_gr.hint! | transloco }}</span>
+            </p>
           }
         </div>
 

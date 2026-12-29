@@ -9748,16 +9748,25 @@ export class PhaserScene extends Phaser.Scene {
 
   private setBotLevelAnimationSpeed(botLevel: BotLevelModeEnum): void {
     switch (botLevel) {
-      case BotLevelModeEnum.EASY:
+      // OLDCODE
+      // case BotLevelModeEnum.EASY:
+      // NEWCODE
+      case BotLevelModeEnum.BEGINNER:
         /* OLDCODE
         case BotLevelModeEnum.TEACHER:
         OLDCODE */
         this.animationDuration = 1000;
         break;
-      case BotLevelModeEnum.NORMAL:
+      // OLDCODE
+      // case BotLevelModeEnum.NORMAL:
+      // NEWCODE
+      case BotLevelModeEnum.INTERMEDIATE:
         this.animationDuration = 650;
         break;
-      case BotLevelModeEnum.FAST:
+      // OLDCODE
+      // case BotLevelModeEnum.FAST:
+      // NEWCODE
+      case BotLevelModeEnum.ADVANCED:
       default:
         this.animationDuration = 400;
         break;

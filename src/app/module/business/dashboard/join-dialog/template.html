@@ -6,7 +6,9 @@
   @let so = service.speedOption[g.botlvl_id];
   -->
   <!-- NEWCODE -->
-  @let so = service.speedOption[g.botlvl_id] ?? service.speedOption['NORMAL'];
+  <!-- OLDCODE: speedOption['NORMAL'] fallback -->
+  <!-- NEWCODE -->
+  @let so = service.speedOption[g.botlvl_id] ?? service.speedOption['INTERMEDIATE'];
 
   <mat-toolbar class="tw:bg-transparent! tw:h-auto! tw:whitespace-normal! tw:gap-3 tw:px-5! tw:pt-4!">
     <div class="tw:min-w-0 tw:flex-1">

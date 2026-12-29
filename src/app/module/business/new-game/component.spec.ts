@@ -111,7 +111,10 @@ describe('BMNewGameComponent form submission', () => {
         const input = sentInput();
         expect(input).toEqual({
             grule_id: 5,
-            botlvl_id: BotLevelModeEnum.NORMAL,
+            // OLDCODE
+            // botlvl_id: BotLevelModeEnum.NORMAL,
+            // NEWCODE
+            botlvl_id: BotLevelModeEnum.INTERMEDIATE,
             mode: GameModeEnum.FOUR_PLAYERS,
             allow_join: GameAllowJoinEnum.ONLY_BOT,
             hint: expect.any(String),
@@ -146,7 +149,10 @@ describe('BMNewGameComponent form submission', () => {
 
         expect(sentInput()).toEqual({
             grule_id: 4,
-            botlvl_id: BotLevelModeEnum.EASY,
+            // OLDCODE
+            // botlvl_id: BotLevelModeEnum.EASY,
+            // NEWCODE
+            botlvl_id: BotLevelModeEnum.BEGINNER,
             mode: GameModeEnum.FOUR_PLAYERS,
             // OLDCODE: allow_join: GameAllowJoinEnum.ONLY_FRIEND,
             // NEWCODE

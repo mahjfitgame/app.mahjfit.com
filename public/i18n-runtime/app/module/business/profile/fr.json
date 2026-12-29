@@ -89,6 +89,7 @@
       }
     },
     "GAME_PREFERENCE": {
+      "UPLOAD_DISCLAIMER": "MahjFit propose une fonction facultative d'importation d'images, destinée à votre usage personnel pendant la partie. Votre image n'est visible que par vous et ne peut pas être partagée via MahjFit. En utilisant cette fonction, vous acceptez l'entière responsabilité du contenu que vous importez et de son utilisation.",
       "CARD": {
         "PREFERENCE": "Préférences de jeu",
         "GENERAL": "Général",

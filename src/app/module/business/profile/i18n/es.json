@@ -89,6 +89,7 @@
       }
     },
     "GAME_PREFERENCE": {
+      "UPLOAD_DISCLAIMER": "MahjFit ofrece una función opcional de carga de imágenes para consulta personal durante el juego. Tu imagen solo es visible para ti y no se puede compartir a través de MahjFit. Al usar esta función, aceptas toda la responsabilidad por el contenido que subas y por su uso.",
       "CARD": {
         "PREFERENCE": "Preferencias de juego",
         "GENERAL": "General",

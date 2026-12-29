@@ -2625,3 +2625,60 @@ This log records verified development tasks, bug fixes, refactorings, and archit
   - Frontend `npm run build.debug` clean (0 errors; 4 pre-existing NG8113 unused-import warnings).
   - `trial.mjs` not run: its `baseUrl` points at `localhost:20147/20152` (parent template ports), the Mahjfit API is on 20178.
 - **Remaining Risks**: browser checks still to do (plan verification 4, 4a, 5, 6: clock ahead stays signed in and no `signOut` on the signin page; clock behind gives correct cookie expiry; normal signin/signout; host-token 401 reload).
+
+---
+
+## [2026-12-28] How to Play: close gaps against the client PDF guide
+
+- **Agent**: Claude Code
+- **Task**: Add what `docs/MahjFit - How to Play Guide.pdf` has and the `how-to-play` page lacked.
+- **Implementation** (`src/app/module/business/how-to-play/`):
+  - Added: checklist before declaring Mah Jongg, joker exchange with a concealed hand, card-reading tip, Exchange turn step, calling-a-discard diagram, joker allowed/not-allowed examples, common dead-hand reasons, closing message.
+  - All 8 flower and 8 joker tiles shown. Quint example changed from flowers to 2 Dot (8 flowers exist, so a flower quint needs no joker).
+  - Hero eyebrow no longer says "Official NMJL Guide". All six `i18n/*.json` updated, then `npm run sync.i18n`.
+- **Verification**: `ng build --configuration development` passes; desktop and 390px screenshots in English. Arabic RTL, dark mode and translation wording not checked.
+- **Open**: other "NMJL" wording remains on the page; confirm with the client.
+
+---
+
+## [2026-12-28] Signup page: laptop photo and features cards on the left panel
+
+- **Agent**: Claude Code
+- **Task**: Match the client mockup for the signup left panel.
+- **Implementation**: `signup/template.html` overlays a photo card (gameboard clipped onto the laptop screen) and a features card on the existing banner; old block kept as `OLDCODE`. Added `PREBOARDING_SIGNUP.FEATURES` to all six `i18n/*.json`, then `npm run sync.i18n`. New images in `public/assets/signup/`.
+- **Verification**: `ng build --configuration development` passes; 1440x900 screenshot in English. Other sizes, dark mode, Arabic RTL and translation wording not checked.
+- **Update**: the client's composed photo `public/assets/signup/laptop-gameboard.webp` replaced the preview image and CSS overlay (kept as `OLDCODE`).
+- **Update**: the background banner was removed from the signup left panel; the photo now sits at the top with the features below it on white.
+
+---
+
+## [2026-12-28] Signin page: video on the left panel
+
+- **Agent**: Claude Code
+- **Implementation**: `signin/template.html` shows `public/assets/signin/animation-video.mp4` (copy of `docs/animation_video.mp4`) with a poster frame, muted and looping; old image kept as `OLDCODE`.
+
+---
+
+## [2026-12-28] Signup page: left panel restyle
+
+- **Agent**: Claude Code
+- **Implementation**: `signup/template.html` left panel now has no background of its own, so the page gradient spans both sides (rejected: dark navy, pink-lavender, medium blue, off-white), headline, framed photo, two feature cards and a beta banner. Same photo and i18n keys; the dark-blue sheet is kept as `OLDCODE`.
+- **Verification**: dev server screenshots in English at 1280x720, 1440x900 and 1920x1080; panel is hidden at 1024 wide. Dark mode, Arabic RTL and other languages not checked.
+- **Update**: added a fading fuchsia divider on the right edge of the signup left panel.
+- **Update (current)**: the client wants the same laptop photo covering the whole left panel with the copy overlaid; the framed-photo layout and divider are kept as `OLDCODE`.
+
+---
+
+## [2026-12-28] Home page: "More Ways to Play" photo
+
+- **Agent**: Claude Code
+- **Implementation**: `home/template.html` shows `public/assets/home/couple-on-laptop-{800,1152}.webp` (from `docs/couple_on_laptop.png`); old image kept as `OLDCODE`.
+
+---
+
+## [2026-12-28] Signin page: lavender animation
+
+- **Agent**: Claude Code
+- **Implementation**: `signin/template.html` plays `public/assets/signin/animation-lavender.mp4` (copy of `docs/Signin__Animation_lavender.mp4`) with a new poster; old video tag kept as `OLDCODE`.
+- **Open**: the clip has an "iStock by Getty Images" watermark. Do not release until a licensed copy replaces it.
+- **Update (current)**: the signin video is now `public/assets/signin/mahjong-video.mp4` (from `docs/mahjong_video.mp4`, no watermark), so the watermark warning above no longer applies; the unused watermarked copy was removed from `public/`.

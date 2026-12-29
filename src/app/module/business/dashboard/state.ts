@@ -212,7 +212,7 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
         const option = new Map<number, string>();
         for (const row of http.data.rows ?? []) {
             if (row.id !== undefined) {
-                const label = [row.year, row.title].filter((v) => v !== null && v !== undefined && v !== '').join(' ');
+                const label = [row.title, row.year].filter((v) => v !== null && v !== undefined && v !== '').join(' ');
                 option.set(row.id, label || String(row.id));
             }
         }
@@ -758,22 +758,35 @@ export class BMDashboardState extends SignalStateService implements FoundationMo
         OLDCODE */
         /* NEWCODE */
         if (
-            raw === BotLevelModeEnum.EASY ||
-            raw === BotLevelModeEnum.NORMAL ||
-            raw === BotLevelModeEnum.FAST
+            // OLDCODE
+            // raw === BotLevelModeEnum.EASY ||
+            // raw === BotLevelModeEnum.NORMAL ||
+            // raw === BotLevelModeEnum.FAST
+            // NEWCODE
+            raw === BotLevelModeEnum.BEGINNER ||
+            raw === BotLevelModeEnum.INTERMEDIATE ||
+            raw === BotLevelModeEnum.ADVANCED
         ) {
             return raw;
         }
         const mapped: unknown = raw != null ? BotLevelModeEnumAddon[Number(raw)] : undefined;
         if (
-            mapped === BotLevelModeEnum.EASY ||
-            mapped === BotLevelModeEnum.NORMAL ||
-            mapped === BotLevelModeEnum.FAST
+            // OLDCODE
+            // mapped === BotLevelModeEnum.EASY ||
+            // mapped === BotLevelModeEnum.NORMAL ||
+            // mapped === BotLevelModeEnum.FAST
+            // NEWCODE
+            mapped === BotLevelModeEnum.BEGINNER ||
+            mapped === BotLevelModeEnum.INTERMEDIATE ||
+            mapped === BotLevelModeEnum.ADVANCED
         ) {
             return mapped;
         }
         /* NEWCODE */
-        return BotLevelModeEnum.NORMAL;
+        // OLDCODE
+        // return BotLevelModeEnum.NORMAL;
+        // NEWCODE
+        return BotLevelModeEnum.INTERMEDIATE;
     }
 
     private formatTimeAgo(isoDate: string | null | undefined): string {
