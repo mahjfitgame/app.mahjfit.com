@@ -10,7 +10,10 @@ module.exports = {
             // Project root, so PM2_SERVE_PATH works wherever pm2 is started from
             cwd: path.resolve(__dirname, ".."),
             env: {
-                PM2_SERVE_PATH: "./dist/bfw-angular-pwa/browser",
+                // OLDCODE
+                // PM2_SERVE_PATH: "./dist/bfw-angular-pwa/browser",
+                // NEWCODE: the deploy workflow copies each good build to www/
+                PM2_SERVE_PATH: "./www",
                 PM2_SERVE_PORT: 20180,
                 PM2_SERVE_SPA: "true",
                 PM2_SERVE_HOMEPAGE: "/index.html",
