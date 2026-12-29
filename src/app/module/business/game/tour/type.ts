@@ -6,6 +6,9 @@ export type TourTargetId =
   | "top-rack"
   | "wall-count"
   | "instruction-panel"
+  /* NEWCODE */
+  | "instruction-hint"
+  /* NEWCODE */
   | "hamburger-menu"
   | "hamburger-drawer"
   | "hamburger-reload"
@@ -18,6 +21,12 @@ export type TourTargetId =
   | "action-dead-hand"
   | "action-help"
   | "mobile-action-btn"
+  /* NEWCODE */
+  | "mobile-action-sort"
+  | "mobile-action-hint"
+  | "mobile-action-card"
+  | "mobile-action-settings"
+  /* NEWCODE */
   | "hud-sort"
   | "hud-hint"
   | "hud-card"
@@ -47,7 +56,12 @@ export interface TourStep {
   readonly padding?: number;
   readonly skipIfMissing?: boolean;
   readonly teacherOnly?: boolean;
+  /* OLDCODE
   readonly openDrawer?: "hamburger" | "action";
+  OLDCODE */
+  /* NEWCODE */
+  readonly openDrawer?: "hamburger" | "action" | "action-settings";
+  /* NEWCODE */
 }
 
 export interface TourSafeAreaInsets {

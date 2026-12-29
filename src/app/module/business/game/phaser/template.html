@@ -6,7 +6,6 @@
     class="tw:select-none tw:w-56 tw:sm:w-72 tw:md:w-80 tw:h-auto tw:opacity-[0.12]" />
 </div>
 }
-<!-- NEWCODE -->
 <div #host class="phaser-host"></div>
 <div #safeAreaProbe class="safe-area-probe" aria-hidden="true"></div>
 
@@ -30,7 +29,6 @@
 }
 }
 
-<!-- NEWCODE -->
 @if (hamburgerOverlay(); as state) {
 @if (state.visible) {
 <button type="button" class="hud-hamburger-btn" aria-label="Menu" [style.left.px]="state.x" [style.top.px]="state.y"
@@ -40,9 +38,6 @@
 </button>
 }
 }
-<!-- NEWCODE -->
-
-<!-- NEWCODE -->
 @if (mobileActionOverlay(); as state) {
 @if (state.visible) {
 <button type="button" class="hud-mobile-action-btn" aria-label="Actions" [style.left.px]="state.x"
@@ -52,9 +47,6 @@
 </button>
 }
 }
-<!-- NEWCODE -->
-
-<!-- NEWCODE -->
 @for (btn of tileCloseButtonsOverlay(); track btn.kind + '-' + btn.tileId) {
 <button type="button" class="tile-close-btn" aria-label="Remove tile" [style.left.px]="btn.x" [style.top.px]="btn.y"
   [style.width.px]="btn.size" [style.height.px]="btn.size" [style.fontSize.px]="btn.size * 0.78"
@@ -77,6 +69,20 @@
     [style.height.px]="state.contentBottom - state.contentTop > 0 ? state.contentBottom - state.contentTop : 0">
     <div class="instruction-panel__title" [style.fontSize.px]="state.titleFontSize"
       [style.marginRight.px]="state.body ? state.titleGap : 0">{{ state.title }}</div>
+    <!-- NEWCODE: (?) rounded material icon after instruction text -->
+    @if (state.borderWidth === 0) {
+    @if (currentInstructionHint(); as hint) {
+    <button type="button"
+      data-tour-target="instruction-hint"
+      class="tw:pointer-events-auto tw:ml-1.5 tw:inline-flex tw:items-center tw:justify-center tw:rounded-full tw:text-[#9e1f84] tw:hover:bg-black/10 tw:active:scale-95 tw:cursor-pointer tw:shrink-0 tw:border-0 tw:bg-transparent tw:p-0 tw:sm:p-0.5"
+      [attr.aria-label]="'Instruction help'" [attr.aria-expanded]="openInstructionHint()?.id === hint.id"
+      (pointerdown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()"
+      (click)="$event.stopPropagation(); toggleInstructionHint(hint.id)">
+      <!-- OLDCODE <span class="material-symbols-rounded tw:leading-none" [style.fontSize.px]="state.titleFontSize + 4">help</span> OLDCODE -->
+      <span class="material-symbols-rounded tw:leading-none" [style.fontSize.px]="getInstructionHintIconSize(state)">help</span>
+    </button>
+    }
+    }
     <div class="instruction-panel__body" [style.fontSize.px]="state.bodyFontSize">{{ state.body }}</div>
   </div>
   @if (state.button && state.button.width > 0 && state.button.label) {
@@ -97,6 +103,36 @@
     state.secondaryButton.label }}</button>
   }
 </div>
+<!-- NEWCODE: small instruction hint popover card -->
+@if (openInstructionHint(); as hint) {
+<div class="tw:fixed tw:inset-0 tw:z-[44]" (pointerdown)="$event.stopPropagation()"
+  (touchstart)="$event.stopPropagation()" (click)="$event.stopPropagation(); closeInstructionHint()"></div>
+<div role="dialog" aria-label="Instruction help"
+  class="tw:pointer-events-auto tw:absolute tw:z-[45] tw:w-[min(88vw,340px)] tw:rounded-2xl tw:border-2 tw:border-[#9e1f84] tw:bg-white tw:px-4 tw:py-3 tw:text-left tw:text-[#264089] tw:shadow-lg"
+  [style.left.px]="state.x + state.width / 2" [style.top.px]="state.y - 10" [style.transform]="'translate(-50%, -100%)'"
+  (pointerdown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()" (click)="$event.stopPropagation()">
+  <div class="tw:text-xs tw:sm:text-sm tw:font-bold tw:leading-snug">{{ hint.title }}</div>
+  @if (hint.points.length > 0) {
+  <ul
+    class="tw:mt-1.5 tw:list-none tw:space-y-0.5 tw:p-0 tw:m-0 tw:text-xs tw:sm:text-sm tw:font-semibold tw:leading-snug">
+    @for (point of hint.points; track point) {
+    <li>- {{ point }}</li>
+    }
+  </ul>
+  }
+  @if (hint.actions.length > 0) {
+  <div class="tw:mt-3 tw:flex tw:items-center tw:justify-center tw:gap-3">
+    @for (action of hint.actions; track action.id) {
+    <button type="button"
+      class="tw:cursor-pointer tw:rounded-full tw:border-0 tw:bg-[#9e1f84] tw:px-4 tw:py-2 tw:text-center tw:text-xs tw:font-bold tw:leading-tight tw:text-white tw:shadow-sm tw:hover:opacity-90 tw:active:scale-95"
+      (click)="onInstructionHintAction(action.id)">
+      {{ action.label }}
+    </button>
+    }
+  </div>
+  }
+</div>
+}
 }
 }
 
@@ -170,6 +206,7 @@
 
 
 
+<!-- OLDCODE
 @if (mobileDrawerState(); as state) {
 @if (state.visible) {
 <div class="mobile-drawer-overlay" aria-hidden="false" [style.display]="'block'" [style.left.px]="state.x"
@@ -185,6 +222,33 @@
     (pointerdown)="onMobileDrawerItemPointerDown($event, actionKey)"
     (pointerup)="onMobileDrawerItemPointerUp($event, actionKey)"
     (click)="onMobileDrawerItemDomClick($event, actionKey)">{{ item }}</div>
+  }
+</div>
+}
+}
+OLDCODE -->
+<!-- NEWCODE: Full-row interactive <button> items with Tailwind CSS + event isolation from Phaser -->
+@if (mobileDrawerState(); as state) {
+@if (state.visible) {
+<div class="mobile-drawer-overlay" aria-hidden="false" role="menu" [style.display]="'block'" [style.left.px]="state.x"
+  [style.top.px]="state.y" [style.width.px]="state.width" [style.height.px]="getMobileDrawerHeight(state)"
+  [style.maxHeight.px]="getMobileDrawerMaxHeight(state)" [style.paddingTop]="state.title ? '16px' : '58px'"
+  [style.paddingLeft.px]="0" [style.paddingRight.px]="0" (pointerdown)="$event.stopPropagation()"
+  (pointerup)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()" (touchend)="$event.stopPropagation()"
+  (click)="$event.stopPropagation()">
+  <div class="mobile-drawer-overlay__close" (pointerdown)="$event.stopPropagation()"
+    (touchstart)="$event.stopPropagation()" (touchend)="$event.stopPropagation()"
+    (click)="$event.stopPropagation(); onMobileDrawerClose()">×</div>
+  @if (state.title) {
+  <div class="mobile-drawer-overlay__title tw:pl-[18px] tw:pr-4" [style.color]="'#0b56b3'">{{ state.title }}</div>
+  }
+  @for (item of state.items; track trackDrawerItem($index, item); let i = $index) {
+  @let actionKey = state.itemKeys?.[i] ?? item;
+  <button type="button" role="menuitem" [attr.data-tour-drawer-item]="actionKey"
+    class="tw:flex tw:w-full tw:min-h-[44px] tw:items-center tw:box-border tw:border-0 tw:bg-transparent tw:px-[18px] tw:py-2.5 tw:text-left tw:text-[16px] tw:font-semibold tw:leading-[1.55] tw:text-[#B92A90] tw:cursor-pointer tw:touch-manipulation tw:select-none tw:whitespace-nowrap tw:hover:bg-[#F7DCEF]/60 tw:active:bg-[#F7DCEF]"
+    (click)="onMobileDrawerItemDomClick($event, actionKey)">
+    <span class="tw:pointer-events-none">{{ item }}</span>
+  </button>
   }
 </div>
 }
@@ -406,6 +470,24 @@
   [style.fontSize.px]="state.fontSize" [style.color]="state.color">{{ state.text }}</div>
 }
 }
+<!-- NEWCODE: user profile photo (or uppercase initial circle) at start of each exposure panel -->
+@for (avatar of seatAvatarOverlays(); track avatar.key) {
+@if (avatar.visible) {
+<!-- OLDCODE [style.fontSize.px]="avatar.size * 0.48" OLDCODE -->
+<div
+  class="tw:pointer-events-none tw:absolute tw:z-[25] tw:flex tw:items-center tw:justify-center tw:rounded-full tw:overflow-hidden tw:border tw:border-white/75 tw:bg-[#264089] tw:text-white tw:font-bold tw:shadow-sm tw:select-none"
+  [style.left.px]="avatar.x" [style.top.px]="avatar.y" [style.width.px]="avatar.size" [style.height.px]="avatar.size"
+  [style.fontSize.px]="avatar.size * 0.4" [style.transform]="'translate(-50%, -50%)'" aria-hidden="true">
+  @if (avatar.photoUrl && !failedAvatarKeys()[avatar.key]) {
+  <img [src]="avatar.photoUrl" alt="" class="tw:w-full tw:h-full tw:object-cover"
+    (error)="onAvatarImgError(avatar.key)" />
+  } @else {
+  <span>{{ avatar.initial }}</span>
+  }
+</div>
+}
+}
+<!-- NEWCODE -->
 @if (wallGameOver()) {
 @if (discardAreaRect(); as discardArea) {
 @if (isResultPopupHidden()) {

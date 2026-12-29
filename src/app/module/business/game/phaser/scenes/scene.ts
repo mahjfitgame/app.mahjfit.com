@@ -9,7 +9,7 @@ import { PhaserState } from "../state";
 import { PhaserInteraction } from "../interaction";
 import { PhaserLayoutUi } from "../layout/ui";
 import { ANIMATION_SPEED, CLAIM_DISCARD_FLIGHT_MS, CLAIM_RECOGNITION_BEAT_MS, CLAIM_TRANSFER_FLIGHT_MS, COLOR_AVOCADO, COLOR_AVOCADO_NUM, COLOR_BLUE, COLOR_BLUE_NUM, COLOR_FUSHIA, COLOR_FUSHIA_NUM, COLOR_GRAY_NUM, COLOR_LAVENDER_NUM, FONT_FAMILY, GAME_TABLE_CONFIG, ICON_CARD_SVG, ICON_DEADHAND_HOVER, ICON_DEADHAND_NORMAL, ICON_DEADHAND_PRESSED, ICON_EXITGAME_SVG, ICON_HELP_HOVER, ICON_HELP_NORMAL, ICON_HELP_PRESSED, ICON_HINT_HOVER, ICON_HINT_NORMAL, ICON_HINT_PRESSED, ICON_HINT_SVG, ICON_MORE_SVG, ICON_SETTINGS_HOVER, ICON_SETTINGS_NORMAL, ICON_SETTINGS_PRESSED, ICON_SORT_HOVER, ICON_SORT_NORMAL, ICON_SORT_PRESSED, ICON_SORT_SVG } from "../const";
-import { BotPassVisualTile, CharlestonVisualTransfer, DemoDiscardRequest, DiscardGrid, HamburgerMenuActionKey, HudActionKey, MahjongWinCelebration, ResolvedClaimPresentation, TableOverlayBlockLevel, TableSceneCallbacks, TableSeat, TileCallOffer, TileRuntime, TableSfxConfig, TableSfxId } from "./type";
+import { BotPassVisualTile, CharlestonVisualTransfer, DemoDiscardRequest, DiscardGrid, HamburgerMenuActionKey, HudActionKey, MahjongWinCelebration, ResolvedClaimPresentation, SeatAvatarOverlayState, TableOverlayBlockLevel, TableSceneCallbacks, TableSeat, TileCallOffer, TileRuntime, TableSfxConfig, TableSfxId } from "./type";
 import { PhaserLayoutGame } from "../layout/game";
 import { inject } from "@angular/core";
 import { GameHapticType } from "../../type";
@@ -1132,30 +1132,26 @@ export class PhaserScene extends Phaser.Scene {
       return;
     }
 
-    // NEWCODE
     if (action === "card") {
       this.callbacks.onCardRequested?.();
       return;
     }
-    // NEWCODE
 
     if (action === "settings") {
       // Menu open/close is owned by UiLayoutManager.
       return;
     }
 
-    /* OLDCODE
-    if (action === "help") {
-      // TODO: open help UI.
-      return;
-    }
-    OLDCODE */
-    /* NEWCODE */
-    if (action === "help") {
+    /* Tour opens the gameplay tutorial; Help opens the FAQ popup */
+    if (action === "tour") {
       this.callbacks.onOpenTour?.();
       return;
     }
-    /* NEWCODE */
+    if (action === "help") {
+      this.callbacks.onOpenHelpFaq?.();
+      return;
+    }
+
   }
   public setTablePhase(phase: GamePhaseEnum): void {
     if (this.tablePhase === phase) {
@@ -2810,7 +2806,113 @@ export class PhaserScene extends Phaser.Scene {
     // The instruction card is drawn as native HTML by PhaserBoardComponent so
     // its copy stays sharp at any device pixel ratio. UiLayoutManager publishes
     // its geometry from this same layout.
+    /* NEWCODE */
+    this.emitSeatAvatarOverlays();
+    /* NEWCODE */
   }
+
+  /* NEWCODE: computes circular avatar position at the start of each exposure panel and emits HTML overlay state */
+  private seatExposureAvatarGeometry(
+    seat: TableSeat,
+  ): { readonly x: number; readonly y: number; readonly size: number; readonly reserve: number } | null {
+    if (!this.layout) return null;
+    const mode = this.exposurePanelMode();
+    const lipRatio = this.gameLayout.exposureLipRatio(mode);
+    const stripRatio = this.gameLayout.exposureNameStripRatio(mode);
+    const contentRatio = 1 - lipRatio - stripRatio;
+    /* OLDCODE
+    const isDesktop = mode === "desktop";
+    const sizeRatio = isDesktop ? 0.84 : 0.72;
+    const minSize = isDesktop ? 24 : 18;
+    const maxSize = isDesktop ? 40 : 30;
+    OLDCODE */
+    /* NEWCODE: larger circular avatar on desktop while keeping mobile/tablet compact */
+    const isDesktop = mode === "desktop";
+    const sizeRatio = isDesktop ? 0.92 : 0.72;
+    const minSize = isDesktop ? 32 : 18;
+    const maxSize = isDesktop ? 56 : 30;
+    /* NEWCODE */
+
+    if (seat === "bottom") {
+      const exposure = this.layout.bottomExposure;
+      const contentHeight = exposure.height * (1 - this.gameLayout.bottomExposureLipRatio(mode) - stripRatio);
+      /* OLDCODE
+      const size = Math.round(Phaser.Math.Clamp(contentHeight * 0.72, 18, 30));
+      OLDCODE */
+      /* NEWCODE */
+      const size = Math.round(Phaser.Math.Clamp(contentHeight * sizeRatio, minSize, maxSize));
+      /* NEWCODE */
+      const pad = Math.max(4, Math.round(size * 0.18));
+      return {
+        x: Math.round(exposure.x + pad + size / 2),
+        y: Math.round(exposure.y + exposure.height * stripRatio + 1 + contentHeight / 2),
+        size,
+        reserve: size + pad * 2,
+      };
+    }
+
+    if (seat === "top") {
+      const exposure = this.layout.topExposure;
+      const contentHeight = exposure.height * contentRatio;
+      /* OLDCODE
+      const size = Math.round(Phaser.Math.Clamp(contentHeight * 0.72, 18, 30));
+      OLDCODE */
+      /* NEWCODE */
+      const size = Math.round(Phaser.Math.Clamp(contentHeight * sizeRatio, minSize, maxSize));
+      /* NEWCODE */
+      const pad = Math.max(4, Math.round(size * 0.18));
+      return {
+        x: Math.round(exposure.x + pad + size / 2),
+        y: Math.round(exposure.y + exposure.height * lipRatio + contentHeight / 2),
+        size,
+        reserve: size + pad * 2,
+      };
+    }
+
+    const exposure = seat === "left" ? this.layout.leftExposure : this.layout.rightExposure;
+    const contentWidth = exposure.width * contentRatio;
+    /* OLDCODE
+    const size = Math.round(Phaser.Math.Clamp(contentWidth * 0.72, 18, 30));
+    OLDCODE */
+    /* NEWCODE */
+    const size = Math.round(Phaser.Math.Clamp(contentWidth * sizeRatio, minSize, maxSize));
+    /* NEWCODE */
+    const pad = Math.max(4, Math.round(size * 0.18));
+    const centerX = seat === "left"
+      ? exposure.x + exposure.width * lipRatio + contentWidth / 2
+      : exposure.x + exposure.width * stripRatio + contentWidth / 2;
+
+    return {
+      x: Math.round(centerX),
+      y: Math.round(exposure.y + pad + size / 2),
+      size,
+      reserve: size + pad * 2,
+    };
+  }
+
+  private emitSeatAvatarOverlays(): void {
+    if (!this.callbacks.onSeatAvatarOverlay || !this.layout) return;
+    const seats: readonly TableSeat[] = ["top", "right", "left", "bottom"];
+    const states: SeatAvatarOverlayState[] = [];
+
+    for (const seat of seats) {
+      const geom = this.seatExposureAvatarGeometry(seat);
+      if (!geom) continue;
+      const info = this.callbacks.getPlayerAvatar?.(seat) ?? { initial: seat.charAt(0).toUpperCase() };
+      states.push({
+        key: seat,
+        photoUrl: info.photoUrl,
+        initial: info.initial,
+        x: geom.x,
+        y: geom.y,
+        size: geom.size,
+        visible: true,
+      });
+    }
+
+    this.callbacks.onSeatAvatarOverlay(states);
+  }
+  /* NEWCODE */
 
   private exposurePanelMode(): ExposurePanelMode {
     const width = this.layout.canvas.width;
@@ -3248,7 +3350,22 @@ export class PhaserScene extends Phaser.Scene {
 
     this.game.events.on("mobile-action:toggle", () => this.uiLayoutManager.toggleMobileActionMenu(), this);
     /* NEWCODE */
+    /* OLDCODE
     this.game.events.on("action-menu:set-open", (open: boolean) => this.uiLayoutManager.setActionMenuOpen(open), this);
+    OLDCODE */
+    /* NEWCODE */
+    this.game.events.on(
+      "action-menu:set-open",
+      (payload: boolean | { open: boolean; submenu?: "settings" }) => {
+        if (typeof payload === "boolean") {
+          this.uiLayoutManager.setActionMenuOpen(payload);
+        } else {
+          this.uiLayoutManager.setActionMenuOpen(payload.open, payload.submenu);
+        }
+      },
+      this,
+    );
+    /* NEWCODE */
     /* NEWCODE */
 
 
@@ -4595,7 +4712,7 @@ export class PhaserScene extends Phaser.Scene {
     const groupGap = Math.max(6, Math.round(tile.width * 0.20));
     const totalMelds = tiles.length > 0 ? (tiles[tiles.length - 1]?.getData?.("meld-index") ?? 0) : 0;
 
-    const edgePadding = Math.max(5, Math.round(tile.width * 0.18)) * 2;
+    const edgePadding = Math.max(5, Math.round(tile.width * 0.18)) * 2 + (this.seatExposureAvatarGeometry("left")?.reserve ?? 0);
     const contentHeight = tiles.length * tile.width + totalMelds * groupGap + edgePadding;
 
     return Math.max(0, contentHeight - this.layout.leftExposure.height);
@@ -4608,7 +4725,7 @@ export class PhaserScene extends Phaser.Scene {
     const groupGap = Math.max(6, Math.round(tile.width * 0.20));
     const totalMelds = tiles.length > 0 ? (tiles[tiles.length - 1]?.getData?.("meld-index") ?? 0) : 0;
 
-    const edgePadding = Math.max(5, Math.round(tile.width * 0.18)) * 2;
+    const edgePadding = Math.max(5, Math.round(tile.width * 0.18)) * 2 + (this.seatExposureAvatarGeometry("right")?.reserve ?? 0);
     const contentHeight = tiles.length * tile.width + totalMelds * groupGap + edgePadding;
 
     return Math.max(0, contentHeight - this.layout.rightExposure.height);
@@ -4621,7 +4738,7 @@ export class PhaserScene extends Phaser.Scene {
     const groupGap = Math.max(6, Math.round(tile.width * 0.20));
     const totalMelds = tiles.length > 0 ? (tiles[tiles.length - 1]?.getData?.("meld-index") ?? 0) : 0;
 
-    const edgePadding = Math.max(5, Math.round(tile.width * 0.18)) * 2;
+    const edgePadding = Math.max(5, Math.round(tile.width * 0.18)) * 2 + (this.seatExposureAvatarGeometry("top")?.reserve ?? 0);
     const contentWidth = tiles.length * tile.width + totalMelds * groupGap + edgePadding;
 
     return Math.max(0, contentWidth - this.layout.topExposure.width);
@@ -4634,7 +4751,7 @@ export class PhaserScene extends Phaser.Scene {
     const groupGap = Math.max(8, Math.round(tile.width * 0.22));
     const totalMelds = tiles.length > 0 ? (tiles[tiles.length - 1]?.getData?.("meld-index") ?? 0) : 0;
 
-    const edgePadding = Math.max(5, Math.round(tile.width * 0.18)) * 2;
+    const edgePadding = Math.max(5, Math.round(tile.width * 0.18)) * 2 + (this.seatExposureAvatarGeometry("bottom")?.reserve ?? 0);
     const contentWidth = tiles.length * tile.width + totalMelds * groupGap + edgePadding;
 
     return Math.max(0, contentWidth - this.layout.bottomExposure.width);
@@ -4653,7 +4770,8 @@ export class PhaserScene extends Phaser.Scene {
     const targetImage = this.calledBottomExposureTiles[index];
     const meldIndex = targetImage?.getData?.("meld-index") ?? 0;
 
-    const startX = exposure.x + Math.max(5, Math.round(tile.width * 0.18)) + tile.width / 2 - this.bottomExposureScrollX;
+    const avatarOffset = this.seatExposureAvatarGeometry("bottom")?.reserve ?? 0;
+    const startX = exposure.x + avatarOffset + Math.max(5, Math.round(tile.width * 0.18)) + tile.width / 2 - this.bottomExposureScrollX;
 
     return {
       // 0 gap within the same meld, plus groupGap between separate melds
@@ -4680,7 +4798,8 @@ export class PhaserScene extends Phaser.Scene {
 
     const baseTile = this.calledBottomExposureTileSize();
     const baseGap = Math.max(2, Math.round(baseTile.width * 0.05));
-    const availWidth = Math.max(40, this.layout.bottomExposure.width - 8);
+    const avatarOffset = this.seatExposureAvatarGeometry("bottom")?.reserve ?? 0;
+    const availWidth = Math.max(40, this.layout.bottomExposure.width - 8 - avatarOffset);
     const maxTileWidth = Math.floor(
       (availWidth - Math.max(0, activeTiles.length - 1) * baseGap) / activeTiles.length,
     );
@@ -4688,7 +4807,7 @@ export class PhaserScene extends Phaser.Scene {
     const fittedWidth = Math.max(12, Math.floor(baseTile.width * scale));
     const fittedHeight = Math.max(16, Math.floor(baseTile.height * scale));
     const step = fittedWidth + Math.max(1, Math.round(baseGap * scale));
-    const startX = this.layout.bottomExposure.x + 4 + fittedWidth / 2;
+    const startX = this.layout.bottomExposure.x + avatarOffset + 4 + fittedWidth / 2;
     const targetY = this.calledBottomExposureTilePosition(0).y;
 
     activeTiles.forEach((image, activeIndex) => {
@@ -4765,7 +4884,8 @@ export class PhaserScene extends Phaser.Scene {
     const contentRatio = 1 - lipRatio - stripRatio;
 
     if (seat === "top") {
-      const startX = exposure.x + Math.max(5, Math.round(tile.width * 0.18)) + tile.width / 2 - this.topExposureScrollX;
+      const avatarOffset = this.seatExposureAvatarGeometry("top")?.reserve ?? 0;
+      const startX = exposure.x + avatarOffset + Math.max(5, Math.round(tile.width * 0.18)) + tile.width / 2 - this.topExposureScrollX;
       const lipHeight = exposure.height * lipRatio;
       const contentHeight = exposure.height * contentRatio;
       const centerY = exposure.y + lipHeight + contentHeight / 2;
@@ -4776,7 +4896,8 @@ export class PhaserScene extends Phaser.Scene {
       };
     } else {
       const scrollY = seat === "left" ? this.leftExposureScrollY : this.rightExposureScrollY;
-      const startY = exposure.y + Math.max(5, Math.round(tile.width * 0.18)) + tile.width / 2 - scrollY;
+      const avatarOffset = this.seatExposureAvatarGeometry(seat)?.reserve ?? 0;
+      const startY = exposure.y + avatarOffset + Math.max(5, Math.round(tile.width * 0.18)) + tile.width / 2 - scrollY;
       const lipWidth = exposure.width * lipRatio;
       const stripWidth = exposure.width * stripRatio;
       const contentWidth = exposure.width * contentRatio;
@@ -5807,7 +5928,16 @@ export class PhaserScene extends Phaser.Scene {
    * the table before choosing a reason for the claim.
    */
   private showDeadHandSeatSelection(): void {
+    /* OLDCODE
     if (!this.layout || this.tablePhase !== GamePhaseEnum.PLAYING) return;
+    OLDCODE */
+    /* NEWCODE: Allow Call Dead Hand in PLAYING and CLAIM phases; alert otherwise */
+    if (!this.layout) return;
+    if (this.tablePhase !== GamePhaseEnum.PLAYING && this.tablePhase !== GamePhaseEnum.CLAIM) {
+      this.callbacks.onDeadHandUnavailable?.();
+      return;
+    }
+    /* NEWCODE */
 
     this.deadHandSeatSelectionOpen = true;
     this.publishDeadHandSeatSelection();
@@ -7132,7 +7262,8 @@ export class PhaserScene extends Phaser.Scene {
       this.getLocalExposureStatus(),
       this.isWaitingForCallers,
       /* NEWCODE */
-      this.isWaitingOtherHumansPass
+      this.isWaitingOtherHumansPass,
+      this.activeExposureBuildTileIds.length
       /* NEWCODE */
     );
   }
