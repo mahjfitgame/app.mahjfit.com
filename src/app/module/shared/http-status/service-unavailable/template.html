@@ -10,8 +10,12 @@
         <p class="tw:m-0 tw:text-[clamp(6rem,24vw,13rem)] tw:font-extrabold tw:leading-[0.85] tw:tracking-[-0.06em]">
             {{ service.state.statusCode }}
         </p>
-        <!-- module i18n loads after first render, defer keeps its raw keys off screen -->
+        <!-- OLDCODE
+        module i18n loads after first render, defer keeps its raw keys off screen
         @defer (on idle) {
+        OLDCODE -->
+        <!-- NEWCODE: render the text only when the module translations have arrived -->
+        @defer (when translationReady()) {
             <h1 id="under-maintenance-title" class="tw:mt-6 tw:mb-3 tw:text-[clamp(2rem,6vw,3.5rem)] tw:font-bold tw:leading-tight">
                 {{ 'HTTP_STATUS_UNDER_MAINTENANCE.MODULE.TITLE' | transloco }}
             </h1>
@@ -37,9 +41,21 @@
                     <div class="tw:h-4 tw:w-full tw:rounded tw:bg-white/15"></div>
                     <div class="tw:mx-auto tw:h-4 tw:w-3/4 tw:rounded tw:bg-white/15"></div>
                 </div>
-                <!-- single button pill -->
+                <!-- OLDCODE
+                single button pill
                 <div class="tw:mx-auto tw:mt-8 tw:h-10 tw:w-32 tw:rounded-full tw:bg-white/15"></div>
+                OLDCODE -->
             </div>
+            <!-- NEWCODE: real buttons (global labels), so HOME stays usable if the module bundle never loads -->
+            <nav class="tw:mt-8 tw:flex tw:flex-wrap tw:justify-center tw:gap-3" aria-label="Under maintenance actions">
+                @for (action of service.navigationActions; track action.routerLink.join('/')) {
+                    <a matButton="filled" [routerLink]="action.routerLink" class="tw:min-w-32">
+                        <mat-icon class="material-symbols-rounded">{{ action.icon }}</mat-icon>
+                        {{ action.label | transloco }}
+                    </a>
+                }
+            </nav>
+            <!-- NEWCODE -->
         }
     </section>
 </main>
