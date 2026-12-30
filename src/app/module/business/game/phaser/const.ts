@@ -1,4 +1,9 @@
+/* OLDCODE
 import { GameTableConfig, ExposurePanelMode, SafeAreaInsets } from "./type";
+OLDCODE */
+/* NEWCODE */
+import { GameTableConfig, ExposurePanelMode, SafeAreaInsets, InstructionHintItem } from "./type";
+/* NEWCODE */
 
 export const ICON_SORT_NORMAL = "icon_sort_normal";
 export const ICON_SORT_HOVER = "icon_sort_hover";
@@ -112,5 +117,39 @@ export const MAHJONG_CONFETTI_WAVES = 5;
 export const MAHJONG_CONFETTI_WAVE_GAP_MS = 850;
 
 export const AUTO_PICK_DELAY_MS = 350;
+// 
+export const GAME_INSTRUCTION_HINTS: readonly InstructionHintItem[] = [
+    {
+        id: "complete-exposure",
+        title:
+            "You cannot call for single or pair unless it's for Mahjong. If you don't have the tiles to complete this exposure, your hand is dead.",
+        points: [],
+        actions: [
+            { id: "complete-exposures", label: "Complete Exposures" },
+            { id: "restart-game", label: "Restart Game" },
+        ],
+    },
+    {
+        id: "cannot-call",
+        title: "You cannot call if:",
+        points: [
+            "you're calling for a single or pair",
+            "the tile doesn't match a valid hand",
+            "the hand is concealed",
+            "the tile is a Joker",
+        ],
+        actions: [],
+    },
+    {
+        id: "charleston-first-round",
+        title: "Charleston — First Right Pass",
+        points: [
+            "Select 3 tiles from your rack (never pass Jokers) and tap PASS.",
+            "The first pass goes to the player on your right (First Right).",
+            "Use this round to trade away unwanted tiles and build toward a hand on your card.",
+        ],
+        actions: [],
+    },
+];
 /* NEWCODE */
 

@@ -11,12 +11,12 @@ Current:
 
 We need to create new page design that explain any new user about how to play the game.
 Module is: src/app/module/business/how-to-play
-You can refere other modules in 
+You can refere other modules in  
 src/app/module/business/
 to understand design apttern, look and feel and about theme.
 We need to use tailwindCSS for major cases and if really really requried then only use 
 src/app/module/business/how-to-play/style.scss
-Do not write css in main tehem folder you will get during analysis.
+Do not write css in main theme folder you will get during analysis.
 
 Now, this hame is NMJL mahjong game. so use the NMJL mahjong game rule book to understand the game play.
 We need to design the page with perfornalised branding of the brand. logo and other required assets are availabe in 
@@ -56,6 +56,11 @@ src/app/module/business/how-to-play/template.html
 So, understabnd whole and create the new page.
 
 ============== END PROMP ==============
+#]
+I would like to add one more (?) rounded material icon after instruction text, and when click/tap on it it will open the small instruction panel with some text, for that text hind create proper array too manage this, same we made for the how to play page,
+See the attached screenshot for more details.
+
+Do not change in the code just do proper analyses and give the next upgratation plan.
 
 #]
 App force fully update.
@@ -83,7 +88,7 @@ Safe area get red and blue is is defualt I think  or some other color after aler
 DONE - #]
 Card view need pinch to zoom in mobile and on desktop should support zoom with scroll wheel and keyboard shortcuts. 
 
-#]
+DONE - #]
 User name not updated in game board after edit profile.
 Suppose game start and exit and update the user name and connect again. So when I connect again it will show the previous name. So update it.
 Display user photo in exposure panel.
@@ -98,11 +103,11 @@ DONE - #]
 Reconnect the game again - connection disconnection message popup
 != prod env then show otherwise don't show
 
-#]
+DONE - #]
 Add one more option in setting submenu "Tour" and connect it with Tutorial of game play. Remove that link from the Help menu.
 Help menu open the FAQs popup. 
 
-#]
+DONE - #]
 Aftere server make the dead hand and it shows the popup for confirm dead hand.
 And when user confirm the dead hand it show the error message discarded tile.
 
@@ -120,14 +125,28 @@ On game start some time showing error "Could not start the game. Please try agai
 #]
 Test android device logo not loaded in the game center.
 
-#]
+DONE - #]
+Exposure when user have no photo that time we show the 2 latter of name in circular in the same exposure color of the circle need to change that circular color same like we have in the header. 
+
+DONE - #]
 Mobile action sub setting menu doesn’t take proper tap event. It work when tap on outside the submenu text and right now in safari if we tap on setting it take Quit Game action.
 
 QUEUE - #]
 Level and game play statastic. And show on the progress page of the logged in user.
 
+DONE - #]
+We also need to enable the hint menu when allow_join is Teacher mode.
+DONE - #]
+Need to change the color of user circle background when it shows player name 2 charcter, for the reference you can check how we manage that user profile photo and the name in the header we need same things, and for the user name 2 charcter first we priority to take the 2 latter from 1 latter from first name and then 1 latter from last name and if first name and last name are null then use the first 2 latter from username, I think in header we manage this something like that, not sure su cross check it so we get the idea. And if we use direct from the header then it will be good and we avoid the redudent (duplicate) code for same thing, if possible. 
+DONE - #]
+In desktop setting dropdown menu right now showing the scroll even top side have space, the scrosll is enable dynamically if there is no space at top side then only scroll will be enable same thing in mobile but in mobile that menu have top side so we also have to think about this.
+
+DONE - #]
+Instead of showing player 1, player 2, player 3, player 4, need to change the lable as Computer 1, Computer 2, Computer 3, Computer 4. And replace the player 1, player 2, player 3, player 4, with the Computer 1, Computer 2, Computer 3, Computer 4 wherever it used. Also for the bot image we should use default bot image but right now we don't have any image so create one bot computere image in public/assets/game ans use it
 
 
+#]
+If play rack is dead and some player away do not show the removed popup for away player. Currently it showing the remove player popup to dead hand rack seat.
 
 #]
 Point system 
@@ -201,7 +220,51 @@ Fixed an issue in the Safari browser where displaying an alert changed the top s
 13]
 Card view need pinch to zoom in mobile and on desktop should support zoom with scroll wheel and keyboard shortcuts. 
 
+
+#]
+Played with 3 real human and checked dead hand and game play.
+I found one issue when dead seat and 1 computere seat the other connected real player show the wrong animation when bot seat discard.
+Fixed this and make it currect.
+
+#]
+Changed in remove away player:
+If any player is away then it asked to dead seat to remove the player. So I change the logic if seat hand is dead then do not ask to that seat to remove the away player. 
+Also if seat is dead then do not ask other players to remove that player.
+
+
+
 ============= REPLY ============
+FOR CLIENT]
+Today, I have started work with  Card view need pinch to zoom in mobile and on desktop should support zoom with scroll wheel and keyboard shortcuts and completed this.
+I tested with the real ios device.
+Test Card Card view pinch to zoom in real mobile device
+After that move to the Upadate user name and show the user profile photo in exposure start point for all connected users. For that also change in the bacekdn to send the user photo url in response. If user photo not found then it will show the 2 latter from the name.
+
+After that start work on game play to show the (?) icon and show the additional inctruction in small popup. 
+
+
+
+
+
+Today, I started working on the Card View zoom functionality. I completed the following:
+Added pinch-to-zoom support for mobile devices.
+Added zoom support on desktop using the mouse scroll wheel and keyboard shortcuts.
+Tested the pinch-to-zoom functionality on a real iOS device.
+
+After completing this, I moved on to updating the user information:
+Updated the user name and profile photo display at the exposure start point for all connected users.
+Made the required backend changes to include the user's profile photo URL in the API response.
+If a profile photo is not available, the system will display the first two letters of the user's name as a fallback.
+
+After that, I started working on the gameplay instructions:
+Added a (?) icon to display additional instructions.
+Started implementing a small popup to show the instructions when the user clicks the icon.
+When someone call the tile it will show the first "Can't call" additiona instruction and once user moved one rack tile to exposure it will show the comple exposure "callforpair" instruction.
+Implementation is completed, currently testing this point.
+
+I will keep you updated on the progress.
+Thank you!
+
 FOR CLIENT]
 Today, I completed the Pull to Refresh feature for the mobile application.
 

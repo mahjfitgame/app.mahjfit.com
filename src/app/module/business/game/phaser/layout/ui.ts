@@ -96,6 +96,9 @@ export class PhaserLayoutUi {
   private instructionMessage = "";
   private instructionPhase?: GamePhaseEnum;
   private charlestonStage?: GameCharlestoneStageEnum;
+  /* NEWCODE */
+  private exposureBuildCount: number = 0;
+  /* NEWCODE */
   private isClaimWindowVisible: boolean = false;
   private isManualCallOfferVisible: boolean = false;
 
@@ -177,15 +180,17 @@ export class PhaserLayoutUi {
       label: "Settings",
       tooltip: "Settings",
       items: [
+        /* OLDCODE
         "Turn On Microphone",
+        OLDCODE */
         "Turn On Game Audio",
-        /* NEWCODE */
+
         "Turn Off Background Music",
-        /* NEWCODE */
         /* "Change Background",
         "Change Tiles", */
         "Restart Game",
         "Call Dead Hand",
+        "Tour",
         "Help",
       ],
     },
@@ -253,6 +258,13 @@ export class PhaserLayoutUi {
         hover: ICON_HELP_HOVER,
         active: ICON_HELP_PRESSED,
       },
+      /* NEWCODE */
+      tour: {
+        normal: ICON_HELP_NORMAL,
+        hover: ICON_HELP_HOVER,
+        active: ICON_HELP_PRESSED,
+      },
+      /* NEWCODE */
       card: {
         normal: ICON_CARD_SVG,
         hover: ICON_CARD_SVG,
@@ -319,11 +331,20 @@ export class PhaserLayoutUi {
     this.createMobileActionDrawer(scene);
 
 
+    /* OLDCODE
     this.playerLabels = [
       scene.add.text(0, 0, "PLAYER 1", this.labelStyle()).setOrigin(0.5),
       scene.add.text(0, 0, "PLAYER 2", this.labelStyle()).setOrigin(0.5),
       scene.add.text(0, 0, "PLAYER 3", this.labelStyle()).setOrigin(0.5),
     ];
+    OLDCODE */
+    /* NEWCODE */
+    this.playerLabels = [
+      scene.add.text(0, 0, "COMPUTER 1", this.labelStyle()).setOrigin(0.5),
+      scene.add.text(0, 0, "COMPUTER 2", this.labelStyle()).setOrigin(0.5),
+      scene.add.text(0, 0, "COMPUTER 3", this.labelStyle()).setOrigin(0.5),
+    ];
+    /* NEWCODE */
 
     this.usernameText = scene.add
       .text(0, 0, "USERNAME", this.labelStyle())
@@ -363,6 +384,7 @@ export class PhaserLayoutUi {
   }
 
   /* NEWCODE */
+  /* OLDCODE
   public setActionMenuOpen(open: boolean): void {
     const layout = this.lastLayout;
     if (!layout) return;
@@ -372,6 +394,19 @@ export class PhaserLayoutUi {
       if (this.mobileActionMenuOpen === open && !this.mobileActionSubmenu) return;
       this.mobileActionMenuOpen = open;
       this.mobileActionSubmenu = undefined;
+  OLDCODE */
+  /* NEWCODE: allow tour to open either the top-level mobile action drawer or its settings submenu */
+  public setActionMenuOpen(open: boolean, submenu?: "settings"): void {
+    const layout = this.lastLayout;
+    if (!layout) return;
+
+    const compact = this.isCompactHud(layout);
+    if (compact) {
+      const targetSubmenu = open ? submenu : undefined;
+      if (this.mobileActionMenuOpen === open && this.mobileActionSubmenu === targetSubmenu) return;
+      this.mobileActionMenuOpen = open;
+      this.mobileActionSubmenu = targetSubmenu;
+  /* NEWCODE */
       if (open) {
         this.hamburgerMenuOpen = false;
         this.activeHudDropdown = undefined;
@@ -761,6 +796,9 @@ export class PhaserLayoutUi {
       "Card": "card",
       "Dead Hand": "dead-hand",
       "Call Dead Hand": "dead-hand",
+      /* NEWCODE */
+      "Tour": "tour",
+      /* NEWCODE */
       "Help": "help",
     };
     const hudAction = immediateAction[label];
@@ -813,6 +851,12 @@ export class PhaserLayoutUi {
         this.closeMobileDrawers();
         this.callbacks.onHudAction?.("dead-hand");
         return;
+      /* NEWCODE */
+      case SettingsSubmenuActionEnum.TOUR:
+        this.closeMobileDrawers();
+        this.callbacks.onHudAction?.("tour");
+        return;
+      /* NEWCODE */
       case SettingsSubmenuActionEnum.HELP:
         this.closeMobileDrawers();
         this.callbacks.onHudAction?.("help");
@@ -1276,10 +1320,12 @@ export class PhaserLayoutUi {
 
     const hud = layout.hud;
 
+    /* OLDCODE
     const width = Math.min(
       Math.round(Phaser.Math.Clamp(layout.canvas.width * 0.46, 250, 360)),
       Math.max(200, layout.canvas.width - 16),
     );
+    OLDCODE */
     const headerY = 36;
     const rowStartY = 88;
     const rowGap = 26;
@@ -1290,6 +1336,14 @@ export class PhaserLayoutUi {
     this.hamburgerMenuItems.forEach((item) => {
       item.setFontSize(itemFont).setFontStyle("500").setColor("#cb63b2");
     });
+
+    /* NEWCODE: size hamburger drawer width from its actual item labels instead of 250-360px */
+    const widestItem = this.hamburgerMenuItems.reduce((max, item) => Math.max(max, item.width || 0), 0);
+    const width = Math.min(
+      Math.round(Phaser.Math.Clamp(widestItem + 56, 170, 240)),
+      Math.max(170, layout.canvas.width - 16),
+    );
+    /* NEWCODE */
 
     const height =
       rowStartY +
@@ -1593,10 +1647,21 @@ export class PhaserLayoutUi {
         Math.max(8, layout.canvas.height - 128),
       ),
     );
+    /* OLDCODE
     this.mobileActionMenuContainer
       .setPosition(drawerX, drawerY)
       .setDepth(260)
       .setVisible(true);
+    OLDCODE */
+    /* NEWCODE: HTML overlay owns mobile action drawer taps so Safari cannot tap through to Quit Game */
+    this.mobileActionMenuItems.forEach((label) => label.disableInteractive());
+    this.mobileActionMenuIcons.forEach((icon) => icon.disableInteractive());
+    this.mobileActionMenuCloseText.disableInteractive();
+    this.mobileActionMenuContainer
+      .setPosition(drawerX, drawerY)
+      .setVisible(false);
+    this.mobileActionMenuBg.setVisible(false);
+    /* NEWCODE */
     this.callbacks.onMobileDrawerOverlay?.({
       visible: true,
       x: drawerX,
@@ -2284,11 +2349,20 @@ export class PhaserLayoutUi {
     if (seat === "bottom") {
       return this.callbacks.getUsername ? this.callbacks.getUsername() : "You";
     }
+    /* OLDCODE
     const defaultLabels: Record<Exclude<TableSeat, "bottom">, string> = {
       top: "Player 1",
       right: "Player 2",
       left: "Player 3",
     };
+    OLDCODE */
+    /* NEWCODE */
+    const defaultLabels: Record<Exclude<TableSeat, "bottom">, string> = {
+      top: "Computer 1",
+      right: "Computer 2",
+      left: "Computer 3",
+    };
+    /* NEWCODE */
     return defaultLabels[seat];
   }
 
@@ -2306,10 +2380,14 @@ export class PhaserLayoutUi {
     isWaitingForCallers: boolean = false,
     /* NEWCODE */
     isWaitingOtherHumansPass: boolean = false,
+    exposureBuildCount: number = 0,
     /* NEWCODE */
   ): void {
     this.instructionPhase = phase;
     this.charlestonStage = charlestonStage;
+    /* NEWCODE */
+    this.exposureBuildCount = exposureBuildCount;
+    /* NEWCODE */
 
 
     if (activeSeat !== undefined) {
@@ -2836,6 +2914,9 @@ export class PhaserLayoutUi {
       pulse,
       backgroundColor,
       textColor,
+      /* NEWCODE */
+      exposureBuildCount: this.exposureBuildCount,
+      /* NEWCODE */
     });
     /* NEWCODE */
   }
@@ -4009,6 +4090,7 @@ export class PhaserLayoutUi {
       items: dropdownItems ?? [],
       /* NEWCODE */
       itemKeys: dropdownKeys,
+      anchorBottom: maxBottomY,
       /* NEWCODE */
     });
 
@@ -4051,6 +4133,10 @@ export class PhaserLayoutUi {
           /* NEWCODE */
         } else if (submenuKey === SettingsSubmenuActionEnum.CALL_DEAD_HAND || label === "Call Dead Hand") {
           this.callbacks.onHudAction?.("dead-hand");
+          /* NEWCODE */
+        } else if (submenuKey === SettingsSubmenuActionEnum.TOUR || label === "Tour") {
+          this.callbacks.onHudAction?.("tour");
+          /* NEWCODE */
         } else if (submenuKey === SettingsSubmenuActionEnum.HELP || label === "Help") {
           this.callbacks.onHudAction?.("help");
         } else if (settingsMenuAction) {
@@ -4117,7 +4203,9 @@ export class PhaserLayoutUi {
   }[] {
     return [
       { key: SettingsSubmenuActionEnum.TOGGLE_AUTO_PICK, label: this.getAutoPickLabel() },
+      /* OLDCODE
       { key: SettingsSubmenuActionEnum.TOGGLE_MICROPHONE, label: "Turn On Microphone" },
+      OLDCODE */
       { key: SettingsSubmenuActionEnum.TOGGLE_GAME_AUDIO, label: this.getGameAudioLabel() },
       /* NEWCODE */
       { key: SettingsSubmenuActionEnum.TOGGLE_BACKGROUND_MUSIC, label: this.getBackgroundMusicLabel() },
@@ -4126,6 +4214,9 @@ export class PhaserLayoutUi {
       { key: SettingsSubmenuActionEnum.CHANGE_TILES, label: "Change Tiles" }, */
       { key: SettingsSubmenuActionEnum.RESTART_GAME, label: "Restart Game" },
       { key: SettingsSubmenuActionEnum.CALL_DEAD_HAND, label: "Call Dead Hand" },
+      /* NEWCODE */
+      { key: SettingsSubmenuActionEnum.TOUR, label: "Tour" },
+      /* NEWCODE */
       { key: SettingsSubmenuActionEnum.HELP, label: "Help" },
     ];
   }

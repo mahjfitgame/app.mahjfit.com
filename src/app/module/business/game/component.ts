@@ -22,6 +22,9 @@ import { ThemeService } from "@base/theme/service";
 import { BMNewGameRoute } from '@module/business/new-game/route';
 import { BMDashboardRoute } from '@module/business/dashboard/route';
 import { BMHomeRoute } from "../home/route";
+/* NEWCODE */
+import { ERROR_MSG, INFO_MSG, WARNING_MSG } from "./const";
+/* NEWCODE */
 
 
 @Component({
@@ -134,6 +137,7 @@ export class BMGameComponent implements OnInit, AfterViewInit, OnDestroy {
       );
       OLDCODE */
       /* NEWCODE */
+      /* OLDCODE
       if (removed.reason === 'USER_EXITED') {
         this.notify.info('You exited the game on another device.', 'Exited Game');
       } else {
@@ -142,6 +146,14 @@ export class BMGameComponent implements OnInit, AfterViewInit, OnDestroy {
           'Removed from Game',
         );
       }
+      OLDCODE */
+      /* NEWCODE */
+      if (removed.reason === 'USER_EXITED') {
+        this.notify.info(INFO_MSG.EXITED_OTHER_DEVICE, INFO_MSG.EXITED_TITLE);
+      } else {
+        this.notify.warning(WARNING_MSG.INACTIVITY_REMOVED, WARNING_MSG.REMOVED_TITLE);
+      }
+      /* NEWCODE */
       /* NEWCODE */
       void this.service.state.leaveGameRooms().finally(() => {
         void this.router.navigate(BMDashboardRoute.absolutePathArr());
@@ -220,7 +232,12 @@ export class BMGameComponent implements OnInit, AfterViewInit, OnDestroy {
     // game could not start (ended or wrong key), show error and go home
     if (!gameStartedResp) {
       this.stopLoadingSound();
+      /* OLDCODE
       this.notify.error('Unable to start game. The session may have expired.', 'Game Error');
+      OLDCODE */
+      /* NEWCODE */
+      this.notify.error(ERROR_MSG.SESSION_EXPIRED, ERROR_MSG.GAME_ERROR_TITLE);
+      /* NEWCODE */
       this.router.navigate(BMHomeRoute.absolutePathArr());
       /* NEWCODE */
       return;

@@ -1,9 +1,7 @@
 // file: src/app/module/business/game/phaser/component.ts
 import { Router } from "@angular/router"; import {
   AfterViewInit,
-  /* NEWCODE */
   ChangeDetectorRef,
-  /* NEWCODE */
   Component,
   DestroyRef,
   ElementRef,
@@ -22,22 +20,33 @@ import { Router } from "@angular/router"; import {
   untracked,
 } from "@angular/core";
 import Phaser from "phaser";
-/* NEWCODE */
+
 import { Overlay, OverlayRef } from "@angular/cdk/overlay";
 import { ComponentPortal } from "@angular/cdk/portal";
 import { Subscription } from "rxjs";
 import { RULE_CARD_VIEWER_DATA, RuleCardViewerComponent } from "./rule-card-viewer.component";
-/* NEWCODE */
+import { MatDialog, MatDialogRef } from "@angular/material/dialog";
+import { HelpFaqPopupComponent } from "./help-faq-popup.component";
 import { GameTourComponent } from "../tour/component";
 import { GameTourService } from "../tour/service";
-/* NEWCODE */
-/* NEWCODE */
+
+import type { TourTargetMap } from "../tour/type";
+
 import { Capacitor } from "@capacitor/core";
 import { GameWsConnectionState } from "../state/ws-action-coordinator";
 import { BMDashboardRoute } from "@module/business/dashboard/route";
-/* NEWCODE */
 import { BMNewGameRoute } from "@module/business/new-game/route";
 /* NEWCODE */
+import { UiInputFileUtility } from "@base/ui-input/file/utility";
+/* NEWCODE */
+
+import { GAME_INSTRUCTION_HINTS } from "./const";
+import {
+  InstructionHintActionId,
+  InstructionHintId,
+  InstructionHintItem,
+} from "./type";
+
 import { PhaserScene } from "./scenes/scene";
 import { BotLevelModeEnum, GameDeadHandReasonEnum, GameHandSuggestionSegmentOutputDto, GamePhaseFirstRoundDirectionEnum, GameTileEntity, GameTileEntityGSDto, TileCategoryEnum, GamePlayActionEnum, TileCategoryEnumAddon, TileTypeEnumAddon, GamePhaseEnum, GameRackIDEnumAddon, GamePlayActionEnumAddon, GameTurnStageEnum, GameTileOrderEnumAddon, GameCharlestoneStageEnum } from "@bfw/api-sdk/graphql/endpoints/business";
 
@@ -63,6 +72,7 @@ import {
   PlayerLabelOverlayKey,
   PlayerLabelOverlayState,
   PlayerRemovalRequest,
+  SeatAvatarOverlayState,
   PointsOverlayState,
   ResolvedClaimPresentation,
   TableOverlayBlockLevel,
@@ -74,6 +84,9 @@ import {
 
 import { COLOR_BLUE, COLOR_FUSHIA, COLOR_GRAY } from "./const";
 import { AUTO_PICK_DELAY_MS, MAHJONG_CONFETTI_ORIGIN, MAHJONG_CONFETTI_WAVES, MAHJONG_CONFETTI_WAVE_GAP_MS } from "./const";
+/* NEWCODE */
+import { ERROR_MSG, SUCCESS_MSG, WARNING_MSG } from "../const";
+/* NEWCODE */
 import { environment } from "../../../../../../env/env";
 export interface GameOverModalData {
   readonly isVisible: boolean;
@@ -119,19 +132,6 @@ import { BMGameService } from "../service";
 import { NotifyService } from "src/app/base/notify/service";
 import { ConfirmationDialogService } from "@base/confirmation-dialog/service";
 
-/* OLDCODE
-@Component({
-  selector: "app-phaser",
-  standalone: true,
-  templateUrl: './template.html',
-  styleUrl: './style.scss',
-  providers: [
-    PhaserLayoutDevice,
-    PhaserLayoutGame
-  ]
-})
-OLDCODE */
-/* NEWCODE */
 @Component({
   selector: "app-phaser",
   standalone: true,
@@ -143,7 +143,6 @@ OLDCODE */
     PhaserLayoutGame
   ]
 })
-/* NEWCODE */
 export class PhaserComponent implements AfterViewInit {
   private pendingDiscardTileId: number | null = null;
   private lastOptimisticDiscardTileId: number | null = null;
@@ -154,20 +153,22 @@ export class PhaserComponent implements AfterViewInit {
   private readonly knownExposurePresentationKeys = new Set<string>();
   private lastFinishedRevealKey: string | null = null;
   private lastOpponentHandsRevealKey: string | null = null;
-  // NEWCODE: prevents repeating the mid-game dead-hand popup on every WS update
+  // prevents repeating the mid-game dead-hand popup on every WS update
   private hasShownLocalDeadPopup = false;
-  // NEWCODE: prevents opening duplicate inactive-player dialogs for the same seat
+  // prevents opening duplicate inactive-player dialogs for the same seat
   private activeInactiveAlertSeatId: number | null = null;
-  // NEWCODE: tracks locally submitted claim key (fromSeat:tileId) until claim window clears
-  // NEWCODE: Sliding Rule Card Viewer Panel state
-  /* OLDCODE
-  @ViewChild("cardSlider") private cardSliderRef?: ElementRef<HTMLDivElement>;
-  OLDCODE */
-  /* NEWCODE */
+  // tracks locally submitted claim key (fromSeat:tileId) until claim window clears
+  // Sliding Rule Card Viewer Panel state
   private readonly overlay = inject(Overlay);
   private cardOverlayRef?: OverlayRef;
+
+  private readonly dialog = inject(MatDialog);
+  private helpFaqDialogRef?: MatDialogRef<HelpFaqPopupComponent>;
+
+  public readonly helpFaqOpen = signal(false);
+
   private cardOverlayEscSub?: Subscription;
-  /* NEWCODE */
+
   public readonly cardPanelOpen = signal<boolean>(false);
   public readonly cardPanelLoading = signal<boolean>(false);
   public readonly cardPanelPhotos = computed(() =>
@@ -176,29 +177,6 @@ export class PhaserComponent implements AfterViewInit {
       label: `${idx + 1}/${arr.length}`,
     })),
   );
-  /* OLDCODE
-  public readonly cardPanelRackTiles = computed<WinningTileData[]>(() => {
-    if (!this.sceneReady()) return [];
-    const handMap = this.gameState.personal_seat_rack_first_hand() ?? {};
-    const order = this.gameState.personal_seat_rack_first_hand_order() ?? [];
-    const allTiles = this.gameState.game_all_tiles() ?? {};
-    const orderedIds = order.length > 0 ? order : Object.keys(handMap).map(Number);
-    const seen = new Set<number>();
-    const tiles: WinningTileData[] = [];
-
-    for (const rawId of orderedIds) {
-      const id = Number(rawId);
-      if (!Number.isFinite(id) || seen.has(id)) continue;
-      const handTile = (handMap as Record<string, any>)[id] ?? (handMap as Record<string, any>)[String(id)];
-      if (!handTile) continue;
-      seen.add(id);
-      const rawTile = (allTiles as Record<string, any>)[handTile.tile_id ?? id] ?? handTile;
-      tiles.push(this.mapRawTileToWinningTile(rawTile, handTile.tile_id ?? id));
-    }
-    return tiles;
-  });
-  OLDCODE */
-  /* NEWCODE */
   public readonly cardPanelRackItems = computed<
     Array<{
       readonly id?: number;
@@ -284,9 +262,9 @@ export class PhaserComponent implements AfterViewInit {
 
     return items;
   });
-  /* NEWCODE */
+
   private readonly locallySubmittedClaimKey = signal<string | null>(null);
-  // NEWCODE: tracks pending join request count to play Join_Game_Request sound on new requests
+  // tracks pending join request count to play Join_Game_Request sound on new requests
   private lastJoinRequestCount = 0;
   @ViewChild("host", { static: true })
   private readonly hostRef!: ElementRef<HTMLDivElement>;
@@ -297,37 +275,31 @@ export class PhaserComponent implements AfterViewInit {
   @ViewChild("safeAreaProbe", { static: true })
   private readonly safeAreaProbeRef!: ElementRef<HTMLDivElement>;
 
-
-
   readonly passDirection = input<PassDirection>(GamePhaseFirstRoundDirectionEnum.RIGHT);
-  /** Debug-only sidebar state. Its CSS transition changes this host's width. */
+  // Debug-only sidebar state. Its CSS transition changes this host's width.
   readonly debugSidebarOpen = input(false);
-  /* NEWCODE */
   readonly isLoadingSoundPlaying = input(false);
-  /* NEWCODE */
   readonly selectionChanged = output<readonly number[]>();
 
-  /** Feed this from the future WebSocket when another player discards a tile. */
+  // Feed this from the future WebSocket when another player discards a tile.
   readonly tileCallOffer = input<TileCallOffer | null>(null);
-  /** Feed a server-approved Mah Jongg result here to show the celebration. */
+  // Feed a server-approved Mah Jongg result here to show the celebration.
   readonly mahjongWin = input<MahjongWinCelebration | null>(null);
-  /** Feed this from the server when an opponent has been away too long. */
+  // Feed this from the server when an opponent has been away too long.
   readonly playerAway = input<PlayerAwayNotice | null>(null);
   readonly joinTableRequest = input<JoinTableRequest | null>(null);
-  /** Forward this intent to the future backend/WebSocket. */
+  // Forward this intent to the future backend/WebSocket.
   readonly tileCallDecision = output<TileCallDecision>();
   readonly playerRemovalRequested = output<PlayerRemovalRequest>();
-  /** Sends the chosen opponent and reason to the Angular/backend layer. */
+  // Sends the chosen opponent and reason to the Angular/backend layer.
   readonly deadHandClaimed = output<DeadHandClaim>();
-  /** Resets the temporary Discard selector after its one test discard. */
+  // Resets the temporary Discard selector after its one test discard.
   readonly temporaryDiscardCompleted = output<void>();
   readonly joinTableRequestDecision = output<JoinTableRequestDecision>();
 
   private readonly zone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
-  /* NEWCODE */
   private readonly cdr = inject(ChangeDetectorRef);
-  /* NEWCODE */
   private readonly confirmationDialog = inject(ConfirmationDialogService);
   private readonly haptics = inject(GameHeptic);
   private readonly el = inject(ElementRef);
@@ -335,9 +307,18 @@ export class PhaserComponent implements AfterViewInit {
   // - Main Game service which interect with server --------------
   private readonly gameService = inject(BMGameService);
   private readonly gameState = inject(BMGameState);
-  /* NEWCODE */
+
   private readonly gameTour = inject(GameTourService);
-  private tourOpenedDrawer: "hamburger" | "action" | null = null;
+  private readonly fileUtility = inject(UiInputFileUtility);
+  private tourOpenedDrawer: "hamburger" | "action" | "action-settings" | null = null;
+  // NEWCODE: keep Phaser tour targets and sync DOM (?) hint button rect when hint visibility changes
+  private lastPhaserTourTargets: TourTargetMap = {};
+  private readonly tourInstructionHintEffect = effect(() => {
+    this.currentInstructionHint();
+    this.gameTour.isOpen();
+    requestAnimationFrame(() => this.syncTourTargetsWithDomHints());
+  });
+
   private readonly tourSyncEffect = effect(() => {
     this.gameTour.setTeacherMode(this.gameState.is_teacher_mode());
     const hasBlockingModal =
@@ -345,7 +326,8 @@ export class PhaserComponent implements AfterViewInit {
       this.wallGameOver() ||
       this.mahjongGameOver() ||
       Boolean(this.deadHandSelectionState()?.visible) ||
-      this.cardPanelOpen();
+      this.cardPanelOpen() ||
+      this.helpFaqOpen();
 
     if (hasBlockingModal) {
       if (this.gameTour.isOpen()) {
@@ -362,7 +344,14 @@ export class PhaserComponent implements AfterViewInit {
     const isOpen = this.gameTour.isOpen();
     const step = this.gameTour.currentStep();
     const drawer = this.mobileDrawerState();
-    const desiredDrawer = isOpen ? (step?.openDrawer ?? null) : null;
+    // NEWCODE: on mobile, open top-level action drawer for Sort/Hint/Card/Settings steps when desktop HUD icons are absent
+    const isMobileHudFallbackStep =
+      Boolean(step?.fallbackTargetId?.startsWith("mobile-action-")) &&
+      !this.lastPhaserTourTargets[step!.targetId]?.visible;
+    const desiredDrawer: "hamburger" | "action" | "action-settings" | null = isOpen
+      ? (step?.openDrawer ?? (isMobileHudFallbackStep ? "action" : null))
+      : null;
+
 
     if (this.tourOpenedDrawer && this.tourOpenedDrawer !== desiredDrawer) {
       const prev = this.tourOpenedDrawer;
@@ -375,12 +364,15 @@ export class PhaserComponent implements AfterViewInit {
     }
 
     if (desiredDrawer) {
-      if (!drawer?.visible && this.tourOpenedDrawer !== desiredDrawer) {
+      if (!drawer?.visible || this.tourOpenedDrawer !== desiredDrawer) {
         this.tourOpenedDrawer = desiredDrawer;
-        this.phaser?.events.emit(
-          desiredDrawer === "hamburger" ? "hamburger:set-open" : "action-menu:set-open",
-          true,
-        );
+        if (desiredDrawer === "hamburger") {
+          this.phaser?.events.emit("hamburger:set-open", true);
+        } else if (desiredDrawer === "action-settings") {
+          this.phaser?.events.emit("action-menu:set-open", { open: true, submenu: "settings" });
+        } else {
+          this.phaser?.events.emit("action-menu:set-open", { open: true });
+        }
         return;
       }
       if (drawer?.visible) {
@@ -389,22 +381,13 @@ export class PhaserComponent implements AfterViewInit {
       }
     }
   });
-  /* NEWCODE */
+
 
   private phaser?: Phaser.Game;
-  /* OLDCODE
-  private readonly sceneReady = signal(false);
-  OLDCODE */
-  /* NEWCODE */
   public readonly sceneReady = signal(false);
-  /* NEWCODE */
-  /* NEWCODE: local session-only background music toggle state (initialized from global User Preferences on load) */
   private readonly localBackgroundMusicEnabled = signal<boolean | null>(null);
   private backgroundMusicInitializedFromPrefs = false;
-  /* NEWCODE */
   private readonly preloadedRuleCardUrls = new Set<string>();
-  /* NEWCODE */
-  /* NEWCODE */
   private safeAreaRefreshTimer?: number;
   private debugViewportRefreshTimer?: number;
   private joinTablePopupTimer?: number;
@@ -417,12 +400,48 @@ export class PhaserComponent implements AfterViewInit {
   private knownDiscardTileIds = new Set<number>();
   private lastKnownTurnSeatPos: TableSeat | undefined = undefined;
 
+  private previousTurnSeatPos: TableSeat | undefined = undefined;
+  private lastPickedSeatPos: TableSeat | undefined = undefined;
   public readonly GameDeadHandReasonEnum = GameDeadHandReasonEnum;
-
   readonly wallCountState = signal<WallCountOverlayState | null>(null);
   readonly pointsState = signal<PointsOverlayState | null>(null);
   readonly playerLabelStates = signal<readonly PlayerLabelOverlayState[]>([]);
+  readonly seatAvatarOverlays = signal<readonly SeatAvatarOverlayState[]>([]);
+  readonly failedAvatarKeys = signal<Record<string, boolean>>({});
   readonly instructionPanelOverlay = signal<InstructionPanelOverlayState | undefined>(undefined);
+  readonly openInstructionHintId = signal<InstructionHintId | null>(null);
+  readonly currentInstructionHint = computed<InstructionHintItem | null>(() => {
+    const state = this.instructionPanelOverlay();
+    if (!state?.visible) return null;
+
+    const title = (state.title || "").trim();
+
+    // show charleston-first-round hint at game start before first Charleston pass, or call hints 
+    const phase = this.gameState.play_phase();
+    const passStage = this.gameState.play_pass_stage();
+    if (
+      phase === GamePhaseEnum.PASSING &&
+      passStage === GameCharlestoneStageEnum.FIRST &&
+      title.includes("(First Right)")
+    ) {
+      return GAME_INSTRUCTION_HINTS.find((item) => item.id === "charleston-first-round") ?? null;
+    }
+
+    if (title.startsWith("Complete the exposure")) {
+      const count = state.exposureBuildCount ?? 0;
+      const targetId = count >= 2 ? "complete-exposure" : count === 1 ? "cannot-call" : null;
+      if (!targetId) return null;
+      return GAME_INSTRUCTION_HINTS.find((item) => item.id === targetId) ?? null;
+    }
+    return null;
+  });
+  readonly openInstructionHint = computed<InstructionHintItem | null>(() => {
+    const openId = this.openInstructionHintId();
+    const current = this.currentInstructionHint();
+    if (!openId || !current || current.id !== openId) return null;
+    return current;
+  });
+
   readonly charlestonDirectionCapsule = signal<{ visible: boolean; text: string } | null>(null);
   private charlestonCapsuleTimer?: ReturnType<typeof setTimeout>;
   private lastCharlestonCapsuleKey: string | null = null;
@@ -434,14 +453,9 @@ export class PhaserComponent implements AfterViewInit {
   private mahjongShakeTimer?: number;
 
   private lastAutoPickTurnKey: string | null = null;
-
-
   readonly mobileHeaderToggleOverlay = signal<MobileHeaderToggleOverlayState | null>(null);
-
   readonly hamburgerOverlay = signal<HamburgerOverlayState | null>(null);
-
   readonly mobileActionOverlay = signal<MobileActionOverlayState | null>(null);
-
   readonly tileCloseButtonsOverlay = signal<readonly TileCloseButtonOverlayState[]>([]);
   readonly mobileDrawerState = signal<MobileDrawerOverlayState | null>(null);
   readonly deadHandSelectionState = signal<DeadHandSeatSelectionState | null>(null);
@@ -461,49 +475,33 @@ export class PhaserComponent implements AfterViewInit {
 
   readonly mahjongGameOver = signal<boolean>(false);
   readonly mahjongWinResult = signal<MahjongWinCelebration | null>(null);
-
   readonly winningOverlayData = signal<WinningOverlayData | null>(null);
   // Discard area bounds for anchoring the result popup
-
   readonly discardAreaRect = signal<{ x: number; y: number; width: number; height: number; tileWidth?: number; tileHeight?: number } | null>(null);
-
   // Toggle visibility of the result popup via the Eye icon
   readonly isResultPopupHidden = signal<boolean>(false);
-
   readonly wsConnectionState = this.gameState.ws_connection_state;
   readonly isWsResyncing = this.gameState.is_ws_resyncing;
   private prevWsConnectionState: GameWsConnectionState = 'idle';
   private wasWsResyncing = false;
   private lastErrorToastAt = 0;
   private lastErrorToastMessage = '';
-  /* NEWCODE: hide connection/disconnection popups in production */
+  // hide connection/disconnection popups in production
   public readonly isProdEnvironment = environment?.NODE_ENV === "production";
-  /* NEWCODE */
-  /* NEWCODE: tracks active "Connection lost" toast IDs to auto-dismiss on reconnect */
   private connectionLostToastIds: number[] = [];
-  /* NEWCODE */
-
-
-
   // Reference to active Phaser scene for layout positions and tile highlights
   public tableScene: PhaserScene | null = null;
-
   // Controls visibility of the hint tooltip (stays open until clicked off)
   readonly isHintTooltipVisible = signal<boolean>(false);
-
   private showHintTooltip(): void {
     this.isHintTooltipVisible.set(true);
   }
-
   private hideHintTooltip(): void {
     this.isHintTooltipVisible.set(false);
   }
-
   private clearHintTooltipDismissTimer(): void {
     this.hideHintTooltip();
   }
-
-
   /**
    * Maps backend `label_segments` into readable Tailwind classes on Mahjfit Fuchsia (#B92A90):
    * - Suit 1: White
@@ -723,17 +721,13 @@ export class PhaserComponent implements AfterViewInit {
       const btnX = btnPos ? btnPos.x : Math.round(viewportWidth / 2);
       const btnY = btnPos ? btnPos.y : 64;
       const btnHeight = btnPos ? btnPos.height : 36;
-
-
       // Show on bottom if not enough space on top (top header has spaceOnTop < 55)
       const spaceOnTop = btnY - btnHeight / 2;
       const placement: "top" | "bottom" = spaceOnTop < 55 ? "bottom" : "top";
-
       // Place 8px below or above the bulb button
       const posY = placement === "bottom"
         ? btnY + btnHeight / 2 + 8
         : btnY - btnHeight / 2 - 8;
-
       // Horizontal alignment:
       // If the bulb icon is near the right edge of the screen, anchor the tooltip to the right
       // with a 16px safety margin so it will never cut off on the right edge.
@@ -806,7 +800,6 @@ export class PhaserComponent implements AfterViewInit {
       ? this.mapBackendHintSegments(suggestion.label_segments!)
       : this.parseHintLabelSegmentsFallback(rawLabel);
 
-
     return {
       visible: true,
       x: pos.x,
@@ -835,7 +828,6 @@ export class PhaserComponent implements AfterViewInit {
     this.tableScene?.updateRackTileHighlights();
   }
 
-
   // Clicking the close (×) icon immediately dismisses the hint
   onCloseHintTooltip(event?: Event): void {
     event?.stopPropagation?.();
@@ -843,29 +835,10 @@ export class PhaserComponent implements AfterViewInit {
     this.hideHintTooltip();
     this.tableScene?.updateRackTileHighlights();
   }
-
-
-
-
-
-
   private readonly deviceLayout = inject(PhaserLayoutDevice);
   private readonly injector = inject(Injector);
   private readonly notify = inject(NotifyService);
   private readonly router = inject(Router);
-
-  /*constructor() {
-    effect(() => {
-      if (!this.game || !this.sceneReady()) return;
-      this.game.events.emit("rack:set", this.rack());
-    });
-
-     effect(() => {
-      if (!this.game || !this.sceneReady()) return;
-      this.game.events.emit("pass:direction", this.passDirection());
-    }); 
-  } */
-
   private getSortedRack(): GameTileEntityGSDto[] {
     const order = this.gameState.personal_seat_rack_first_hand_order();
     const hand = this.gameState.personal_seat_rack_first_hand();
@@ -991,13 +964,10 @@ export class PhaserComponent implements AfterViewInit {
   public onAutoSortClicked(): void {
     const currentRack = this.getSortedRack();
     const sortedRack = this.sortRackByRank(currentRack);
-
     // Optimistically update the UI
     if (this.phaser && this.sceneReady()) {
       this.phaser.events.emit("rack:set", sortedRack);
     }
-
-    // TODO: Persist the new order to the server when SDK supports ORDERINRACKONE WS call
   }
 
   private lastProcessedExchange: any = null;
@@ -1036,23 +1006,27 @@ export class PhaserComponent implements AfterViewInit {
         const prev = this.prevWsConnectionState;
         this.prevWsConnectionState = connState;
 
-        /* NEWCODE: auto-dismiss Connection lost alerts when WS reconnects (only shown outside production) */
-        if (!this.isProdEnvironment) {
-          if ((connState === 'disconnected' || connState === 'reconnecting') && prev === 'connected') {
-            const toast = this.notify.warning('Connection lost. Reconnecting to game server...', 'Connection');
+        /* auto-dismiss Connection lost alerts when WS reconnects (toast outside prod, console.log in prod) */
+        if ((connState === 'disconnected' || connState === 'reconnecting') && prev === 'connected') {
+          if (this.isProdEnvironment) {
+            console.log('[WS Connection]', WARNING_MSG.CONNECTION_LOST);
+          } else {
+            const toast = this.notify.warning(WARNING_MSG.CONNECTION_LOST, WARNING_MSG.CONNECTION_TITLE);
             if (toast?.toastId != null) {
               this.connectionLostToastIds.push(toast.toastId);
             }
-          } else if (connState === 'connected' && (prev === 'disconnected' || prev === 'reconnecting')) {
+          }
+        } else if (connState === 'connected' && (prev === 'disconnected' || prev === 'reconnecting')) {
+          if (this.isProdEnvironment) {
+            console.log('[WS Connection]', SUCCESS_MSG.CONNECTION_RESTORED);
+          } else {
             for (const toastId of this.connectionLostToastIds) {
               this.notify.clear(toastId);
             }
             this.connectionLostToastIds = [];
-            this.notify.success('Connection restored. Syncing table...', 'Connection', { timeOut: 3000 });
+            this.notify.success(SUCCESS_MSG.CONNECTION_RESTORED, SUCCESS_MSG.CONNECTION_TITLE, { timeOut: 3000 });
           }
         }
-        /* NEWCODE */
-
         if (this.wasWsResyncing && !resyncing && ready) {
           this.resyncSceneFromAuthoritativeState();
         }
@@ -1071,10 +1045,9 @@ export class PhaserComponent implements AfterViewInit {
 
       untracked(() => {
         const phaser = this.phaser!;
-
         // If rejected locally because another action is already syncing, do not roll back the active move
         if (err.isBusy) {
-          this.showActionErrorToast(err.message || 'Previous move is still syncing.');
+          this.showActionErrorToast(err.message || ERROR_MSG.PREVIOUS_MOVE_SYNCING);
           return;
         }
         if (err.actionType !== 'order_tiles') {
@@ -1086,7 +1059,7 @@ export class PhaserComponent implements AfterViewInit {
             phaser.events.emit("pass:failed", { tileIds: err.tileIds });
             this.resyncSceneFromAuthoritativeState();
             phaser.events.emit("ui:error-sound");
-            this.showActionErrorToast(err.message || 'Unable to pass tiles. Tiles returned to your hand.');
+            this.showActionErrorToast(err.message || ERROR_MSG.PASS_TILES_FAILED);
             break;
           }
           case 'charleston_vote': {
@@ -1096,7 +1069,7 @@ export class PhaserComponent implements AfterViewInit {
             this.resyncSceneFromAuthoritativeState();
             this.renderInstructionPanelOverlay();
             phaser.events.emit("ui:error-sound");
-            this.showActionErrorToast(err.message || 'Unable to submit Charleston vote.');
+            this.showActionErrorToast(err.message || ERROR_MSG.CHARLESTON_VOTE_FAILED);
             break;
           }
           case 'discard': {
@@ -1108,28 +1081,28 @@ export class PhaserComponent implements AfterViewInit {
             }
             this.resyncSceneFromAuthoritativeState();
             phaser.events.emit("ui:error-sound");
-            this.showActionErrorToast(err.message || 'Unable to discard tile.');
+            this.showActionErrorToast(err.message || ERROR_MSG.DISCARD_TILE_FAILED);
             break;
           }
           case 'pick': {
             phaser.events.emit("pick:failed");
             this.resyncSceneFromAuthoritativeState();
             phaser.events.emit("ui:error-sound");
-            this.showActionErrorToast(err.message || 'Unable to pick tile.');
+            this.showActionErrorToast(err.message || ERROR_MSG.PICK_TILE_FAILED);
             break;
           }
           case 'claim': {
             phaser.events.emit("claim:failed");
             this.resyncSceneFromAuthoritativeState();
             phaser.events.emit("ui:error-sound");
-            this.showActionErrorToast(err.message || 'Unable to submit call.');
+            this.showActionErrorToast(err.message || ERROR_MSG.CALL_SUBMIT_FAILED);
             break;
           }
           case 'reverse_call': {
             phaser.events.emit("reverse-call:failed");
             this.resyncSceneFromAuthoritativeState();
             phaser.events.emit("ui:error-sound");
-            this.showActionErrorToast(err.message || 'Unable to reverse call.');
+            this.showActionErrorToast(err.message || ERROR_MSG.REVERSE_CALL_FAILED);
             break;
           }
           case 'create_exposure': {
@@ -1142,44 +1115,44 @@ export class PhaserComponent implements AfterViewInit {
             phaser.events.emit("exposure:failed", { tileIds: err.tileIds });
             this.resyncSceneFromAuthoritativeState();
             phaser.events.emit("ui:error-sound");
-            this.showActionErrorToast(err.message || 'Unable to expose tiles.');
+            this.showActionErrorToast(err.message || ERROR_MSG.EXPOSE_TILES_FAILED);
             break;
           }
           case 'joker_exchange': {
             phaser.events.emit("joker-exchange:failed");
             this.resyncSceneFromAuthoritativeState();
             phaser.events.emit("ui:error-sound");
-            this.showActionErrorToast(err.message || 'Unable to swap Joker.');
+            this.showActionErrorToast(err.message || ERROR_MSG.SWAP_JOKER_FAILED);
             break;
           }
           case 'order_tiles': {
             phaser.events.emit("order-tiles:failed");
             phaser.events.emit("ui:error-sound");
-            this.showActionErrorToast(err.message || 'Unable to sort tiles.');
+            this.showActionErrorToast(err.message || ERROR_MSG.SORT_TILES_FAILED);
             break;
           }
           case 'call_mahjong': {
             this.handleMahjongFailure();
-            this.showActionErrorToast(err.message || 'Hand is not eligible for Mah Jongg.');
+            this.showActionErrorToast(err.message || ERROR_MSG.NOT_MAHJONG);
             break;
           }
           case 'call_dead_hand': {
             phaser.events.emit("ui:error-sound");
-            this.showActionErrorToast(err.message || 'Unable to process Dead Hand call.');
+            this.showActionErrorToast(err.message || ERROR_MSG.DEAD_HAND_FAILED);
             break;
           }
           default: {
             if (err.event === 'game.subscribe.action.charlestone' || err.event === 'game.subscribe.action.pass_round') {
               phaser.events.emit("pass:failed", { tileIds: err.tileIds });
             } else if (this.lastOptimisticDiscardTileId !== null) {
-              const failedTileId = this.lastOptimisticDiscardTileId;
+              const failedDiscardId = this.lastOptimisticDiscardTileId;
               this.lastOptimisticDiscardTileId = null;
-              this.knownDiscardTileIds.delete(failedTileId);
-              phaser.events.emit("discard:failed", { tileId: failedTileId });
+              this.knownDiscardTileIds.delete(failedDiscardId);
+              phaser.events.emit("discard:failed", { tileId: failedDiscardId });
             }
             this.resyncSceneFromAuthoritativeState();
             phaser.events.emit("ui:error-sound");
-            this.showActionErrorToast(err.message || 'Action failed. Restoring game state.');
+            this.showActionErrorToast(err.message || ERROR_MSG.ACTION_FAILED_RESTORING);
             break;
           }
         }
@@ -1214,10 +1187,13 @@ export class PhaserComponent implements AfterViewInit {
     });
 
 
-    // Track active turn for fallback in discards
+    // Track active + previous turn for fallback in discards
     effect(() => {
       const activeSeat = this.gameState.active_table_position();
       if (activeSeat) {
+        if (this.lastKnownTurnSeatPos && this.lastKnownTurnSeatPos !== activeSeat) {
+          this.previousTurnSeatPos = this.lastKnownTurnSeatPos;
+        }
         this.lastKnownTurnSeatPos = activeSeat;
       }
     });
@@ -1241,6 +1217,7 @@ export class PhaserComponent implements AfterViewInit {
       if (this.lastWallCount !== -1 && count < this.lastWallCount) {
         const currentTurnPos = this.gameState.active_table_position();
         if (currentTurnPos && currentTurnPos !== "bottom") {
+          this.lastPickedSeatPos = currentTurnPos;
           this.phaser.events.emit("opponent:pick", { seat: currentTurnPos });
         }
       }
@@ -1267,85 +1244,7 @@ export class PhaserComponent implements AfterViewInit {
         return;
       }
 
-      /* OLDCODE
-      // A resolved claim removes a tile from the authoritative discard rack.
-      // Forget removed physical IDs so an approved reverse-CALL update can
-      // render that same tile back into the discard area later.
-      if (count < this.lastDiscardCount) {
-        const currentDiscardIds = new Set(
-          discards
-            .map((tile) => tile.tile_id)
-            .filter((tileId): tileId is number => tileId != null),
-        );
-        this.knownDiscardTileIds.clear();
-        for (const tileId of currentDiscardIds) {
-          this.knownDiscardTileIds.add(tileId);
-        }
-        // NEWCODE: reconcile any remaining discards not yet rendered
-        this.phaser.events.emit("discards:set", discards);
-        // NEWCODE
-        this.lastDiscardCount = count;
-        return;
-      }
-
-      if (count > this.lastDiscardCount) {
-        if (count - this.lastDiscardCount > 1) {
-          // Bulk load (e.g. from initial API fetch) - render them statically
-          this.phaser.events.emit("discards:set", discards);
-          for (const tile of discards) {
-            if (tile.tile_id != null) {
-              this.knownDiscardTileIds.add(tile.tile_id);
-            }
-          }
-        } else {
-          // Normal single discard - animate it
-          const newTiles = discards.filter(t => t.tile_id != null && !this.knownDiscardTileIds.has(t.tile_id));
-          for (const tile of newTiles) {
-            this.knownDiscardTileIds.add(tile.tile_id as number);
-            let seatPos: TableSeat | undefined | null = undefined;
-            if (tile.gseat_id) {
-              const seatPosFn = this.gameState.seat_position_by_gseat_id();
-              seatPos = seatPosFn(tile.gseat_id);
-            }
-
-            // Try to infer seat from claim state first
-            if (!seatPos) {
-              const claimFromSeatId = this.gameState.play_claim_from_seat();
-              if (claimFromSeatId) {
-                const seatPosFn = this.gameState.seat_position_by_gseat_id();
-                seatPos = seatPosFn(claimFromSeatId);
-              }
-            }
-
-            // Fallback based on the NEW active turn. The discarder is always the player just before the new active turn.
-            if (!seatPos) {
-              const currentActiveSeat = this.gameState.active_table_position();
-              if (currentActiveSeat) {
-                const order: TableSeat[] = ["bottom", "right", "top", "left"];
-                const currentIndex = order.indexOf(currentActiveSeat);
-                seatPos = order[(currentIndex + 3) % 4];
-              }
-            }
-
-            // Absolute fallback to last known turn if previous fallbacks fail
-            if (!seatPos && this.lastKnownTurnSeatPos) {
-              seatPos = this.lastKnownTurnSeatPos;
-            }
-
-            if (seatPos === "bottom" || !seatPos) {
-              this.phaser.events.emit("discards:set", discards);
-            } else {
-              if (discards.length > 1) {
-                this.phaser.events.emit("discards:set", discards.slice(0, -1));
-              }
-              this.phaser.events.emit("opponent:discard", { seat: seatPos, tile });
-            }
-          }
-        }
-        this.lastDiscardCount = count;
-      }
-      OLDCODE */
-      /* NEWCODE: ID-based discard sync so multi-device and background tabs never drift from server order */
+      /* ID-based discard sync so multi-device and background tabs never drift from server order */
       const addedTiles = discards.filter(
         (t) => t.tile_id != null && !this.knownDiscardTileIds.has(Number(t.tile_id)),
       );
@@ -1357,37 +1256,19 @@ export class PhaserComponent implements AfterViewInit {
         }
       }
 
-      // NEWCODE: temporary diagnostic log for multi-device discard sync
+      // temporary diagnostic log for multi-device discard sync
       console.log('[DISCARD SYNC][component]', {
         count,
         lastDiscardCount: this.lastDiscardCount,
         addedIds: addedTiles.map((t) => t.tile_id),
         discardIds: discards.map((t) => t.tile_id),
       });
-      // NEWCODE
 
       if (addedTiles.length === 1 && count >= this.lastDiscardCount) {
         const tile = addedTiles[0];
-        let seatPos: TableSeat | undefined | null = undefined;
-        if (tile.gseat_id) {
-          seatPos = this.gameState.seat_position_by_gseat_id()(tile.gseat_id);
-        }
-        if (!seatPos) {
-          const claimFromSeatId = this.gameState.play_claim_from_seat();
-          if (claimFromSeatId) {
-            seatPos = this.gameState.seat_position_by_gseat_id()(claimFromSeatId);
-          }
-        }
-        if (!seatPos) {
-          const currentActiveSeat = this.gameState.active_table_position();
-          if (currentActiveSeat) {
-            const order: TableSeat[] = ["bottom", "right", "top", "left"];
-            seatPos = order[(order.indexOf(currentActiveSeat) + 3) % 4];
-          }
-        }
-        if (!seatPos && this.lastKnownTurnSeatPos) {
-          seatPos = this.lastKnownTurnSeatPos;
-        }
+
+        const seatPos = this.resolveDiscardSourceSeat(tile);
+        this.lastPickedSeatPos = undefined;
 
         if (seatPos && seatPos !== "bottom") {
           const priorDiscards = discards.filter(
@@ -1401,7 +1282,7 @@ export class PhaserComponent implements AfterViewInit {
       } else {
         this.phaser.events.emit("discards:set", discards);
       }
-      /* NEWCODE */
+
 
       if (this.lastOptimisticDiscardTileId !== null) {
         const isConfirmed = discards.some(t => Number(t.tile_id) === this.lastOptimisticDiscardTileId);
@@ -1422,23 +1303,17 @@ export class PhaserComponent implements AfterViewInit {
       this.phaser.events.emit("charleston:state", charlestonState);
     });
 
-    /* NEWCODE: keep Phaser informed so Charleston voice waits for Shuffle to finish */
     effect(() => {
       const playing = this.isLoadingSoundPlaying();
       if (!this.phaser || !this.sceneReady()) return;
       this.phaser.events.emit("ui:loading-sound-playing", playing);
     });
-    /* NEWCODE */
 
-    /* NEWCODE: sync Charleston waiting-area selections received from another device */
     effect(() => {
       const draft = this.gameState.remoteDraftCharlestonSelection();
       if (!draft || !this.phaser || !this.sceneReady()) return;
       this.phaser.events.emit("charleston:sync-draft", draft.tileIds);
     });
-    /* NEWCODE */
-
-
 
     effect(() => {
       const stage = this.gameState.play_pass_stage();
@@ -1448,7 +1323,6 @@ export class PhaserComponent implements AfterViewInit {
       }
     });
 
-    /* NEWCODE: refresh player label overlays when play_seats, seat_users_by_seat_id, seat_mapping, or dead states update */
     effect(() => {
       const seatsObj = this.gameState.play_seats();
       const seatUsers = this.gameState.seat_users_by_seat_id();
@@ -1481,6 +1355,11 @@ export class PhaserComponent implements AfterViewInit {
       this.phaser.events.emit("table:turn_stage", turnStage);
 
       if (turnStage === GameTurnStageEnum.NEED_DISCARD && this.pendingDiscardTileId !== null) {
+        if (this.gameState.all_seat_dead_states().bottom) {
+          this.pendingDiscardTileId = null;
+          this.lastOptimisticDiscardTileId = null;
+          return;
+        }
 
         const tileIdToDiscard = this.pendingDiscardTileId;
         this.pendingDiscardTileId = null;
@@ -1491,7 +1370,7 @@ export class PhaserComponent implements AfterViewInit {
             this.lastOptimisticDiscardTileId = null;
             this.knownDiscardTileIds.delete(tileIdToDiscard);
             this.phaser?.events.emit("discard:failed", { tileId: tileIdToDiscard });
-            this.notify.error('Failed to discard tile. Please try again.');
+            this.notify.error(ERROR_MSG.DISCARD_RETRY_FAILED);
           }
         });
 
@@ -1526,7 +1405,7 @@ export class PhaserComponent implements AfterViewInit {
       this.phaser.events.emit("settings:game-audio", gameAudioEnabled);
     });
 
-    /* NEWCODE: initialize local session Background Music state from global User Preferences once on load/reload */
+    /* initialize local session Background Music state from global User Preferences once on load/reload */
     effect(() => {
       const prefs = this.gameState.personal_user_preferences();
       if (!this.backgroundMusicInitializedFromPrefs && prefs !== undefined) {
@@ -1543,7 +1422,7 @@ export class PhaserComponent implements AfterViewInit {
       this.phaser.events.emit("settings:background-music", bgmEnabled);
     });
 
-    /* NEWCODE: pre-warm rule card images once preferences arrive so opening the Card Viewer is instant */
+    /* pre-warm rule card images once preferences arrive so opening the Card Viewer is instant */
     effect(() => {
       const urls = this.gameState.rule_card_urls();
       if (typeof Image === "undefined" || urls.length === 0) return;
@@ -1554,9 +1433,6 @@ export class PhaserComponent implements AfterViewInit {
         img.src = url;
       }
     });
-    /* NEWCODE */
-    /* NEWCODE */
-
 
     // Automatically pick from wall when Auto Pick is On and it is the player's NEED_PICK turn
     effect((onCleanup) => {
@@ -1621,10 +1497,7 @@ export class PhaserComponent implements AfterViewInit {
       }
 
       const isTargeted = mySeatId !== undefined && (targets.length === 0 ? mySeatId !== fromSeat : targets.includes(mySeatId));
-      /* OLDCODE
-      const hasSubmitted = mySeatId !== undefined && !!submitted[mySeatId];
-      OLDCODE */
-      /* NEWCODE */
+
       const hasSubmitted =
         (mySeatId !== undefined && !!submitted[mySeatId]) ||
         (myUid > 0 && !!submitted[myUid]) ||
@@ -1637,7 +1510,7 @@ export class PhaserComponent implements AfterViewInit {
       }
     });
 
-    /* NEWCODE: clear any open hint highlights as soon as a 2nd human joins */
+    /* clear any open hint highlights as soon as a 2nd human joins */
     effect(() => {
       if (this.gameState.connected_human_count() > 1) {
         this.gameState.clearHintMode();
@@ -1647,7 +1520,7 @@ export class PhaserComponent implements AfterViewInit {
       }
     });
 
-    /* NEWCODE: play Join_Game_Request sound whenever a new join request arrives */
+    /* play Join_Game_Request sound whenever a new join request arrives */
     effect(() => {
       const requests = this.gameState.pendingJoinRequests();
       const prevCount = this.lastJoinRequestCount;
@@ -1667,10 +1540,8 @@ export class PhaserComponent implements AfterViewInit {
       const claimFromSeat = this.gameState.play_claim_from_seat();
       const claimFromPos = claimFromSeat != null ? this.gameState.seat_position_by_gseat_id()(claimFromSeat) : null;
       const displaySeat = hasOpenClaim ? (claimFromPos ?? activePosition) : activePosition;
-      /* OLDCODE
-      const isPersonalTurn = currentSeatId != null && personalSeatId != null && currentSeatId === personalSeatId;
-      OLDCODE */
-      /* NEWCODE: do not show local turn highlight / Pick a tile while a claim window is open */
+
+      /* do not show local turn highlight / Pick a tile while a claim window is open */
       const isPersonalTurn = !hasOpenClaim && currentSeatId != null && personalSeatId != null && currentSeatId === personalSeatId;
       if (this.phaser && isReady) {
 
@@ -1727,20 +1598,10 @@ export class PhaserComponent implements AfterViewInit {
     });
     // Send bot hand tiles to Phaser when in debug or teacher mode
     effect(() => {
-
       const isReady = this.sceneReady();
-      /* OLDCODE
-      if (!environment.DEBUG) return;
-      OLDCODE */
-      /* OLDCODE
-      if (!environment.DEBUG && this.gameState.game_botlvl_id() !== BotLevelModeEnum.TEACHER) return;
-      OLDCODE */
-      /* NEWCODE */
       if (!environment.DEBUG && !this.gameState.is_teacher_mode()) return;
-      /* NEWCODE */
       const hands = this.gameState.all_seat_rack_hands();
       if (this.phaser && isReady) {
-
         this.phaser.events.emit("debug:opponent-hands", hands);
       }
     });
@@ -1752,14 +1613,14 @@ export class PhaserComponent implements AfterViewInit {
       const isFinished = this.gameState.play_phase() === GamePhaseEnum.FINISHED;
       const deadNote = this.gameState.personal_seat_dead_note();
       if (this.phaser && isReady) {
-
         this.phaser.events.emit("ui:update-dead-states", deadStates);
-
         if (deadStates.bottom) {
+          this.pendingDiscardTileId = null;
+          this.lastOptimisticDiscardTileId = null;
+          this.gameState.cancelPendingDiscardOnDeadHand();
           this.phaser.events.emit("rack:set-discard-mode", false);
           this.phaser.events.emit("wall:set-pick-mode", false);
 
-          /* NEWCODE: show mid-game dead-hand popup once with API dead_info message */
           if (!isFinished && !this.hasShownLocalDeadPopup) {
             this.hasShownLocalDeadPopup = true;
             const message = deadNote || "Your hand has been declared dead.";
@@ -1782,11 +1643,17 @@ export class PhaserComponent implements AfterViewInit {
       }
     });
 
-    /* NEWCODE: prompt connected players when another player has been inactive for 2 minutes */
     effect(() => {
       const alert = this.gameState.inactivePlayerAlert();
       const isFinished = this.gameState.play_phase() === GamePhaseEnum.FINISHED;
-      if (!alert || isFinished) {
+      const deadStates = this.gameState.all_seat_dead_states();
+      const isLocalDead = this.gameState.personal_seat_rack_first_is_dead() || deadStates.bottom;
+      const inactivePos = alert?.inactive_seat_id != null
+        ? this.gameState.seat_position_by_gseat_id()(alert.inactive_seat_id)
+        : null;
+      const isTargetDead = Boolean(inactivePos && deadStates[inactivePos]);
+
+      if (!alert || isFinished || isLocalDead || isTargetDead) {
         this.activeInactiveAlertSeatId = null;
         return;
       }
@@ -1821,7 +1688,7 @@ export class PhaserComponent implements AfterViewInit {
           });
       });
     });
-    /* NEWCODE */
+
 
     effect(() => {
 
@@ -1871,7 +1738,6 @@ export class PhaserComponent implements AfterViewInit {
 
         const gameKey = this.gameState.game_keyid() ?? "";
         const finishKey = `${gameKey}:${reason ?? ""}:${winnerId ?? ""}`;
-
         const alreadyOpenedPopup = this.lastFinishedRevealKey === finishKey;
         const alreadyRevealedOpponents = this.lastOpponentHandsRevealKey === finishKey;
         if (alreadyOpenedPopup && alreadyRevealedOpponents) return;
@@ -1880,14 +1746,9 @@ export class PhaserComponent implements AfterViewInit {
           const tableSeat = this.gameState.seat_position_by_gseat_id()(winnerId);
 
           if (tableSeat) {
-
             const opponentHands: Record<string, number[]> = {};
-
-            // 1. Primary source: read each opponent's hand from all_seat_rack_hands()
             const allHands = this.gameState.all_seat_rack_hands();
             const opponentSeatList: Array<'top' | 'left' | 'right'> = ['top', 'left', 'right'];
-
-
             for (const seat of opponentSeatList) {
               // The winner hand is already shown in the Mahjong popup - do not add winner to exposure
               if (seat === tableSeat) continue;
@@ -2102,19 +1963,17 @@ export class PhaserComponent implements AfterViewInit {
           getUsername: () => this.gameState.ctxp.state.user_fullname || this.gameState.ctxp.state.user_username || "PLAYER",
           getPlayerName: (seat: TableSeat) => this.getPlayerName(seat),
           isMultiHumanGame: () => this.gameState.connected_human_count() > 1,
-          // NEWCODE
           isBotSeat: (seat: TableSeat) => this.isBotSeat(seat),
 
           onSelectionChanged: (ids) => this.zone.run(() => this.selectionChanged.emit(ids)),
           onPassCompleted: async (payload) => {
-            // console.log("[PhaserBoardComponent] Publishing Charleston with tiles:", payload.tileIds);
             await this.gameState.publishCharlestone(payload.tileIds);
           },
-          /* NEWCODE: sync draft Charleston waiting-area selections to other devices of same user */
+          /* sync draft Charleston waiting-area selections to other devices of same user */
           onPassWaitingStateChanged: ({ tileIds }) => {
             void this.gameState.publishCharlestonSelection(tileIds);
           },
-          /* NEWCODE */
+
           onHaptic: (type: GameHapticType) => {
             void this.haptics.play(type);
           },
@@ -2124,6 +1983,9 @@ export class PhaserComponent implements AfterViewInit {
             this.setMobileHeaderCollapsed(collapsed),
 
           onLocalPlayerDiscard: (tileId) => {
+            if (this.gameState.all_seat_dead_states().bottom) {
+              return;
+            }
             this.lastOptimisticDiscardTileId = tileId;
             this.knownDiscardTileIds.add(tileId);
 
@@ -2169,14 +2031,14 @@ export class PhaserComponent implements AfterViewInit {
               void this.gameState.setGameAudio(enabled);
             });
           },
-          /* NEWCODE */
+
           onToggleBackgroundMusic: (enabled: boolean) => {
             this.zone.run(() => {
               this.backgroundMusicInitializedFromPrefs = true;
               this.localBackgroundMusicEnabled.set(enabled);
             });
           },
-          /* NEWCODE */
+
           onSortRequested: (mode) => {
             let enumMode = GameTileOrderEnumAddon.BY_RANK;
             if (mode === "suit") enumMode = GameTileOrderEnumAddon.BY_SUIT;
@@ -2195,20 +2057,22 @@ export class PhaserComponent implements AfterViewInit {
           isWsConnected: () => this.gameState.is_ws_connected(),
           onWsBlockedAction: (actionLabel: string) => {
             this.phaser?.events.emit("ui:error-sound");
-            /* OLDCODE
-            this.showActionErrorToast(`Connection lost. Cannot ${actionLabel} while reconnecting.`);
-            OLDCODE */
-            /* NEWCODE */
-            const toast = this.showActionErrorToast(`Connection lost. Cannot ${actionLabel} while reconnecting.`);
+
+            const toast = this.showActionErrorToast(ERROR_MSG.wsBlockedAction(actionLabel));
+
             if (toast?.toastId != null) {
               this.connectionLostToastIds.push(toast.toastId);
             }
-            /* NEWCODE */
+
             void this.gameState.reconnectWsIfNeeded();
           },
 
           onWallCountOverlay: (state) => this.setWallCountOverlay(state),
           onPlayerLabelOverlay: (states) => this.setPlayerLabelOverlays(states),
+
+          getPlayerAvatar: (seat) => this.getPlayerAvatar(seat),
+          onSeatAvatarOverlay: (states) => this.seatAvatarOverlays.set(states),
+
           onPointsOverlay: (state) => this.setPointsOverlay(state),
           onMobileDrawerVisibilityChanged: (open) => this.setMobileDrawerOpen(open),
           onMobileDrawerOverlay: (state) => this.setMobileDrawerOverlay(state),
@@ -2237,20 +2101,25 @@ export class PhaserComponent implements AfterViewInit {
 
           onTemporaryDiscardCompleted: () =>
             this.zone.run(() => this.temporaryDiscardCompleted.emit()),
-          /* OLDCODE
-          onRestartGame: () => this.zone.run(() => this.onStartNewGame()),
-          OLDCODE */
-          /* NEWCODE */
           onRestartGame: () => this.zone.run(() => { void this.onConfirmRestartGame(); }),
-          /* NEWCODE */
-          /* NEWCODE */
           onReloadGame: () => this.zone.run(() => this.onReloadGame()),
-          /* NEWCODE */
           onQuitGame: () => this.zone.run(() => { void this.onConfirmQuitGame(); }),
-          /* NEWCODE */
           onOpenTour: () => this.zone.run(() => this.gameTour.start()),
-          onTourTargetsChanged: (targets) => this.zone.run(() => this.gameTour.setTargets(targets)),
-          /* NEWCODE */
+          onOpenHelpFaq: () => this.zone.run(() => this.openHelpFaqPopup()),
+          onDeadHandUnavailable: () => this.zone.run(() => {
+            this.showActionErrorToast(ERROR_MSG.DEAD_HAND_GAMEPLAY_ONLY);
+          }),
+
+          onHintUnavailable: () => this.zone.run(() => {
+            //this.showActionErrorToast(ERROR_MSG.HINTS_PRACTICE_TEACHER_ONLY);
+          }),
+
+          // include DOM instruction-hint (?) icon rect in tour targets
+          onTourTargetsChanged: (targets) => this.zone.run(() => {
+            this.lastPhaserTourTargets = targets;
+            this.syncTourTargetsWithDomHints();
+          }),
+
         });
         this.tableScene = scene;
       });
@@ -2262,9 +2131,6 @@ export class PhaserComponent implements AfterViewInit {
         width: Math.max(1, host.clientWidth) * dpr,
         height: Math.max(1, host.clientHeight) * dpr,
         transparent: true,
-        /* OLDCODE
-        backgroundColor: "#2f4d99",
-        OLDCODE */
 
         // Use Scale.NONE so Phaser does not overwrite the DPR-scaled canvas buffer via its internal interval
         scale: {
@@ -2293,8 +2159,6 @@ export class PhaserComponent implements AfterViewInit {
         canvas.style.width = '100%';
         canvas.style.height = '100%';
       }
-
-      // console.log('300 sceneReady', this.sceneReady());
 
       this.phaser.events.once("table:ready", () => {
         this.sceneReady.set(true);
@@ -2338,16 +2202,7 @@ export class PhaserComponent implements AfterViewInit {
           this.phaser?.events.emit("table:bot-level", initialBotLevel);
         }
 
-        /* OLDCODE
-        const playPhase = this.gameState.play_phase();
-        if (playPhase) {
-          this.phaser?.events.emit("table:phase", playPhase);
-        }
-
-        // NEWCODE: sync loading-sound state & emit pass:direction before charleston:state
-        this.phaser?.events.emit("ui:loading-sound-playing", this.isLoadingSoundPlaying());
-        OLDCODE */
-        /* NEWCODE: sync audio mute and loading-sound state before table:phase drives BGM */
+        /* sync audio mute and loading-sound state before table:phase drives BGM */
         this.phaser?.events.emit("settings:game-audio", this.gameState.game_audio_enabled());
         this.phaser?.events.emit("settings:background-music", this.effectiveBackgroundMusicEnabled());
         this.phaser?.events.emit("ui:loading-sound-playing", this.isLoadingSoundPlaying());
@@ -2356,7 +2211,7 @@ export class PhaserComponent implements AfterViewInit {
         if (playPhase) {
           this.phaser?.events.emit("table:phase", playPhase);
         }
-        /* NEWCODE */
+
 
         const direction = this.gameState.play_pass_direction();
         if (direction) {
@@ -2367,16 +2222,16 @@ export class PhaserComponent implements AfterViewInit {
         if (charleston) {
           this.phaser?.events.emit("charleston:state", charleston);
         }
-        /* NEWCODE */
 
-        /* NEWCODE: restore draft Charleston selections on reload / late join */
+
+        /* restore draft Charleston selections on reload / late join */
         if (playPhase === GamePhaseEnum.PASSING && !this.gameState.is_waiting_other_humans_pass()) {
           const draftTiles = this.gameState.personal_pass_draft_selections();
           if (draftTiles.length > 0) {
             this.phaser?.events.emit("charleston:sync-draft", draftTiles);
           }
         }
-        /* NEWCODE */
+
 
         const turnStage = this.gameState.play_turn_stage();
         if (turnStage) {
@@ -2397,10 +2252,7 @@ export class PhaserComponent implements AfterViewInit {
         const claimFromSeat = this.gameState.play_claim_from_seat();
         const claimFromPos = claimFromSeat != null ? this.gameState.seat_position_by_gseat_id()(claimFromSeat) : null;
         const displaySeat = hasOpenClaim ? (claimFromPos ?? activePosition) : activePosition;
-        /* OLDCODE
-        const isPersonalTurn = currentSeatId != null && personalSeatId != null && currentSeatId === personalSeatId;
-        OLDCODE */
-        /* NEWCODE */
+
         const isPersonalTurn = !hasOpenClaim && currentSeatId != null && personalSeatId != null && currentSeatId === personalSeatId;
 
         this.phaser?.events.emit("table:active-seat", {
@@ -2468,9 +2320,12 @@ export class PhaserComponent implements AfterViewInit {
       this.clearMahjongCheckTimer();
       this.clearMahjongShakeTimer();
       this.hideHintTooltip();
-      /* NEWCODE */
+
       this.closeCardPanel();
-      /* NEWCODE */
+
+      this.closeHelpFaqPopup();
+
+
       this.phaser?.destroy(true);
       this.phaser = undefined;
       this.tableScene = null;
@@ -2534,10 +2389,10 @@ export class PhaserComponent implements AfterViewInit {
     }
     this.phaser.events.emit("table:safe-area", safeArea);
     this.phaser.events.emit("table:resize", width, height, dpr);
-    /* NEWCODE */
+
     this.gameTour.setSafeArea(safeArea);
     this.gameTour.setViewport(width, height);
-    /* NEWCODE */
+
 
   }
 
@@ -2558,15 +2413,9 @@ export class PhaserComponent implements AfterViewInit {
       "mobile-header-collapsed",
       collapsed,
     );
-    /* OLDCODE
-    this.headerLogoRef.nativeElement.hidden = collapsed;
-    OLDCODE */
-    // NEWCODE
     if (this.headerLogoRef?.nativeElement) {
       this.headerLogoRef.nativeElement.hidden = collapsed;
     }
-    // NEWCODE
-
   }
 
 
@@ -2626,24 +2475,24 @@ export class PhaserComponent implements AfterViewInit {
 
 
   private setMobileDrawerOverlay(state: MobileDrawerOverlayState): void {
+    /* Track menu switch time so a double-tap cannot fire a newly swapped row */
+    const nextSignature = state.visible ? `${state.title}|${state.items.length}` : "";
+    if (nextSignature !== this.lastDrawerSignature) {
+      this.lastDrawerSignature = nextSignature;
+      this.drawerChangedAt = Date.now();
+    }
+
     this.mobileDrawerState.set(state);
   }
-
   private setMobileHeaderToggleOverlay(state: MobileHeaderToggleOverlayState): void {
     this.mobileHeaderToggleOverlay.set(state);
   }
-
-
   private setHamburgerOverlay(state: HamburgerOverlayState): void {
     this.hamburgerOverlay.set(state);
   }
-
   private setMobileActionOverlay(state: MobileActionOverlayState): void {
     this.mobileActionOverlay.set(state);
   }
-
-
-
   /**
    * Centre instruction card. Phaser resolves every coordinate from the layout
    * engine; the browser paints the card, its copy, and its primary button so
@@ -2732,9 +2581,25 @@ export class PhaserComponent implements AfterViewInit {
     }
   }
 
+  /* Guards against accidental double-tap on Root -> Settings switch and avoids DOM reuse */
+  private lastDrawerSignature = "";
+  private drawerChangedAt = 0;
+
+  public trackDrawerItem(index: number, item: string): string {
+    const drawer = this.mobileDrawerState();
+    const signature = drawer ? `${drawer.title}|${drawer.items.length}` : "";
+    const key = drawer?.itemKeys?.[index] ?? item;
+    return `${signature}:${key}`;
+  }
+
   // Fallback for keyboard / synthetic clicks not preceded by pointerdown
   public onMobileDrawerItemDomClick(event: MouseEvent, item: string): void {
     event.stopPropagation();
+
+    if (Date.now() - this.drawerChangedAt < 180) {
+      return;
+    }
+
     const isDesktopMouseOrKeyboard = this.drawerItemLastPointerType === "mouse" || this.drawerItemLastPointerType === "";
     if (Date.now() - this.drawerItemPointerHandledAt < 350) {
       return;
@@ -2757,11 +2622,25 @@ export class PhaserComponent implements AfterViewInit {
 
 
   public getMobileDrawerMaxHeight(state: MobileDrawerOverlayState): number {
-    const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
-    return Math.max(120, Math.floor(viewportHeight - state.y - 8));
+    /* NEWCODE: use available upward space when anchorBottom is set (desktop), else downward space (mobile) */
+    if (state.anchorBottom != null) {
+      return Math.max(120, Math.floor(state.anchorBottom - 8));
+    }
+    const containerHeight =
+      (this.el.nativeElement as HTMLElement | undefined)?.clientHeight ||
+      window.visualViewport?.height ||
+      window.innerHeight;
+    return Math.max(120, Math.floor(containerHeight - state.y - 8));
   }
 
-
+  public getMobileDrawerBottomOffset(state: MobileDrawerOverlayState): number | null {
+    if (state.anchorBottom == null) return null;
+    const containerHeight =
+      (this.el.nativeElement as HTMLElement | undefined)?.clientHeight ||
+      window.visualViewport?.height ||
+      window.innerHeight;
+    return Math.max(8, Math.round(containerHeight - state.anchorBottom));
+  }
   public getInstructionButtonBackground(enabled: boolean): string {
     const color = enabled ? COLOR_FUSHIA : "#777777";
     return `linear-gradient(180deg, rgb(255 255 255 / 12%), rgb(255 255 255 / 0%) 48%), ${color}`;
@@ -2794,7 +2673,46 @@ export class PhaserComponent implements AfterViewInit {
     return `${Math.floor(remaining / 60000)}:${String(Math.floor(remaining / 1000) % 60).padStart(2, "0")}`;
   }
 
+  private resolveDiscardSourceSeat(tile: GameTileEntityGSDto): TableSeat | undefined {
+    const deadStates = this.gameState.all_seat_dead_states();
 
+    if (tile.gseat_id) {
+      const fromTile = this.gameState.seat_position_by_gseat_id()(tile.gseat_id);
+      if (fromTile) return fromTile;
+    }
+
+    const claimFromSeatId = this.gameState.play_claim_from_seat();
+    if (claimFromSeatId) {
+      const fromClaim = this.gameState.seat_position_by_gseat_id()(claimFromSeatId);
+      if (fromClaim) return fromClaim;
+    }
+
+    if (this.lastPickedSeatPos && !deadStates[this.lastPickedSeatPos]) {
+      return this.lastPickedSeatPos;
+    }
+
+    const currentActiveSeat = this.gameState.active_table_position();
+    if (
+      this.previousTurnSeatPos &&
+      this.previousTurnSeatPos !== currentActiveSeat &&
+      !deadStates[this.previousTurnSeatPos]
+    ) {
+      return this.previousTurnSeatPos;
+    }
+
+    if (currentActiveSeat) {
+      const order: TableSeat[] = ["bottom", "right", "top", "left"];
+      const currentIndex = order.indexOf(currentActiveSeat);
+      for (let offset = 3; offset >= 1; offset -= 1) {
+        const candidate = order[(currentIndex + offset) % 4];
+        if (!deadStates[candidate]) {
+          return candidate;
+        }
+      }
+    }
+
+    return this.lastKnownTurnSeatPos;
+  }
   public getPlayerName(seat: TableSeat): string {
     const isDead = Boolean(this.gameState.all_seat_dead_states()[seat]);
     const withDeadSuffix = (name: string): string => (isDead ? `${name} (Dead)` : name);
@@ -2803,11 +2721,10 @@ export class PhaserComponent implements AfterViewInit {
       const ownName = this.gameState.ctxp.state.user_fullname || this.gameState.ctxp.state.user_username || "You";
       return withDeadSuffix(ownName);
     }
-
     const defaultNames: Record<Exclude<TableSeat, "bottom">, string> = {
-      right: "Player 1",
-      top: "Player 2",
-      left: "Player 3",
+      right: "Computer 1",
+      top: "Computer 2",
+      left: "Computer 3",
     };
 
     const seatsObj = this.gameState.play_seats();
@@ -2825,7 +2742,7 @@ export class PhaserComponent implements AfterViewInit {
             const fullName = s?.user_fullname || (userObj?.fname ? `${userObj.fname} ${userObj.lname ?? ""}`.trim() : null) || s?.fullname;
             const candidate = fullName || s?.user_username || s?.username || s?.fname || s?.name || userObj?.username;
             if (candidate && typeof candidate === "string" && candidate.trim().length > 0) {
-              /* NEWCODE: show (Bot) suffix when a human disconnected and a bot took over, and (Dead) if dead */
+              /* show (Bot) suffix when a human disconnected and a bot took over, and (Dead) if dead */
               const displayName = isDisconnected ? `${candidate.trim()} (Offline)` : candidate.trim();
               return withDeadSuffix(displayName);
             }
@@ -2843,7 +2760,75 @@ export class PhaserComponent implements AfterViewInit {
     return withDeadSuffix(defaultNames[seat]);
   }
 
-  // NEWCODE
+  /* resolve circular avatar photoUrl (or uppercase username initial) for a seat */
+  public getPlayerAvatar(seat: TableSeat): { readonly photoUrl?: string; readonly initial: string } {
+    const seatsObj = this.gameState.play_seats();
+    const seatUsers = this.gameState.seat_users_by_seat_id();
+    let photoUrl: string | undefined;
+    let nameSource = "";
+    let isBot = seat !== "bottom";
+
+    if (seatsObj) {
+      for (const [id, s] of Object.entries(seatsObj)) {
+        if (this.gameState.seat_position_by_gseat_id()(Number(id)) === seat) {
+          const seatUserEntry = seatUsers[Number(id)];
+          const effectiveUid = s?.u_id ?? seatUserEntry?.u_id;
+          isBot = seat !== "bottom" && !effectiveUid;
+          const userObj = s?.user || s?.fr_user || seatUserEntry?.user;
+          const rawUrl = userObj?.file_profile_photo_url;
+          if (typeof rawUrl === "string" && rawUrl.trim().length > 0) {
+            photoUrl = rawUrl.trim();
+          } else if (rawUrl && typeof rawUrl === "object") {
+            const candidateUrl = rawUrl.thumb || rawUrl.direct || rawUrl.secure;
+            if (typeof candidateUrl === "string" && candidateUrl.trim().length > 0) {
+              photoUrl = candidateUrl.trim();
+            }
+          }
+          const firstLast = `${userObj?.fname ?? ""} ${userObj?.lname ?? ""}`.trim();
+          nameSource =
+            firstLast ||
+            s?.user_fullname ||
+            s?.fullname ||
+            userObj?.username ||
+            s?.user_username ||
+            s?.username ||
+            "";
+          break;
+        }
+      }
+    }
+
+    if (seat === "bottom") {
+      if (!photoUrl) {
+        photoUrl = this.gameState.ctxp.state.user_file_profile_photo_url_thumb || undefined;
+      }
+      if (!nameSource) {
+        nameSource =
+          this.gameState.ctxp.state.user_fullname ||
+          this.gameState.ctxp.state.user_username ||
+          "";
+      }
+    } else if (!photoUrl && isBot) {
+      photoUrl = "/assets/game/bot-computer.svg";
+    }
+
+    if (!nameSource) {
+      nameSource = this.getPlayerName(seat);
+    }
+
+    const cleanName = nameSource
+      .replace(/\s*\((Offline|Dead)\)/gi, "")
+      .replace(/^\(?(Bot|Offline)\)?\s*/i, "")
+      .trim();
+
+    const initial = this.fileUtility.getInitialsMonogram(cleanName) || "PL";
+    return { photoUrl, initial };
+  }
+
+  public onAvatarImgError(key: string): void {
+    this.failedAvatarKeys.update((map) => ({ ...map, [key]: true }));
+  }
+
   public isBotSeat(seat: TableSeat): boolean {
     if (seat === "bottom") return false;
     const seatsObj = this.gameState.play_seats();
@@ -2866,8 +2851,6 @@ export class PhaserComponent implements AfterViewInit {
   private rawInstructionPanelState?: InstructionPanelOverlayState;
   public confirmStopCharleston = signal(false);
   private hasVotedSecondDecision = false;
-
-
   private updateCharlestonDirectionCapsule(playPhase: GamePhaseEnum | undefined, state: any): void {
     if (playPhase !== GamePhaseEnum.PASSING || !state || state.stage === GameCharlestoneStageEnum.SECOND_DECISION) {
       if (this.charlestonCapsuleTimer) {
@@ -2925,15 +2908,11 @@ export class PhaserComponent implements AfterViewInit {
     const isSecondDecision = isPassingPhase
       && this.gameState.play_pass_stage() === GameCharlestoneStageEnum.SECOND_DECISION;
 
-    /* OLDCODE
-    // Suppress re-triggering while in SECOND_DECISION if already voted
-    if (isSecondDecision && this.hasVotedSecondDecision) {
-    OLDCODE */
-    /* NEWCODE: also suppress on second device when server personal.pass.second_votes has our vote */
+    /* also suppress on second device when server personal.pass.second_votes has our vote */
     const mySeatId = this.gameState.personal_seat_id();
     const hasServerVote = mySeatId != null && this.gameState.personal_pass_second_votes()?.[mySeatId] !== undefined;
     if (isSecondDecision && (this.hasVotedSecondDecision || hasServerVote)) {
-      /* NEWCODE */
+
       this.instructionPanelOverlay.set(undefined);
       this.phaser?.events.emit("instruction-panel:sync", { visible: false });
       return;
@@ -3013,7 +2992,26 @@ export class PhaserComponent implements AfterViewInit {
     }
   }
 
+  /* instruction bar (?) hint toggle and action handlers */
+  public toggleInstructionHint(hintId: InstructionHintId): void {
+    this.openInstructionHintId.update((current) => (current === hintId ? null : hintId));
+  }
 
+  public getInstructionHintIconSize(state: InstructionPanelOverlayState): number {
+    const bandHeight = Math.max(12, state.contentBottom - state.contentTop - 2);
+    return Math.min(state.titleFontSize + 3, bandHeight);
+  }
+
+  public closeInstructionHint(): void {
+    this.openInstructionHintId.set(null);
+  }
+
+  public onInstructionHintAction(actionId: InstructionHintActionId): void {
+    this.closeInstructionHint();
+    if (actionId === "restart-game") {
+      void this.onConfirmRestartGame();
+    }
+  }
 
   /**
    * First Dead Hand step. Phaser resolves the exposure boxes from the layout
@@ -3027,15 +3025,21 @@ export class PhaserComponent implements AfterViewInit {
   private removePlayerPopupTimer?: number;
 
   private setRemovePlayerPopup(notice: PlayerAwayNotice | null): void {
-    this.removePlayerNotice.set(notice);
+    /* NEWCODE: skip away/remove popup if local player or away player is dead */
+    const deadStates = this.gameState.all_seat_dead_states();
+    const isLocalDead = this.gameState.personal_seat_rack_first_is_dead() || deadStates.bottom;
+    const isTargetDead = Boolean(notice && deadStates[notice.seat]);
+    const effectiveNotice = notice && !isLocalDead && !isTargetDead ? notice : null;
+
+    this.removePlayerNotice.set(effectiveNotice);
     this.clearRemovePlayerPopupTimer();
 
-    if (!notice) return;
+    if (!effectiveNotice) return;
 
-    const limit = notice.removeAfterMs ?? 120000;
+    const limit = effectiveNotice.removeAfterMs ?? 120000;
 
     const refreshCountdown = (): void => {
-      const elapsed = Math.max(0, Date.now() - notice.awaySinceMs);
+      const elapsed = Math.max(0, Date.now() - effectiveNotice.awaySinceMs);
       const remaining = Math.max(0, limit - elapsed);
       this.removePlayerRemaining.set(remaining);
     };
@@ -3118,7 +3122,6 @@ export class PhaserComponent implements AfterViewInit {
   public onCancelDeadHandClaim(): void {
     this.setDeadHandPopup(null);
   }
-
 
   public onMahjongButtonClick(): void {
     console.log("Mahjong button clicked!");
@@ -3345,7 +3348,7 @@ export class PhaserComponent implements AfterViewInit {
     this.gameState.clearHintMode();
     this.phaser?.events.emit("hint:clear");
 
-    /* NEWCODE: mark this claim as locally submitted so WS updates don't re-open it while waiting */
+    /* mark this claim as locally submitted so WS updates don't re-open it while waiting */
     const fromSeat = this.gameState.play_claim_from_seat();
     this.locallySubmittedClaimKey.set(`${fromSeat ?? ""}:${claimTile.tile_id ?? ""}`);
 
@@ -3435,23 +3438,15 @@ export class PhaserComponent implements AfterViewInit {
   private setMahjongWinPopup(result: MahjongWinCelebration | null): void {
     this.mahjongWinResult.set(result);
     this.clearMahjongWinPopupTimer();
-
-    // stop old confetti, a new win starts it again below
     this.clearMahjongConfetti();
-
-
     if (result) {
       this.clearMahjongCheckTimer();
       this.mahjongButtonProcessing.set(false);
       this.mahjongButtonShaking.set(false);
     }
-
     this.setTableOverlayBlocked(result ? "screen" : "none");
-
     if (!result) {
-
       this.winningOverlayData.set(null);
-
       return;
     }
 
@@ -3466,7 +3461,6 @@ export class PhaserComponent implements AfterViewInit {
 
     this.phaser?.events.emit("mahjong:win", result);
     void this.haptics.play("pass-submit" as any);
-
     this.playMahjongConfetti();
   }
 
@@ -3655,53 +3649,10 @@ export class PhaserComponent implements AfterViewInit {
       const exposures = rack?.exposures_meld || [];
       const processedTileIds = new Set<number>();
 
-      /* OLDCODE
-      const extractTileIdsFromExp = (exp: any): number[] => {
-        const resultIds: number[] = [];
-        if (!exp) return resultIds;
 
-        if (Array.isArray(exp.tile_ids)) {
-          for (const item of exp.tile_ids) {
-            if (typeof item === 'number') resultIds.push(item);
-          }
-          return resultIds;
-        }
-
-        if (Array.isArray(exp.tiles)) {
-          for (const item of exp.tiles) {
-            if (typeof item === 'number') {
-              resultIds.push(item);
-            } else if (item && typeof item === 'object') {
-              const id = item.tile_id ?? item.id;
-              if (typeof id === 'number') resultIds.push(id);
-            }
-          }
-          return resultIds;
-        }
-
-        if (exp.tiles && typeof exp.tiles === 'object') {
-          for (const key of Object.keys(exp.tiles)) {
-            const item = exp.tiles[key];
-            if (typeof item === 'number') {
-              resultIds.push(item);
-            } else if (item && typeof item === 'object') {
-              const id = item.tile_id ?? item.id;
-              if (typeof id === 'number') resultIds.push(id);
-            }
-          }
-          return resultIds;
-        }
-
-        return resultIds;
-      };
-
-      for (const exp of exposures) {
-        const tileIds = extractTileIdsFromExp(exp);
-      OLDCODE */
-      /* NEWCODE */
       for (const exp of exposures) {
         const tileIds = this.extractTileIdsFromExp(exp);
-        /* NEWCODE */
+
         const tilesData: WinningTileData[] = [];
 
         for (const tid of tileIds) {
@@ -4349,7 +4300,7 @@ export class PhaserComponent implements AfterViewInit {
   }
 
 
-  /* NEWCODE */
+
   public async onConfirmRestartGame(): Promise<void> {
     const confirmed = await this.confirmationDialog.confirm(
       {
@@ -4368,22 +4319,16 @@ export class PhaserComponent implements AfterViewInit {
       this.onStartNewGame();
     }
   }
-  /* NEWCODE */
 
-  /* NEWCODE */
+
+
   public onReloadGame(): void {
     window.location.reload();
   }
-  /* NEWCODE */
+
 
   public onStartNewGame(): void {
-    /* OLDCODE
-    // Start a new game on /game route
-    window.location.href = "/game";
-    OLDCODE */
-    /* NEWCODE */
     void this.router.navigate(BMNewGameRoute.absolutePathArr());
-    /* NEWCODE */
   }
 
 
@@ -4424,20 +4369,6 @@ export class PhaserComponent implements AfterViewInit {
     }, 600);
   }
 
-
-
-  /* OLDCODE
-  private showActionErrorToast(message: string): void {
-    const now = Date.now();
-    if (this.lastErrorToastMessage === message && now - this.lastErrorToastAt < 1500) {
-      return;
-    }
-    this.lastErrorToastAt = now;
-    this.lastErrorToastMessage = message;
-    this.notify.error(message);
-  }
-  OLDCODE */
-  /* NEWCODE */
   private showActionErrorToast(message: string) {
     const now = Date.now();
     if (this.lastErrorToastMessage === message && now - this.lastErrorToastAt < 1500) {
@@ -4447,7 +4378,7 @@ export class PhaserComponent implements AfterViewInit {
     this.lastErrorToastMessage = message;
     return this.notify.error(message);
   }
-  /* NEWCODE */
+
 
   private resyncSceneFromAuthoritativeState(): void {
     if (!this.phaser || !this.sceneReady()) return;
@@ -4458,18 +4389,14 @@ export class PhaserComponent implements AfterViewInit {
       phaser.events.emit("table:phase", playPhase);
     }
 
-    /* NEWCODE: sync loading-sound state & emit pass:direction before charleston:state */
     phaser.events.emit("ui:loading-sound-playing", this.isLoadingSoundPlaying());
 
     const direction = this.gameState.play_pass_direction();
     if (direction) {
       phaser.events.emit("pass:direction", direction);
     }
-
     const charleston = this.gameState.charlestonState();
     phaser.events.emit("charleston:state", charleston);
-    /* NEWCODE */
-
     const turnStage = this.gameState.play_turn_stage();
     if (turnStage) {
       phaser.events.emit("table:turn_stage", turnStage);
@@ -4519,10 +4446,6 @@ export class PhaserComponent implements AfterViewInit {
     const fromSeat = this.gameState.play_claim_from_seat();
     const currentClaimKey = claimObj && claimTile ? `${fromSeat ?? ""}:${claimTile.tile_id ?? ""}` : null;
     const isTargeted = personalSeatId !== undefined && (targets.length === 0 ? personalSeatId !== fromSeat : targets.includes(personalSeatId));
-    /* OLDCODE
-    const hasSubmitted = personalSeatId !== undefined && !!submitted[personalSeatId];
-    OLDCODE */
-    /* NEWCODE */
     const hasSubmitted =
       (personalSeatId !== undefined && !!submitted[personalSeatId]) ||
       (myUid > 0 && !!submitted[myUid]) ||
@@ -4537,17 +4460,10 @@ export class PhaserComponent implements AfterViewInit {
 
   /** Aligns the DOM logo to the exact Phaser hamburger HUD centre. */
   private setHeaderLogoLayout(state: HeaderLogoLayoutState): void {
-    /* OLDCODE
-    const logo = this.headerLogoRef.nativeElement;
-    logo.style.top = `${Math.round(state.top)}px`;
-    logo.style.height = `${Math.round(state.height)}px`;
-    OLDCODE */
-    // NEWCODE
     const logo = this.headerLogoRef?.nativeElement;
     if (!logo) return;
     logo.style.top = `${Math.round(state.top)}px`;
     logo.style.height = `${Math.round(state.height)}px`;
-    // NEWCODE
   }
 
   public onHeaderLogoClick(): void {
@@ -4559,48 +4475,6 @@ export class PhaserComponent implements AfterViewInit {
     return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
   }
 
-  // NEWCODE: Sliding Rule Card Viewer Panel actions
-  /* OLDCODE
-  public async openCardPanel(): Promise<void> {
-    this.cardPanelOpen.set(true);
-    const slider = this.cardSliderRef?.nativeElement;
-    if (slider) {
-      slider.scrollLeft = 0;
-    }
-    this.cardPanelLoading.set(true);
-    try {
-      await this.gameState.loadRuleCardUrls();
-    } finally {
-      this.cardPanelLoading.set(false);
-    }
-  }
-
-  @HostListener("document:keydown.escape")
-  public onEscapeKeyDown(): void {
-    if (this.cardPanelOpen()) {
-      this.closeCardPanel();
-    }
-  }
-
-  public closeCardPanel(): void {
-    if (!this.cardPanelOpen()) return;
-    const active = document.activeElement;
-    if (active instanceof HTMLElement) {
-      active.blur();
-    }
-    this.cardPanelOpen.set(false);
-    this.cdr.detectChanges();
-  }
-
-  public scrollCardSlider(direction: -1 | 1): void {
-    const slider = this.cardSliderRef?.nativeElement;
-    if (!slider) return;
-    const isDesktop = slider.clientWidth >= 720;
-    const step = isDesktop ? Math.max(240, slider.clientWidth * 0.5) : Math.max(240, slider.clientWidth);
-    slider.scrollBy({ left: direction * step, behavior: "smooth" });
-  }
-  OLDCODE */
-  /* NEWCODE */
   public async openCardPanel(): Promise<void> {
     if (!this.cardOverlayRef) {
       const overlayRef = this.overlay.create({
@@ -4649,11 +4523,33 @@ export class PhaserComponent implements AfterViewInit {
     this.cardOverlayRef = undefined;
     this.cardPanelOpen.set(false);
   }
-  /* NEWCODE */
-  // NEWCODE
 
-  /* NEWCODE */
-  /* NEWCODE */
+  /* Open Help & FAQ popup via Angular Material MatDialog */
+  public openHelpFaqPopup(): void {
+    if (this.helpFaqDialogRef) {
+      this.helpFaqOpen.set(true);
+      return;
+    }
+
+    this.helpFaqOpen.set(true);
+    this.helpFaqDialogRef = this.dialog.open(HelpFaqPopupComponent, {
+      width: "100%",
+      maxWidth: "672px",
+      height: "100dvh",
+      maxHeight: "100dvh",
+      panelClass: [],
+      autoFocus: "first-tabbable",
+    });
+    this.helpFaqDialogRef.afterClosed().subscribe(() => {
+      this.helpFaqDialogRef = undefined;
+      this.helpFaqOpen.set(false);
+    });
+  }
+
+  public closeHelpFaqPopup(): void {
+    this.helpFaqDialogRef?.close();
+  }
+
   private extractTileIdsFromExp(exp: any): number[] {
     const resultIds: number[] = [];
     if (!exp) return resultIds;
@@ -4698,7 +4594,7 @@ export class PhaserComponent implements AfterViewInit {
     return local !== null ? local : this.gameState.game_audio_enabled();
   }
 
-  /* NEWCODE */
+
   private measureDrawerTourTargets(): void {
     const hostEl = this.el.nativeElement as HTMLElement | undefined;
     if (!hostEl) return;
@@ -4737,15 +4633,48 @@ export class PhaserComponent implements AfterViewInit {
       "hamburger-reload": toRect(findItem("Reload Game"), 8),
       "hamburger-restart": toRect(findItem("Restart Game"), 8),
       "hamburger-quit": toRect(findItem("Quit/exit", "Quit Game"), 8),
+      "mobile-action-sort": toRect(findItem("Sort by rank", "Sort by suit"), 8),
+      "mobile-action-hint": toRect(findItem("Hint"), 8),
+      "mobile-action-card": toRect(findItem("Card"), 8),
+      "mobile-action-settings": toRect(findItem("Settings"), 8),
       "action-drawer": drawerRect,
       "action-autopick": toRect(findItem("settings:toggle-auto-pick"), 8),
       "action-audio": toRect(findItem("settings:toggle-game-audio"), 8),
       "action-music": toRect(findItem("settings:toggle-background-music"), 8),
+      "action-restart": toRect(findItem("settings:restart-game", "Restart Game"), 8),
       "action-dead-hand": toRect(findItem("settings:call-dead-hand", "Call DEAD Hand", "Call Dead Hand"), 8),
-      "action-help": toRect(findItem("settings:help", "Help"), 8),
+      "action-help": toRect(findItem("settings:tour", "Tour"), 8),
+      "action-faq-help": toRect(findItem("settings:help", "Help"), 8),
+
+
     };
 
     this.zone.run(() => this.gameTour.setDrawerTargets(next));
   }
-  /* NEWCODE */
+
+  /* NEWCODE: merge Phaser tour targets with the DOM (?) instruction-hint button rect */
+  private syncTourTargetsWithDomHints(): void {
+    const hintEl = (this.el.nativeElement as HTMLElement | undefined)
+      ?.querySelector('[data-tour-target="instruction-hint"]') as HTMLElement | null;
+
+    if (hintEl) {
+      const r = hintEl.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        this.gameTour.setTargets({
+          ...this.lastPhaserTourTargets,
+          "instruction-hint": {
+            x: Math.round(r.left),
+            y: Math.round(r.top),
+            width: Math.round(r.width),
+            height: Math.round(r.height),
+            radius: Math.round(Math.max(r.width, r.height) / 2),
+            visible: true,
+          },
+        });
+        return;
+      }
+    }
+
+    this.gameTour.setTargets(this.lastPhaserTourTargets);
+  }
 }

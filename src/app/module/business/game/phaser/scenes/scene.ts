@@ -9,7 +9,7 @@ import { PhaserState } from "../state";
 import { PhaserInteraction } from "../interaction";
 import { PhaserLayoutUi } from "../layout/ui";
 import { ANIMATION_SPEED, CLAIM_DISCARD_FLIGHT_MS, CLAIM_RECOGNITION_BEAT_MS, CLAIM_TRANSFER_FLIGHT_MS, COLOR_AVOCADO, COLOR_AVOCADO_NUM, COLOR_BLUE, COLOR_BLUE_NUM, COLOR_FUSHIA, COLOR_FUSHIA_NUM, COLOR_GRAY_NUM, COLOR_LAVENDER_NUM, FONT_FAMILY, GAME_TABLE_CONFIG, ICON_CARD_SVG, ICON_DEADHAND_HOVER, ICON_DEADHAND_NORMAL, ICON_DEADHAND_PRESSED, ICON_EXITGAME_SVG, ICON_HELP_HOVER, ICON_HELP_NORMAL, ICON_HELP_PRESSED, ICON_HINT_HOVER, ICON_HINT_NORMAL, ICON_HINT_PRESSED, ICON_HINT_SVG, ICON_MORE_SVG, ICON_SETTINGS_HOVER, ICON_SETTINGS_NORMAL, ICON_SETTINGS_PRESSED, ICON_SORT_HOVER, ICON_SORT_NORMAL, ICON_SORT_PRESSED, ICON_SORT_SVG } from "../const";
-import { BotPassVisualTile, CharlestonVisualTransfer, DemoDiscardRequest, DiscardGrid, HamburgerMenuActionKey, HudActionKey, MahjongWinCelebration, ResolvedClaimPresentation, TableOverlayBlockLevel, TableSceneCallbacks, TableSeat, TileCallOffer, TileRuntime, TableSfxConfig, TableSfxId } from "./type";
+import { BotPassVisualTile, CharlestonVisualTransfer, DemoDiscardRequest, DiscardGrid, HamburgerMenuActionKey, HudActionKey, MahjongWinCelebration, ResolvedClaimPresentation, SeatAvatarOverlayState, TableOverlayBlockLevel, TableSceneCallbacks, TableSeat, TileCallOffer, TileRuntime, TableSfxConfig, TableSfxId } from "./type";
 import { PhaserLayoutGame } from "../layout/game";
 import { inject } from "@angular/core";
 import { GameHapticType } from "../../type";
@@ -105,11 +105,11 @@ export class PhaserScene extends Phaser.Scene {
   // Tracks if the user has manually arranged tiles in their rack via drag-and-drop
   private hasUserManualRackOrder: boolean = false;
   private lastAnySeatDead: boolean = false;
-  // NEWCODE: true while an opponent claim window is open (hides active-seat highlight and shows Waiting for callers...)
+  // true while an opponent claim window is open (hides active-seat highlight and shows Waiting for callers...)
   private isWaitingForCallers: boolean = false;
-  // NEWCODE: true when 2+ humans are in Charleston and local player already submitted (e.g. after reload)
+  // true when 2+ humans are in Charleston and local player already submitted (e.g. after reload)
   private isWaitingOtherHumansPass: boolean = false;
-  // NEWCODE: tracks dead status per seat to disable exposure tiles & Joker swaps
+  // tracks dead status per seat to disable exposure tiles & Joker swaps
   private deadSeats: Record<TableSeat, boolean> = {
     bottom: false,
     right: false,
@@ -204,7 +204,7 @@ export class PhaserScene extends Phaser.Scene {
   private activeOpponentJokerCleanup?: () => void;
   private opponentJokerPickWaitTimer?: Phaser.Time.TimerEvent;
   private opponentDiscardWaitTimer?: Phaser.Time.TimerEvent;
-  // NEWCODE: FIFO queue so fast consecutive opponent discards never cancel each other
+  // FIFO queue so fast consecutive opponent discards never cancel each other
   private pendingOpponentDiscardQueue: Array<{ seat: TableSeat; tile: GameTileEntityGSDto }> = [];
   // NEWCODE
   private claimWindowWaitTimer?: Phaser.Time.TimerEvent;
@@ -257,7 +257,7 @@ export class PhaserScene extends Phaser.Scene {
   private get activeSeat(): TableSeat { return this.stateManager.activeSeat; }
   private set activeSeat(value: TableSeat) { this.stateManager.activeSeat = value; }
   private get passWaitingTileIds(): number[] { return this.stateManager.passWaitingTileIds; }
-  // NEWCODE: tracks connected human opponent seats already staged into waiting area for current round
+  // tracks connected human opponent seats already staged into waiting area for current round
   private stagedHumanOpponentSeats = new Set<TableSeat>();
   private get passCloseButtons(): Map<number, Phaser.GameObjects.Container> { return this.stateManager.passCloseButtons; }
   private get exposureCloseButtons(): Map<number, Phaser.GameObjects.Container> { return this.stateManager.exposureCloseButtons; }
@@ -313,14 +313,12 @@ export class PhaserScene extends Phaser.Scene {
 
     this.uiLayoutManager = new PhaserLayoutUi({
       getUsername: () => this.callbacks.getUsername(),
-      getPlayerName: (seat) => this.callbacks.getPlayerName ? this.callbacks.getPlayerName(seat) : (seat === "bottom" ? this.callbacks.getUsername() : (seat === "top" ? "Player 2" : seat === "right" ? "Player 1" : "Player 3")),
+      getPlayerName: (seat) => this.callbacks.getPlayerName ? this.callbacks.getPlayerName(seat) : (seat === "bottom" ? this.callbacks.getUsername() : (seat === "top" ? "Computer 2" : seat === "right" ? "Computer 1" : "Computer 3")),
       logoTextureKey: this.logoTextureKey,
       onHudAction: (action) => this.handleHudAction(action),
       onToggleAutoPick: (enabled) => this.callbacks.onToggleAutoPick?.(enabled),
       onToggleGameAudio: (enabled) => this.callbacks.onToggleGameAudio?.(enabled),
-      /* NEWCODE */
       onToggleBackgroundMusic: (enabled) => this.callbacks.onToggleBackgroundMusic?.(enabled),
-      /* NEWCODE */
       onSortRequested: (mode) => {
         // Clear active hint highlights when user sorts rack
         this.clearHintHighlights();
@@ -385,12 +383,7 @@ export class PhaserScene extends Phaser.Scene {
       this.animationManager,
       this.uiLayoutManager,
       {
-        /* OLDCODE
-        isPassPhaseAllowed: () => this.tablePhase === GamePhaseEnum.PASSING,
-        OLDCODE */
-        /* NEWCODE */
         isPassPhaseAllowed: () => this.tablePhase === GamePhaseEnum.PASSING && !this.isWaitingOtherHumansPass,
-        /* NEWCODE */
         isBlindPassAllowed: () => {
           if (!this.charlestonState) return false;
           if (this.charlestonState.stage === GameCharlestoneStageEnum.FIRST && this.passDirection === GamePhaseFirstRoundDirectionEnum.LEFT) return true;
@@ -593,15 +586,7 @@ export class PhaserScene extends Phaser.Scene {
       const isExplicitSort = this.isExplicitSortRequested;
       const isServerOrderChanged = this.lastServerOrder !== orderStr;
 
-      /* OLDCODE
-      // Only apply server order if user has not manually arranged tiles, or if explicit sort was requested, or initial load
-      const shouldApply = !this.hasUserManualRackOrder || isExplicitSort || isInitial;
-      const currentAllIds = [...this.rackOrder, ...this.passWaitingTileIds].map(Number).sort((a, b) => a - b).join(',');
-      const incomingAllIds = order.map(Number).sort((a, b) => a - b).join(',');
-      const isServerReorderSameTileSet = isServerOrderChanged && order.length > 0 && currentAllIds === incomingAllIds;
-      const shouldApply = !this.hasUserManualRackOrder || isExplicitSort || isInitial || isServerReorderSameTileSet;
-      OLDCODE */
-      /* NEWCODE: detect server-side sort by comparing previous server order vs incoming server order (never local rackOrder) */
+      /* detect server-side sort by comparing previous server order vs incoming server order (never local rackOrder) */
       const prevServerAllIds = this.lastServerOrder
         ? this.lastServerOrder.split(',').map(Number).sort((a, b) => a - b).join(',')
         : '';
@@ -612,22 +597,15 @@ export class PhaserScene extends Phaser.Scene {
         order.length > 0 &&
         prevServerAllIds === incomingAllIds;
       const shouldApply = !this.hasUserManualRackOrder || isExplicitSort || isInitial || isServerReorderSameTileSet;
-      /* NEWCODE */
 
       if (shouldApply && (isServerOrderChanged || isExplicitSort || isInitial)) {
         this.lastServerOrder = orderStr;
         this.isExplicitSortRequested = false;
         this.hasAppliedInitialRackOrder = true;
-        /* OLDCODE
-        if (isExplicitSort) {
-          this.hasUserManualRackOrder = false;
-        }
-        OLDCODE */
-        // NEWCODE
+
         if (isExplicitSort || isServerReorderSameTileSet) {
           this.hasUserManualRackOrder = false;
         }
-        // NEWCODE
 
         if (order && order.length > 0) {
           // Follow the exact rack tile order received from API response, excluding tiles staged for Charleston pass
@@ -651,11 +629,10 @@ export class PhaserScene extends Phaser.Scene {
           this.reindexRackRuntimeSlots();
           this.layoutRackTiles(true);
         }
-        /* NEWCODE: keep lastServerOrder current even when preserving manual rack order */
+        /* keep lastServerOrder current even when preserving manual rack order */
       } else if (isServerOrderChanged) {
         this.lastServerOrder = orderStr;
       }
-      /* NEWCODE */
     }, this);
     this.game.events.on("pass:direction", this.setPassDirection, this);
     this.game.events.on("table:resize", (width: number, height: number, dpr?: number) => {
@@ -739,11 +716,8 @@ export class PhaserScene extends Phaser.Scene {
 
     this.game.events.on("ui:skip-clicked", () => {
       this.playSfx("skip");
-      /* OLDCODE
-      // Hide discarded tile visual immediately when skip is clicked
-      this.uiLayoutManager.setLatestDiscardTile(undefined);
-      OLDCODE */
-      /* NEWCODE: hide Call/Skip buttons immediately while keeping the discarded tile visible */
+
+      // hide Call/Skip buttons immediately while keeping the discarded tile visible 
       this.hideClaimWindow();
     }, this);
 
@@ -753,19 +727,10 @@ export class PhaserScene extends Phaser.Scene {
     }, this);
     this.game.events.on("ui:wall-game-sound", () => this.playSfx("wall-game"), this);
     this.game.events.on("ui:error-sound", () => this.playSfx("error_01"), this);
-    /* NEWCODE: play Join_Game_Request when a player asks to join */
+    // play Join_Game_Request when a player asks to join 
     this.game.events.on("ui:join-request-sound", () => this.playSfx("join-game-request"), this);
-    /* OLDCODE
-    // NEWCODE: defer Charleston voice while Shuffle plays, then play when it finishes
-    this.game.events.on("ui:loading-sound-playing", (playing: boolean) => {
-      const wasPlaying = this.isLoadingSoundPlaying;
-      this.isLoadingSoundPlaying = Boolean(playing);
-      if (wasPlaying && !this.isLoadingSoundPlaying) {
-        this.playCharlestonSoundIfNeeded();
-      }
-    }, this);
-    OLDCODE */
-    /* NEWCODE: defer Charleston voice & BGM fade-in while Shuffle plays, then start when it finishes */
+
+    // defer Charleston voice & BGM fade-in while Shuffle plays, then start when it finishes
     this.game.events.on("ui:loading-sound-playing", (playing: boolean) => {
       const wasPlaying = this.isLoadingSoundPlaying;
       this.isLoadingSoundPlaying = Boolean(playing);
@@ -774,10 +739,10 @@ export class PhaserScene extends Phaser.Scene {
         this.playCharlestonSoundIfNeeded();
       }
     }, this);
-    /* NEWCODE */
+
     this.game.events.on("ui:update-dead-states", (deadStates: Record<string, boolean>) => {
       if (!deadStates) return;
-      /* NEWCODE: track dead seats and disable their exposure panels */
+      // track dead seats and disable their exposure panels
       this.deadSeats = {
         bottom: Boolean(deadStates["bottom"]),
         right: Boolean(deadStates["right"]),
@@ -795,7 +760,7 @@ export class PhaserScene extends Phaser.Scene {
     this.game.events.on("claim:resolved", this.handleResolvedClaimPresentation, this);
     this.game.events.on("claim:presentation:reset", this.resetClaimPresentation, this);
     this.game.events.on("charleston:state", this.setCharlestonState, this);
-    /* NEWCODE: sync draft Charleston selections from another device or reload */
+    /* sync draft Charleston selections from another device or reload */
     this.game.events.on("charleston:sync-draft", this.syncDraftPassWaitingTiles, this);
     /* NEWCODE */
     this.game.events.on("hint:clear", this.clearHintHighlights, this);
@@ -981,34 +946,7 @@ export class PhaserScene extends Phaser.Scene {
   }
 
   private handleHamburgerMenuAction(action: HamburgerMenuActionKey): void {
-
     this.clearHintHighlights();
-
-    /* OLDCODE
-    switch (action) {
-      case "gameplay-settings":
-        // open gameplay settings
-        return;
-      case "play-history":
-        // open play history
-        return;
-      case "account-billing":
-        // open account/billing
-        return;
-      case "restart-game":
-        // Angular recreates the board and starts a fresh local/backend game.
-        this.callbacks.onRestartGame();
-        return;
-      case "quit-exit":
-        // Angular owns routing, so the scene only requests the navigation.
-        this.callbacks.onQuitGame();
-        return;
-      case "log-out":
-        // logout flow
-        return;
-    }
-    OLDCODE */
-    /* NEWCODE */
     switch (action) {
       case "reload-game":
         this.callbacks.onReloadGame?.();
@@ -1020,7 +958,6 @@ export class PhaserScene extends Phaser.Scene {
         this.callbacks.onQuitGame();
         return;
     }
-    /* NEWCODE */
   }
 
   private handlePrimaryAction(): void {
@@ -1116,6 +1053,12 @@ export class PhaserScene extends Phaser.Scene {
     }
 
     if (action === "hint") {
+      /* hints work only in Practice (ONLY_BOT) and Teacher (TEACHER) modes */
+      if (!this.gameService.state.is_hint_allowed()) {
+        this.callbacks.onHintUnavailable?.();
+        return;
+      }
+      /* NEWCODE */
       // 1. Play hint sound
       this.playSfx("hint");
 
@@ -1132,30 +1075,26 @@ export class PhaserScene extends Phaser.Scene {
       return;
     }
 
-    // NEWCODE
     if (action === "card") {
       this.callbacks.onCardRequested?.();
       return;
     }
-    // NEWCODE
 
     if (action === "settings") {
       // Menu open/close is owned by UiLayoutManager.
       return;
     }
 
-    /* OLDCODE
-    if (action === "help") {
-      // TODO: open help UI.
-      return;
-    }
-    OLDCODE */
-    /* NEWCODE */
-    if (action === "help") {
+    /* Tour opens the gameplay tutorial; Help opens the FAQ popup */
+    if (action === "tour") {
       this.callbacks.onOpenTour?.();
       return;
     }
-    /* NEWCODE */
+    if (action === "help") {
+      this.callbacks.onOpenHelpFaq?.();
+      return;
+    }
+
   }
   public setTablePhase(phase: GamePhaseEnum): void {
     if (this.tablePhase === phase) {
@@ -1616,42 +1555,26 @@ export class PhaserScene extends Phaser.Scene {
   }
 
   private lastCharlestonSoundKey?: string;
-  /* NEWCODE */
   private isLoadingSoundPlaying = false;
   private backgroundMusicEnabled = true;
-  /* NEWCODE */
 
-  /* NEWCODE */
   private syncBackgroundMusicState(): void {
-    /* OLDCODE
-    const active = !this.isLoadingSoundPlaying && this.tablePhase !== GamePhaseEnum.FINISHED;
-    OLDCODE */
-    /* NEWCODE */
     const active =
       this.backgroundMusicEnabled &&
       !this.isLoadingSoundPlaying &&
       this.tablePhase !== GamePhaseEnum.FINISHED;
-    /* NEWCODE */
     this.soundManager.setBackgroundMusicActive(active);
   }
-  /* NEWCODE */
-
   private playCharlestonSoundIfNeeded(): void {
     if (this.tablePhase !== GamePhaseEnum.PASSING) {
       this.lastCharlestonSoundKey = undefined;
       return;
     }
-    /* NEWCODE: wait until Shuffle finishes before playing Charleston voice */
+    /* wait until Shuffle finishes before playing Charleston voice */
     if (this.isLoadingSoundPlaying) return;
-    /* NEWCODE */
 
     const stage = this.charlestonState?.stage;
-    /* OLDCODE
-    const direction = this.passDirection;
-    OLDCODE */
-    /* NEWCODE */
     const direction = (this.charlestonState as any)?.direction ?? this.passDirection;
-    /* NEWCODE */
     if (!stage || !direction) return;
 
     let soundKey = "";
@@ -1852,9 +1775,6 @@ export class PhaserScene extends Phaser.Scene {
         this.tileMap.delete(id);
         this.selectedIds.delete(id);
         this.removeFromRackOrder(id);
-        /* OLDCODE: never remove from discardSlotOrder when a rack tile is discarded from another device
-        this.removeFromDiscardOrder(id);
-        OLDCODE */
       }
     }
 
@@ -2243,9 +2163,6 @@ export class PhaserScene extends Phaser.Scene {
 
 
   private discardSlotIndex(tileId: number, fallback: number): number {
-    // OLDCODE
-    // const index = this.discardSlotOrder.indexOf(tileId);
-    // NEWCODE
     const numId = Number(tileId);
     const index = this.discardSlotOrder.indexOf(numId);
     return index >= 0 ? index : fallback;
@@ -2629,11 +2546,10 @@ export class PhaserScene extends Phaser.Scene {
     const feltY = table.y + borderSize;
     const feltWidth = table.width - borderSize * 2;
     const feltHeight = table.height - borderSize * 2;
-    /* NEWCODE: full-canvas felt (covering safe-area) applies only on mobile phones; desktop/tablet keep the framed felt rect */
+    /* full-canvas felt (covering safe-area) applies only on mobile phones; desktop/tablet keep the framed felt rect */
     const bgRect = isDesktopOrIpad
       ? { x: feltX, y: feltY, width: feltWidth, height: feltHeight }
       : canvas;
-    /* NEWCODE */
 
     if (borderSize > 0) {
       gBg.lineStyle(borderSize, COLOR_BLUE_NUM, 1);
@@ -2645,12 +2561,10 @@ export class PhaserScene extends Phaser.Scene {
       );
     }
     this.tableBgImage.setVisible(true);
-    /* OLDCODE
-    this.tableBgImage.setPosition(feltX + feltWidth / 2, feltY + feltHeight / 2);
-    OLDCODE */
-    /* NEWCODE: span full canvas including safe-area insets on mobile; keep felt bounds on desktop/tablet */
+
+    // span full canvas including safe-area insets on mobile; keep felt bounds on desktop/tablet
     this.tableBgImage.setPosition(bgRect.x + bgRect.width / 2, bgRect.y + bgRect.height / 2);
-    /* NEWCODE */
+
     // The source image includes a baked-in border ("outsider blue area of table").
     // We crop the built-in border out (approx 8% from edges) so we only use the pink texture.
     const origW = this.tableBgImage.width;
@@ -2664,14 +2578,9 @@ export class PhaserScene extends Phaser.Scene {
 
     // Scale the image so the cropped area perfectly fits the felt, without overflowing the screen.
     // This allows the table border and outer blue page background to be visible!
-    /* OLDCODE
-    const scaleX = feltWidth / cropW;
-    const scaleY = feltHeight / cropH;
-    OLDCODE */
-    /* NEWCODE */
+
     const scaleX = bgRect.width / cropW;
     const scaleY = bgRect.height / cropH;
-    /* NEWCODE */
     this.tableBgImage.setScale(scaleX, scaleY);
 
 
@@ -2722,16 +2631,7 @@ export class PhaserScene extends Phaser.Scene {
 
     this.tableBgMaskGraphics.clear();
     this.tableBgMaskGraphics.fillStyle(0xffffff, 1);
-    /* OLDCODE
-    this.tableBgMaskGraphics.fillRoundedRect(
-      feltX,
-      feltY,
-      feltWidth,
-      feltHeight,
-      feltCornerRadius,
-    );
-    OLDCODE */
-    /* NEWCODE */
+
     this.tableBgMaskGraphics.fillRoundedRect(
       bgRect.x,
       bgRect.y,
@@ -2739,10 +2639,6 @@ export class PhaserScene extends Phaser.Scene {
       bgRect.height,
       feltCornerRadius,
     );
-    /* NEWCODE */
-
-
-
     g.fillStyle(0xffffff, 0.035);
     g.fillRoundedRect(
       this.layout.discardArea.x,
@@ -2810,7 +2706,90 @@ export class PhaserScene extends Phaser.Scene {
     // The instruction card is drawn as native HTML by PhaserBoardComponent so
     // its copy stays sharp at any device pixel ratio. UiLayoutManager publishes
     // its geometry from this same layout.
+    this.emitSeatAvatarOverlays();
   }
+
+  // computes circular avatar position at the start of each exposure panel and emits HTML overlay state
+  private seatExposureAvatarGeometry(
+    seat: TableSeat,
+  ): { readonly x: number; readonly y: number; readonly size: number; readonly reserve: number } | null {
+    if (!this.layout) return null;
+    const mode = this.exposurePanelMode();
+    const lipRatio = this.gameLayout.exposureLipRatio(mode);
+    const stripRatio = this.gameLayout.exposureNameStripRatio(mode);
+    const contentRatio = 1 - lipRatio - stripRatio;
+
+    // larger circular avatar on desktop while keeping mobile/tablet compact
+    const isDesktop = mode === "desktop";
+    const sizeRatio = isDesktop ? 0.92 : 0.72;
+    const minSize = isDesktop ? 32 : 18;
+    const maxSize = isDesktop ? 56 : 30;
+
+    if (seat === "bottom") {
+      const exposure = this.layout.bottomExposure;
+      const contentHeight = exposure.height * (1 - this.gameLayout.bottomExposureLipRatio(mode) - stripRatio);
+      const size = Math.round(Phaser.Math.Clamp(contentHeight * sizeRatio, minSize, maxSize));
+      const pad = Math.max(4, Math.round(size * 0.18));
+      return {
+        x: Math.round(exposure.x + pad + size / 2),
+        y: Math.round(exposure.y + exposure.height * stripRatio + 1 + contentHeight / 2),
+        size,
+        reserve: size + pad * 2,
+      };
+    }
+
+    if (seat === "top") {
+      const exposure = this.layout.topExposure;
+      const contentHeight = exposure.height * contentRatio;
+      const size = Math.round(Phaser.Math.Clamp(contentHeight * sizeRatio, minSize, maxSize));
+      const pad = Math.max(4, Math.round(size * 0.18));
+      return {
+        x: Math.round(exposure.x + pad + size / 2),
+        y: Math.round(exposure.y + exposure.height * lipRatio + contentHeight / 2),
+        size,
+        reserve: size + pad * 2,
+      };
+    }
+
+    const exposure = seat === "left" ? this.layout.leftExposure : this.layout.rightExposure;
+    const contentWidth = exposure.width * contentRatio;
+    const size = Math.round(Phaser.Math.Clamp(contentWidth * sizeRatio, minSize, maxSize));
+    const pad = Math.max(4, Math.round(size * 0.18));
+    const centerX = seat === "left"
+      ? exposure.x + exposure.width * lipRatio + contentWidth / 2
+      : exposure.x + exposure.width * stripRatio + contentWidth / 2;
+
+    return {
+      x: Math.round(centerX),
+      y: Math.round(exposure.y + pad + size / 2),
+      size,
+      reserve: size + pad * 2,
+    };
+  }
+
+  private emitSeatAvatarOverlays(): void {
+    if (!this.callbacks.onSeatAvatarOverlay || !this.layout) return;
+    const seats: readonly TableSeat[] = ["top", "right", "left", "bottom"];
+    const states: SeatAvatarOverlayState[] = [];
+
+    for (const seat of seats) {
+      const geom = this.seatExposureAvatarGeometry(seat);
+      if (!geom) continue;
+      const info = this.callbacks.getPlayerAvatar?.(seat) ?? { initial: seat.charAt(0).toUpperCase() };
+      states.push({
+        key: seat,
+        photoUrl: info.photoUrl,
+        initial: info.initial,
+        x: geom.x,
+        y: geom.y,
+        size: geom.size,
+        visible: true,
+      });
+    }
+
+    this.callbacks.onSeatAvatarOverlay(states);
+  }
+  /* NEWCODE */
 
   private exposurePanelMode(): ExposurePanelMode {
     const width = this.layout.canvas.width;
@@ -3242,20 +3221,23 @@ export class PhaserScene extends Phaser.Scene {
     this.game.events.on("mobile-header:toggle", this.toggleMobileHeader, this);
 
     this.game.events.on("hamburger:toggle", () => this.uiLayoutManager.toggleHamburgerMenu(), this);
-    /* NEWCODE */
     this.game.events.on("hamburger:set-open", (open: boolean) => this.uiLayoutManager.setHamburgerMenuOpen(open), this);
-    /* NEWCODE */
-
     this.game.events.on("mobile-action:toggle", () => this.uiLayoutManager.toggleMobileActionMenu(), this);
-    /* NEWCODE */
-    this.game.events.on("action-menu:set-open", (open: boolean) => this.uiLayoutManager.setActionMenuOpen(open), this);
-    /* NEWCODE */
 
+    this.game.events.on(
+      "action-menu:set-open",
+      (payload: boolean | { open: boolean; submenu?: "settings" }) => {
+        if (typeof payload === "boolean") {
+          this.uiLayoutManager.setActionMenuOpen(payload);
+        } else {
+          this.uiLayoutManager.setActionMenuOpen(payload.open, payload.submenu);
+        }
+      },
+      this,
+    );
 
     this.game.events.on("play-stop-charleston", () => this.soundManager.playCharlestonStopVoice(), this);
-
     this.instructionPanelBg = this.add.graphics().setDepth(50);
-
     this.game.events.on("instruction-panel:sync", (state: any) => {
       this.instructionPanelBg?.clear();
       if (state && state.visible) {
@@ -4059,7 +4041,7 @@ export class PhaserScene extends Phaser.Scene {
 
       this.layoutCalledOpponentExposureTiles(seat);
     }
-    /* NEWCODE: keep dead seats' exposure tiles visually disabled after exposure re-layout */
+    /* keep dead seats' exposure tiles visually disabled after exposure re-layout */
     this.applyDeadStateToAllExposures();
 
 
@@ -4595,7 +4577,7 @@ export class PhaserScene extends Phaser.Scene {
     const groupGap = Math.max(6, Math.round(tile.width * 0.20));
     const totalMelds = tiles.length > 0 ? (tiles[tiles.length - 1]?.getData?.("meld-index") ?? 0) : 0;
 
-    const edgePadding = Math.max(5, Math.round(tile.width * 0.18)) * 2;
+    const edgePadding = Math.max(5, Math.round(tile.width * 0.18)) * 2 + (this.seatExposureAvatarGeometry("left")?.reserve ?? 0);
     const contentHeight = tiles.length * tile.width + totalMelds * groupGap + edgePadding;
 
     return Math.max(0, contentHeight - this.layout.leftExposure.height);
@@ -4608,7 +4590,7 @@ export class PhaserScene extends Phaser.Scene {
     const groupGap = Math.max(6, Math.round(tile.width * 0.20));
     const totalMelds = tiles.length > 0 ? (tiles[tiles.length - 1]?.getData?.("meld-index") ?? 0) : 0;
 
-    const edgePadding = Math.max(5, Math.round(tile.width * 0.18)) * 2;
+    const edgePadding = Math.max(5, Math.round(tile.width * 0.18)) * 2 + (this.seatExposureAvatarGeometry("right")?.reserve ?? 0);
     const contentHeight = tiles.length * tile.width + totalMelds * groupGap + edgePadding;
 
     return Math.max(0, contentHeight - this.layout.rightExposure.height);
@@ -4621,7 +4603,7 @@ export class PhaserScene extends Phaser.Scene {
     const groupGap = Math.max(6, Math.round(tile.width * 0.20));
     const totalMelds = tiles.length > 0 ? (tiles[tiles.length - 1]?.getData?.("meld-index") ?? 0) : 0;
 
-    const edgePadding = Math.max(5, Math.round(tile.width * 0.18)) * 2;
+    const edgePadding = Math.max(5, Math.round(tile.width * 0.18)) * 2 + (this.seatExposureAvatarGeometry("top")?.reserve ?? 0);
     const contentWidth = tiles.length * tile.width + totalMelds * groupGap + edgePadding;
 
     return Math.max(0, contentWidth - this.layout.topExposure.width);
@@ -4634,7 +4616,7 @@ export class PhaserScene extends Phaser.Scene {
     const groupGap = Math.max(8, Math.round(tile.width * 0.22));
     const totalMelds = tiles.length > 0 ? (tiles[tiles.length - 1]?.getData?.("meld-index") ?? 0) : 0;
 
-    const edgePadding = Math.max(5, Math.round(tile.width * 0.18)) * 2;
+    const edgePadding = Math.max(5, Math.round(tile.width * 0.18)) * 2 + (this.seatExposureAvatarGeometry("bottom")?.reserve ?? 0);
     const contentWidth = tiles.length * tile.width + totalMelds * groupGap + edgePadding;
 
     return Math.max(0, contentWidth - this.layout.bottomExposure.width);
@@ -4653,7 +4635,8 @@ export class PhaserScene extends Phaser.Scene {
     const targetImage = this.calledBottomExposureTiles[index];
     const meldIndex = targetImage?.getData?.("meld-index") ?? 0;
 
-    const startX = exposure.x + Math.max(5, Math.round(tile.width * 0.18)) + tile.width / 2 - this.bottomExposureScrollX;
+    const avatarOffset = this.seatExposureAvatarGeometry("bottom")?.reserve ?? 0;
+    const startX = exposure.x + avatarOffset + Math.max(5, Math.round(tile.width * 0.18)) + tile.width / 2 - this.bottomExposureScrollX;
 
     return {
       // 0 gap within the same meld, plus groupGap between separate melds
@@ -4680,7 +4663,8 @@ export class PhaserScene extends Phaser.Scene {
 
     const baseTile = this.calledBottomExposureTileSize();
     const baseGap = Math.max(2, Math.round(baseTile.width * 0.05));
-    const availWidth = Math.max(40, this.layout.bottomExposure.width - 8);
+    const avatarOffset = this.seatExposureAvatarGeometry("bottom")?.reserve ?? 0;
+    const availWidth = Math.max(40, this.layout.bottomExposure.width - 8 - avatarOffset);
     const maxTileWidth = Math.floor(
       (availWidth - Math.max(0, activeTiles.length - 1) * baseGap) / activeTiles.length,
     );
@@ -4688,7 +4672,7 @@ export class PhaserScene extends Phaser.Scene {
     const fittedWidth = Math.max(12, Math.floor(baseTile.width * scale));
     const fittedHeight = Math.max(16, Math.floor(baseTile.height * scale));
     const step = fittedWidth + Math.max(1, Math.round(baseGap * scale));
-    const startX = this.layout.bottomExposure.x + 4 + fittedWidth / 2;
+    const startX = this.layout.bottomExposure.x + avatarOffset + 4 + fittedWidth / 2;
     const targetY = this.calledBottomExposureTilePosition(0).y;
 
     activeTiles.forEach((image, activeIndex) => {
@@ -4765,7 +4749,8 @@ export class PhaserScene extends Phaser.Scene {
     const contentRatio = 1 - lipRatio - stripRatio;
 
     if (seat === "top") {
-      const startX = exposure.x + Math.max(5, Math.round(tile.width * 0.18)) + tile.width / 2 - this.topExposureScrollX;
+      const avatarOffset = this.seatExposureAvatarGeometry("top")?.reserve ?? 0;
+      const startX = exposure.x + avatarOffset + Math.max(5, Math.round(tile.width * 0.18)) + tile.width / 2 - this.topExposureScrollX;
       const lipHeight = exposure.height * lipRatio;
       const contentHeight = exposure.height * contentRatio;
       const centerY = exposure.y + lipHeight + contentHeight / 2;
@@ -4776,7 +4761,8 @@ export class PhaserScene extends Phaser.Scene {
       };
     } else {
       const scrollY = seat === "left" ? this.leftExposureScrollY : this.rightExposureScrollY;
-      const startY = exposure.y + Math.max(5, Math.round(tile.width * 0.18)) + tile.width / 2 - scrollY;
+      const avatarOffset = this.seatExposureAvatarGeometry(seat)?.reserve ?? 0;
+      const startY = exposure.y + avatarOffset + Math.max(5, Math.round(tile.width * 0.18)) + tile.width / 2 - scrollY;
       const lipWidth = exposure.width * lipRatio;
       const stripWidth = exposure.width * stripRatio;
       const contentWidth = exposure.width * contentRatio;
@@ -4870,15 +4856,11 @@ export class PhaserScene extends Phaser.Scene {
         numericId != null ? this.discardSlotIndex(numericId, index) : index,
         grid,
       );
-      // NEWCODE
+
       if (image.parentContainer !== this.discardContainer) {
         this.discardContainer.add(image);
       }
-      // OLDCODE
-      // image.setDepth(this.discardTileDepth());
       image.setDisplaySize(grid.tileWidth, grid.tileHeight).setPosition(slot.x, slot.y);
-
-
       const area = this.layout.discardArea;
       const tileTop = slot.y - grid.tileHeight / 2;
       const tileBottom = slot.y + grid.tileHeight / 2;
@@ -5166,17 +5148,6 @@ export class PhaserScene extends Phaser.Scene {
     const cornerX = runtime.image.x + size.width / 2;
     const cornerY = runtime.image.y - size.height / 2;
 
-    /* OLDCODE
-    const outwardX = 0.5;
-    const outwardY = -0.5;
-
-    const length = Math.max(1, Math.hypot(outwardX, outwardY));
-    close.setPosition(
-      Math.round(cornerX + (outwardX / length) * (closeRadius * 0.3)),
-      Math.round(cornerY + (outwardY / length) * (closeRadius * 0.3)),
-    );
-    OLDCODE */
-    /* NEWCODE */
     const inwardX = -0.5;
     const inwardY = 0.5;
 
@@ -5185,8 +5156,6 @@ export class PhaserScene extends Phaser.Scene {
       Math.round(cornerX + (inwardX / length) * (closeRadius * 0.45)),
       Math.round(cornerY + (inwardY / length) * (closeRadius * 0.45)),
     );
-    /* NEWCODE */
-
     const isBuilding = (this.tablePhase === GamePhaseEnum.PLAYING || this.tablePhase === GamePhaseEnum.CLAIM || (this.tablePhase as any) === 3 || (this.tablePhase as any) === 4)
       && (this.turnStage === GameTurnStageEnum.NEED_EXPOSURE || (this.turnStage as any) === GameTurnStageEnuAddon.NEED_EXPOSURE || (this.turnStage as any) === 3 || (this.turnStage as any) === "3");
     const lastTileId = this.activeExposureBuildTileIds.length > 0
@@ -5217,7 +5186,7 @@ export class PhaserScene extends Phaser.Scene {
    * Sets up interactive logic for an exposed Joker tile.
    * Player can double-tap to auto-swap with matching tile from rack.
    */
-  // NEWCODE: dims and disables exposure tiles (including Jokers) for any dead seat
+  // dims and disables exposure tiles (including Jokers) for any dead seat
   private applyDeadStateToExposureImages(images: readonly Phaser.GameObjects.Image[], isDead: boolean): void {
     for (const img of images) {
       if (!img || !img.scene) continue;
@@ -5241,7 +5210,7 @@ export class PhaserScene extends Phaser.Scene {
   }
 
   private setupJokerInteraction(image: Phaser.GameObjects.Image, jokerTileId: number, targetSeat: TableSeat): void {
-    /* NEWCODE: do not allow Joker exchange on a dead seat's exposure */
+    /* do not allow Joker exchange on a dead seat's exposure */
     if (this.deadSeats[targetSeat]) {
       image.setData("joker-swap-enabled", false);
       image.disableInteractive();
@@ -5331,7 +5300,7 @@ export class PhaserScene extends Phaser.Scene {
     const targetSeat = jokerImage.getData("joker-seat") as TableSeat;
 
     if (!targetJokerTileId || !targetSeat) return;
-    /* NEWCODE: block Joker exchange if target seat or local seat is dead */
+    /* block Joker exchange if target seat or local seat is dead */
     if (this.deadSeats[targetSeat] || this.deadSeats.bottom) return;
 
     const rackReplacementTileId = replacement.vm.tile_id ?? (replacement.vm as any).id;
@@ -5657,7 +5626,7 @@ export class PhaserScene extends Phaser.Scene {
       }
       this.layoutCalledOpponentExposureTiles(seat);
     }
-    /* NEWCODE: keep dead seats' exposure tiles visually disabled after exposure re-layout */
+    /* keep dead seats' exposure tiles visually disabled after exposure re-layout */
     this.applyDeadStateToAllExposures();
   }
 
@@ -5807,8 +5776,13 @@ export class PhaserScene extends Phaser.Scene {
    * the table before choosing a reason for the claim.
    */
   private showDeadHandSeatSelection(): void {
-    if (!this.layout || this.tablePhase !== GamePhaseEnum.PLAYING) return;
 
+    // Allow Call Dead Hand in PLAYING and CLAIM phases; alert otherwise
+    if (!this.layout) return;
+    if (this.tablePhase !== GamePhaseEnum.PLAYING && this.tablePhase !== GamePhaseEnum.CLAIM) {
+      this.callbacks.onDeadHandUnavailable?.();
+      return;
+    }
     this.deadHandSeatSelectionOpen = true;
     this.publishDeadHandSeatSelection();
   }
@@ -6182,29 +6156,7 @@ export class PhaserScene extends Phaser.Scene {
   private handleOpponentDiscard(payload: { seat: TableSeat, tile: GameTileEntityGSDto }): void {
     if (this.deferClaimVisualUpdate({ type: "opponent-discard", payload })) return;
 
-    /* OLDCODE
-    if (this.isOpponentJokerExchangeBusy()) {
-      this.opponentDiscardWaitTimer?.remove(false);
-      this.opponentDiscardWaitTimer = this.time.delayedCall(120, () => {
-        this.opponentDiscardWaitTimer = undefined;
-        this.handleOpponentDiscard(payload);
-      });
-      return;
-    }
-
-    const timeSincePick = Date.now() - this.lastOpponentPickTime;
-    const pickDuration = this.animationDuration;
-    if (timeSincePick < pickDuration) {
-      this.opponentDiscardWaitTimer?.remove(false);
-      this.opponentDiscardWaitTimer = this.time.delayedCall(pickDuration - timeSincePick, () => {
-        this.opponentDiscardWaitTimer = undefined;
-        this.handleOpponentDiscard(payload);
-      });
-    } else {
-      this.processOpponentDiscard(payload);
-    }
-    OLDCODE */
-    /* NEWCODE: process immediately when tab is hidden; otherwise queue without cancelling prior pending discards */
+    // process immediately when tab is hidden; otherwise queue without cancelling prior pending discards
     const isTabHidden = typeof document !== "undefined" && document.hidden;
     if (isTabHidden) {
       this.flushPendingOpponentDiscards();
@@ -6228,10 +6180,8 @@ export class PhaserScene extends Phaser.Scene {
       this.flushPendingOpponentDiscards();
       this.processOpponentDiscard(payload);
     }
-    /* NEWCODE */
   }
 
-  /* NEWCODE */
   private flushPendingOpponentDiscards(): void {
     if (this.pendingOpponentDiscardQueue.length === 0) return;
     if (this.isOpponentJokerExchangeBusy()) {
@@ -6248,7 +6198,7 @@ export class PhaserScene extends Phaser.Scene {
       this.processOpponentDiscard(item);
     }
   }
-  /* NEWCODE */
+
   private handleJokerExchange(payload: any): void {
     if (!payload || !this.layout) return;
 
@@ -6270,9 +6220,7 @@ export class PhaserScene extends Phaser.Scene {
     this.opponentJokerPickWaitTimer = undefined;
     this.opponentDiscardWaitTimer?.remove(false);
     this.opponentDiscardWaitTimer = undefined;
-    // NEWCODE
     this.pendingOpponentDiscardQueue = [];
-    // NEWCODE
     this.claimWindowWaitTimer?.remove(false);
     this.claimWindowWaitTimer = undefined;
     this.activeOpponentJokerCleanup?.();
@@ -6281,9 +6229,7 @@ export class PhaserScene extends Phaser.Scene {
     this.isOpponentJokerExchangeAnimating = false;
     this.pendingPostJokerExposures = undefined;
     this.recentExchangeNaturalTileIds.clear();
-
     this.clearJokerSwapLock();
-
   }
 
   private enqueueOpponentJokerExchange(payload: any): void {
@@ -6838,7 +6784,7 @@ export class PhaserScene extends Phaser.Scene {
     // exposure meld. `id` is a different game-tile record identifier and
     // must never be used for discard visual lookup/removal.
     const discardId = payload.tile.tile_id ?? (9999000 + ++this.demoDiscardSequence);
-    // NEWCODE: avoid duplicate discard sprite if discards:set already rendered this tile
+    // avoid duplicate discard sprite if discards:set already rendered this tile
     if (this.findDiscardImage(discardId)) return;
     // NEWCODE
 
@@ -6928,37 +6874,7 @@ export class PhaserScene extends Phaser.Scene {
     if (!this.layout) return;
     const grid = this.discardGrid();
 
-    /* OLDCODE
-    for (const tile of tiles) {
-      const discardId = tile.tile_id ?? (9999000 + ++this.demoDiscardSequence);
-      if (this.discardSlotOrder.includes(discardId)) continue; // Already rendered
-      if (this.isTileInAnyExposure(discardId)) continue; // Claimed, do not render in discard!
-
-      const texture = this.gameService.resolve(tile as any, grid.tileWidth);
-      if (!texture || !this.textures.exists(texture.atlasKey) || !this.textures.get(texture.atlasKey).has(texture.frameKey)) continue;
-
-      this.addDiscardSlot(discardId);
-      const discardSlot = this.discardSlotFor(
-        this.discardSlotIndex(discardId, this.opponentDiscardTiles.length),
-        grid,
-      );
-
-      const image = this.add
-        .image(discardSlot.x, discardSlot.y, texture.atlasKey, texture.frameKey)
-        .setDisplaySize(grid.tileWidth, grid.tileHeight);
-
-
-      this.applyTileTextureFilter(image);
-      image.disableInteractive();
-      image.setData("discard-id", discardId);
-      this.discardContainer.add(image);
-      this.opponentDiscardTiles.push(image);
-
-    }
-
-    this.scrollToBottomDiscard(false);
-    OLDCODE */
-    /* NEWCODE: reconcile discardSlotOrder and sprites strictly against authoritative server order */
+    // reconcile discardSlotOrder and sprites strictly against authoritative server order
     const authoritativeIds: number[] = [];
     const authoritativeTileMap = new Map<number, GameTileEntityGSDto>();
     for (const tile of tiles) {
@@ -7006,8 +6922,17 @@ export class PhaserScene extends Phaser.Scene {
       }
     }
 
+    // do not statically place tiles that are queued for opponent discard flight animation
+    const queuedOpponentDiscardIds = new Set<number>(
+      this.pendingOpponentDiscardQueue
+        .map((item) => item.tile?.tile_id)
+        .filter((id): id is number => id != null)
+        .map((id) => Number(id)),
+    );
+
     // Add any missing discard tiles from authoritative list
     for (const discardId of authoritativeIds) {
+      if (queuedOpponentDiscardIds.has(discardId)) continue;
       const existingSprite = this.findDiscardImage(discardId);
       if (existingSprite) continue;
 
@@ -7034,7 +6959,7 @@ export class PhaserScene extends Phaser.Scene {
 
     // Snap all discard sprites to their exact authoritative slot indices
     this.layoutDiscardTiles(false);
-    // NEWCODE: temporary diagnostic log for multi-device discard sync
+    // temporary diagnostic log for multi-device discard sync
     console.log('[DISCARD SYNC][renderDiscardsSet]', {
       incomingIds: tiles.map((t) => t?.tile_id),
       discardSlotOrder: [...this.discardSlotOrder],
@@ -7132,7 +7057,8 @@ export class PhaserScene extends Phaser.Scene {
       this.getLocalExposureStatus(),
       this.isWaitingForCallers,
       /* NEWCODE */
-      this.isWaitingOtherHumansPass
+      this.isWaitingOtherHumansPass,
+      this.activeExposureBuildTileIds.length
       /* NEWCODE */
     );
   }
@@ -7164,13 +7090,13 @@ export class PhaserScene extends Phaser.Scene {
 
     let didAnimateBotResolve = false;
     if (stageChanged || roundChanged) {
-      // NEWCODE: mark first pass complete on any real transition OR when loading/reloading past Round 0 (e.g. Across)
+      // mark first pass complete on any real transition OR when loading/reloading past Round 0 (e.g. Across)
       if (hadPreviousState || !isInitialFirstRight) {
         this.hasCompletedFirstCharlestonVisualPass = true;
       }
       this.stagedHumanOpponentSeats.clear();
 
-      // NEWCODE: ensure any opponent human who just submitted to resolve the round is staged before animating
+      // ensure any opponent human who just submitted to resolve the round is staged before animating
       if (hadPreviousState && this.callbacks.isMultiHumanGame?.() && this.passDirection) {
         for (const transfer of this.charlestonTransfersForCurrentDirection()) {
           if (transfer.from === "bottom") continue;
@@ -7181,7 +7107,7 @@ export class PhaserScene extends Phaser.Scene {
         }
       }
 
-      // NEWCODE: animate deferred local tiles + staged bot/opponent tiles when the round resolves
+      // animate deferred local tiles + staged bot/opponent tiles when the round resolves
       const deferredIds = this.callbacks.isMultiHumanGame?.() && this.passWaitingTileIds.length > 0
         ? [...this.passWaitingTileIds]
         : [];
@@ -7190,15 +7116,7 @@ export class PhaserScene extends Phaser.Scene {
           this.reconcileRackTiles(false);
         });
       }
-      /* OLDCODE
-      if (this.botPassVisualTiles.length > 0) {
-        this.animateBotPassVisualsForSubmit(() => { });
-      }
-      OLDCODE */
-      /* OLDCODE
-      if (this.botPassVisualTiles.length > 0) {
-      OLDCODE */
-      /* NEWCODE: 1-human pass animation already runs in submitPassWaitingTiles() */
+      // 1-human pass animation already runs in submitPassWaitingTiles()
       if (this.callbacks.isMultiHumanGame?.() && this.botPassVisualTiles.length > 0) {
         didAnimateBotResolve = true;
         this.animateBotPassVisualsForSubmit(() => {
@@ -7216,9 +7134,7 @@ export class PhaserScene extends Phaser.Scene {
       this.passDirection = (state?.direction as PassDirection) ?? (undefined as any);
       this.lastSubmittedPassDestination = undefined;
       this.botAutoStagedDestination = undefined;
-      /* OLDCODE
-      this.clearBotPassVisualTiles();
-      OLDCODE */
+
       this.isBotPassVisualAnimating = false;
       this.isPassAnimating = false;
       this.stateManager.optimisticPassTileIds.length = 0;
@@ -7229,9 +7145,6 @@ export class PhaserScene extends Phaser.Scene {
       this.passCloseButtons.clear();
 
       this.publishTileCloseButtonsOverlay();
-      /* OLDCODE
-      this.reconcileRackTiles(false);
-      OLDCODE */
       if (deferredIds.length === 0) {
         this.reconcileRackTiles(false);
       }
@@ -7248,18 +7161,8 @@ export class PhaserScene extends Phaser.Scene {
     this.updateInstructionText();
     this.updatePassButtonState();
     this.playCharlestonSoundIfNeeded();
-    /* OLDCODE
-    // NEWCODE: stage bot tiles for the new round on both Owner and Joined Player boards,
-    // and stage any connected human opponent whose seat is already in submitted_table_seats
-    if (stageChanged || roundChanged) {
-      this.time.delayedCall(260, () => {
-        this.tryAutoStageBotPassTilesForCurrentDirection();
-      });
-    }
-    this.clearStaleBotVisualsForUnsubmittedHumans(state?.submitted_table_seats);
-    this.stageSubmittedHumanOpponentsForCurrentDirection(state?.submitted_table_seats);
-    OLDCODE */
-    /* NEWCODE: auto-stage bots on Round 1+ transitions (and reload past Round 0),
+
+    /* auto-stage bots on Round 1+ transitions (and reload past Round 0),
        while keeping Round 0 start clean until a human submits */
     if ((hadPreviousState || !isInitialFirstRight) && (stageChanged || roundChanged) && !didAnimateBotResolve) {
       this.time.delayedCall(260, () => {
@@ -7268,7 +7171,7 @@ export class PhaserScene extends Phaser.Scene {
     }
     this.clearStaleBotVisualsForUnsubmittedHumans(state?.submitted_table_seats);
 
-    /* NEWCODE: in multi-human games, once at least 1 real human has submitted in this round,
+    /* in multi-human games, once at least 1 real human has submitted in this round,
        stage bot seats + any submitted human opponent seats into the waiting area */
     const submittedSeats = Array.isArray(state?.submitted_table_seats)
       ? (state.submitted_table_seats as TableSeat[])
@@ -7281,7 +7184,7 @@ export class PhaserScene extends Phaser.Scene {
 
   }
 
-  // NEWCODE: removes staged bot visuals for any opponent seat that is now human and has not submitted yet
+  // removes staged bot visuals for any opponent seat that is now human and has not submitted yet
   private clearStaleBotVisualsForUnsubmittedHumans(submittedSeats?: readonly TableSeat[]): void {
     if (this.botPassVisualTiles.length === 0) return;
     const submitted = new Set<TableSeat>(Array.isArray(submittedSeats) ? submittedSeats : []);
@@ -7303,7 +7206,7 @@ export class PhaserScene extends Phaser.Scene {
     }
   }
 
-  // NEWCODE: resolves passed tile count per seat (backend submitted_table_seat_counts -> Courtesy count -> default 3)
+  // resolves passed tile count per seat (backend submitted_table_seat_counts -> Courtesy count -> default 3)
   private resolveOpponentPassCount(seat: TableSeat): number {
     const seatCounts = (this.charlestonState as any)?.submitted_table_seat_counts as Partial<Record<TableSeat, number>> | undefined;
     if (seatCounts && typeof seatCounts[seat] === "number") {
@@ -7316,7 +7219,7 @@ export class PhaserScene extends Phaser.Scene {
     return 3;
   }
 
-  // NEWCODE: animates any opponent seat (human or newly-disconnected bot) into the waiting area once submitted
+  // animates any opponent seat (human or newly-disconnected bot) into the waiting area once submitted
   private stageSubmittedHumanOpponentsForCurrentDirection(submittedSeats?: readonly TableSeat[]): void {
     if (!Array.isArray(submittedSeats) || submittedSeats.length === 0) return;
     if (this.tablePhase !== GamePhaseEnum.PASSING) return;
@@ -7580,8 +7483,8 @@ export class PhaserScene extends Phaser.Scene {
 
   private snapTileToDiscard(runtime: TileRuntime, duration?: number, ease: string = "Cubic.Out"): void {
     const flightDuration = duration ?? this.animationDuration;
-
-    if (this.tablePhase !== GamePhaseEnum.PLAYING) {
+    // never allow discarding when local hand is dead 
+    if (this.tablePhase !== GamePhaseEnum.PLAYING || this.deadSeats.bottom) {
       this.returnTileToSlot(runtime);
       return;
     }
@@ -7612,23 +7515,16 @@ export class PhaserScene extends Phaser.Scene {
     this.canDiscard = false;
     this.activeExposureBuildTileIds = [];
     this.exposureBuildAsset = undefined;
-
-
-
     const numTileId = Number(runtime.vm.tile_id ?? (runtime.vm as any).id);
-
     const originalRackIndex = this.rackOrder.indexOf(numTileId);
     this.pendingLocalDiscard = { tileId: numTileId, originalRackIndex };
     this.animatingDiscardTileIds.add(numTileId);
-
-
     this.removeFromRackOrder(numTileId);
 
     if (!this.discardedTileIds.includes(numTileId)) {
       this.discardedTileIds.push(numTileId);
     }
     this.addDiscardSlot(numTileId);
-
     this.reindexRackRuntimeSlots();
 
     runtime.zone = "discard";
@@ -7660,16 +7556,13 @@ export class PhaserScene extends Phaser.Scene {
     const slot = this.discardSlotFor(slotIndex, grid);
     runtime.image.setDisplaySize(grid.tileWidth, grid.tileHeight);
 
-
     // Keep the flying tile at scene root with high depth so it flies above exposures/UI and is not masked
     if (runtime.image.parentContainer) {
       runtime.image.parentContainer.remove(runtime.image, false);
     }
     runtime.image.setDepth(190).setVisible(true).setAlpha(1);
 
-
     this.tweens.killTweensOf(runtime.image);
-
 
     const dockDiscardTile = () => {
       if (!this.animatingDiscardTileIds.has(numTileId)) return;
@@ -7775,8 +7668,6 @@ export class PhaserScene extends Phaser.Scene {
   private applyTileTextureFilter(image: Phaser.GameObjects.Image, isBottomRack: boolean = false): void {
     image.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
     if (isBottomRack) {
-
-
       // On any mobile device (portrait or landscape) or small tiles (< 50px), skip the drop shadow filter.
       // The offscreen blur shader softens and blurs tile faces on mobile screens.
       const isMobile = this.layout?.metrics?.isMobile;
@@ -7786,7 +7677,6 @@ export class PhaserScene extends Phaser.Scene {
         this.removeTileTextureFilter(image);
         return;
       }
-
 
       // Re-enable filters rendering in Phaser 4 for regular desktop/landscape racks
       (image as any).renderFilters = true;
@@ -8013,16 +7903,11 @@ export class PhaserScene extends Phaser.Scene {
 
       const slot = this.discardSlotFor(this.discardSlotIndex(numericId, index), grid);
 
-      // NEWCODE
       if (runtime.image.parentContainer !== this.discardContainer) {
         this.discardContainer.add(runtime.image);
       }
-      // OLDCODE
-      // runtime.image.setDepth(this.discardTileDepth());
 
       runtime.image.setDisplaySize(grid.tileWidth, grid.tileHeight);
-
-
       // Ensure discarded tiles never retain shadow and can never be dragged
       this.removeTileTextureFilter(runtime.image);
       runtime.image.disableInteractive();
@@ -8046,10 +7931,7 @@ export class PhaserScene extends Phaser.Scene {
     });
 
     this.layoutOpponentDiscardTiles();
-    // NEWCODE
     this.scrollToBottomDiscard(animate);
-
-
     const area = this.layout.discardArea;
     this.discardedTileIds.forEach((id, index) => {
       const runtime = this.tileMap.get(id);
@@ -8187,7 +8069,6 @@ export class PhaserScene extends Phaser.Scene {
   }
 
   private snapTileToPassWaiting(runtime: TileRuntime): void {
-
     // Clear active hint highlights when moving a tile to Charleston pass
     this.clearHintHighlights();
 
@@ -8226,13 +8107,10 @@ export class PhaserScene extends Phaser.Scene {
     this.layoutRackTiles(true);
     this.layoutPassWaitingTiles(true);
     this.callbacks.onSelectionChanged([...this.selectedIds]);
-    /* NEWCODE */
     this.callbacks.onPassWaitingStateChanged?.({ tileIds: [...this.passWaitingTileIds] });
-    /* NEWCODE */
   }
 
   private returnPassTileToRack(tileId: number): void {
-
     // Clear active hint highlights when returning pass tile to rack
     this.clearHintHighlights();
 
@@ -8261,23 +8139,18 @@ export class PhaserScene extends Phaser.Scene {
 
     const startWidth = runtime.image.displayWidth;
     const startHeight = runtime.image.displayHeight;
-
     const rackWidth = Math.round(this.layout.bottomTileLayout.width);
     const rackHeight = Math.round(this.layout.bottomTileLayout.height);
-
     this.removeFromPassWaiting(tileId);
 
     runtime.zone = "rack";
     runtime.selected = false;
     runtime.isDragging = false;
-
     this.selectedIds.delete(tileId);
     runtime.image.clearTint();
-
     this.removeFromRackOrder(tileId);
     this.rackOrder.push(tileId);
     this.reindexRackRuntimeSlots();
-
     this.layoutPassWaitingTiles(true);
     this.updatePassButtonState();
     this.callbacks.onSelectionChanged([...this.selectedIds]);
@@ -8344,20 +8217,6 @@ export class PhaserScene extends Phaser.Scene {
 
   }
 
-
-  /* OLDCODE
-  private removeFromPassWaiting(tileId: number): void {
-    this.passFlowManager.removePassWaitingTile(tileId);
-
-    const close = this.passCloseButtons.get(tileId);
-    close?.destroy();
-    this.passCloseButtons.delete(tileId);
-
-    this.publishTileCloseButtonsOverlay();
-
-  }
-  OLDCODE */
-  /* NEWCODE */
   private removeFromPassWaiting(tileId: number, notifyDraftSync: boolean = true): void {
     this.passFlowManager.removePassWaitingTile(tileId);
 
@@ -8437,22 +8296,16 @@ export class PhaserScene extends Phaser.Scene {
     this.publishTileCloseButtonsOverlay();
     this.callbacks.onSelectionChanged([...this.selectedIds]);
   }
-  /* NEWCODE */
-
-
   private ensurePassCloseButton(tileId: number): void {
     const existing = this.passCloseButtons.get(tileId);
     if (existing) {
       existing.setVisible(true);
-
       existing.setAlpha(0.001).disableInteractive().setDepth(150);
-
       return;
     }
 
 
     const radius = this.passCloseButtonRadius();
-
     const circle = this.add.circle(0, 0, radius, 0xff1f1f, 1);
 
     const label = this.add
@@ -8464,14 +8317,11 @@ export class PhaserScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-
-
     const button = this.add
       .container(0, 0, [circle, label])
       .setDepth(130)
       .setAlpha(0.001)
       .disableInteractive();
-
 
     this.passCloseButtons.set(tileId, button);
   }
@@ -8479,32 +8329,19 @@ export class PhaserScene extends Phaser.Scene {
   private passCloseButtonRadius(): number {
     const size = this.passTileDisplaySize(this.currentPassDestination);
     const minSide = Math.min(size.width, size.height);
-
-    /* OLDCODE
-    return Phaser.Math.Clamp(
-      Math.round(minSide * 0.12),
-      5,
-      10,
-    );
-    OLDCODE */
-    /* NEWCODE */
     return Phaser.Math.Clamp(
       Math.round(minSide * 0.16),
       8,
       13,
     );
-    /* NEWCODE */
   }
 
   private resizePassCloseButton(button: Phaser.GameObjects.Container): void {
     const radius = this.passCloseButtonRadius();
-
     const circle = button.list[0] as Phaser.GameObjects.Arc;
     const label = button.list[1] as Phaser.GameObjects.Text;
-
     circle.setRadius(radius);
     label.setFontSize(Math.round(radius * 1.45));
-
     button.setInteractive(
       new Phaser.Geom.Circle(0, 0, radius),
       Phaser.Geom.Circle.Contains,
@@ -8555,44 +8392,25 @@ export class PhaserScene extends Phaser.Scene {
     const outwardY = corner.y - runtime.image.y;
     const length = Math.max(1, Math.hypot(outwardX, outwardY));
 
-    /* OLDCODE
-    // Shift close button slightly outward from corner to prevent being covered by overlapping neighbor tiles
-    const offsetX = (outwardX / length) * (closeRadius * 0.6);
-    const offsetY = (outwardY / length) * (closeRadius * 0.6);
-    OLDCODE */
-    /* NEWCODE */
     // Shift close button slightly inward onto the tile image
     const offsetX = -(outwardX / length) * (closeRadius * 0.45);
     const offsetY = -(outwardY / length) * (closeRadius * 0.45);
-    /* NEWCODE */
 
     close.setPosition(
       Math.round(corner.x + offsetX),
       Math.round(corner.y + offsetY),
     );
     close.setVisible(true);
-
-
     close.setAlpha(0.001);
-
     close.setDepth(150);
-
     this.resizePassCloseButton(close);
-
     this.publishTileCloseButtonsOverlay();
-
-
   }
 
 
   private publishTileCloseButtonsOverlay(): void {
     if (!this.callbacks.onTileCloseButtonsOverlay) return;
-    /* OLDCODE
-    const size = Math.max(16, Math.round(this.passCloseButtonRadius() * 2));
-    OLDCODE */
-    /* NEWCODE */
     const size = Math.max(20, Math.round(this.passCloseButtonRadius() * 2));
-    /* NEWCODE */
     const buttons: { tileId: number; kind: "pass" | "exposure"; x: number; y: number; size: number }[] = [];
 
     this.passCloseButtons.forEach((button, tileId) => {
@@ -8656,12 +8474,10 @@ export class PhaserScene extends Phaser.Scene {
   }
   private isInsidePassWaitingArea(x: number, y: number): boolean {
     const rect = this.passDropRectForSeat(this.currentPassDestination);
-
     return this.tileInteractionManager.isPointInsideRect(rect, x, y);
   }
 
   private passDropRectForSeat(seat: TableSeat): Rect {
-
     const targets = this.passAreaTargets(seat, 3);
     const size = this.passTileDisplaySize(seat);
 
@@ -8727,7 +8543,6 @@ export class PhaserScene extends Phaser.Scene {
     if (seat === "left") {
       const width = size.height + padding * 2;
       const height = size.width * 3 + padding * 2;
-
       return {
         x: this.layout.leftExposure.x + this.layout.leftExposure.width + padding,
         y: this.layout.leftExposure.y + this.layout.leftExposure.height / 2 - height / 2,
@@ -8739,8 +8554,6 @@ export class PhaserScene extends Phaser.Scene {
     if (seat === "top") {
       const width = size.width * 3 + padding * 2;
       const height = size.height + padding * 2;
-
-
       const topHudBottom = Math.max(
         this.layout.topExposure.y + this.layout.topExposure.height + 38,
         this.layout.discardArea?.y ?? 0,
@@ -8781,8 +8594,6 @@ export class PhaserScene extends Phaser.Scene {
     }
 
     const y = rect.y + rect.height / 2;
-
-
     const startX = rect.x + rect.width / 2 - step * (count - 1) / 2;
 
     return Array.from({ length: count }, (_, index) => ({
@@ -8796,7 +8607,6 @@ export class PhaserScene extends Phaser.Scene {
     readonly height: number;
   } {
     const rackWidth = this.layout.bottomTileLayout.width;
-
     const isMobilePortrait = this.layout.metrics.isMobile && this.layout.metrics.isPortrait;
     const sizeMultiplier = isMobilePortrait ? 0.96 : 0.82;
 
@@ -8809,7 +8619,6 @@ export class PhaserScene extends Phaser.Scene {
     );
 
     const height = Math.round(width * this.config.rack.tileAspect);
-
     return { width, height };
   }
 
@@ -8830,17 +8639,10 @@ export class PhaserScene extends Phaser.Scene {
   }
 
   private canSubmitPassWaitingTiles(): boolean {
-    /* OLDCODE: do not block PASS via play.pass.submitted_table_seats
-    const submittedSeats = (this.charlestonState as any)?.submitted_table_seats as readonly TableSeat[] | undefined;
-    if (Array.isArray(submittedSeats) && submittedSeats.includes("bottom")) {
-      return false;
-    }
-    OLDCODE */
     return this.passFlowManager.canSubmitPassWaitingTiles();
   }
 
   private submitPassWaitingTiles(): void {
-
     if (this.callbacks.isWsConnected && !this.callbacks.isWsConnected()) {
       this.callbacks.onWsBlockedAction?.("pass tiles");
       return;
@@ -8859,14 +8661,10 @@ export class PhaserScene extends Phaser.Scene {
     const submissionGen = this.passSubmissionGeneration;
     // Clear hint highlights when submitting Charleston pass
     this.clearHintHighlights();
-
-
     const ids = [...this.passWaitingTileIds];
-
     ids.forEach((id) => {
       const runtime = this.tileMap.get(id);
       runtime?.image.disableInteractive();
-
       const close = this.passCloseButtons.get(id);
       if (close) {
         close.disableInteractive();
@@ -8879,40 +8677,31 @@ export class PhaserScene extends Phaser.Scene {
 
     // hide the html close buttons now, tiles are leaving the pass area
     this.publishTileCloseButtonsOverlay();
-
-
     this.passFlowManager.requestSubmissionUiUpdate();
     this.playSfx("pass");
-
-
-
     let passSubmitted = false;
 
     const submitPassOnce = (): void => {
       if (passSubmitted) return;
       if (submissionGen !== this.passSubmissionGeneration) return;
       passSubmitted = true;
-
       this.lastSubmittedPassDestination = this.currentPassDestination;
       this.botAutoStagedDestination = undefined;
-
       this.applyPassWaitingResult(ids);
-
       this.hasCompletedFirstCharlestonVisualPass = true;
-
       this.time.delayedCall(260, () => {
         if (submissionGen !== this.passSubmissionGeneration) return;
         this.tryAutoStageBotPassTilesForCurrentDirection();
       });
     };
 
-    // NEWCODE: in multi-human games, keep tiles locked in the waiting area and submit immediately;
+    // in multi-human games, keep tiles locked in the waiting area and submit immediately;
     // the transfer animation will run in setCharlestonState() once all humans pass and the round advances.
     if (this.callbacks.isMultiHumanGame?.()) {
       this.lastSubmittedPassDestination = this.currentPassDestination;
       this.updatePassButtonState();
 
-      /* NEWCODE: stage bot seats into waiting area immediately when local human is first to pass */
+      /* stage bot seats into waiting area immediately when local human is first to pass */
       if (this.botPassVisualTiles.length === 0) {
         this.stageBotPassTilesToWaitingAreaForCurrentDirection();
       }
@@ -8968,31 +8757,19 @@ export class PhaserScene extends Phaser.Scene {
     if (!this.hasCompletedFirstCharlestonVisualPass) return;
     if (this.isPassAnimating) return;
     if (this.isBotPassVisualAnimating) return;
-
     if (this.currentPassDestination === this.lastSubmittedPassDestination) return;
-
     if (this.passWaitingTileIds.length > 0) return;
-
     if (
       this.botPassVisualTiles.length > 0 &&
       this.botAutoStagedDestination === this.currentPassDestination
     ) {
       return;
     }
-
     this.stageBotPassTilesToWaitingAreaForCurrentDirection();
   }
 
   private stageBotPassTilesToWaitingAreaForCurrentDirection(): void {
-    /* OLDCODE
-    const transfers = this.charlestonTransfersForCurrentDirection()
-      .filter((transfer) => transfer.from !== "bottom" && (this.callbacks.isBotSeat ? this.callbacks.isBotSeat(transfer.from) : true));
-
-    if (transfers.length === 0) return;
-
-    this.clearBotPassVisualTiles();
-    OLDCODE */
-    /* NEWCODE: only stage bot seats that aren't already staged; preserve already-staged human tiles */
+    // only stage bot seats that aren't already staged; preserve already-staged human tiles
     const transfers = this.charlestonTransfersForCurrentDirection()
       .filter((transfer) =>
         transfer.from !== "bottom" &&
@@ -9004,14 +8781,11 @@ export class PhaserScene extends Phaser.Scene {
 
     this.isBotPassVisualAnimating = true;
     this.botAutoStagedDestination = this.currentPassDestination;
-
     let transfersFinished = 0;
 
     const finishOneTransfer = (): void => {
       transfersFinished += 1;
-
       if (transfersFinished < transfers.length) return;
-
       this.isBotPassVisualAnimating = false;
       this.updatePassButtonState();
     };
@@ -9037,14 +8811,11 @@ export class PhaserScene extends Phaser.Scene {
 
     this.clearBotPassVisualTiles();
     this.isBotPassVisualAnimating = true;
-
     let transfersFinished = 0;
 
     const finishOneTransfer = (): void => {
       transfersFinished += 1;
-
       if (transfersFinished < transfers.length) return;
-
       this.time.delayedCall(this.botPassWaitingPauseMs, () => {
         this.commitBotPassVisualTilesToRacks(() => {
           this.isBotPassVisualAnimating = false;
@@ -9062,8 +8833,6 @@ export class PhaserScene extends Phaser.Scene {
     });
   }
 
-
-
   // Bot stages 3 visual tiles to waiting area; if count is 0, finish immediately
   private animateBotTransferToWaitingArea(
     from: TableSeat,
@@ -9071,10 +8840,6 @@ export class PhaserScene extends Phaser.Scene {
     onFinished: () => void,
     tileCount?: number,
   ): void {
-    /* OLDCODE
-    const count = 3;
-    OLDCODE */
-    /* NEWCODE */
     const count = tileCount !== undefined ? Math.max(0, Math.min(3, tileCount)) : 3;
     if (count <= 0) {
       onFinished();
@@ -9082,13 +8847,10 @@ export class PhaserScene extends Phaser.Scene {
     }
     const sourceTargets = this.passAreaTargets(from, count);
     const targetPoints = this.passAreaTargets(to, count);
-
     const size = this.passTileDisplaySize(to);
     const startAngle = this.passTileAngle(from);
     const endAngle = this.passTileAngle(to);
-
     let completedTiles = 0;
-
     const finishOneTile = (): void => {
       completedTiles += 1;
 
@@ -9148,30 +8910,22 @@ export class PhaserScene extends Phaser.Scene {
 
   private commitBotPassVisualTilesToRacks(onFinished: () => void): void {
     const tiles = [...this.botPassVisualTiles];
-
     if (tiles.length === 0) {
       onFinished();
       return;
     }
 
     this.isBotPassVisualAnimating = true;
-
     const byDestination = new Map<TableSeat, BotPassVisualTile[]>();
-
-
     // Redirect extra staged tiles so bottom rack only receives matching passed tile count
     let bottomTilesToRedirect = 3 - this.passWaitingTileIds.length;
     bottomTilesToRedirect = Math.max(0, Math.min(3, bottomTilesToRedirect));
-
-
     tiles.forEach((tile) => {
       let finalTo = tile.to;
-
       if (finalTo === "bottom" && bottomTilesToRedirect > 0) {
         finalTo = this.currentPassDestination;
         bottomTilesToRedirect--;
       }
-
       const group = byDestination.get(finalTo) ?? [];
       group.push(tile);
       byDestination.set(finalTo, group);
@@ -9181,9 +8935,7 @@ export class PhaserScene extends Phaser.Scene {
 
     const finishOneGroup = (): void => {
       groupsFinished += 1;
-
       if (groupsFinished < byDestination.size) return;
-
       this.clearBotPassVisualTiles();
       this.isBotPassVisualAnimating = false;
       onFinished();
@@ -9195,12 +8947,9 @@ export class PhaserScene extends Phaser.Scene {
         targets = this.seatRackTargets(seat, 3).slice(this.passWaitingTileIds.length);
       }
       const endAngle = this.passTileAngle(seat);
-
       let completedTiles = 0;
-
       const finishOneTile = (): void => {
         completedTiles += 1;
-
         if (completedTiles === group.length) {
           finishOneGroup();
         }
@@ -9251,7 +9000,6 @@ export class PhaserScene extends Phaser.Scene {
 
   private charlestonTransfersForCurrentDirection(): readonly CharlestonVisualTransfer[] {
     const seats: readonly TableSeat[] = ["bottom", "right", "top", "left"];
-
     return seats.map((from) => ({
       from,
       to: this.charlestonDestinationForSeat(from, this.currentPassDestination),
@@ -9310,17 +9058,13 @@ export class PhaserScene extends Phaser.Scene {
 
     groups.forEach((group, key) => {
       const [, to] = key.split(":") as [TableSeat, TableSeat];
-
       const targets = this.passAreaTargets(to, group.length);
       const angle = this.passTileAngle(to);
 
       group.forEach((tile, index) => {
         const target = targets[index];
-
         if (!target) return;
-
         this.tweens.killTweensOf(tile.image);
-
         tile.image
           .setVisible(true)
           .setActive(true)
@@ -9342,17 +9086,13 @@ export class PhaserScene extends Phaser.Scene {
 
     this.botPassVisualTiles.forEach((tile) => {
       this.tweens.killTweensOf(tile.image);
-
       if (tile.image.scene) {
         tile.image.destroy();
       }
     });
-
     this.passAnimationClones = this.passAnimationClones.filter(
       (clone) => !images.has(clone),
     );
-
-
     this.botPassVisualTiles.length = 0;
     this.isBotPassVisualAnimating = false;
   }
@@ -9483,9 +9223,7 @@ export class PhaserScene extends Phaser.Scene {
           close.destroy();
           this.passCloseButtons.delete(tileId);
         }
-
         this.publishTileCloseButtonsOverlay();
-
       },
 
       onSelectionChanged: () => this.callbacks.onSelectionChanged([]),
@@ -9494,9 +9232,7 @@ export class PhaserScene extends Phaser.Scene {
     });
   }
 
-
   private updatePassButtonState(): void {
-
     this.uiLayoutManager.updatePassButtonState({
       layout: this.layout,
       tablePhase: this.tablePhase,
@@ -9519,7 +9255,6 @@ export class PhaserScene extends Phaser.Scene {
     this.soundManager.playHaptic(type);
   }
 
-
   private playSfx(id: TableSfxId): void {
     this.soundManager.playSfx(id);
   }
@@ -9531,20 +9266,15 @@ export class PhaserScene extends Phaser.Scene {
       this.pickTargetSeat,
     );
   }
-
-
   private pickTileForSeat(seat: TableSeat): void {
     if (this.tablePhase !== GamePhaseEnum.PLAYING) return;
     if (this.isPickAnimating) return;
     if (this.wallTileCount < 0) return;
     if (!this.canPickFromWall()) return;
-
     this.isPickAnimating = true;
     // Removed local decrement since it's driven by server "wall:set-count" event.
-
     this.updateWallCountText();
     this.updatePassButtonState();
-
     const pickedTile = seat === "bottom" ? this.createMockPickedTile() : undefined;
 
     this.animateWallTileToSeat(seat, pickedTile, undefined, () => {
@@ -9584,7 +9314,6 @@ export class PhaserScene extends Phaser.Scene {
       // Start exactly at the small size
       clone.setDisplaySize(smallSize.width, smallSize.height);
       clone.setAlpha(1).setDepth(190);
-
       this.tweens.add({
         targets: clone,
         x: target.x,
@@ -9603,7 +9332,6 @@ export class PhaserScene extends Phaser.Scene {
 
     const size = this.pickAnimationTileSize(seat);
     const startSize = this.wallTileBoxSize();
-
     const startScale = Phaser.Math.Clamp(
       startSize.height / size.height,
       0.35,
@@ -9673,7 +9401,6 @@ export class PhaserScene extends Phaser.Scene {
     if (isPhoneLandscape) return 0.60;
     if (isTabletPortrait) return 0.74;
     if (isTabletLandscape) return 0.78;
-
     return 0.82;
   }
 
@@ -9692,15 +9419,11 @@ export class PhaserScene extends Phaser.Scene {
     if (isPhone) {
       return 0.84;
     }
-
     if (isTablet) {
       return 0.70;
     }
-
     return 0.62;
   }
-
-
 
   private createTileFrontPickClone(
     tile: GameTileEntity,
@@ -9715,7 +9438,6 @@ export class PhaserScene extends Phaser.Scene {
       !this.textures.exists(texture.atlasKey) ||
       !this.textures.get(texture.atlasKey).has(texture.frameKey)
     ) {
-
       const fallback = this.add.image(x, y, TILE_ATLAS_1X_KEY);
       fallback.setOrigin(0.5);
       fallback.setDisplaySize(width, height);
@@ -9726,16 +9448,11 @@ export class PhaserScene extends Phaser.Scene {
     image.setOrigin(0.5);
     image.setDisplaySize(width, height);
     this.applyTileTextureFilter(image, true);
-
     return image;
   }
-
-
-
   private pickTileAngleForSeat(seat: TableSeat): number {
     if (seat === "right") return 90;
     if (seat === "left") return -90;
-
     return 0;
   }
 
@@ -9745,27 +9462,14 @@ export class PhaserScene extends Phaser.Scene {
    * Kept slow enough to read the tile leaving the wall. The relative pacing is
    * unchanged: the top seat is nearest the wall, the local rack is furthest.
    */
-
   private setBotLevelAnimationSpeed(botLevel: BotLevelModeEnum): void {
     switch (botLevel) {
-      // OLDCODE
-      // case BotLevelModeEnum.EASY:
-      // NEWCODE
       case BotLevelModeEnum.BEGINNER:
-        /* OLDCODE
-        case BotLevelModeEnum.TEACHER:
-        OLDCODE */
         this.animationDuration = 1000;
         break;
-      // OLDCODE
-      // case BotLevelModeEnum.NORMAL:
-      // NEWCODE
       case BotLevelModeEnum.INTERMEDIATE:
         this.animationDuration = 650;
         break;
-      // OLDCODE
-      // case BotLevelModeEnum.FAST:
-      // NEWCODE
       case BotLevelModeEnum.ADVANCED:
       default:
         this.animationDuration = 400;
@@ -9848,7 +9552,6 @@ export class PhaserScene extends Phaser.Scene {
   }
 
   private addMockPickedTileToRack(tile: GameTileEntity): void {
-
     this.setRack([...this.rackTiles, tile], true);
   }
 
@@ -9861,14 +9564,11 @@ export class PhaserScene extends Phaser.Scene {
   // Smooth scroll helper: handles gliding, momentum friction, and edge bounce-back
   private updateDiscardSmoothScroll(): void {
     const maxScroll = Math.max(0, this.discardMaxScroll);
-
     // 1. If user is dragging with pointer, let pointermove control the position
     if (this.isScrollingDiscard) {
       return;
     }
-
     let needsTileUpdate = false;
-
     // 2. Momentum / Fling gliding (after user swipes and releases)
     if (Math.abs(this.discardVelocityY) > 0.1) {
       this.discardScrollY += this.discardVelocityY;
@@ -9904,5 +9604,4 @@ export class PhaserScene extends Phaser.Scene {
       this.updateDiscardTilePositions();
     }
   }
-
 }

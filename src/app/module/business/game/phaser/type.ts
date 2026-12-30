@@ -332,3 +332,24 @@ export interface BotPassVisualTile {
 export interface AnimationPoint { readonly x: number; readonly y: number; }
 export interface AnimationSize { readonly width: number; readonly height: number; }
 export type WallPickClone = Phaser.GameObjects.Image | Phaser.GameObjects.Container;
+
+/* OLDCODE
+export type InstructionHintId = "complete-exposure" | "cannot-call";
+OLDCODE */
+/* NEWCODE: instruction bar (?) hint types */
+export type InstructionHintId = "complete-exposure" | "cannot-call" | "charleston-first-round";
+/* NEWCODE */
+
+export type InstructionHintActionId = "complete-exposures" | "restart-game";
+
+export interface InstructionHintAction {
+  readonly id: InstructionHintActionId;
+  readonly label: string;
+}
+
+export interface InstructionHintItem {
+  readonly id: InstructionHintId;
+  readonly title: string;
+  readonly points: readonly string[];
+  readonly actions: readonly InstructionHintAction[];
+}

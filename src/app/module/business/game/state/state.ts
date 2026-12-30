@@ -2,9 +2,9 @@
 
 import { computed, effect, inject, Service, signal } from "@angular/core";
 import { BotLevelModeEnum, Game, GameAllowJoinEnum, GameBoatProfileEntityGSDto, GameCharlestoneStageEnum, GameCharlestoneStageEnumAddon, GameDeadHandReasonEnum, GameEngine, GameEngineWs, GameEngineWsToken, GameHandSuggestionItemOutputDto, GameHandSuggestionSegmentOutputDto, GameHandSuggestionsOutputDto, GameModeEnum, GamePersonalClaimOutputGSDto, GamePersonalPassOutputGSDto, GamePersonalSeatEntityGSDto, GamePhaseEnum, GamePhaseFirstRoundDirectionEnum, GamePhaseFirstRoundDirectionEnumAddon, GamePhaseSecondRoundDirectionEnum, GamePlayAction, GamePlayActionEnum, GamePlayActionEnumAddon, GamePlayClaimGSOutputDto, GameRackDeadInfoGSOutputDto, GameRackExposuresMeldEntityGSDto, GameRackIDEnum, GameRackIDEnumAddon, GameSeatTypeEnumAddon, GameService, GameStateGameOutputDto, GameStateJoinDecisionInputDto, GameStateOutputDto, GameStatePersonalOutputDto, GameStatePlayOutputDto, GameStatePlayerInactiveAlertOutputDto, GameStatePlayerRemovedOutputDto, GameStateCharlestonSelectionOutputDto, GameStatePublicStartInputDto, GameTileEntityGSDto, GameTileOrderEnumAddon, GameTileOrderModeEnum, GameTurnStageEnum, TileEntity, TileEntityGSDto, TileStyleFindInputWhereDto, TileStyleFindOutputDto, UserGamePreferences, UserGamePreferencesEntityGSDto, UserGamePreferencesUpdateInputSetsDto, WorkStatusEnum, WS_GAME_PUBLISH_JOIN_REQUEST, WS_GAME_PUBLISH_JOIN_REQUEST_RESOLVED, WS_GAME_SUBSCRIBE_JOIN_DECISION, WS_PUB_GAME_PLAYER_DISCONNECT, WS_PUB_GAME_PLAYER_JOIN } from "@bfw/api-sdk/graphql/endpoints/business";
-/* NEWCODE */
+
 import { WorkStatusEnumAddon } from "@bfw/api-sdk/graphql/endpoints/shared";
-/* NEWCODE */
+
 import { ConfService } from "@libs/conf/service";
 import { LogService } from "@libs/log/service";
 import { SignalStateService } from "@libs/signal-state/service";
@@ -79,12 +79,12 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     private hasJoinedRoomsOnce = false;
     private isResyncingAfterReconnect = false;
     private reconnectAttemptInFlight = false;
-    /* NEWCODE */
+
     private isExitingGame = false;
     public is_exiting_game(): boolean {
         return this.isExitingGame;
     }
-    /* NEWCODE */
+
     private readonly WS_ACTION_TIMEOUT_MS = 7000;
 
 
@@ -141,28 +141,11 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
 
     // ████ [3] _personal SIGNAL ███████████████████████████████████████████
     private readonly _personal = signal<any>({} as any); // change any with respected type
-    /* OLDCODE
-    private readonly personal = this._personal.asReadonly();
-    OLDCODE */
 
     public readonly personal = this._personal.asReadonly();
     private readonly _personalRevision = signal(0);
     public readonly personal_revision = this._personalRevision.asReadonly();
 
-
-    /* OLDCODE
-    public setPersonal(value: GameStatePersonalOutputDto): void {
-        this._personal.set(value);
-    }
-    OLDCODE */
-
-    /* OLDCODE
-    public setPersonal(value: GameStatePersonalOutputDto): void {
-        this._personal.set(value);
-        this._personalRevision.update((revision) => revision + 1);
-        this.evaluatePendingWsActionConfirmation();
-    }
-    OLDCODE */
 
     public setPersonal(value: GameStatePersonalOutputDto): void {
         const prevGameKey = (this._personal() as any)?.game_keyid;
@@ -179,23 +162,14 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
             (value as any)?.data?.hand_suggestions ??
             (value as any)?.personal?.hand_suggestions ??
             null;
-        /* OLDCODE
-        if (incomingSuggestions?.suggestions?.length) {
-            this._cachedHandSuggestions.set(incomingSuggestions);
-        }
-        OLDCODE */
+
         /* NEWCODE: clear cached suggestions whenever >1 human is connected */
         if (this.connected_human_count() > 1) {
             this._cachedHandSuggestions.set(null);
         } else if (incomingSuggestions?.suggestions?.length) {
             this._cachedHandSuggestions.set(incomingSuggestions);
         }
-        /* NEWCODE */
-        /* OLDCODE
-        if (value?.user_preferences !== undefined) {
-            this._autoPickOverride.set(null);
-        }
-        OLDCODE */
+
         this._personal.set(value);
         this._personalRevision.update((revision) => revision + 1);
         this.evaluatePendingWsActionConfirmation();
@@ -317,7 +291,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         return this.game().botlvl_id;
     });
 
-    /* NEWCODE */
+
     public readonly game_allow_join = computed<GameAllowJoinEnum | undefined>(() => {
         return this.game()?.allow_join;
     });
@@ -325,7 +299,14 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     public readonly is_teacher_mode = computed<boolean>(() => {
         return this.game_allow_join() === GameAllowJoinEnum.TEACHER;
     });
-    /* NEWCODE */
+
+    /* NEWCODE: hints work only in Practice (ONLY_BOT) and Teacher (TEACHER) modes */
+    public readonly is_hint_allowed = computed<boolean>(() => {
+        const allowJoin = this.game_allow_join();
+        return allowJoin === GameAllowJoinEnum.ONLY_BOT || allowJoin === GameAllowJoinEnum.TEACHER;
+    });
+
+
 
     // ████ bot_profile SIGNAL ███████████████████████████████████████████
     public readonly game_bot_profile = computed<GameBoatProfileEntityGSDto>(() => {
@@ -412,13 +393,6 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     });
 
     // ████ _play_current_turn_u_id SIGNAL ███████████████████████████████████████████
-    // delete this below comment once you done
-    // this is not edfined at this moment you need to add in _play
-    // before it was in _game but as its changing now its in _play
-    /* OLDCODE
-    private readonly play_current_turn_u_id = computed<number>(() => {
-    OLDCODE */
-
     public readonly play_current_turn_u_id = computed<number>(() => {
 
         return this.play().current_turn_u_id;
@@ -472,8 +446,6 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     });
 
 
-    // add public for all computed
-
     // ████ play_turn_stage SIGNAL ███████████████████████████████████████████
     public readonly play_turn_stage = computed<GameTurnStageEnum | undefined>(() => {
         const stage = this.play()?.turn_stage as any;
@@ -486,31 +458,6 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     });
 
     // ████ canDiscard SIGNAL ███████████████████████████████████████████
-    /* OLDCODE
-    public readonly canDiscard = computed(() => {
-        if (this.personal_seat_rack_first_is_dead()) return false;
-        const isMyTurn = this.play_current_turn_seat_id() === this.personal_seat_id();
-        const stage = this.play_turn_stage();
-        //const needsDiscard = stage === GameTurnStageEnum.NEED_DISCARD || stage === 2 || stage === 'NEED_DISCARD' || stage === GameTurnStageEnum.NEED_EXPOSURE || stage === 3 || stage === 'NEED_EXPOSURE';
-        const needsDiscard = stage === GameTurnStageEnum.NEED_DISCARD || stage === GameTurnStageEnum.NEED_EXPOSURE;
-        const isPlayingPhase = this.play_phase() === GamePhaseEnum.PLAYING || this.play_phase() === ("EXPOSURE_CREATE" as any);
-
-        return isMyTurn && needsDiscard && isPlayingPhase;
-    });
-    OLDCODE */
-    /* OLDCODE
-    // Only allow discard when stage is strictly NEED_DISCARD. Discard is forbidden during NEED_EXPOSURE.
-    public readonly canDiscard = computed(() => {
-        if (this.personal_seat_rack_first_is_dead()) return false;
-        const isMyTurn = this.play_current_turn_seat_id() === this.personal_seat_id();
-        const stage = this.play_turn_stage();
-        const needsDiscard = stage === GameTurnStageEnum.NEED_DISCARD;
-        const isPlayingPhase = this.play_phase() === GamePhaseEnum.PLAYING;
-
-        return isMyTurn && needsDiscard && isPlayingPhase;
-    });
-    OLDCODE */
-
     // Allow discard during NEED_DISCARD and NEED_EXPOSURE (Phaser's snapTileToDiscard validates that exposure has >= 3 tiles before accepting)
     public readonly canDiscard = computed(() => {
         /* NEWCODE: a dead rack cannot discard */
@@ -545,24 +492,24 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     public readonly is_ws_connected = computed<boolean>(() => this.ws_connection_state() === 'connected');
     public readonly is_ws_resyncing = signal<boolean>(false);
     public readonly pending_ws_action = signal<PendingWsAction | null>(null);
-    // NEWCODE
+
     private readonly _pendingJoinRequests = signal<Array<{ game_id: number; keyid: string; requester_u_id: number; requester_name: string }>>([]);
     public readonly pendingJoinRequests = this._pendingJoinRequests.asReadonly();
 
-    // NEWCODE: 5-minute inactive player alert & self-removal state
+    // 5-minute inactive player alert & self-removal state
     private readonly _inactivePlayerAlert = signal<GameStatePlayerInactiveAlertOutputDto | null>(null);
     public readonly inactivePlayerAlert = this._inactivePlayerAlert.asReadonly();
 
     private readonly _removedFromGame = signal<GameStatePlayerRemovedOutputDto | null>(null);
     public readonly removedFromGame = this._removedFromGame.asReadonly();
 
-    /* NEWCODE: multi-device draft Charleston selection synced from other sockets */
+    // multi-device draft Charleston selection synced from other sockets
     private readonly _remoteDraftCharlestonSelection = signal<{ tileIds: number[]; seq: number } | null>(null);
     public readonly remoteDraftCharlestonSelection = this._remoteDraftCharlestonSelection.asReadonly();
     private draftCharlestonSyncSeq = 0;
-    /* NEWCODE */
 
-    // NEWCODE: seat_id -> { u_id, user, user_disconnected } synced from WS_PUB_GAME_PLAYER_JOIN / DISCONNECT
+
+    //: seat_id -> { u_id, user, user_disconnected } synced from WS_PUB_GAME_PLAYER_JOIN / DISCONNECT
     private readonly _seatUsersBySeatId = signal<Record<number, { u_id?: number; user?: any; user_disconnected?: boolean }>>({});
     public readonly seat_users_by_seat_id = this._seatUsersBySeatId.asReadonly();
 
@@ -637,20 +584,20 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         return this.play()?.pass?.round;
     });
 
-    // NEWCODE: seat IDs that have already submitted in the current Charleston round
+    // seat IDs that have already submitted in the current Charleston round
     public readonly play_pass_submitted_seat_ids = computed<number[]>(() => {
         const ids = this.play()?.pass?.submitted_seat_ids;
         return Array.isArray(ids) ? ids.map(Number) : [];
     });
 
-    // NEWCODE: number of currently connected real human seats
+    // number of currently connected real human seats
     public readonly connected_human_count = computed<number>(() => {
         const seatsObj = this.play_seats();
         if (!seatsObj) return 1;
         return Object.values(seatsObj).filter((s: any) => s?.u_id != null && s?.user_disconnected == null).length;
     });
 
-    // NEWCODE: true when 2+ humans are playing and this player already submitted for the current round
+    // true when 2+ humans are playing and this player already submitted for the current round
     public readonly is_waiting_other_humans_pass = computed<boolean>(() => {
         if (this.connected_human_count() <= 1) return false;
         const mySeatId = this.personal_seat_id();
@@ -672,34 +619,23 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
 
     // ████ charlestonState SIGNAL ███████████████████████████████████████████
     public readonly charlestonState = computed(() => {
-        console.log("charlestonState", {
+        /* console.log("charlestonState", {
             round: this.play_pass_round(),
             stage: this.play_pass_stage(),
             direction: this.play_pass_direction(),
             count: this.play_pass_count() // Usually used to check blind pass logic
-        });
+        }); */
 
         const phase = this.play_phase();
         if (phase !== GamePhaseEnum.PASSING) {
             return null; // Not in Charleston
         }
 
-        // NEWCODE: map submitted seat IDs to TableSeat ('bottom' | 'right' | 'top' | 'left') for Phaser
+        //: map submitted seat IDs to TableSeat ('bottom' | 'right' | 'top' | 'left') for Phaser
         const posBySeatId = this.seat_position_by_gseat_id();
         const submittedTableSeats = this.play_pass_submitted_seat_ids()
             .map((seatId) => posBySeatId(seatId))
-            .filter((pos): pos is 'bottom' | 'right' | 'top' | 'left' => pos !== null);
 
-        /* OLDCODE
-        const rawSeatCounts = (this.play()?.pass as any)?.submitted_seat_counts as Record<string, number> | undefined;
-        const submittedTableSeatCounts: Partial<Record<'bottom' | 'right' | 'top' | 'left', number>> = {};
-        if (rawSeatCounts && typeof rawSeatCounts === 'object') {
-            for (const [seatIdStr, count] of Object.entries(rawSeatCounts)) {
-                const pos = posBySeatId(Number(seatIdStr));
-                if (pos) submittedTableSeatCounts[pos] = Number(count);
-            }
-        }
-        OLDCODE */
         /* NEWCODE: map per-seat submitted tile counts (0-3) from play.pass.submitted_seat_counts (with personal_pass_submissions fallback) */
         const rawSeatCounts = this.play()?.pass?.submitted_seat_counts;
         const submittedTableSeatCounts: Partial<Record<'bottom' | 'right' | 'top' | 'left', number>> = {};
@@ -720,7 +656,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
                 submittedTableSeatCounts[pos] = seatTiles.length;
             }
         }
-        /* NEWCODE */
+
 
         return {
             round: this.play_pass_round(),
@@ -728,10 +664,10 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
             direction: this.play_pass_direction(),
             // OLDCODE
             // count: this.play_pass_count() // Usually used to check blind pass logic
-            // NEWCODE
+
             count: this.play_pass_count(), // Usually used to check blind pass logic
             submitted_seat_ids: this.play_pass_submitted_seat_ids(),
-            // NEWCODE
+
             submitted_table_seats: submittedTableSeats,
             submitted_table_seat_counts: submittedTableSeatCounts,
             is_waiting_other_humans_pass: this.is_waiting_other_humans_pass(),
@@ -836,21 +772,11 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     // Returns hand tiles for each seat (bottom, right, top, left) when in debug mode
     public readonly all_seat_rack_hands = computed(() => {
         const result = { bottom: [] as any[], right: [] as any[], top: [] as any[], left: [] as any[] };
-        /* OLDCODE
-        if (!environment.DEBUG) {
-            return result;
-        }
-        OLDCODE */
-        /* OLDCODE
-        if (!environment.DEBUG && this.game_botlvl_id() !== BotLevelModeEnum.TEACHER) {
-            return result;
-        }
-        OLDCODE */
-        /* NEWCODE */
+
         if (!environment.DEBUG && !this.is_teacher_mode()) {
             return result;
         }
-        /* NEWCODE */
+
 
         const seats = this.ordered_seats();
         const mapping = this.seat_mapping();
@@ -934,7 +860,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         return this.play_seats()[id];
     }
 
-    // NEWCODE: only player seats (P1..P4) belong in the table rotation ring; exclude WL (5) & DA (6)
+    //: only player seats (P1..P4) belong in the table rotation ring; exclude WL (5) & DA (6)
     private readonly playerSeatTypeIds = new Set<number>([
         GameSeatTypeEnumAddon.P1,
         GameSeatTypeEnumAddon.P2,
@@ -946,11 +872,6 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     public readonly ordered_seats = computed<any[]>(() => {
         const seatsObj = this.play_seats();
         if (!seatsObj) return [];
-        /* OLDCODE
-        return Object.values(seatsObj).sort((a: any, b: any) => {
-            return (a.gseattype_id || 0) - (b.gseattype_id || 0);
-        });
-        OLDCODE */
 
         return Object.values(seatsObj)
             .filter((seat: any) => this.playerSeatTypeIds.has(Number(seat?.gseattype_id)))
@@ -960,12 +881,8 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
 
     // ████ personal_seat_index SIGNAL ███████████████████████████████████████████
     public readonly personal_seat_index = computed<number>(() => {
-        /* OLDCODE
-        const myUid = this.personal_seat_u_id();
-        const seats = this.ordered_seats();
-        return seats.findIndex(seat => seat.u_id === myUid);
-        OLDCODE */
-        /* NEWCODE: match by seat.id first (always present in personal.seats), then u_id */
+
+        // match by seat.id first (always present in personal.seats), then u_id
         const mySeatId = this.personal_seat_id();
         const myUid = this.personal_seat_u_id();
         const seats = this.ordered_seats();
@@ -1015,14 +932,14 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         return this.personal_pass_submissions()[id];
     }
 
-    /* NEWCODE: server-stored draft pass tile IDs for reload / late-join restore */
+    // server-stored draft pass tile IDs for reload / late-join restore
     public readonly personal_pass_draft_selections = computed<number[]>(() => {
         const mySeatId = this.personal_seat_id();
         if (mySeatId == null) return [];
         const raw = this.personal_pass()?.draft_selections?.[mySeatId];
         return Array.isArray(raw) ? raw.map(Number).filter((id) => Number.isFinite(id)) : [];
     });
-    /* NEWCODE */
+
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // ████ personal_pass.second_votes SIGNAL ███████████████████████████████████████████
@@ -1042,12 +959,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
 
     // ████ personal_claim.target_seat SIGNAL ███████████████████████████████████████████
     public readonly personal_claim_target_seat = computed<number[] | undefined>(() => {
-        /* OLDCODE
-        return this.personal_claim()?.target_seat;
-        OLDCODE */
-        /* NEWCODE */
         return this.personal_claim()?.target_seat ?? undefined;
-        /* NEWCODE */
     });
 
 
@@ -1070,14 +982,8 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // ████ personal_seat_id SIGNAL ███████████████████████████████████████████
     public readonly personal_seat_id = computed<number>(() => {
-        /* OLDCODE
-        const seats = this.personal()?.seats;
-        if (seats === undefined) return 0;
-        const keys = Object.keys(seats);
-        // this is new planning so need to add these keys in object
-        return Number(keys[0]);
-        OLDCODE */
-        /* NEWCODE: match the authenticated user's seat instead of assuming Object.keys(seats)[0] */
+
+        // match the authenticated user's seat instead of assuming Object.keys(seats)[0]
         const authUid = Number(this.ctxp.state.user_id);
         const personalSeats = this.personal()?.seats as Record<string, any> | undefined;
         if (personalSeats) {
@@ -1106,11 +1012,6 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
 
     // ████ personal_seat_u_id SIGNAL ███████████████████████████████████████████
     public readonly personal_seat_u_id = computed<number>(() => {
-        /* OLDCODE
-        // this is new planning so need to add these keys in object
-        return this.personal_seat()?.u_id ?? 0;
-        OLDCODE */
-
         const authUid = Number(this.ctxp.state.user_id);
         if (Number.isFinite(authUid) && authUid > 0) return authUid;
         return this.personal_seat()?.u_id ?? 0;
@@ -1124,49 +1025,19 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     });
 
     // ████ personal_seat_racks SIGNAL ███████████████████████████████████████████
-    // first: is_mahjong
-    /* OLDCODE
-    private personal_seat_rack_first_is_mahjong = computed<boolean>(() => {
-    OLDCODE */
-
     public readonly personal_seat_rack_first_is_mahjong = computed<boolean>(() => {
-
         return this.personal_seat()?.racks?.[GameRackIDEnumAddon.RACK_FIRST]?.is_mahjong ?? false;
     });
 
 
-
-    // first: is_locked
-    /* OLDCODE
-    private personal_seat_rack_first_is_locked = computed<boolean>(() => {
-    OLDCODE */
-
     public readonly personal_seat_rack_first_is_locked = computed<boolean>(() => {
-
         return this.personal_seat()?.racks?.[GameRackIDEnumAddon.RACK_FIRST]?.is_locked ?? false;
     });
 
-
-
-    // first: is_dead
-    /* OLDCODE
-    private personal_seat_rack_first_is_dead = computed<boolean>(() => {
-    OLDCODE */
-
     public readonly personal_seat_rack_first_is_dead = computed<boolean>(() => {
-
         return this.personal_seat()?.racks?.[GameRackIDEnumAddon.RACK_FIRST]?.is_dead ?? false;
     });
-
-
-
-    // first: dead_info
-    /* OLDCODE
-    private personal_seat_rack_first_dead_info = computed<GameRackDeadInfoGSOutputDto | undefined | null>(() => {
-    OLDCODE */
-
     public readonly personal_seat_rack_first_dead_info = computed<GameRackDeadInfoGSOutputDto | undefined | null>(() => {
-
         return this.personal_seat()?.racks?.[GameRackIDEnumAddon.RACK_FIRST]?.dead_info || null;
     });
 
@@ -1178,92 +1049,47 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         return secondNote || undefined;
     });
 
-
-
-
     // first: hand
     public readonly personal_seat_rack_first_hand = computed<Record<number, GameTileEntityGSDto>>(() => {
         return this.personal_seat()?.racks?.[GameRackIDEnumAddon.RACK_FIRST]?.hand ?? {};
     });
-
-
-
-
 
     // first: hand_order
     public readonly personal_seat_rack_first_hand_order = computed<number[]>(() => {
         return this.personal_seat()?.racks?.[GameRackIDEnumAddon.RACK_FIRST]?.hand_order ?? [];
     });
 
-
-
     // first: exposures_meld
     public readonly personal_seat_rack_first_exposures_meld = computed<GameRackExposuresMeldEntityGSDto[]>(() => {
         return this.personal_seat()?.racks?.[GameRackIDEnumAddon.RACK_FIRST]?.exposures_meld ?? [];
     });
 
-
-
-
-
     // ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬
     // ████ second Rack SIGNAL ███████████████████████████████████████████
     // second: second_is_mahjong
-    /* OLDCODE
-    private personal_seat_rack_second_is_mahjong = computed<boolean>(() => {
-    OLDCODE */
 
     public readonly personal_seat_rack_second_is_mahjong = computed<boolean>(() => {
-
         return this.personal_seat()?.racks?.[GameRackIDEnumAddon.RACK_SECOND]?.is_mahjong ?? false;
     });
 
 
 
     // second: is_locked
-    /* OLDCODE
-    private personal_seat_rack_second_is_locked = computed<boolean>(() => {
-    OLDCODE */
-
     public readonly personal_seat_rack_second_is_locked = computed<boolean>(() => {
-
         return this.personal_seat()?.racks?.[GameRackIDEnumAddon.RACK_SECOND]?.is_locked ?? false;
     });
-
-
-
     // second: is_dead
-    /* OLDCODE
-    private personal_seat_rack_second_is_dead = computed<boolean>(() => {
-    OLDCODE */
-
     public readonly personal_seat_rack_second_is_dead = computed<boolean>(() => {
-
         return this.personal_seat()?.racks?.[GameRackIDEnumAddon.RACK_SECOND]?.is_dead ?? false;
     });
-
-
-
     // second: dead_info
-    /* OLDCODE
-    private personal_seat_rack_second_dead_info = computed<GameRackDeadInfoGSOutputDto | undefined | null>(() => {
-    OLDCODE */
-
     public readonly personal_seat_rack_second_dead_info = computed<GameRackDeadInfoGSOutputDto | undefined | null>(() => {
-
         return this.personal_seat()?.racks?.[GameRackIDEnumAddon.RACK_SECOND]?.dead_info || null;
     });
-
-
-
     // second: hand
     public readonly personal_seat_rack_second_hand = computed<Record<number, GameTileEntityGSDto>>(() => {
         return this.personal_seat()?.racks?.[GameRackIDEnumAddon.RACK_SECOND]?.hand ?? {};
     });
-
-
-
-
 
     // second: hand_order
     // TODO: I think we have to remove this because that can be handle from the specific seat tile there is already field for order.
@@ -1278,126 +1104,13 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         return this.personal_seat()?.racks?.[GameRackIDEnumAddon.RACK_SECOND]?.exposures_meld ?? [];
     });
 
-    /* OLDCODE
-    // Raw hand suggestions list received from backend
-    public readonly personal_hand_suggestions = computed<GameHandSuggestionsOutputDto | null>(() => {
-        return this.personal()?.hand_suggestions ?? null;
-    });
-
-    // Hint cycle mode: 0 = Off, 1 = Show Hand 1, 2 = Show Hand 2
-    private readonly _hintCycleMode = signal<number>(0);
-    public readonly hint_cycle_mode = this._hintCycleMode.asReadonly();
-
-    // The currently active hand suggestion based on click count
-    public readonly active_hint_suggestion = computed<GameHandSuggestionItemOutputDto | null>(() => {
-        const mode = this.hint_cycle_mode();
-        if (mode === 0) return null;
-
-        const suggestions = this.personal_hand_suggestions()?.suggestions ?? [];
-        if (suggestions.length === 0) return null;
-
-        // Mode 1 picks index 0 (best hand), Mode 2 picks index 1 (alternative hand)
-        const targetIndex = mode - 1;
-        return suggestions[targetIndex] ?? suggestions[0] ?? null;
-    });
-
-    // List of tile IDs in the rack that should be highlighted in yellow
-    public readonly active_highlight_tile_ids = computed<number[]>(() => {
-        return this.active_hint_suggestion()?.highlight_tile_ids ?? [];
-    });
-
-    // Switch to next hint on click: 0 -> 1 -> 2 -> 0
-    public cycleHintMode(): void {
-        const suggestions = this.personal_hand_suggestions()?.suggestions ?? [];
-        if (suggestions.length === 0) {
-            this._hintCycleMode.set(0);
-            return;
-        }
-
-        const totalHands = Math.min(suggestions.length, 2);
-        const currentMode = this.hint_cycle_mode();
-        const nextMode = (currentMode + 1) % (totalHands + 1);
-        this._hintCycleMode.set(nextMode);
-    }
-
-    // Turn off hints (called on 3rd click, or when player picks, discards, or sorts)
-    public clearHintMode(): void {
-        if (this._hintCycleMode() !== 0) {
-            this._hintCycleMode.set(0);
-        }
-    }
-    OLDCODE */
-
-    /* OLDCODE
-    // Raw hand suggestions list received from backend (checks nested payload if needed)
-    public readonly personal_hand_suggestions = computed<GameHandSuggestionsOutputDto | null>(() => {
-        const p = this.personal();
-        return p?.hand_suggestions ?? (p as any)?.data?.hand_suggestions ?? (p as any)?.personal?.hand_suggestions ?? null;
-    });
-    OLDCODE */
-
-    /* OLDCODE
-    // Local override for instant UI feedback while DB update finishes
-    private readonly _autoPickOverride = signal<boolean | null>(null);
-    OLDCODE */
-
     // Confirmed session override after userGamePreferences.update succeeds (prevents stale WS personal broadcasts from reverting)
     private readonly _autoPickOverride = signal<boolean | null>(null);
-
-
     public readonly personal_user_preferences = computed<UserGamePreferencesEntityGSDto | undefined>(() => {
         return this.personal()?.user_preferences;
     });
 
-    // NEWCODE: uploaded rule card URLs read directly from personal.user_preferences (no extra API call)
-    /* OLDCODE
-    private readonly _ruleCardUrls = signal<string[]>([]);
-    public readonly rule_card_urls = this._ruleCardUrls.asReadonly();
-    private ruleCardUrlsLoadedForKey: string | null = null;
-
-    public async loadRuleCardUrls(force = false): Promise<string[]> {
-        const prefs = this.personal_user_preferences();
-        const uid = this.personal_seat_u_id() || Number(this.ctxp.state.user_id ?? 0);
-        const cacheKey = prefs?.id ? `id:${prefs.id}` : uid ? `uid:${uid}` : null;
-        if (!cacheKey) return [];
-        if (!force && this.ruleCardUrlsLoadedForKey === cacheKey && this._ruleCardUrls().length > 0) {
-            return this._ruleCardUrls();
-        }
-
-        const where = prefs?.id
-            ? [{ id: { equal: String(prefs.id) } }]
-            : [{ u_id: { equal: String(uid) } }];
-
-        try {
-            const resp = await this.api.sdk.graphql.userGamePreferences.find({
-                selection: {
-                    rows: {
-                        id: true,
-                        file_rule_card_a_url: { direct: true, secure: true, thumb: true },
-                        file_rule_card_b_url: { direct: true, secure: true, thumb: true },
-                        file_rule_card_c_url: { direct: true, secure: true, thumb: true },
-                    },
-                },
-                filter: {
-                    where,
-                },
-            });
-            const row = resp.data?.rows?.[0];
-            const urls = [
-                row?.file_rule_card_a_url?.direct || row?.file_rule_card_a_url?.secure || null,
-                row?.file_rule_card_b_url?.direct || row?.file_rule_card_b_url?.secure || null,
-                row?.file_rule_card_c_url?.direct || row?.file_rule_card_c_url?.secure || null,
-            ].filter((url): url is string => Boolean(url));
-
-            this.ruleCardUrlsLoadedForKey = cacheKey;
-            this._ruleCardUrls.set(urls);
-            return urls;
-        } catch (error) {
-            this.log.warn('[BMGameState] loadRuleCardUrls failed', error);
-            return this._ruleCardUrls();
-        }
-    }
-    OLDCODE */
+    //: uploaded rule card URLs read directly from personal.user_preferences (no extra API call)
     public readonly rule_card_urls = computed<string[]>(() => {
         const prefs = this.personal_user_preferences() as any;
         if (!prefs) return [];
@@ -1416,7 +1129,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     public async loadRuleCardUrls(_force = false): Promise<string[]> {
         return this.rule_card_urls();
     }
-    // NEWCODE
+
 
     public readonly auto_pick_enabled = computed<boolean>(() => {
         const override = this._autoPickOverride();
@@ -1453,13 +1166,6 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     private readonly _hintCycleMode = signal<number>(0);
     public readonly hint_cycle_mode = this._hintCycleMode.asReadonly();
 
-    /* OLDCODE
-    // Shows warning tooltip if player clicks bulb in a game without hints enabled
-    private readonly _hintUnavailable = signal<boolean>(false);
-    public readonly hint_unavailable = this._hintUnavailable.asReadonly();
-    private hintUnavailableTimer?: any;
-    OLDCODE */
-
     // Explicit toggle state indicating whether a hint hand is currently open
     public readonly isHintOpen = computed<boolean>(() => {
         return this._hintCycleMode() > 0 && this.active_hint_suggestion() !== null;
@@ -1468,6 +1174,9 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
 
     // The currently active hand suggestion based on click count
     public readonly active_hint_suggestion = computed<GameHandSuggestionItemOutputDto | null>(() => {
+
+        if (!this.is_hint_allowed()) return null;
+
         const mode = this.hint_cycle_mode();
         if (mode === 0) return null;
 
@@ -1486,26 +1195,12 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
 
     // Switch to next hint on click: 0 -> 1 -> 2 -> 0
     public cycleHintMode(): void {
-        const suggestions = this.personal_hand_suggestions()?.suggestions ?? [];
-        /* OLDCODE
-        if (suggestions.length === 0) {
-            console.warn('[HINT] No hand suggestions available for current game. Personal state:', this.personal());
+
+        if (!this.is_hint_allowed()) {
             this._hintCycleMode.set(0);
-            this._hintUnavailable.set(true);
-            if (this.hintUnavailableTimer) clearTimeout(this.hintUnavailableTimer);
-            this.hintUnavailableTimer = setTimeout(() => {
-                this._hintUnavailable.set(false);
-            }, 3500);
             return;
         }
-
-        // Hints are available, clear warning and cycle to next hand
-        this._hintUnavailable.set(false);
-        const totalHands = Math.min(suggestions.length, 2);
-        const currentMode = this.hint_cycle_mode();
-        const nextMode = (currentMode + 1) % (totalHands + 1);
-        this._hintCycleMode.set(nextMode);
-        OLDCODE */
+        const suggestions = this.personal_hand_suggestions()?.suggestions ?? [];
 
         // When hints are not available, keep hint off and show nothing in tooltip
         if (suggestions.length === 0) {
@@ -1525,22 +1220,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         if (this._hintCycleMode() !== 0) {
             this._hintCycleMode.set(0);
         }
-        /* OLDCODE
-        if (this._hintUnavailable()) {
-            this._hintUnavailable.set(false);
-        }
-        OLDCODE */
     }
-
-
-
-
-
-
-
-
-
-
 
     // ████ need to defice name  SIGNAL ███████████████████████████████████████████
     public readonly userTileStyleKeyid = signal<string>(this.defaultTileStyleKeyid());
@@ -1716,26 +1396,14 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         // load api service
         this.api.sdk.graphql.initialize(Game);
         this.api.sdk.graphql.initialize(GameEngine);
-
         this.api.sdk.graphql.initialize(UserGamePreferences);
-
-
-
         this.api.sdk.graphql.ws.initialize(GameEngineWsToken);
-
-        /* OLDCODE
-        this.subscribePlay();
-        this.subscribePersonal();
-        OLDCODE */
 
         // Listen to play and personal state updates from websocket
         this.subscribePlay();
         this.subscribePersonal();
-        // NEWCODE
         this.subscribeJoinRequests();
-        // NEWCODE
         this.subscribePlayerPresence();
-        // NEWCODE
         void this.subscribeInactivityEvents();
 
         // When debug mode is active, also listen to debug state
@@ -1791,7 +1459,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
                     round: true,
                     direction: true,
                     count: true,
-                    // NEWCODE
+
                     submitted_seat_ids: true,
                     submitted_seat_counts: true,
                 },
@@ -1851,9 +1519,9 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
                 pass: {
                     submissions: true,
                     second_votes: true,
-                    /* NEWCODE */
+
                     draft_selections: true,
-                    /* NEWCODE */
+
                 },
                 claim: true,
                 seats: true,
@@ -1953,18 +1621,6 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         });
 
         this.registerDeactivationCleanup(() => registerEffect.destroy());
-
-        /* OLDCODE
-        // delete the old saved game cookie, it is not used any more
-        // wait for saved values to load first, or the old value comes back
-        void this.whenReady()
-            .then(() => this.clearCreatedGame())
-            .catch(() => {
-                // page closed before load, nothing to clear
-            });
-        OLDCODE */
-
-        // the context authenticated resource resyncs itself, its params track ready() and authenticated()
     }
     public override onDeactivate(): void {
 
@@ -1985,32 +1641,6 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
 
     // ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬
     // ████ API CALLS ███████████████████████████████████████████████████
-    /* OLDCODE
-    public async afterGameStart(): Promise<void> {
-        // connect to web socket to listen the game live events
-        await this.api.sdk.graphql.ws.connect();
-
-
-        this.api.sdk.graphql.ws.subscribeError({
-            response: (err) => {
-                console.log(err.event, err.message);
-                this.play_action_error.set({ event: err.event, message: err.message });
-            }
-        });
-
-        // Game room start 
-        await this.api.sdk.graphql.ws.gameEngine.joinGroup(this.game_keyid());
-
-        // When game end or restart
-        //await this.api.sdk.graphql.ws.gameEngine.leaveGroup(this.game_keyid());
-
-        // Join game subject - personal room
-        await this.api.sdk.graphql.ws.gameEngine.joinSubject(this.game_keyid() + "-" + this.personal_seat_u_id());
-
-        // When user exist or lost connection
-        //await this.api.sdk.graphql.ws.gameEngine.leaveSubject(this.personal_seat_u_id());
-    }
-    OLDCODE */
 
     public clearActionError(): void {
         this.play_action_error.set(null);
@@ -2074,7 +1704,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
             passDirection: this.play_pass_direction(),
             passRound: this.play_pass_round(),
             passSubmissions: this.personal_pass_submissions(),
-            // NEWCODE
+
             passSubmittedSeatIds: this.play_pass_submitted_seat_ids(),
             passSecondVotes: this.personal_pass_second_votes(),
             handTileIds,
@@ -2090,54 +1720,33 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         const pending = this.pending_ws_action();
         if (!pending) return;
 
+        /* NEWCODE: cancel pending discard watchdog when server declares rack dead */
+        if (this.personal_seat_rack_first_is_dead() && pending.type === 'discard') {
+            this.clearWsActionWatchdog();
+            this.pending_ws_action.set(null);
+            return;
+        }
+        /* NEWCODE */
+
         if (isPendingActionConfirmed(pending, this.buildConfirmSnapshot())) {
             this.clearWsActionWatchdog();
             this.pending_ws_action.set(null);
         }
     }
 
-    /* OLDCODE
-    private emitActionFailure(options: {
-        event: string;
-        rawMessage: string;
-        actionType?: WsGameActionType;
-        tileId?: number;
-        tileIds?: readonly number[];
-        vote?: boolean;
-        claimAction?: string;
-        isConnectionError?: boolean;
-    }): void {
+    /* NEWCODE: clear any pending discard action/error toast when hand is declared dead */
+    public cancelPendingDiscardOnDeadHand(): void {
         const pending = this.pending_ws_action();
-        const actionType = resolveActionTypeFromWsEvent(options.event, options.actionType ?? pending?.type);
-        const tileId = options.tileId ?? pending?.tileId;
-        const tileIds = options.tileIds ?? pending?.tileIds;
-        const vote = options.vote ?? pending?.vote;
-        const claimAction = options.claimAction ?? pending?.claimAction;
-
-        this.clearWsActionWatchdog();
-        this.pending_ws_action.set(null);
-
-        const friendlyMessage = formatGameActionErrorMessage(
-            actionType,
-            options.rawMessage,
-            options.isConnectionError === true,
-        );
-
-        this.wsErrorSeq += 1;
-        this.play_action_error.set({
-            id: this.wsErrorSeq,
-            event: options.event,
-            message: friendlyMessage,
-            actionType,
-            tileId,
-            tileIds,
-            vote,
-            claimAction,
-            isConnectionError: options.isConnectionError === true,
-        });
+        if (pending?.type === 'discard') {
+            this.clearWsActionWatchdog();
+            this.pending_ws_action.set(null);
+        }
+        const err = this.play_action_error();
+        if (err?.actionType === 'discard') {
+            this.play_action_error.set(null);
+        }
     }
-    OLDCODE */
-
+    /* NEWCODE */
     private emitActionFailure(options: {
         event: string;
         rawMessage: string;
@@ -2149,20 +1758,6 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         isConnectionError?: boolean;
         preservePendingAction?: boolean;
     }): void {
-        /* OLDCODE
-        const pending = this.pending_ws_action();
-        const actionType = resolveActionTypeFromWsEvent(options.event, options.actionType ?? pending?.type);
-        const tileId = options.tileId ?? pending?.tileId;
-        const tileIds = options.tileIds ?? pending?.tileIds;
-        const vote = options.vote ?? pending?.vote;
-        const claimAction = options.claimAction ?? pending?.claimAction;
-
-        // Do not clear pending_ws_action when rejecting a duplicate click (ws.busy.*)
-        if (!options.preservePendingAction) {
-            this.clearWsActionWatchdog();
-            this.pending_ws_action.set(null);
-        }
-        OLDCODE */
 
         const pending = this.pending_ws_action();
         const actionType = resolveActionTypeFromWsEvent(options.event, options.actionType ?? pending?.type);
@@ -2214,11 +1809,11 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         if (uId) {
             await this.api.sdk.graphql.ws.gameEngine.joinSubject(`${keyid}-${uId}`);
         }
-        /* NEWCODE: sync back-presence on reconnect when tab is visible and game is active */
+        // sync back-presence on reconnect when tab is visible and game is active
         if (typeof document !== 'undefined' && !document.hidden) {
             void this.publishPlayerBack();
         }
-        /* NEWCODE */
+
     }
 
     public async reconnectWsIfNeeded(): Promise<void> {
@@ -2237,46 +1832,8 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         }
     }
 
-    /* OLDCODE
     public async resyncGameStateFromServer(): Promise<boolean> {
         if (this.isResyncingAfterReconnect) return false;
-        const keyid = this.game_keyid() || this.url_gkeyid() || this.createdGame()?.keyid;
-        if (!keyid) return false;
-
-        this.isResyncingAfterReconnect = true;
-        this.is_ws_resyncing.set(true);
-        try {
-            const resp: BfwApiSdkResponse<GameStateOutputDto> = await this.api.sdk.graphql.gameEngine.publicStart({
-                selection: this.commonSelectionFields,
-                input: { keyid } as unknown as GameStatePublicStartInputDto,
-            });
-            if (resp?.data) {
-                const data = resp.data as GameStateOutputDto & { private?: GameStatePersonalOutputDto; development?: unknown };
-                this.setGame(data.game as GameStateGameOutputDto);
-                this.setPlay(data.play as GameStatePlayOutputDto);
-                const personalData = (data.personal ?? data.private) as GameStatePersonalOutputDto;
-                if (personalData) {
-                    this.setPersonal(personalData);
-                }
-                this.captureDevelopmentPayload(data);
-                return true;
-            }
-            return false;
-        } catch (error) {
-            console.warn('[GameState] Failed to resync authoritative state:', error);
-            return false;
-        } finally {
-            this.isResyncingAfterReconnect = false;
-            this.is_ws_resyncing.set(false);
-        }
-    }
-    OLDCODE */
-
-    public async resyncGameStateFromServer(): Promise<boolean> {
-        if (this.isResyncingAfterReconnect) return false;
-        /* OLDCODE
-        const keyid = this.game_keyid() || this.url_gkeyid() || this.createdGame()?.keyid;
-        OLDCODE */
 
         const keyid = this.game_keyid() || this.url_gkeyid();
 
@@ -2425,24 +1982,8 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
 
 
         const existingPending = this.pending_ws_action();
-        /* OLDCODE
-        if (existingPending && type !== 'order_tiles') {
-        OLDCODE */
 
         if (existingPending) {
-
-            /* OLDCODE
-            this.emitActionFailure({
-                event: `ws.busy.${type}`,
-                rawMessage: 'Previous move is still syncing. Please try again.',
-                actionType: type,
-                tileId: meta.tileId,
-                tileIds: meta.tileIds,
-                vote: meta.vote,
-                claimAction: meta.claimAction,
-            });
-            OLDCODE */
-
             this.emitActionFailure({
                 event: `ws.busy.${type}`,
                 rawMessage: 'Previous move is still syncing. Please try again.',
@@ -2526,9 +2067,9 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     }
 
     public async afterGameStart(): Promise<void> {
-        /* NEWCODE */
+
         this.isExitingGame = false;
-        /* NEWCODE */
+
         const ws = this.api.sdk.graphql.ws;
 
         await this.subscribeErrorCleanup();
@@ -2576,7 +2117,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
                 ) {
                     return;
                 }
-                /* NEWCODE */
+
                 this.emitActionFailure({
                     event: err.event || '',
                     rawMessage: err.message || 'Bad request',
@@ -2592,131 +2133,8 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     }
 
 
-    // OLDCODE: createGame moved to new-game/state.ts (BMNewGameState.createGame)
-    // public async createGame(): Promise<GameCreateOutputDto | false> {
-    //     try {
-    //         /* OLDCODE
-    //         const gameCreateInput: GameCreateInputDto = {
-    //             allow_join: GameAllowJoinEnum.PUBLIC,
-    //             botlvl_id: BotLevelModeEnum.FAST,
-    //             grule_id: 5,
-    //             mode: GameModeEnum.FOUR_PLAYERS,
-    //             owner_u_id: 65,
-    //             dealer_u_id: 65,
-    //             current_turn_u_id: 65,
-    //             tilest_id: 1,
-    //         }
-    //         OLDCODE */
-    //         /* OLDCODE
-    //         const gameCreateInput: GameCreateInputDto = {
-    //             allow_join: GameAllowJoinEnum.ONLY_BOT,
-    //             botlvl_id: BotLevelModeEnum.FAST,
-    //             grule_id: 5,
-    //             mode: GameModeEnum.FOUR_PLAYERS,
-    //             owner_u_id: 65,
-    //             dealer_u_id: 65,
-    //             current_turn_u_id: 65,
-    //             tilest_id: 1,
-    //             // Passing a timestamp enables backend hand hints for bot games
-    //             hint: new Date().toISOString() as any,
-    //         }
-    //         OLDCODE */
-    //         
-    //         // Extract current logged-in user ID
-    //         let currentUserId = 65;
-    //         try {
-    //             if (this.personal_seat_u_id() > 0) {
-    //                 currentUserId = this.personal_seat_u_id();
-    //             } else {
-    //                 const token = this.ctxp.state.statefulToken();
-    //                 if (token) {
-    //                     const decoded: any = jwtDecode(token);
-    //                     const subNum = Number(decoded?.sub);
-    //                     if (!isNaN(subNum) && subNum > 0) {
-    //                         currentUserId = subNum;
-    //                     }
-    //                 }
-    //             }
-    //         } catch (err) {
-    //             console.warn('[createGame] could not get user id', err);
-    //         }
-    //
-    //         // Backend Hint System requirements:
-    //         // - allow_join: 1 (ONLY_BOT)
-    //         // - grule_id: 2026 (NMJL 2026 card rules)
-    //         // - mode: 1 (FOUR_PLAYERS)
-    //         // - hint: non-null ISO string timestamp
-    //         const gameCreateInput: GameCreateInputDto = {
-    //             allow_join: GameAllowJoinEnum.ONLY_BOT,
-    //             botlvl_id: BotLevelModeEnum.FAST,
-    //             grule_id: 5,
-    //             mode: GameModeEnum.FOUR_PLAYERS,
-    //             owner_u_id: 65,
-    //             dealer_u_id: 65,
-    //             current_turn_u_id: 65,
-    //             tilest_id: 1,
-    //             // Passing a timestamp enables backend hand hints for bot games
-    //             hint: new Date().toISOString() as any,
-    //         };
-    //         console.log('[createGame] Creating game with input:', gameCreateInput);
-    //         
-    //
-    //         const http: BfwApiSdkResponse<GameCreateOutputDto[]> = await this.api.sdk.graphql.game.create({
-    //             selection: {
-    //                 allow_join: true,
-    //                 created: true,
-    //                 current_turn_u_id: true,
-    //                 dealer_u_id: true,
-    //                 deleted: true,
-    //                 id: true,
-    //                 keyid: true,
-    //                 hint: true,
-    //                 mode: true,
-    //                 owner_u_id: true,
-    //                 suspended: true,
-    //                 grule_id: true,
-    //                 tilest_id: true,
-    //                 botlvl_id: true,
-    //             },
-    //             input: [
-    //                 gameCreateInput
-    //             ]
-    //         });
-    //
-    //         if (http.data.length > 0) {
-    //             const arrResponse = http.data[0];
-    //             this.setCreatedGame(arrResponse);
-    //             return arrResponse;
-    //         }
-    //     } catch (e: any | BfwApiSdkError) {
-    //         this.log.error('GAME CREATE ERROR', e);
-    //     }
-    //     return false;
-    // }
-    // OLDCODE end
-    /* OLDCODE
-    public async startGame() {
-        try {
-            const createdGame = this.createdGame();
-            const keyid = this.url_gkeyid() || createdGame?.keyid;
-
-            if (!keyid) {
-                this.log.warn('[GAME STATE] startGame aborted: keyid is null');
-                return;
-            }
-
-            const gameStartInput: GameStatePublicStartInputDto = ({
-                keyid: keyid,
-            } as unknown) as GameStatePublicStartInputDto;
-            console.log('[startGame] starting with keyid:', keyid);
-            OLDCODE */
-
     public async startGame(keyidParam?: string) {
         try {
-            /* OLDCODE
-            const createdGame = this.createdGame();
-            const keyid = keyidParam || this.url_gkeyid() || createdGame?.keyid;
-            OLDCODE */
 
             // game key comes from the url only
             const keyid = keyidParam || this.url_gkeyid();
@@ -2746,19 +2164,12 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
                 const data = startResp.data as GameStateOutputDto & { private?: GameStatePersonalOutputDto; development?: unknown };
                 this.setGame(data.game as GameStateGameOutputDto);
                 this.setPlay(data.play as GameStatePlayOutputDto);
-                /* OLDCODE
-                this.setPersonal((data.personal ?? data.private) as GameStatePersonalOutputDto);
-                OLDCODE */
-
                 const personalData = (data.personal ?? data.private) as GameStatePersonalOutputDto;
                 console.log('[startGame] response personal:', personalData);
                 console.log('[startGame] response hand_suggestions:', personalData?.hand_suggestions);
                 this.setPersonal(personalData);
 
                 this.captureDevelopmentPayload(data);
-                /* OLDCODE: removed extra game.find query; play.seats carries user info directly
-                await this.hydrateSeatUsersIfMissing(keyid, data.play as GameStatePlayOutputDto);
-                OLDCODE */
                 await this.afterGameStart();
                 return startResp;
             }
@@ -2772,42 +2183,11 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
                     err?.message?.includes('Game start failed')
                 );
                 if (isNoGameFound) {
-                    /* OLDCODE
-                    this.clearCreatedGame();
-                    OLDCODE */
-                    /* OLDCODE
-                    this.router.navigate(['/home']);
-                    OLDCODE */
-
                     // home is at '/', there is no /home url
                     this.router.navigate(BMHomeRoute.absolutePathArr());
-
                     return false;
                 }
             }
-
-            /* OLDCODE
-            } catch (error: any | BfwApiSdkError) {
-                this.log.error('ERROR START GAME', error);
-                // console.log('ERROR START GAME', error.message);
-                // console.log('ERROR RESPONSE', error.response);
-                // console.log('ERROR RS DATA', error.response.data.errors[0].message);
-                // console.log('ERROR STATUS', error.status);
-                if (error.status == 400) {
-                    if (error.response.data.errors instanceof Array) {
-                        const arrError = error.response.data.errors;
-                        for (const key in arrError) {
-                            if (arrError[key].message.includes('No game found.')) {
-                                this.router.navigate(['/']);
-                            }
-                        }
-                    }
-                }
-    
-                return false;
-            }
-            OLDCODE */
-
         } catch (error: any | BfwApiSdkError) {
             this.log.error('ERROR START GAME', error);
             const errorList = error?.response?.data?.errors || error?.errors;
@@ -2823,57 +2203,14 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
             }
 
             if (isNoGameFound || error?.status === 400) {
-                /* OLDCODE
-                this.clearCreatedGame();
-                OLDCODE */
-                /* OLDCODE
-                this.router.navigate(['/home']);
-                OLDCODE */
-
                 // home is at '/', there is no /home url
                 this.router.navigate(BMHomeRoute.absolutePathArr());
 
             }
-
             return false;
         }
-
         return false;
-
     }
-    /* public async getAllTileStyle(): Promise<TileStyleFindOutputDto | false> {
-        try {
-            const gameCreateInput: TileStyleFindInputWhereDto = {
-                active: { eq: true }
-            }
-
-            const http: BfwApiSdkResponse<TileStyleFindOutputDto[]> = await this.api.sdk.graphql.tileStyle.find({
-                selection: {
-                    id: true
-                    keyid: true,
-                    title: true,
-                    default_width: true,
-                    default_height: true,
-                    file: true,
-                    file_url: true,
-                    active: true
-                },
-                input: [
-                    gameCreateInput
-                ]
-            });
-
-            if (http.data.length > 0) {
-                const arrResponse = http.data[0];
-                //this.setCreatedGame(arrResponse);
-                return arrResponse;
-            }
-        } catch (e: any | BfwApiSdkError) {
-            this.log.error('GAME CREATE ERROR', e);
-        }
-        return false;
-    } */
-
     // ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬
     // ████ WEB SOCKET CALLS ████████████████████████████████████████████
     private registerAsyncCleanup(cleanup: () => Promise<void>, name: string): void {
@@ -2889,10 +2226,6 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         try {
             this.unsubscribePlay = await this.api.sdk.graphql.ws.gameEngine?.subscribePlay({
                 response: (payload: any) => {
-                    /* OLDCODE
-                    const data = payload.data;
-                    const play = data?.play ?? data;
-                    OLDCODE */
 
                     // Extract play state whether payload is wrapped in data or direct
                     const data = payload?.data ?? payload;
@@ -2916,8 +2249,6 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
                     this.setPlay(play)
                 },
             });
-
-
             const remove = async () => this.subscribePlayCleanup();
             this.registerAsyncCleanup(remove, 'subscribe play listener');
 
@@ -2951,11 +2282,6 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         try {
             this.unsubscribePersonal = await this.api.sdk.graphql.ws.gameEngine?.subscribePersonal({
                 response: (payload: any) => {
-                    /* OLDCODE
-                    const data = payload.data;
-                    const personal = data?.personal ?? data?.private ?? data;
-                    OLDCODE */
-
                     // Extract personal state whether payload is wrapped in data or direct
                     const data = payload?.data ?? payload;
                     const personal = data?.personal ?? data?.private ?? data;
@@ -3024,14 +2350,6 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
 
                     // Save debug payload so UI can read all tiles
                     this.captureDevelopmentPayload(data);
-
-                    /* OLDCODE
-                    // If debug payload contains play or seats data, update it
-                    if (data?.play) {
-                        this.setPlay(data.play);
-                    }
-                    OLDCODE */
-
                     // Do not call setPlay here: partial debug data overwrites the discard rack
 
                 },
@@ -3082,7 +2400,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
 
     // ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬
     // ████ WEB SOCKET CALL PUBLISH EXIT GAME ███████████████████████████████████████
-    // NEWCODE
+
     public async leaveGameRooms(): Promise<void> {
         const game_keyid = this.game_keyid();
         if (!game_keyid) return;
@@ -3097,7 +2415,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         }
     }
 
-    // NEWCODE
+
     public async publishExitGame(): Promise<void> {
         const game_keyid = this.game_keyid();
         if (!game_keyid) {
@@ -3105,9 +2423,9 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
             return;
         }
 
-        /* NEWCODE */
+
         this.isExitingGame = true;
-        /* NEWCODE */
+
         try {
             await this.reconnectWsIfNeeded();
             await this.api.sdk.graphql.ws.gameEngine?.publishActionExitGame({
@@ -3128,7 +2446,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
 
     // ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬
     // ████ WEB SOCKET CALL PUBLISH JOIN ████████████████████████████████████████████
-    // NEWCODE
+
     private subscribeJoinRequests(): void {
         const unsubReq = this.api.sdk.graphql.ws.subscribe(
             WS_GAME_PUBLISH_JOIN_REQUEST,
@@ -3136,12 +2454,8 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
                 const data = ((payload as { data?: Record<string, unknown> })?.data ?? payload) as Record<string, unknown> | null;
                 if (!data) return;
 
-                /* OLDCODE
-                const requesterUId = Number(data['requester_u_id'] ?? data['u_id']);
-                OLDCODE */
-                /* NEWCODE */
                 const requesterUId = Number(data['from_u_id'] ?? data['requester_u_id'] ?? data['u_id']);
-                /* NEWCODE */
+
                 const gameId = Number(data['game_id'] ?? this.game_id());
                 const keyid = String(data['keyid'] ?? this.game_keyid() ?? '');
                 if (!Number.isFinite(requesterUId) || !keyid) return;
@@ -3163,12 +2477,8 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
                 const data = ((payload as { data?: Record<string, unknown> })?.data ?? payload) as Record<string, unknown> | null;
                 if (!data) return;
 
-                /* OLDCODE
-                const requesterUId = Number(data['requester_u_id'] ?? data['u_id']);
-                OLDCODE */
-                /* NEWCODE */
                 const requesterUId = Number(data['from_u_id'] ?? data['requester_u_id'] ?? data['u_id']);
-                /* NEWCODE */
+
                 const keyid = String(data['keyid'] ?? this.game_keyid() ?? '');
                 this._pendingJoinRequests.update((list) =>
                     list.filter((r) => !(r.requester_u_id === requesterUId && r.keyid === keyid)),
@@ -3182,7 +2492,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
         }, 'subscribe join request listeners');
     }
 
-    // NEWCODE
+
     private subscribePlayerPresence(): void {
         const unsubJoin = this.api.sdk.graphql.ws.subscribe(
             WS_PUB_GAME_PLAYER_JOIN,
@@ -3294,7 +2604,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
                 });
             },
         });
-        /* NEWCODE */
+
 
         this.registerAsyncCleanup(async () => {
             unsubAlert();
@@ -3326,7 +2636,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
             this.log.warn('[GameState] publishCharlestonSelection failed', error);
         }
     }
-    /* NEWCODE */
+
 
     public clearInactivePlayerAlert(): void {
         this._inactivePlayerAlert.set(null);
@@ -3385,99 +2695,13 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
             this.log.warn('[GameState] publishPlayerBack failed', error);
         }
     }
-    /* NEWCODE */
 
-    /* OLDCODE: removed extra game.find query; play.seats from publicStart / game.publish.play is the single source of truth
-    private async hydrateSeatUsersIfMissing(keyid: string, play?: GameStatePlayOutputDto | null): Promise<void> {
-        const seatsObj = play?.seats as Record<string, any> | undefined;
-        if (!seatsObj) return;
 
-        const missingHumanSeat = Object.values(seatsObj).some((s: any) => {
-            if (!s?.u_id) return false;
-            const userObj = s.user || s.fr_user;
-            return !(s.user_fullname || s.fullname || s.user_username || s.username || userObj?.username || userObj?.fname);
-        });
-        if (!missingHumanSeat) return;
-
-        try {
-            const resp = await this.api.sdk.graphql.game.find({
-                selection: {
-                    rows: {
-                        id: true,
-                        owner_u_id: true,
-                        fr_owner_user: {
-                            id: true,
-                            username: true,
-                            fname: true,
-                            lname: true,
-                        },
-                        fr_game_seats: {
-                            id: true,
-                            u_id: true,
-                            user_disconnected: true,
-                            fr_user: {
-                                id: true,
-                                username: true,
-                                fname: true,
-                                lname: true,
-                            },
-                        },
-                    },
-                },
-                input: {
-                    where: { keyid: { _eq: keyid } },
-                },
-            });
-
-            const row = (resp?.data as any)?.rows?.[0];
-            if (!row) return;
-
-            const seatList = Array.isArray(row.fr_game_seats) ? row.fr_game_seats : [];
-            const updates: Record<number, { u_id?: number; user?: any; user_disconnected?: boolean }> = {};
-            for (const seat of seatList) {
-                const seatId = Number(seat?.id);
-                if (!Number.isFinite(seatId) || !seat?.u_id) continue;
-                const user = seat.fr_user ?? (seat.u_id === row.owner_u_id ? row.fr_owner_user : undefined);
-                if (user) {
-                    updates[seatId] = {
-                        u_id: Number(seat.u_id),
-                        user,
-                        user_disconnected: Boolean(seat.user_disconnected),
-                    };
-                }
-            }
-
-            if (Object.keys(updates).length > 0) {
-                this._seatUsersBySeatId.update((map) => ({ ...updates, ...map }));
-            }
-        } catch (error: unknown) {
-            this.log.warn('[GameState] hydrateSeatUsersIfMissing failed', error);
-        }
-    }
-    OLDCODE */
-
-    // NEWCODE
     public async respondToJoinRequest(requesterUId: number, decision: 'ACCEPT' | 'DECLINE'): Promise<void> {
         const keyid = this.game_keyid();
         const responderUId = this.personal_seat_u_id();
         if (!keyid || !responderUId) return;
 
-        /* OLDCODE
-        const input: GameStateJoinDecisionInputDto = {
-            keyid,
-            game_id: this.game_id(),
-            requester_u_id: requesterUId,
-            responder_u_id: responderUId,
-            decision,
-        };
-
-        await this.reconnectWsIfNeeded();
-        this.api.sdk.graphql.ws.emit(WS_GAME_SUBSCRIBE_JOIN_DECISION, {
-            input,
-            selections: this.commonSelectionFields,
-        });
-        OLDCODE */
-        /* NEWCODE */
         const input: GameStateJoinDecisionInputDto = {
             keyid,
             game_id: this.game_id(),
@@ -3488,7 +2712,7 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
 
         await this.reconnectWsIfNeeded();
         await this.api.sdk.graphql.ws.gameEngine?.publishJoinDecision({ input });
-        /* NEWCODE */
+
 
         this._pendingJoinRequests.update((list) =>
             list.filter((r) => !(r.requester_u_id === requesterUId && r.keyid === keyid)),
@@ -3510,330 +2734,6 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
             selections: this.commonSelectionFields
         });
     }
-
-    // ████ WEB SOCKET CALL PUBLISH CHARLESTONE ████████████████████████████████████████████
-    /* OLDCODE
-    public async publishCharlestone(tileIds: readonly number[]): Promise<void> {
-        // Clear active hint highlights when Charleston pass is submitted
-        this.clearHintMode();
-        const game_keyid = this.game_keyid();
-        if (!game_keyid) {
-            this.log.error('GAME_KEYID IS NULL');
-            return;
-        }
-
-        let gameAction = GamePlayActionEnumAddon.CHARLESTONST1RIGHT as unknown as GamePlayActionEnum;
-        if (this.play_pass_stage() == GameCharlestoneStageEnum.FIRST) {
-            switch (this.play_pass_direction()) {
-                case GamePhaseFirstRoundDirectionEnum.RIGHT:
-                    gameAction = GamePlayActionEnumAddon.CHARLESTONST1RIGHT as unknown as GamePlayActionEnum;
-                    break;
-                case GamePhaseFirstRoundDirectionEnum.LEFT:
-                    gameAction = GamePlayActionEnumAddon.CHARLESTONST1LEFT as unknown as GamePlayActionEnum;
-                    break;
-                case GamePhaseFirstRoundDirectionEnum.ACROSS:
-                    gameAction = GamePlayActionEnumAddon.CHARLESTONST1ACROSS as unknown as GamePlayActionEnum;
-                    break;
-            }
-        } else if (this.play_pass_stage() == GameCharlestoneStageEnum.SECOND) {
-            switch (this.play_pass_direction()) {
-                case GamePhaseSecondRoundDirectionEnum.RIGHT:
-                    gameAction = GamePlayActionEnumAddon.CHARLESTONST2RIGHT as unknown as GamePlayActionEnum;
-                    break;
-                case GamePhaseSecondRoundDirectionEnum.LEFT:
-                    gameAction = GamePlayActionEnumAddon.CHARLESTONST2LEFT as unknown as GamePlayActionEnum;
-                    break;
-                case GamePhaseSecondRoundDirectionEnum.ACROSS:
-                    gameAction = GamePlayActionEnumAddon.CHARLESTONST2ACROSS as unknown as GamePlayActionEnum;
-                    break;
-            }
-        }
-        else if (this.play_pass_stage() == GameCharlestoneStageEnum.COURTESY) {
-            switch (this.play_pass_direction()) {
-                case GamePhaseFirstRoundDirectionEnum.ACROSS:
-                    gameAction = GamePlayActionEnumAddon.COURTESYPASS as unknown as GamePlayActionEnum;
-                    break;
-            }
-        }
-        console.log('Publishing input', {
-            keyid: game_keyid,
-            gpaction_id: gameAction,
-            tile_ids: [...tileIds],
-            from_gseat_id: this.personal_seat_id(),//this.play().gseat_id,
-            game_id: this.game_id(),
-            u_id: this.personal_seat_u_id(),
-            rack_id: this.play_current_turn_rack_id()
-        });
-
-
-        await this.api.sdk.graphql.ws.gameEngine?.publishActionCharlestone({
-            input: {
-                keyid: game_keyid,
-                gpaction_id: gameAction,
-                tile_ids: [...tileIds],
-                from_gseat_id: this.personal_seat_id(),//this.play().gseat_id,
-                game_id: this.game_id(),
-                u_id: this.personal_seat_u_id(),
-                rack_id: this.play_current_turn_rack_id()
-            },
-            selections: this.commonSelectionFields,
-        });
-    }
-
-
-    // ████ WEB SOCKET CALL PUBLISH CHARLESTONE SECOND ROUND VOTE ████████████████████████████████████████████
-    public async publishCharlestoneSecondRoundVote(vote: boolean): Promise<void> {
-        // Clear active hint highlights when Charleston vote is submitted
-        this.clearHintMode();
-        const game_keyid = this.game_keyid();
-        if (!game_keyid) {
-            this.log.error('GAME_KEYID IS NULL');
-            return;
-        }
-
-        let gameAction = GamePlayActionEnumAddon.SECOND_CHARLESTONE_SUBMIT_VOTES as unknown as GamePlayActionEnum;
-        if (this.play_pass_stage() == GameCharlestoneStageEnum.SECOND_DECISION) {
-            await this.api.sdk.graphql.ws.gameEngine?.publishActionCharlestoneSecondVotes({
-                input: {
-                    keyid: game_keyid,
-                    gpaction_id: gameAction,
-                    second_votes: vote,
-                    id: this.personal_seat_id(),
-                    game_id: this.game_id(),
-                    u_id: this.personal_seat_u_id(),
-                },
-                selections: this.commonSelectionFields,
-            });
-        }
-
-
-    }
-
-    // ████ WEB SOCKET CALL PUBLISH PICK TILE ████████████████████████████████████████████
-    public async publishPickTile(): Promise<void> {
-        // Clear active hint highlights when player picks a tile
-        this.clearHintMode();
-        const game_keyid = this.game_keyid();
-        if (!game_keyid) {
-            this.log.error('GAME_KEYID IS NULL');
-            return;
-        }
-
-        await this.api.sdk.graphql.ws.gameEngine?.publishActionPickTile({
-            input: {
-                keyid: game_keyid,
-                gpaction_id: GamePlayActionEnum.PICKFROMWALL,
-                game_id: this.game_id(),
-                u_id: this.personal_seat_u_id(),
-                seat_id: this.play_current_turn_seat_id(),
-
-            },
-            selections: this.commonSelectionFields,
-        });
-    }
-
-    // ████ WEB SOCKET CALL PUBLISH DISCARD TILE ████████████████████████████████████████████
-    public async publishDiscardTile(tile_id: number): Promise<void> {
-        // Clear active hint highlights when player discards a tile
-        this.clearHintMode();
-        const game_keyid = this.game_keyid();
-        if (!game_keyid) {
-            this.log.error('GAME_KEYID IS NULL');
-            return;
-        }
-
-        await this.api.sdk.graphql.ws.gameEngine?.publishActionDiscardTile({
-            input: {
-                keyid: game_keyid,
-                gpaction_id: GamePlayActionEnum.DISCARD,
-                game_id: this.game_id(),
-                u_id: this.personal_seat_u_id(),
-                seat_id: this.play_current_turn_seat_id(),
-                rack_id: this.play_current_turn_rack_id(),
-                //seat_id: seatId,
-                //rack_id: discardRackId,
-                tile_id: tile_id
-            },
-            selections: this.commonSelectionFields,
-        });
-    }
-
-    // ████ WEB SOCKET CALL PUBLISH CLAIM ████████████████████████████████████████████
-    public async publishClaimAction(action: GamePlayActionEnumAddon, tile_id: number): Promise<void> {
-        // Clear active hint highlights on Call, Skip or Mahjong claim
-        this.clearHintMode();
-        const game_keyid = this.game_keyid();
-        if (!game_keyid) {
-            this.log.error('GAME_KEYID IS NULL');
-            return;
-        }
-
-        await this.api.sdk.graphql.ws.gameEngine?.publishActionClaimTile({
-            input: {
-                keyid: game_keyid,
-                gpaction_id: action as unknown as GamePlayActionEnum,
-                game_id: this.game_id(),
-                u_id: this.personal_seat_u_id(),
-                seat_id: this.personal_seat_id(),
-                rack_id: this.personal_seat_rack_first_rack_id(),
-                tile_id: tile_id
-            },
-            selections: this.commonSelectionFields,
-        });
-    }
-
-    public async publishReverseCallTile(): Promise<void> {
-        // Clear active hint highlights when reversing a call
-        this.clearHintMode();
-        const game_keyid = this.game_keyid();
-        if (!game_keyid) {
-            this.log.error('GAME_KEYID IS NULL');
-            return;
-        }
-
-        await this.api.sdk.graphql.ws.gameEngine?.publishActionReverseCallTile({
-            input: {
-                keyid: game_keyid,
-                game_id: this.game_id(),
-                u_id: this.personal_seat_u_id(),
-                seat_id: this.personal_seat_id(),
-                rack_id: this.personal_seat_rack_first_rack_id(),
-            },
-            selections: this.commonSelectionFields,
-        });
-    }
-
-    // ████ WEB SOCKET JOKER EXCHANGE ████████████████████████████████████████████
-    public async publishJokerExchange(targetJokerTileId: number, rackReplacementTileId: number, fromSeatId: number, toSeatId: number, targetRackId: GameRackIDEnumAddon): Promise<void> {
-        // Clear active hint highlights on Joker exchange
-        this.clearHintMode();
-        const game_keyid = this.game_keyid();
-        if (!game_keyid) {
-            this.log.error('GAME_KEYID IS NULL');
-            return;
-        }
-
-        await this.api.sdk.graphql.ws.gameEngine?.publishActionExchangeJoker({
-            input: {
-                keyid: game_keyid,
-                gpaction_id: GamePlayActionEnumAddon.JOKER_EXCHANGE as unknown as GamePlayActionEnum,
-                game_id: this.game_id(),
-                u_id: this.personal_seat_u_id(),
-                id: this.personal_seat_id(),
-                from_gseat_id: fromSeatId,
-                to_gseat_id: toSeatId,
-                rack_id: this.personal_seat_rack_first_rack_id() as unknown as GameRackIDEnum,
-                to_rack_id: targetRackId as unknown as GameRackIDEnum,
-                from_tile_id: rackReplacementTileId,
-                joker_tile_id: targetJokerTileId
-            },
-            selections: this.commonSelectionFields,
-        });
-    }
-
-
-    // ████ WEB SOCKET MOVE TILES TO EXPOSURE PANEL BY USER ACTION ████████████████████████████████████████████
-    public async publishMoveTilesToExposurePanel(tile_ids: number[], targetRackId: number,): Promise<void> {
-        // Clear active hint highlights on moving tiles to exposure panel
-        this.clearHintMode();
-        const game_keyid = this.game_keyid();
-        if (!game_keyid) {
-            this.log.error('GAME_KEYID IS NULL');
-            return;
-        }
-
-
-        //let action = (tile_ids.length == GamePlayActionEnumAddon.PUNG) ? GamePlayActionEnum.PUNG : (tile_ids.length == GamePlayActionEnumAddon.KONG) ? GamePlayActionEnum.KONG : (tile_ids.length == GamePlayActionEnumAddon.QUINT) ? GamePlayActionEnum.QUINT : GamePlayActionEnum.SEXTET;
-        let action = (tile_ids.length == 3) ? GamePlayActionEnumAddon.PUNG : (tile_ids.length == 4) ? GamePlayActionEnumAddon.KONG : (tile_ids.length == 5) ? GamePlayActionEnumAddon.QUINT : GamePlayActionEnumAddon.SEXTET;
-
-        await this.api.sdk.graphql.ws.gameEngine?.publishActionCreateExposure({
-            input: {
-                keyid: game_keyid,
-                gpaction_id: action as unknown as GamePlayActionEnum,
-                u_id: this.personal_seat_u_id(),
-                seat_id: this.personal_seat_id(),
-                rack_id: this.personal_seat_rack_first_rack_id(),
-                tile_ids: tile_ids,
-            },
-            selections: this.commonSelectionFields,
-        });
-    }
-
-
-    // ████ WEB SOCKET ORDER PERSONAL RACK TILES BY USER ACTION ████████████████████████████████████████████
-    public async publishOderPersonalRackTiles(sortBy: GameTileOrderEnumAddon): Promise<void> {
-        // Clear active hint highlights when player sorts rack tiles
-        this.clearHintMode();
-        const game_keyid = this.game_keyid();
-        if (!game_keyid) {
-            this.log.error('GAME_KEYID IS NULL');
-            return;
-        }
-
-
-        await this.api.sdk.graphql.ws.gameEngine?.publishActionOrderTiles({
-            input: {
-                keyid: game_keyid,
-                game_id: this.game_id(),
-                u_id: this.personal_seat_u_id(),
-                seat_id: this.personal_seat_id(),
-                rack_id: this.personal_seat_rack_first_rack_id(),
-                order_mode: sortBy as unknown as GameTileOrderModeEnum,
-            },
-            selections: this.commonSelectionFields,
-        });
-    }
-
-    // ████ WEB SOCKET CALL PUBLISH MAHJONG ██████████████████████████████████████████
-    public async publishMahjongDeclare(): Promise<void> {
-        // Clear active hint highlights on Mahjong call
-        this.clearHintMode();
-        const game_keyid = this.game_keyid();
-        if (!game_keyid) return;
-
-        // TODO: Wait for API SDK support for MAHJONG or use a generic action
-        await this.api.sdk.graphql.ws.gameEngine?.publishActionCallMahjong({
-            input: {
-                keyid: game_keyid,
-                gpaction_id: GamePlayActionEnum.MAHJONG,
-                game_id: this.game_id(),
-                u_id: this.personal_seat_u_id(),
-                seat_id: this.personal_seat_id(),
-                rack_id: this.personal_seat_rack_first_rack_id(),
-            },
-            selections: this.commonSelectionFields,
-        });
-
-    }
-
-    // ████ WEB SOCKET CALL PUBLISH DEAD ████████████████████████████████████████████
-    // Sends dead hand action call to backend server via GraphQL WebSocket
-    public async publishDeclareDead(
-        targetSeatId: number,
-        reason: GameDeadHandReasonEnum = GameDeadHandReasonEnum.FALSE_MAHJONG
-    ): Promise<void> {
-        const game_keyid = this.game_keyid();
-        if (!game_keyid) return;
-
-        const targetSeat = this.ordered_seats().find(s => s.id === targetSeatId);
-        const targetRackId = targetSeat?.racks ? Number(Object.keys(targetSeat.racks)[0]) || GameRackIDEnumAddon.RACK_FIRST : GameRackIDEnumAddon.RACK_FIRST;
-
-        await this.api.sdk.graphql.ws.gameEngine?.publishActionCallDeadHand({
-            input: {
-                keyid: game_keyid,
-                gpaction_id: GamePlayActionEnumAddon.DEAD_HAND_CALL as unknown as GamePlayActionEnum,
-                game_id: this.game_id(),
-                u_id: this.personal_seat_u_id(),
-                id: this.personal_seat_id(),
-                from_gseat_id: this.personal_seat_id(),
-                to_gseat_id: targetSeatId,
-                to_rack_id: (targetRackId || GameRackIDEnumAddon.RACK_FIRST) as unknown as GameRackIDEnum,
-                reason: reason,
-            },
-            selections: this.commonSelectionFields,
-        });
-    }
-    OLDCODE */
 
     public async publishCharlestone(tileIds: readonly number[]): Promise<boolean> {
         this.clearHintMode();
@@ -4338,5 +3238,4 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
             return false;
         }
     }
-
 }

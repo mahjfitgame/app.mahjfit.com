@@ -66,6 +66,7 @@ import { GameTourService } from "./service";
           class="tw:fixed tw:pointer-events-auto tw:rounded-2xl tw:bg-[#F4F2EC] tw:border-2 tw:border-[#C7C22E] tw:shadow-2xl tw:p-4 tw:flex tw:flex-col tw:gap-2.5 tw:transition-all tw:duration-200"
           [style.left.px]="cardLayout().left"
           [style.top.px]="cardLayout().top"
+          [style.transform]="cardLayout().transform"
           [style.width.px]="cardLayout().width">
 
           <div class="tw:flex tw:items-center tw:justify-between tw:gap-2">
@@ -128,14 +129,15 @@ export class GameTourComponent {
     const maxBottom = vp.height - safe.bottom - margin;
 
     const cardWidth = Math.min(340, Math.max(240, maxRight - minX));
-    const estimatedCardHeight = 190;
-    const gap = 14;
+    const estimatedCardHeight = 220;
+    const gap = 16;
 
     if (!rect || step?.preferredPlacement === "center") {
       return {
         width: cardWidth,
         left: Math.round(minX + Math.max(0, (maxRight - minX - cardWidth) / 2)),
         top: Math.round(minY + Math.max(0, (maxBottom - minY - estimatedCardHeight) / 2)),
+        transform: "none",
       };
     }
 
@@ -150,14 +152,14 @@ export class GameTourComponent {
       const top = Math.round(
         Math.min(Math.max(minY, rect.y), Math.max(minY, maxBottom - estimatedCardHeight)),
       );
-      return { width: cardWidth, left, top };
+      return { width: cardWidth, left, top, transform: "none" };
     }
     if (step?.preferredPlacement === "left" && spaceLeft >= cardWidth + gap) {
       const left = Math.round(rect.x - cardWidth - gap);
       const top = Math.round(
         Math.min(Math.max(minY, rect.y), Math.max(minY, maxBottom - estimatedCardHeight)),
       );
-      return { width: cardWidth, left, top };
+      return { width: cardWidth, left, top, transform: "none" };
     }
 
     const left = Math.round(
@@ -165,20 +167,33 @@ export class GameTourComponent {
     );
     const preferTop = step?.preferredPlacement === "top";
 
-    let top: number;
     if (preferTop && spaceAbove >= estimatedCardHeight + gap) {
-      top = rect.y - estimatedCardHeight - gap;
-    } else if (!preferTop && spaceBelow >= estimatedCardHeight + gap) {
+      /* NEWCODE: place bottom edge exactly gap px above rect.y in viewport coordinates */
+      return {
+        width: cardWidth,
+        left,
+        top: Math.round(rect.y - gap),
+        transform: "translateY(-100%)",
+      };
+    }
+
+    let top: number;
+    if (!preferTop && spaceBelow >= estimatedCardHeight + gap) {
       top = rect.y + rect.height + gap;
     } else if (spaceBelow >= spaceAbove) {
       top = Math.min(maxBottom - estimatedCardHeight, rect.y + rect.height + gap);
     } else {
-      top = Math.max(minY, rect.y - estimatedCardHeight - gap);
+      return {
+        width: cardWidth,
+        left,
+        top: Math.round(Math.max(minY + estimatedCardHeight, rect.y - gap)),
+        transform: "translateY(-100%)",
+      };
     }
 
     top = Math.round(Math.min(Math.max(minY, top), Math.max(minY, maxBottom - estimatedCardHeight)));
 
-    return { width: cardWidth, left, top };
+    return { width: cardWidth, left, top, transform: "none" };
   });
 
   @HostListener("window:keydown", ["$event"])
