@@ -1,0 +1,67 @@
+name: Setup SSH
+description: Load the passphrase-protected deploy key and define the "production" SSH host
+
+inputs:
+  host:
+    required: true
+  user:
+    required: true
+  port:
+    required: false
+    default: ''
+  private-key:
+    required: true
+  passphrase:
+    required: true
+  known-hosts:
+    description: Server host keys. When empty, the key the server presents is trusted.
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        SSH_HOST: ${{ inputs.host }}
+        SSH_USER: ${{ inputs.user }}
+        SSH_PORT: ${{ inputs.port }}
+        SSH_PRIVATE_KEY: ${{ inputs.private-key }}
+        SSH_PASSPHRASE: ${{ inputs.passphrase }}
+        SSH_KNOWN_HOSTS: ${{ inputs.known-hosts }}
+      run: |
+        umask 077
+        mkdir -p ~/.ssh
+        # Without known hosts, trust the key on first connection. This avoids
+        # ssh-keyscan, whose extra connections can trigger a server firewall ban.
+        host_check=accept-new
+        if [ -n "$SSH_KNOWN_HOSTS" ]; then
+          printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          host_check=yes
+        fi
+        printf '%s\n' \
+          'Host production' \
+          "  HostName $SSH_HOST" \
+          "  User $SSH_USER" \
+          "  Port ${SSH_PORT:-22}" \
+          "  StrictHostKeyChecking $host_check" \
+          '  BatchMode yes' \
+          '  ConnectTimeout 20' \
+          '  IPQoS none' \
+          '  ServerAliveInterval 15' > ~/.ssh/config
+
+        # ssh-add asks this helper for the passphrase, as there is no terminal.
+        key="$RUNNER_TEMP/deploy_key"
+        askpass="$RUNNER_TEMP/askpass.sh"
+        trap 'rm -f "$key" "$askpass"' EXIT
+        printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > "$key"
+        printf '%s\n' '#!/bin/sh' 'printf "%s\n" "$SSH_PASSPHRASE"' > "$askpass"
+        chmod 700 "$askpass"
+
+        eval "$(ssh-agent -s)" > /dev/null
+        # With a wrong passphrase ssh-add keeps asking forever, so limit it.
+        if ! SSH_ASKPASS="$askpass" SSH_ASKPASS_REQUIRE=force timeout 5 ssh-add "$key" < /dev/null; then
+          echo "::error::Could not load the SSH key. Check PRD_SSH_KEY and PRD_SSH_PASS."
+          exit 1
+        fi
+        echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"

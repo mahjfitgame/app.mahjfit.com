@@ -47,6 +47,7 @@
           },
           "configurations": {
             "production": {
+              "index": { "input": "src/index.production.html", "output": "index.html" },
               "budgets": [
                 {
                   "type": "initial",
@@ -77,6 +78,7 @@
               "serviceWorker": false
             },
             "ssr": {
+              "index": { "input": "src/index.production.html", "output": "index.html" },
               "server": "src/main.server.ts",
               "outputMode": "server",
               "ssr": {
@@ -104,6 +106,23 @@
                 {
                   "replace": "env/env.ts",
                   "with": "env/production.env.ts"
+                }
+              ],
+              "serviceWorker": false
+            },
+            "ssr.development": {
+              "server": "src/main.server.ts",
+              "outputMode": "server",
+              "ssr": {
+                "entry": "src/server.ts"
+              },
+              "optimization": false,
+              "sourceMap": true,
+              "baseHref": "/",
+              "fileReplacements": [
+                {
+                  "replace": "env/env.ts",
+                  "with": "env/development.env.ts"
                 }
               ],
               "serviceWorker": false

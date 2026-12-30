@@ -124,3 +124,9 @@ Every module under `src/app/module/business/` is named after its folder, with th
 | **Large Files** | Monolithic files (`scene.ts` > 7,000 lines) | Incrementally factor out managers (`PhaserExposureManager`, `PhaserDiscardGrid`) without breaking existing working behavior |
 | **Code Replacement** | Commenting out code with `OLDCODE`/`NEWCODE` | Strictly adhere to user's `OLDCODE`/`NEWCODE` preservation rule on every edit |
 | **Tests** | Vitest spec files covering specific queue behaviors | Expand automated regression test coverage for sorting, state transitions, and atlas resolution |
+
+## HTML per environment
+
+- `src/index.html`: local (debug) and staging.
+- `src/index.production.html`: production (`production` and `ssr` builds).
+- A change needed everywhere goes in both files. Never add IPs, localhost or staging domains to the production file.

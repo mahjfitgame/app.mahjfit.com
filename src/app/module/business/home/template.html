@@ -4,10 +4,24 @@
 <section class="tw:flex tw:items-center tw:justify-center tw:w-full tw:px-2 tw:sm:px-4 tw:pt-3 tw:sm:pt-4 tw:md:pt-6">
   <div class="tw:relative tw:w-full tw:max-w-lg tw:md:max-w-5xl tw:mx-auto tw:scheme-light">
     <!-- hero artwork -->
+    <!-- OLDCODE
     <picture>
       <source media="(min-width: 60rem)" srcset="/assets/home/bg-hero-section.png" width="1446" height="676" />
       <img
         src="/assets/home/bg-hero-section-vertical.png"
+        width="900"
+        height="1350"
+        alt="MahjFit on laptop, tablet and phone"
+        fetchpriority="high"
+        class="tw:block tw:w-full tw:h-auto tw:select-none tw:pointer-events-none"
+      />
+    </picture>
+    OLDCODE -->
+    <!-- NEWCODE: WebP hero artwork -->
+    <picture>
+      <source media="(min-width: 60rem)" srcset="/assets/home/bg-hero-section.webp" width="1446" height="676" />
+      <img
+        src="/assets/home/bg-hero-section-vertical.webp"
         width="900"
         height="1350"
         alt="MahjFit on laptop, tablet and phone"

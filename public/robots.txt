@@ -1,8 +1,27 @@
+# Mahjfit - American Mahjong
+# Public pages (home, how to play, FAQ, policies) are open to all crawlers.
+# Sign-in, account, admin and live game screens are not for search results.
+
+# "$" means "exactly this URL", so each section is covered with and without a slash.
 User-agent: *
-Allow: /
-Disallow: /auth/
-Disallow: /private/
-Disallow: /account/
+#Allow: /
+Disallow: /
+
+# Game: lobby and live tables
+Disallow: /new-game
+Disallow: /game$
 Disallow: /game/
 
-Sitemap: https://app.mahjfit.com/sitemap.xml
+# Sign-in and sign-up
+Disallow: /auth$
+Disallow: /auth/
+
+# Player account
+Disallow: /account$
+Disallow: /account/
+
+# Admin
+Disallow: /private$
+Disallow: /private/
+
+Sitemap: https://mahjfit.com/sitemap.xml

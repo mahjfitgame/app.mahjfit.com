@@ -11,6 +11,7 @@ import { createServer as createHttpsServer, request as httpsRequest } from 'node
 import { join } from 'node:path';
 /* NEWCODE */
 import { OpenAreaRegistry } from '@area/open/registry';
+import { environment } from '../env/env';
 /* NEWCODE */
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
@@ -18,7 +19,7 @@ const app = express();
 /* OLDCODE
 const angularApp = new AngularNodeAppEngine();
 OLDCODE */
-/* NEWCODE: Allow local dev + production hostnames in Angular SSR host validation */
+/* OLDCODE: one host list for every environment
 const angularApp = new AngularNodeAppEngine({
   allowedHosts: [
     'localhost',
@@ -27,10 +28,26 @@ const angularApp = new AngularNodeAppEngine({
     '192.168.0.200',
     '192.168.0.230',
     '192.168.0.231',
-    'app.mahjfit.com',
-    'mahjfit-com.thatsend.dev',
+            'mahjfit.com',
+    'www.mahjfit.com',
+        'mahjfit-com.thatsend.dev',
   ],
 });
+OLDCODE */
+/* NEWCODE: production accepts only the public domain, local and staging also accept LAN IPs and the staging domain */
+const allowedHosts =
+  environment.NODE_ENV === 'production'
+    ? ['mahjfit.com', 'www.mahjfit.com']
+    : [
+        'localhost',
+        '127.0.0.1',
+        '0.0.0.0',
+        '192.168.0.200',
+        '192.168.0.230',
+        '192.168.0.231',
+        'mahjfit-com.thatsend.dev',
+      ];
+const angularApp = new AngularNodeAppEngine({ allowedHosts });
 /* NEWCODE */
 
 // Simple in-memory cache for sitemap.xml (15 minutes)
@@ -91,7 +108,16 @@ app.get('/sitemap.xml', async (_req, res) => {
     return;
   }
 
+  /* OLDCODE
   const baseUrl = 'https://app.mahjfit.com';
+  OLDCODE */
+  /* NEWCODE */
+  /* OLDCODE
+  const baseUrl = 'https://mahjfit.com';
+  OLDCODE */
+  /* NEWCODE */
+  const baseUrl = environment.APP_HOST_WEBSITE_DOMAIN;
+  /* NEWCODE */
   /* OLDCODE
   const staticPaths = [
     '/',
@@ -146,6 +172,7 @@ app.get('/sitemap.xml', async (_req, res) => {
   res.send(cachedSitemapXml);
 });
 
+/* OLDCODE
 app.use(
   express.static(browserDistFolder, {
     maxAge: '1y',
@@ -153,6 +180,23 @@ app.use(
     redirect: false,
   }),
 );
+OLDCODE */
+/* NEWCODE: cache only files with a content hash for a year. The service worker,
+   manifest, translations and icons keep their names, so browsers must recheck them. */
+const hashedFile = /[\\/](chunk|main|styles|polyfills|scripts|worker|worker-chunk)-[\w-]{8}\.(js|css)$/;
+app.use(
+  express.static(browserDistFolder, {
+    maxAge: '1y',
+    index: false,
+    redirect: false,
+    setHeaders: (res, filePath) => {
+      if (!hashedFile.test(filePath)) {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+    },
+  }),
+);
+/* NEWCODE */
 
 app.use((req, res, next) => {
   angularApp
@@ -161,7 +205,12 @@ app.use((req, res, next) => {
     .catch(next);
 });
 
+/* OLDCODE
 if (isMainModule(import.meta.url)) {
+OLDCODE */
+/* NEWCODE: PM2 loads the file through its own wrapper, so isMainModule() is false there */
+if (isMainModule(import.meta.url) || process.env['pm_id']) {
+  /* NEWCODE */
   const port = Number(process.env['PORT'] || 4000);
   const useHttps = process.env['SSR_HTTPS'] === 'true';
   const keyPath = join(process.cwd(), 'ssl/localhost-key.pem');

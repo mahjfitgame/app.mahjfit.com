@@ -2682,3 +2682,19 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 - **Implementation**: `signin/template.html` plays `public/assets/signin/animation-lavender.mp4` (copy of `docs/Signin__Animation_lavender.mp4`) with a new poster; old video tag kept as `OLDCODE`.
 - **Open**: the clip has an "iStock by Getty Images" watermark. Do not release until a licensed copy replaces it.
 - **Update (current)**: the signin video is now `public/assets/signin/mahjong-video.mp4` (from `docs/mahjong_video.mp4`, no watermark), so the watermark warning above no longer applies; the unused watermarked copy was removed from `public/`.
+
+---
+
+## [2026-12-29] Production-only strict CSP and SSR host list
+
+- **Agent**: Claude Code
+- **Implementation**: `production` and `ssr` builds use the hand-written `src/index.production.html`; `src/index.html` is for local and staging only, so HTML changes needed everywhere go in both files. `server.ts` accepts only `mahjfit.com` and `www.mahjfit.com` in production. Production API/WS are `api.mahjfit.com` / `ws.mahjfit.com`. Staging SSR builds with `npm run build.ssr.dev`.
+- **Verified**: `ssr`, `production` and `ssr.development` builds succeed; host filtering checked on local servers. Not tested in a browser against the live domains.
+
+---
+
+## [2026-12-30] Production deploy switched to SSR
+
+- **Agent**: Claude Code
+- **Implementation**: `build.ssr` now also runs `workbox.build.js`. The deploy workflow publishes `dist/bfw-angular-pwa/` to `release/`, and PM2 runs `release/server/server.mjs` on port 20180 instead of serving static files from `www/`. `server.ts` also listens when started by PM2 (`pm_id`) and caches only hashed files for a year.
+- **Verified**: `ssr` build and a local server run on Node 24.15.0: `/`, `/faq` and `/how-to-play` were server rendered. A request with host `localhost` returned 400, so any proxy in front must pass the public `Host` header. PM2 and the workflow itself were not run.

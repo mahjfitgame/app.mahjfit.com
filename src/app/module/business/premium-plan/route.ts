@@ -7,6 +7,9 @@ import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 import { SLUG_BM_PREMIUM_PLAN } from '@module/business/premium-plan/slug';
 import { OpenAreaRoute } from '@area/open/route';
 import { OPEN_NAV_FEATURED_CSS } from '@area/open/nav/const';
+/* NEWCODE */
+import { environment } from '../../../../../env/env';
+/* NEWCODE */
 
 /** /premium-plan, public */
 export class BMPremiumPlanRoute extends FoundationModuleRoute {
@@ -35,7 +38,16 @@ export class BMPremiumPlanRoute extends FoundationModuleRoute {
                     title: 'Premium Plans | Mahjfit',
                     description: 'Explore Mahjfit membership plans for unlimited American Mahjong.',
                     type: 'website',
+                    /* OLDCODE
                     image: 'https://app.mahjfit.com/assets/seo/og-default.png',
+                    OLDCODE */
+                    /* NEWCODE */
+                    /* OLDCODE
+                    image: 'https://mahjfit.com/assets/seo/og-default.png',
+                    OLDCODE */
+                    /* NEWCODE */
+                    image: `${environment.APP_HOST_WEBSITE_DOMAIN}/assets/seo/og-default.png`,
+                    /* NEWCODE */
                 },
             },
             /* NEWCODE */
