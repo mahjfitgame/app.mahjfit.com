@@ -148,7 +148,7 @@ jobs:
           npm install --include=dev --no-audit --no-fund < /dev/null
           # Remove the old build so the checks below cannot pass on stale files.
           rm -rf dist
-          npm run build.prod < /dev/null
+          npm run build.ssr < /dev/null
           out=dist/bfw-angular-pwa/browser
           test -s "$out/index.html"
           # workbox.build.js exits successfully even when it fails, so check its file.
