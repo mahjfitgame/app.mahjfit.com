@@ -35,7 +35,12 @@ export class BMFaqRoute extends FoundationModuleRoute {
                 description: 'Frequently asked questions about playing American Mahjong online on Mahjfit.',
                 keywords: 'american mahjong faq, nmjl rules, mahjfit help',
                 openGraph: {
+                    /* OLDCODE
                     title: 'FAQ | Mahjfit',
+                    OLDCODE */
+                    /* NEWCODE: same as the page title */
+                    title: 'Frequently Asked Questions | Mahjfit',
+                    /* NEWCODE */
                     description: 'Answers to common questions about Mahjfit and American Mahjong.',
                     type: 'website',
                     /* OLDCODE
