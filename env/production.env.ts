@@ -3,6 +3,8 @@ import { defaultEnvironment } from "./default.env";
 const productionEnvironment: any = {
     NODE_ENV: 'production',
 
+    TZ: 'US/Eastern',
+
     /* NEWCODE: public website URL (SEO tags, sitemap, password reset link) */
     APP_HOST_WEBSITE_DOMAIN: 'https://mahjfit.com',
     /* NEWCODE */
