@@ -6,6 +6,9 @@ import { FoundationModuleRoute } from '@libs/foundation/module/route';
 import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 import { SLUG_BM_FAQ } from '@module/business/faq/slug';
 import { OpenAreaRoute } from '@area/open/route';
+/* NEWCODE */
+import { environment } from '../../../../../env/env';
+/* NEWCODE */
 
 /** /faq, public */
 export class BMFaqRoute extends FoundationModuleRoute {
@@ -34,7 +37,16 @@ export class BMFaqRoute extends FoundationModuleRoute {
                     title: 'FAQ | Mahjfit',
                     description: 'Answers to common questions about Mahjfit and American Mahjong.',
                     type: 'website',
+                    /* OLDCODE
                     image: 'https://app.mahjfit.com/assets/seo/og-default.png',
+                    OLDCODE */
+                    /* NEWCODE */
+                    /* OLDCODE
+                    image: 'https://mahjfit.com/assets/seo/og-default.png',
+                    OLDCODE */
+                    /* NEWCODE */
+                    image: `${environment.APP_HOST_WEBSITE_DOMAIN}/assets/seo/og-default.png`,
+                    /* NEWCODE */
                 },
                 jsonLd: {
                     '@context': 'https://schema.org',

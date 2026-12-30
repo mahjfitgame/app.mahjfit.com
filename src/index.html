@@ -1,4 +1,8 @@
 <!doctype html>
+<!--
+  LOCAL (debug) AND STAGING ONLY. Production uses src/index.production.html (see angular.json).
+  When you change one file, check whether the other needs it too.
+-->
 <html lang="en" dir="ltr">
 
 <head>
@@ -15,7 +19,11 @@
   <meta name="robots" content="index, follow" />
   <meta property="og:site_name" content="Mahjfit" />
   <meta property="og:type" content="website" />
+  <!-- OLDCODE
   <meta property="og:image" content="https://app.mahjfit.com/assets/seo/og-default.png" />
+  OLDCODE -->
+  <!-- NEWCODE -->
+  <meta property="og:image" content="https://mahjfit.com/assets/seo/og-default.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <!-- NEWCODE -->
   <meta name="viewport"
@@ -47,6 +55,7 @@
       };
     }
   </script>
+  <!-- OLDCODE
   <meta http-equiv="Content-Security-Policy" content="
         default-src 
           'self' capacitor://localhost 
@@ -107,10 +116,79 @@
         child-src 'self' blob:;
         object-src 'none';
       " />
+  OLDCODE -->
+  <!-- NEWCODE: CSP allows Google Tag Manager and Google Analytics -->
+  <meta http-equiv="Content-Security-Policy" content="
+        default-src 
+          'self' capacitor://localhost 
+          http://localhost https://localhost 
+          http://localhost:* https://localhost:*
+          http://0.0.0.0:* https://0.0.0.0:* 
+          http://127.0.0.1:* https://127.0.0.1:* 
+          http://192.168.0.200:* https://192.168.0.200:* 
+          http://192.168.0.230:* https://192.168.0.230:* 
+          http://192.168.0.231:* https://192.168.0.231:*
+          http://mahjfit-com.thatsend.dev https://mahjfit-com.thatsend.dev
+          https://api-mahjfit-com.thatsend.dev;
+        script-src
+          'self' 
+          'unsafe-inline' 
+          'wasm-unsafe-eval'
+          capacitor://localhost 
+          http://localhost https://localhost 
+          http://localhost:* https://localhost:* 
+          http://0.0.0.0:* https://0.0.0.0:* 
+          http://127.0.0.1:* https://127.0.0.1:* 
+          http://192.168.0.200:* https://192.168.0.200:* 
+          http://192.168.0.230:* https://192.168.0.230:*
+          http://192.168.0.231:* https://192.168.0.231:*
+          http://mahjfit-com.thatsend.dev https://mahjfit-com.thatsend.dev
+          https://*.googletagmanager.com;
+        style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+        font-src 'self' https://fonts.gstatic.com data:;
+        img-src 'self' data: blob: 
+          capacitor://localhost 
+          http://localhost https://localhost 
+          http://localhost:* https://localhost:* 
+          http://0.0.0.0:* https://0.0.0.0:* 
+          http://127.0.0.1:* https://127.0.0.1:* 
+          http://192.168.0.200:* https://192.168.0.200:* 
+          http://192.168.0.230:* https://192.168.0.230:* 
+          http://192.168.0.231:* https://192.168.0.230:*
+          http://mahjfit-com.thatsend.dev https://mahjfit-com.thatsend.dev
+          https://api-mahjfit-com.thatsend.dev
+          https://*.googletagmanager.com https://*.google-analytics.com;
+        connect-src
+          'self'
+          capacitor://localhost
+          http://localhost https://localhost 
+          http://localhost:* https://localhost:* 
+          http://0.0.0.0:* https://0.0.0.0:* 
+          http://127.0.0.1:* https://127.0.0.1:* 
+          http://192.168.0.200:* https://192.168.0.200:* 
+          http://192.168.0.230:* https://192.168.0.230:* 
+          http://192.168.0.231:* https://192.168.0.231:*
+          http://mahjfit-com.thatsend.dev https://mahjfit-com.thatsend.dev
+          ws: wss:
+
+          https://api-mahjfit-com.thatsend.dev
+          https://ws-mahjfit-com.thatsend.dev
+
+          https://bfw-nestjs-microservice-api.thatsend.app
+          https://bfw-nestjs-microservice-ws.thatsend.app
+          https://www.google.com
+
+          https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com;
+        child-src 'self' blob:;
+        object-src 'none';
+      " />
+  <!-- NEWCODE -->
   <meta http-equiv="Permissions-Policy"
     content="camera=(self), microphone=(self), geolocation=(self), accelerometer=(self), display-capture=(self)" />
 
   <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+  <!-- Google Tag Manager is only in index.production.html. Do not add it here. -->
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />

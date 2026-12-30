@@ -6,6 +6,9 @@ import { FoundationModuleRoute } from '@libs/foundation/module/route';
 import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 import { SLUG_BM_HOW_TO_PLAY } from '@module/business/how-to-play/slug';
 import { OpenAreaRoute } from '@area/open/route';
+/* NEWCODE */
+import { environment } from '../../../../../env/env';
+/* NEWCODE */
 
 /** /how-to-play, public */
 export class BMHowToPlayRoute extends FoundationModuleRoute {
@@ -34,7 +37,16 @@ export class BMHowToPlayRoute extends FoundationModuleRoute {
                     title: 'How to Play American Mahjong | Mahjfit',
                     description: 'Step-by-step guide to American Mahjong rules, Charleston passing, and winning hands.',
                     type: 'article',
+                    /* OLDCODE
                     image: 'https://app.mahjfit.com/assets/seo/og-default.png',
+                    OLDCODE */
+                    /* NEWCODE */
+                    /* OLDCODE
+                    image: 'https://mahjfit.com/assets/seo/og-default.png',
+                    OLDCODE */
+                    /* NEWCODE */
+                    image: `${environment.APP_HOST_WEBSITE_DOMAIN}/assets/seo/og-default.png`,
+                    /* NEWCODE */
                 },
                 jsonLd: {
                     '@context': 'https://schema.org',

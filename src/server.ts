@@ -11,6 +11,7 @@ import { createServer as createHttpsServer, request as httpsRequest } from 'node
 import { join } from 'node:path';
 /* NEWCODE */
 import { OpenAreaRegistry } from '@area/open/registry';
+import { environment } from '../env/env';
 /* NEWCODE */
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
@@ -18,7 +19,7 @@ const app = express();
 /* OLDCODE
 const angularApp = new AngularNodeAppEngine();
 OLDCODE */
-/* NEWCODE: Allow local dev + production hostnames in Angular SSR host validation */
+/* OLDCODE: one host list for every environment
 const angularApp = new AngularNodeAppEngine({
   allowedHosts: [
     'localhost',
@@ -27,10 +28,26 @@ const angularApp = new AngularNodeAppEngine({
     '192.168.0.200',
     '192.168.0.230',
     '192.168.0.231',
-    'app.mahjfit.com',
-    'mahjfit-com.thatsend.dev',
+            'mahjfit.com',
+    'www.mahjfit.com',
+        'mahjfit-com.thatsend.dev',
   ],
 });
+OLDCODE */
+/* NEWCODE: production accepts only the public domain, local and staging also accept LAN IPs and the staging domain */
+const allowedHosts =
+  environment.NODE_ENV === 'production'
+    ? ['mahjfit.com', 'www.mahjfit.com']
+    : [
+        'localhost',
+        '127.0.0.1',
+        '0.0.0.0',
+        '192.168.0.200',
+        '192.168.0.230',
+        '192.168.0.231',
+        'mahjfit-com.thatsend.dev',
+      ];
+const angularApp = new AngularNodeAppEngine({ allowedHosts });
 /* NEWCODE */
 
 // Simple in-memory cache for sitemap.xml (15 minutes)
@@ -91,7 +108,16 @@ app.get('/sitemap.xml', async (_req, res) => {
     return;
   }
 
+  /* OLDCODE
   const baseUrl = 'https://app.mahjfit.com';
+  OLDCODE */
+  /* NEWCODE */
+  /* OLDCODE
+  const baseUrl = 'https://mahjfit.com';
+  OLDCODE */
+  /* NEWCODE */
+  const baseUrl = environment.APP_HOST_WEBSITE_DOMAIN;
+  /* NEWCODE */
   /* OLDCODE
   const staticPaths = [
     '/',

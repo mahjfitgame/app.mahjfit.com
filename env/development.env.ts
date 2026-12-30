@@ -8,7 +8,12 @@ const developmentEnvironment: any = {
     APP_HOST_REST_DOMAIN: 'http://0.0.0.0:20152',
     APP_HOST_WEB_DOMAIN: 'http://0.0.0.0:20153',
     APP_HOST_AI_DOMAIN: 'http://0.0.0.0:20156',
+    /* OLDCODE
     APP_HOST_WEBSITE_DOMAIN: 'https://192.168.0.230:20180', // Frontend Website
+    OLDCODE */
+    /* NEWCODE: staging website URL */
+    APP_HOST_WEBSITE_DOMAIN: 'https://mahjfit-com.thatsend.dev',
+    /* NEWCODE */
     APP_HOST_BACKOFFICE_WEB_DOMAIN: 'https://192.168.0.230:20181', // Frontend BACKOFFICE
 
     APP_LISTEN_HOST: '0.0.0.0',
