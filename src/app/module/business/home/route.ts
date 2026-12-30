@@ -39,11 +39,19 @@ export class BMHomeRoute extends FoundationModuleRoute {
             actions: this.actionPrivilege(),
             /* NEWCODE: Public SEO + SoftwareApplication JSON-LD for Google & AI */
             isPublic: true,
+            /* NEWCODE: English on purpose, same as the SEO title. " | Mahjfit" is added by the title service */
+            pageTitle: 'Play American Mahjong Online',
+            /* NEWCODE */
             seo: {
                 description: 'Play American Mahjong online with friends or AI bots following NMJL rules. Practice Charleston, get hand suggestions, and track your Mahjfit progress.',
                 keywords: 'american mahjong online, nmjl mahjong, play mahjong with friends, mahjong bot, mahjfit',
                 openGraph: {
+                    /* OLDCODE
                     title: 'Mahjfit — Play American Mahjong Online',
+                    OLDCODE */
+                    /* NEWCODE: same as the page title */
+                    title: 'Play American Mahjong Online | Mahjfit',
+                    /* NEWCODE */
                     description: 'Play American Mahjong online with friends or AI bots following NMJL rules.',
                     type: 'website',
                     /* OLDCODE
@@ -59,7 +67,14 @@ export class BMHomeRoute extends FoundationModuleRoute {
                 },
                 jsonLd: {
                     '@context': 'https://schema.org',
+                    /* OLDCODE
                     '@type': 'SoftwareApplication',
+                    OLDCODE */
+                    /* NEWCODE: Google needs VideoGame paired with SoftwareApplication, plus a price */
+                    '@type': ['VideoGame', 'SoftwareApplication'],
+                    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+                    genre: 'Mahjong',
+                    /* NEWCODE */
                     name: 'Mahjfit',
                     applicationCategory: 'GameApplication',
                     operatingSystem: 'Web, iOS, Android',

@@ -6,6 +6,9 @@ import { FoundationModuleRoute } from '@libs/foundation/module/route';
 import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 import { SLUG_BM_COOKIE_POLICY } from '@module/business/cookie-policy/slug';
 import { OpenAreaRoute } from '@area/open/route';
+/* NEWCODE */
+import { environment } from '../../../../../env/env';
+/* NEWCODE */
 
 /** /cookie-policy, public */
 export class BMCookiePolicyRoute extends FoundationModuleRoute {
@@ -29,6 +32,14 @@ export class BMCookiePolicyRoute extends FoundationModuleRoute {
             isPublic: true,
             seo: {
                 description: 'Learn how Mahjfit uses essential cookies and storage for authentication and preferences.',
+                /* NEWCODE: social preview title */
+                openGraph: {
+                    title: 'Cookie Policy | Mahjfit',
+                    description: 'Learn how Mahjfit uses essential cookies and storage for authentication and preferences.',
+                    type: 'website',
+                    image: `${environment.APP_HOST_WEBSITE_DOMAIN}/assets/seo/og-default.png`,
+                },
+                /* NEWCODE */
             },
             /* NEWCODE */
         };

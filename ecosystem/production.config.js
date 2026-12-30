@@ -2,7 +2,7 @@ const path = require("path");
 
 // OLDCODE
 // Build first:  npm run build.prod
-// NEWCODE: build first with npm run build.ssr, then copy dist/bfw-angular-pwa/ to release/
+// NEWCODE: build first with npm run build.ssr, then copy dist/mahjfit/ to release/
 // Start:        pm2 start ecosystem/production.config.js
 module.exports = {
     apps: [

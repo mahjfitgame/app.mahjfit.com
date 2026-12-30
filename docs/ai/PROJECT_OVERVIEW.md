@@ -2,7 +2,7 @@
 
 ## 1. Project Purpose and Domain
 
-**Mahjfit** (`bfw-angular-pwa`) is a modern, real-time multiplayer and single-player Mahjong web application and progressive web app (PWA), deployed also to native mobile devices (iOS and Android via Capacitor). The platform implements American Mahjong (following National Mah Jongg League / NMJL rules), featuring:
+**Mahjfit** (`mahjfit`) is a modern, real-time multiplayer and single-player Mahjong web application and progressive web app (PWA), deployed also to native mobile devices (iOS and Android via Capacitor). The platform implements American Mahjong (following National Mah Jongg League / NMJL rules), featuring:
 - Standard 152-tile Mahjong sets (Suits: Bams, Cracks, Dots; Winds: North, South, East, West; Dragons: Red, Green, White/Soap; Flowers; Jokers).
 - Real-time multiplayer synchronization via WebSockets and GraphQL subscriptions.
 - Fast bot player AI integration with configurable think times and play styles.

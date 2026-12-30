@@ -104,7 +104,7 @@ npm install -g @angular/cli
 
 # Install
 ```
-ng new bfw-angular-pwa
+ng new mahjfit
 ```
 When you run the command it creates new folder for project, you might need to relocate the full codebase to root dir if you already have empty git repo and fired above command inside.
 
@@ -125,9 +125,9 @@ When you run the command it creates new folder for project, you might need to re
 ```
 
 # Update angular.json
-Update below. [bfw-angular-pwa] is your project name can be any.
-JSON: projects.bfw-angular-pwa.architect.build.configurations
-JSON: projects.bfw-angular-pwa.architect.serve
+Update below. [mahjfit] is your project name can be any.
+JSON: projects.mahjfit.architect.build.configurations
+JSON: projects.mahjfit.architect.serve
 Need to update for all env type
 You need to check other project angular.json for reference
 ---
@@ -613,7 +613,7 @@ The effective files for this setup are:
 
 - `src/service.worker.js` - custom service worker source file. Workbox injects the precache manifest into this file.
 - `workbox.build.js` - runs `workbox-build` and writes the final generated service worker into the Angular browser build output.
-- `server.js` - starts the local HTTPS BrowserSync server from the compiled `dist/bfw-angular-pwa/browser/` folder and regenerates the Workbox manifest when build files change.
+- `server.js` - starts the local HTTPS BrowserSync server from the compiled `dist/mahjfit/browser/` folder and regenerates the Workbox manifest when build files change.
 - `src/app/app.component.ts` - calls `registerServiceWorker()` from `ngOnInit()` so the browser registers `/service.worker.js` after the app loads.
 - `package.json` - contains the Workbox-related `build`, `start`, `debug`, `dev`, and `prod` scripts.
 - `.vscode/launch.json` - contains a separate debug configuration for the Workbox server:
@@ -621,10 +621,10 @@ The effective files for this setup are:
 
 Basic request/cache flow:
 
-1. Angular is built into `dist/bfw-angular-pwa/browser/`.
+1. Angular is built into `dist/mahjfit/browser/`.
 2. `workbox.build.js` runs after the Angular build.
 3. Workbox scans the build output and injects the generated precache list into `service.worker.js`.
-4. `server.js` serves the compiled app over HTTPS from `dist/bfw-angular-pwa/browser/`.
+4. `server.js` serves the compiled app over HTTPS from `dist/mahjfit/browser/`.
 5. When the browser opens the app, `AppComponent.ngOnInit()` calls `registerServiceWorker()`.
 6. The browser registers `/service.worker.js`.
 7. Workbox stores the generated precache assets in the browser Cache Storage.
@@ -651,7 +651,7 @@ Basic Workbox/offline-testing flow:
 npm run debug
 ```
 
-This starts `server.js`. The server checks for the compiled Angular app in `dist/bfw-angular-pwa/browser/`, builds a debug bundle if needed, runs `workbox.build.js`, and serves the app securely at:
+This starts `server.js`. The server checks for the compiled Angular app in `dist/mahjfit/browser/`, builds a debug bundle if needed, runs `workbox.build.js`, and serves the app securely at:
 
 ```text
 https://0.0.0.0:20155

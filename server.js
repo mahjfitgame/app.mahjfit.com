@@ -20,7 +20,12 @@ console.log("Preparing Angular build and service worker before startup...");
 // not exist yet, /service.worker.js will be missing and Chrome DevTools will show no active
 // service worker/cache storage entries. Build once before generating the
 // Workbox manifest so local PWA testing starts from a valid dist directory.
+/* OLDCODE
 const distDir = path.join(__dirname, 'dist/bfw-angular-pwa/browser/');
+OLDCODE */
+/* NEWCODE */
+const distDir = path.join(__dirname, 'dist/mahjfit/browser/');
+/* NEWCODE */
 
 try {
   // check of Angular build not exists yet before generating the Workbox manifest
