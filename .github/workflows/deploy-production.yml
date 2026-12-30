@@ -60,7 +60,8 @@ jobs:
       - name: Check files needed for the build
         run: |
           for file in package.json angular.json bfw-api-sdk-1.0.0.tgz workbox.build.js \
-            tools/sync-i18n.mjs env/env.ts env/default.env.ts env/production.env.ts ecosystem/production.config.js; do
+            tools/sync-i18n.mjs env/env.ts env/default.env.ts env/production.env.ts ecosystem/production.config.js \
+            tsconfig.app.json src/server.ts src/main.server.ts; do
             [ -s "$file" ] || { echo "::error::$file is missing or empty"; exit 1; }
           done
       - name: Check server tools
@@ -101,7 +102,8 @@ jobs:
         run: |
           ssh production "mkdir -p '$DEPLOY_PATH'"
           # Excluded folders are also protected from --delete on the server.
-          # /www/ is the live site, so it must stay in this list.
+          # OLDCODE: /www/ is the live site, so it must stay in this list.
+          # NEWCODE: /release/ is the live site, so it must stay in this list.
           rsync -az --delete --no-owner --no-group --stats \
             --exclude='/.git/' \
             --exclude='/.github/' \
@@ -110,6 +112,7 @@ jobs:
             --exclude='/dist/' \
             --exclude='/dist.zip' \
             --exclude='/www/' \
+            --exclude='/release/' \
             --exclude='/.angular/' \
             --exclude='/android/' \
             --exclude='/ios/' \
@@ -149,13 +152,23 @@ jobs:
           # Remove the old build so the checks below cannot pass on stale files.
           rm -rf dist
           npm run build.ssr < /dev/null
-          out=dist/bfw-angular-pwa/browser
-          test -s "$out/index.html"
-          # workbox.build.js exits successfully even when it fails, so check its file.
-          test -s "$out/service.worker.js"
+          # OLDCODE: static build
+          # out=dist/bfw-angular-pwa/browser
+          # test -s "$out/index.html"
+          # # workbox.build.js exits successfully even when it fails, so check its file.
+          # test -s "$out/service.worker.js"
+          # # Publish only after a good build, so a failed build leaves the old site up.
+          # mkdir -p www
+          # rsync -a --delete-after --delay-updates "$out/" www/
+          # NEWCODE: SSR build, made of the server and the browser files
+          out=dist/bfw-angular-pwa
+          for file in server/server.mjs browser/index.csr.html browser/service.worker.js; do
+            # workbox.build.js exits successfully even when it fails, so check its file.
+            test -s "$out/$file" || { echo "Build output $out/$file is missing"; exit 1; }
+          done
           # Publish only after a good build, so a failed build leaves the old site up.
-          mkdir -p www
-          rsync -a --delete-after --delay-updates "$out/" www/
+          mkdir -p release
+          rsync -a --delete-after --delay-updates "$out/" release/
           REMOTE
 
   restart:
@@ -179,6 +192,11 @@ jobs:
           [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
           set -euo pipefail
           cd "$DEPLOY_PATH"
+          # NEWCODE: PM2 keeps the old script on reload, so remove a service that still runs another one.
+          if pm2 describe "$PM2_WEB_SERVICE" < /dev/null > /tmp/pm2.$$ 2>&1 && ! grep -q 'release/server/server.mjs' /tmp/pm2.$$; then
+            pm2 delete "$PM2_WEB_SERVICE" < /dev/null
+          fi
+          rm -f /tmp/pm2.$$
           # Starts the service on the first deploy and restarts it on later ones.
           pm2 startOrReload ecosystem/production.config.js --only "$PM2_WEB_SERVICE" --update-env < /dev/null
           # Remember the process list, so PM2 can restore it after a reboot.
@@ -207,7 +225,10 @@ jobs:
           set -euo pipefail
           check() {
             for attempt in $(seq 1 12); do
-              if curl -fsS --max-time 5 -o /dev/null "$1"; then
+              # OLDCODE
+              # if curl -fsS --max-time 5 -o /dev/null "$1"; then
+              # NEWCODE: the SSR server only renders for the hosts listed in src/server.ts
+              if curl -fsS --max-time 15 -H 'Host: mahjfit.com' -o /dev/null "$1"; then
                 echo "OK: $1"
                 return 0
               fi
@@ -220,6 +241,11 @@ jobs:
           failed=0
           check "http://localhost:$WEB_PORT/" || failed=1
           check "http://localhost:$WEB_PORT/service.worker.js" || failed=1
+          # NEWCODE: make sure the page is rendered on the server, not only in the browser
+          if ! curl -fsS --max-time 15 -H 'Host: mahjfit.com' "http://localhost:$WEB_PORT/" | grep 'ng-server-context' > /dev/null; then
+            echo "The home page is not server rendered. On the server, run: pm2 logs $PM2_WEB_SERVICE"
+            failed=1
+          fi
           # Another program on the port could answer, so check our process too.
           pid=$(pm2 pid "$PM2_WEB_SERVICE" < /dev/null)
           if [ -z "$pid" ] || [ "$pid" = "0" ]; then

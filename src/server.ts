@@ -172,6 +172,7 @@ app.get('/sitemap.xml', async (_req, res) => {
   res.send(cachedSitemapXml);
 });
 
+/* OLDCODE
 app.use(
   express.static(browserDistFolder, {
     maxAge: '1y',
@@ -179,6 +180,23 @@ app.use(
     redirect: false,
   }),
 );
+OLDCODE */
+/* NEWCODE: cache only files with a content hash for a year. The service worker,
+   manifest, translations and icons keep their names, so browsers must recheck them. */
+const hashedFile = /[\\/](chunk|main|styles|polyfills|scripts|worker|worker-chunk)-[\w-]{8}\.(js|css)$/;
+app.use(
+  express.static(browserDistFolder, {
+    maxAge: '1y',
+    index: false,
+    redirect: false,
+    setHeaders: (res, filePath) => {
+      if (!hashedFile.test(filePath)) {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+    },
+  }),
+);
+/* NEWCODE */
 
 app.use((req, res, next) => {
   angularApp
@@ -187,7 +205,12 @@ app.use((req, res, next) => {
     .catch(next);
 });
 
+/* OLDCODE
 if (isMainModule(import.meta.url)) {
+OLDCODE */
+/* NEWCODE: PM2 loads the file through its own wrapper, so isMainModule() is false there */
+if (isMainModule(import.meta.url) || process.env['pm_id']) {
+  /* NEWCODE */
   const port = Number(process.env['PORT'] || 4000);
   const useHttps = process.env['SSR_HTTPS'] === 'true';
   const keyPath = join(process.cwd(), 'ssl/localhost-key.pem');
