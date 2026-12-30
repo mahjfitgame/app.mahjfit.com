@@ -1,5 +1,8 @@
 // file: app/base/theme/state.ts
 import { DestroyRef, Service, computed, effect, inject, signal } from '@angular/core';
+/* NEWCODE: Sync native Android/iOS system bars (status + bottom navigation bar) with the app's theme */
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
+/* NEWCODE */
 import { ConfService } from '@libs/conf/service';
 import { LogService } from '@libs/log/service';
 import { SignalStateService } from '@libs/signal-state/service';
@@ -147,10 +150,32 @@ export class ThemeState extends SignalStateService implements FoundationModuleSt
             document.body.setAttribute(this.attrThemeMode, themeMode);
             document.body.setAttribute(this.attrThemePreference, themePreference);
 
+            /* NEWCODE: sync root <html> color-scheme so browser/WebView native chrome (scrollbars, bottom nav area) follows the app theme, not just OS theme */
+            document.documentElement.style.colorScheme = themeMode;
+            /* NEWCODE */
+
             /* NEWCODE: keep browser theme-color meta synced with resolved light/dark surface or route override */
             const themeColor = overrideColor ?? (themeMode === 'dark' ? '#14172B' : '#FFFFFF');
             const themeColorMetas = document.querySelectorAll('meta[name="theme-color"]');
             themeColorMetas.forEach((meta) => meta.setAttribute('content', themeColor));
+            /* NEWCODE */
+
+            /* NEWCODE: sync Capacitor 8 native status & bottom navigation bar style and DecorView color with the app's resolved light/dark theme */
+            if (Capacitor.isNativePlatform()) {
+                const isDark = themeMode === ThemeModeEnum.DARK;
+                const applyNativeBarColor = () => {
+                    (window as unknown as {
+                        MahjfitThemeBridge?: { setSystemBarColor?: (hex: string, dark: boolean) => void };
+                    }).MahjfitThemeBridge?.setSystemBarColor?.(themeColor, isDark);
+                };
+
+                SystemBars.setStyle({
+                    style: isDark ? SystemBarsStyle.Dark : SystemBarsStyle.Light,
+                })
+                    // Run AFTER SystemBars.java because it resets DecorView to android.R.attr.windowBackground
+                    .then(applyNativeBarColor)
+                    .catch(applyNativeBarColor);
+            }
             /* NEWCODE */
 
             // mirror the resolved mode so the next app start can read it synchronously,

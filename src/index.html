@@ -259,7 +259,8 @@
         // no stored mode leaves the attribute off, so html color-scheme follows the system
         if (mode === THEME_MODE_DARK || mode === THEME_MODE_LIGHT) {
           document.body.setAttribute(THEME_MODE_ATTRIBUTE, mode);
-          /* NEWCODE: sync theme-color meta tags before first paint when user has an explicit theme */
+          /* NEWCODE: sync root <html> color-scheme and theme-color meta tags before first paint */
+          document.documentElement.style.colorScheme = mode;
           var tcColor = mode === THEME_MODE_DARK ? '#14172B' : '#FFFFFF';
           var tcTags = document.querySelectorAll('meta[name="theme-color"]');
           for (var i = 0; i < tcTags.length; i++) {
