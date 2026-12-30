@@ -235,6 +235,26 @@ Also if seat is dead then do not ask other players to remove that player.
 
 ============= REPLY ============
 FOR CLIENT]
+Today, I started by testing the game with the latest updates and playing a few rounds to check the overall gameplay. After that, I started working on UI improvements.
+
+During testing, I identified and fixed the following issues:
+
+Game Discard Tile Animation Issue:
+Tested the game with 3 real players and checked the dead-hand functionality and overall gameplay.
+Found an issue where, if one seat was dead and another seat was occupied by a bot, the connected real player saw the wrong animation when the bot discarded a card.
+Fixed the issue and corrected the animation.
+
+Away Player Removal Logic:
+Updated the logic for removing away players.
+Previously, when a player went away, the game asked a player with a dead hand to remove them.
+Changed the logic so that a player with a dead hand is not asked to remove an away player.
+Also, if a seat is dead, other players are no longer asked to remove that player.
+After completing these changes, I tested the game again using the same scenarios, along with some additional test cases, to make sure everything is working correctly.
+
+I will keep you updated on the progress.
+Thank you!
+
+FOR CLIENT]
 Today, I have started work with  Card view need pinch to zoom in mobile and on desktop should support zoom with scroll wheel and keyboard shortcuts and completed this.
 I tested with the real ios device.
 Test Card Card view pinch to zoom in real mobile device

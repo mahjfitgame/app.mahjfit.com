@@ -1,5 +1,8 @@
 // file: src/app/app.config.ts
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
+/* NEWCODE: Hydrate SSR HTML in place and replay clicks/taps captured before hydration finishes */
+import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
+/* NEWCODE */
 import { OVERLAY_DEFAULT_CONFIG } from '@angular/cdk/overlay';
 import {
     provideRouter,
@@ -17,6 +20,9 @@ import { provideI18nModule } from '@base/internationalization/provider';
 import { i18nInterceptor } from '@base/internationalization/interceptor';
 import { provideSqliteModule } from '@libs/sqlite/provider';
 import { provideSplashScreenModule } from '@base/splash-screen/provider';
+/* NEWCODE */
+import { isPublicSsrPath } from '@area/open/public-paths';
+/* NEWCODE */
 import { provideThemeModule } from '@base/theme/provider';
 import { provideAppModule } from '@app/app.provider';
 import { provideNavigationProgressModule } from '@base/global-progress-bar/provider';
@@ -34,7 +40,15 @@ export const appConfig: ApplicationConfig = {
 
     // this perform splash.show(); at app start
     // must be at the start so all process go after it and user experience stay consistent
+    /* OLDCODE
     provideSplashScreenModule(),
+    OLDCODE */
+    /* NEWCODE: Skip splash screen on public SSR routes (when SSR DOM is already rendered on web) for best SEO/LCP */
+    provideSplashScreenModule({
+      skipForPath: isPublicSsrPath,
+      onlySkipWhenSsrRendered: true,
+    }),
+    /* NEWCODE */
 
     provideHttpClient(withXhr(), withInterceptors([i18nInterceptor])),
     provideBrowserGlobalErrorListeners(),
@@ -80,6 +94,10 @@ export const appConfig: ApplicationConfig = {
     provideLogModule(),
     provideNotifyModule(),
     provideI18nModule(),
+
+    /* NEWCODE: Reuse SSR DOM on public pages instead of tearing down and re-painting <app-root> */
+    provideClientHydration(withEventReplay()),
+    /* NEWCODE */
 
     // keep this at the last as all defualt providers should load first so its become available for execution
     // this is main app initializer and include  all required process

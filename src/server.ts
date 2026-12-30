@@ -9,10 +9,13 @@ import express from 'express';
 import { existsSync, readFileSync } from 'node:fs';
 import { createServer as createHttpsServer, request as httpsRequest } from 'node:https';
 import { join } from 'node:path';
-/* NEWCODE */
+/* OLDCODE
 import { OpenAreaRegistry } from '@area/open/registry';
-import { environment } from '../env/env';
+OLDCODE */
 /* NEWCODE */
+import { getPublicStaticPaths } from '@area/open/public-paths';
+/* NEWCODE */
+import { environment } from '../env/env';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 const app = express();
@@ -84,7 +87,7 @@ if (process.env['SSR_HTTPS'] === 'true') {
 }
 /* NEWCODE */
 
-/* NEWCODE: Automatically collect all public routes from OpenAreaRegistry (no hardcoded list) */
+/* OLDCODE: Moved to src/app/area/open/public-paths.ts (shared with app.config.ts splash screen check)
 function getPublicStaticPaths(): string[] {
   const built = OpenAreaRegistry.build();
   const paths: string[] = [];
@@ -98,7 +101,7 @@ function getPublicStaticPaths(): string[] {
 
   return paths;
 }
-/* NEWCODE */
+OLDCODE */
 
 app.get('/sitemap.xml', async (_req, res) => {
   const now = Date.now();

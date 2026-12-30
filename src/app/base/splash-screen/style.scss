@@ -5,6 +5,13 @@
     z-index: 9999;
     display: grid;
     place-items: center;
+    /* NEWCODE: Opaque theme backdrop so underlying content never bleeds through behind the splash screen */
+    background-color: var(--mat-template-background);
+    background-image: var(--bfw-body-gradient);
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center top;
+    /* NEWCODE */
   }
   .box {
     text-align: center;

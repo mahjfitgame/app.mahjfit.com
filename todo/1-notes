@@ -1,3 +1,12 @@
+#]
+For now we disbale the splashscreen loading on ssr for better performance.
+Skip splash screen on public SSR pages (Best for SEO/LCP)
+
+
+#]
+We added the 12 px marfin for the alert glonbally, because in mobile we faced the issue that when we get the alert that time the safe area take that notification background color and this is the default behaviour, in ios safari browser. The safe area take the color from which is nearest to it and this is not good for the user experience. So we slight down the alert message and we added this changes in the 3 modules
+open, 
+
 =============== MANAGE SEO =============== 
 todo/phase-1-2-after-before-plan-dynamic-seo-ssr.md
 
