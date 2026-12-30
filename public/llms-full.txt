@@ -1,0 +1,143 @@
+# MahjFit
+
+> MahjFit is an online American Mahjong game for practicing your skills, challenging your thinking and playing with others. "The daily workout for American mahjong players."
+
+MahjFit is in free beta. Beta access is free. Free and Premium plans will be introduced at public launch.
+
+## What you can do on MahjFit
+
+- Play your way: practice against FitBots (computer players) or join other players, across your devices.
+- Keep your card close: upload photos of your own rule card (up to three) and view them during a game.
+- Get Smart Hints: highlight matching tiles and see how many tiles away you are from a suggested hand.
+- Use Teacher Mode: play with bots with every rack face-up, to study strategy or teach friends.
+- Choose a pace: Beginner, Intermediate or Advanced, which sets how fast bots take their turns.
+- Track progress: earn points, build streaks, reach new Fit Levels and climb the leaderboard.
+- Play on phone, tablet or desktop, with voice callouts, haptics, light and dark themes, and relaxing background sound.
+
+Coming soon: two-player (Siamese) mode and friends-only private tables.
+
+## How to play American Mahjong
+
+### The goal
+
+Be the first to complete a winning hand. Winning hands are printed on the National Mah Jongg League (NMJL) card. Pick a pattern, gather its 14 tiles before anyone else does, and call Mah Jongg.
+
+East starts with 14 tiles and discards first after the Charleston. The other three players start with 13 tiles.
+
+Game flow: set up the table, pass in the Charleston, then pick, call and discard until someone declares Mah Jongg.
+
+### Reading the card
+
+- Colors stand for suits: matching colors mean the same suit, different colors mean different suits. A color does not name a particular suit.
+- X (exposed hand): you may call discards to build groups and show them face-up.
+- C (concealed hand): keep all tiles hidden. You may only call a discard when it is your winning 14th tile.
+- F: Flower. Every Flower matches every other Flower.
+- D: Dragon matching the suit (Red with Craks, Green with Bams, White or Soap with Dots). Soap also stands for zero.
+- N, E, W, S: the Wind tiles.
+
+### The 152 tiles
+
+36 Bams + 36 Craks + 36 Dots + 16 Winds + 12 Dragons + 8 Flowers + 8 Jokers = 152.
+
+- Bams: bamboo sticks numbered 1 to 9, four of each. The 1 Bam is a bird.
+- Craks: character tiles numbered 1 to 9, four of each.
+- Dots: circle tiles numbered 1 to 9, four of each.
+- Winds: North, East, West and South, four of each.
+- Dragons: Green, Red and White (Soap), four of each.
+- Flowers: the artwork differs, but every Flower counts as the same tile.
+- Jokers: wild tiles for groups of three or more.
+
+### Groups
+
+Hands are built from the same tile repeated. There are no runs such as 1-2-3.
+
+| Group | Tiles | Jokers |
+|---|---|---|
+| Single | 1 | Not allowed |
+| Pair | 2 | Not allowed |
+| Pung | 3 | Allowed |
+| Kong | 4 | Allowed |
+| Quint | 5 | At least one needed |
+| Sextet | 6 | At least two needed for most tiles |
+
+### The Charleston
+
+Before the first turn, all four players pass unwanted tiles to shape their hands.
+
+1. First round: pass 3 tiles right, then 3 across, then 3 left. On the first left you may use a Blind Pass: give fewer of your own tiles and pass incoming tiles unseen.
+2. Vote: a second round happens only if all four players vote yes.
+3. Second round: pass 3 tiles left, then 3 across, then 3 right. A Blind Pass is allowed on the final right.
+4. Courtesy pass (optional): you and the player opposite may swap 0 to 3 tiles. If your numbers differ, the lower number counts.
+
+Jokers can never be passed.
+
+Tip: pick 2 or 3 hands that match most of your tiles, and pass what does not fit.
+
+### Your turn
+
+Play moves counter-clockwise (to your right) unless someone calls a tile.
+
+1. Pick the next tile from the wall.
+2. Decide whether it helps your hand.
+3. Optionally exchange a matching tile for an exposed Joker.
+4. Discard one tile.
+
+You can call the most recent discard, even when it is not your turn, to complete a Pung, Kong, Quint, Sextet or Mah Jongg. After calling, expose the full group, then discard one tile unless you have won.
+
+### Jokers
+
+A Joker can stand in for any tile in a Pung, Kong, Quint or Sextet. A Joker cannot be used in a single or pair, passed in the Charleston or courtesy pass, or called once discarded.
+
+On your turn, after picking or calling and before discarding, you may trade the matching natural tile for an exposed Joker on any rack, including your own. This is allowed even with a concealed hand.
+
+### Dead hands
+
+A hand is dead when the player can no longer win. Common reasons are exposing an invalid group or a concealed hand, needed tiles no longer being available, or wrongly declaring Mah Jongg. A dead hand stops picking and discarding for the rest of the round.
+
+You can challenge another player for an invalid Mah Jongg, a hand that is not viable, or an incorrect tile count. A wrong claim can make your own hand dead.
+
+### How a game ends
+
+- Mah Jongg: all 14 tiles match a valid line on the card. MahjFit verifies the hand and awards bonus points for a self-picked win.
+- Wall Game: the wall runs out with no winner, and the round is a draw.
+
+Before declaring, check that your hand matches a line on the card, that numbers, suits and groups are right, that Jokers are used correctly, and that a concealed hand has no exposures.
+
+## Common beginner questions
+
+### Can I pass a Joker during the Charleston or courtesy pass?
+
+No. Jokers can never be passed.
+
+### Can I use a Joker to complete a single tile or a pair?
+
+No. Jokers only replace tiles in a Pung, Kong, Quint or Sextet.
+
+### Can I call a discarded Joker?
+
+No. A discarded Joker can never be called.
+
+### What happens if two players want the same discard?
+
+A call for Mah Jongg beats a call for a group. Ties go to the player next in turn order.
+
+### Can I call for a pair?
+
+Only if it completes your whole winning hand.
+
+## Your first game
+
+1. Create a free account.
+2. Optionally upload photos of your League card under Profile, Game Preferences.
+3. Set up the table: pick your card, Beginner pace, Practice Mode and Smart Hints.
+4. Press Start. The tiles are dealt and the Charleston begins.
+
+## Links
+
+- [Home](https://mahjfit.com/)
+- [How to Play](https://mahjfit.com/how-to-play)
+- [FAQ](https://mahjfit.com/faq)
+- [Contact Us](https://mahjfit.com/contact-us): questions, feedback or game problems
+- [Privacy Policy](https://mahjfit.com/privacy-policy)
+- [Terms of Service](https://mahjfit.com/terms-of-service)
+- [Cookie Policy](https://mahjfit.com/cookie-policy)

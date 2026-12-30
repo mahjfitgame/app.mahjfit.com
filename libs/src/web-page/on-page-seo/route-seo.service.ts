@@ -28,7 +28,11 @@ export class RouteSeoService {
     const routeSeo = (leaf.data?.['seo'] as OnPageSeoType | undefined) ?? {};
     const isPublic = leaf.data?.['isPublic'] === true;
 
+    /* OLDCODE
     const origin = this.doc.location?.origin || 'https://app.mahjfit.com';
+    OLDCODE */
+    /* NEWCODE */
+    const origin = this.doc.location?.origin || 'https://mahjfit.com';
     const cleanPath = this.cleanPath(this.router.url);
 
     const finalSeo: OnPageSeoType = {

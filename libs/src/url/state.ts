@@ -150,7 +150,11 @@ export class UrlState extends SignalStateService implements FoundationModuleStat
     /* NEWCODE */
     private readonly origin = computed<Omit<UrlHostInfoType, 'path'>>(
         () => {
+            /* OLDCODE
             const href = typeof window !== 'undefined' ? window.location.href : 'https://app.mahjfit.com/';
+            OLDCODE */
+            /* NEWCODE */
+            const href = typeof window !== 'undefined' ? window.location.href : 'https://mahjfit.com/';
             return UrlState.parseOrigin(href, this.tldLabelCount);
         },
     );
@@ -448,7 +452,11 @@ export class UrlState extends SignalStateService implements FoundationModuleStat
         };
         OLDCODE */
         /* NEWCODE */
+        /* OLDCODE
         const href = typeof window !== 'undefined' ? window.location.href : 'https://app.mahjfit.com/';
+        OLDCODE */
+        /* NEWCODE */
+        const href = typeof window !== 'undefined' ? window.location.href : 'https://mahjfit.com/';
         const path = typeof window !== 'undefined' ? (window.location.pathname || '') : '';
         return {
             ...UrlState.parseOrigin(href, this.tldLabelCount),

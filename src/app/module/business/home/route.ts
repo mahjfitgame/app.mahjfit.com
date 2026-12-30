@@ -9,6 +9,9 @@ import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 import { UrlService } from '@libs/url/service';
 import { SLUG_BM_HOME } from '@module/business/home/slug';
 import { OpenAreaRoute } from '@area/open/route';
+/* NEWCODE */
+import { environment } from '../../../../../env/env';
+/* NEWCODE */
 
 @Service({ autoProvided: false })
 export class BMHomeRoute extends FoundationModuleRoute {
@@ -43,7 +46,16 @@ export class BMHomeRoute extends FoundationModuleRoute {
                     title: 'Mahjfit — Play American Mahjong Online',
                     description: 'Play American Mahjong online with friends or AI bots following NMJL rules.',
                     type: 'website',
+                    /* OLDCODE
                     image: 'https://app.mahjfit.com/assets/seo/og-default.png',
+                    OLDCODE */
+                    /* NEWCODE */
+                    /* OLDCODE
+                    image: 'https://mahjfit.com/assets/seo/og-default.png',
+                    OLDCODE */
+                    /* NEWCODE */
+                    image: `${environment.APP_HOST_WEBSITE_DOMAIN}/assets/seo/og-default.png`,
+                    /* NEWCODE */
                 },
                 jsonLd: {
                     '@context': 'https://schema.org',
@@ -52,7 +64,16 @@ export class BMHomeRoute extends FoundationModuleRoute {
                     applicationCategory: 'GameApplication',
                     operatingSystem: 'Web, iOS, Android',
                     description: 'Online American Mahjong platform following NMJL rules with multiplayer tables and AI bots.',
+                    /* OLDCODE
                     url: 'https://app.mahjfit.com/',
+                    OLDCODE */
+                    /* NEWCODE */
+                    /* OLDCODE
+                    url: 'https://mahjfit.com/',
+                    OLDCODE */
+                    /* NEWCODE */
+                    url: `${environment.APP_HOST_WEBSITE_DOMAIN}/`,
+                    /* NEWCODE */
                 },
             },
             /* NEWCODE */
