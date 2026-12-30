@@ -5,11 +5,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
-/* NEWCODE */
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
-import { I18nService } from '@base/internationalization/service';
-/* NEWCODE */
 import { HttpStatusServiceUnavailableService } from './service';
 import { HTTP_STATUS_SERVICE_UNAVAILABLE_PROVIDER } from './provider';
 
@@ -30,18 +25,6 @@ import { HTTP_STATUS_SERVICE_UNAVAILABLE_PROVIDER } from './provider';
 })
 export class HttpStatusServiceUnavailableComponent implements OnInit {
     protected readonly service = inject(HttpStatusServiceUnavailableService);
-
-    /* NEWCODE */
-    private readonly i18n = inject(I18nService);
-
-    /** true once the module bundle is in: until then translate returns the key itself */
-    protected readonly translationReady = toSignal(
-        this.i18n.selectTranslate('HTTP_STATUS_UNDER_MAINTENANCE.MODULE.TITLE').pipe(
-            map((value) => value !== 'HTTP_STATUS_UNDER_MAINTENANCE.MODULE.TITLE'),
-        ),
-        { initialValue: false },
-    );
-    /* NEWCODE */
 
     public ngOnInit(): void {}
 }
