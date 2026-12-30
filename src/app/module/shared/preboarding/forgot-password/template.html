@@ -6,15 +6,15 @@
                 <div class="tw:p-2 tw:w-full tw:text-center tw:lg:text-start">
                     <!-- ██████████ HEADING AREA ██████████████████████████████████████ -->
                     @defer (on idle) {
-                        <h1 class="tw:mb-1 tw:text-4xl tw:font-normal! tw:tracking-tight tw:text-primary">
-                            {{ 'PREBOARDING_FORGOTPASSWORD.MODULE.TITLE' | transloco }}
-                        </h1>
-                        <small>{{ 'PREBOARDING_FORGOTPASSWORD.MODULE.HINT' | transloco }}</small>
-                    } @placeholder (minimum 200ms) {
-                        <div class="tw:animate-pulse">
-                            <div class="tw:h-10 tw:w-3/4 tw:bg-gray-200 tw:rounded-lg tw:mb-2 tw:mx-auto tw:lg:mx-0"></div>
-                            <div class="tw:h-4 tw:w-1/2 tw:bg-gray-100 tw:rounded-lg tw:mx-auto tw:lg:mx-0"></div>
-                        </div>
+                    <h1 class="tw:mb-1 tw:text-4xl tw:font-normal! tw:tracking-tight tw:text-primary">
+                        {{ 'PREBOARDING_FORGOTPASSWORD.MODULE.TITLE' | transloco }}
+                    </h1>
+                    <small>{{ 'PREBOARDING_FORGOTPASSWORD.MODULE.HINT' | transloco }}</small>
+                    } @placeholder (minimum 400ms) {
+                    <div class="tw:animate-pulse">
+                        <div class="tw:h-10 tw:w-3/4 tw:bg-gray-200 tw:rounded-lg tw:mb-2 tw:mx-auto tw:lg:mx-0"></div>
+                        <div class="tw:h-4 tw:w-1/2 tw:bg-gray-100 tw:rounded-lg tw:mx-auto tw:lg:mx-0"></div>
+                    </div>
                     }
                 </div>
                 <div>
@@ -30,26 +30,22 @@
 
                     <mat-form-field appearance="outline" class="tw:[&_.mdc-text-field]:bg-field-highlight! tw:w-full">
                         <mat-label>{{ fo_un_pe_pm.label | transloco }}</mat-label>
-                        <input
-                            matInput
-                            type="text"
-                            autocomplete="username"
+                        <input matInput type="text" autocomplete="username"
                             [placeholder]="ph_un_pe_pm === fo_un_pe_pm.placeholder ? '' : ph_un_pe_pm"
                             [formField]="service.state.mutationForm.un_pe_pm"
                             (input)="service.state.clearMutationFormError()"
-                            (keydown.enter)="$event.preventDefault(); service.onSubmit()"
-                            autofocus
-                        />
+                            (keydown.enter)="$event.preventDefault(); service.onSubmit()" autofocus />
                         <mat-icon matSuffix class="material-symbols-rounded">person_shield</mat-icon>
                         @if ((fs_un_pe_pm.touched() || fs_un_pe_pm.dirty()) && fs_un_pe_pm.invalid()) {
-                            <mat-error class="tw:flex! tw:items-start tw:gap-1">
-                                <mat-icon class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
-                                <span>
-                                    {{ service.fieldErrorMessage(fs_un_pe_pm) | transloco: {
-                                        min_length: fo_un_pe_pm.validation?.min_length?.value
-                                    } }}
-                                </span>
-                            </mat-error>
+                        <mat-error class="tw:flex! tw:items-start tw:gap-1">
+                            <mat-icon
+                                class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
+                            <span>
+                                {{ service.fieldErrorMessage(fs_un_pe_pm) | transloco: {
+                                min_length: fo_un_pe_pm.validation?.min_length?.value
+                                } }}
+                            </span>
+                        </mat-error>
                         }
                     </mat-form-field>
 
@@ -110,18 +106,15 @@
                     <!-- ██████████ BUTTONS AREA ██████████████████████████████████████ -->
                     <div class="tw:flex tw:items-center tw:justify-end tw:gap-3">
                         @defer (on idle) {
-                            <a matButton="text" [routerLink]="service.SigninRoute.absolutePath()">
-                                {{ 'GL.MODULE.PREBOARDING.SIGNIN' | transloco }}
-                            </a>
-                        } @placeholder (minimum 200ms) {
-                            <div class="tw:h-10 tw:w-32 tw:animate-pulse tw:rounded-full tw:bg-gray-100"></div>
+                        <a matButton="text" [routerLink]="service.SigninRoute.absolutePath()">
+                            {{ 'GL.MODULE.PREBOARDING.SIGNIN' | transloco }}
+                        </a>
+                        } @placeholder (minimum 400ms) {
+                        <div class="tw:h-10 tw:w-32 tw:animate-pulse tw:rounded-full tw:bg-gray-100"></div>
                         }
-                        <button
-                            matButton="filled"
-                            type="submit"
-                            class="tw:relative tw:overflow-hidden"
-                            [disabled]="service.state.mutationForm().invalid() || service.state.mutationFormProcessing() || service.gpbs.processing"
-                        >{{ 'GL.COMMON.PROCEED_FURTHER' | transloco }}
+                        <button matButton="filled" type="submit" class="tw:relative tw:overflow-hidden"
+                            [disabled]="service.state.mutationForm().invalid() || service.state.mutationFormProcessing() || service.gpbs.processing">{{
+                            'GL.COMMON.PROCEED_FURTHER' | transloco }}
                         </button>
                     </div>
 
@@ -142,11 +135,8 @@
 
 <!-- inject into auth area layout -->
 <ng-template cdkPortal [authAreaLayout]="service.AuthAreaLayoutStateRuntimeEnum.SLOT_START_SIDE">
-    <img
-        src="assets/forgot-password-optimised-side-banner-real.png"
-        [alt]="'GL.AREA.AUTH.BANNER_ALT' | transloco"
-        class="tw:h-full tw:w-full tw:object-cover"
-    />
+    <img src="assets/forgot-password-optimised-side-banner-real.png" [alt]="'GL.AREA.AUTH.BANNER_ALT' | transloco"
+        class="tw:h-full tw:w-full tw:object-cover" />
 </ng-template>
 <!--
 <ng-template cdkPortal [authAreaLayout]="service.AuthAreaLayoutStateRuntimeEnum.SLOT_START_SIDE">

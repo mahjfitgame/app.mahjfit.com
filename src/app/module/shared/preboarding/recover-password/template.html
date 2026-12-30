@@ -6,15 +6,15 @@
             <mat-card-header class="tw:flex-col! tw:items-stretch!">
                 <div class="tw:p-2 tw:w-full tw:text-center tw:lg:text-start">
                     @defer (on idle) {
-                        <h1 class="tw:mb-1 tw:text-4xl tw:font-normal! tw:tracking-tight tw:text-primary">
-                            {{ 'PREBOARDING_RECOVERPASSWORD.MODULE.TITLE' | transloco }}
-                        </h1>
-                        <small>{{ 'PREBOARDING_RECOVERPASSWORD.MODULE.HINT' | transloco }}</small>
-                    } @placeholder (minimum 200ms) {
-                        <div class="tw:animate-pulse">
-                            <div class="tw:mx-auto tw:mb-2 tw:h-10 tw:w-3/4 tw:rounded-lg tw:bg-gray-200 tw:lg:mx-0"></div>
-                            <div class="tw:mx-auto tw:h-4 tw:w-1/2 tw:rounded-lg tw:bg-gray-100 tw:lg:mx-0"></div>
-                        </div>
+                    <h1 class="tw:mb-1 tw:text-4xl tw:font-normal! tw:tracking-tight tw:text-primary">
+                        {{ 'PREBOARDING_RECOVERPASSWORD.MODULE.TITLE' | transloco }}
+                    </h1>
+                    <small>{{ 'PREBOARDING_RECOVERPASSWORD.MODULE.HINT' | transloco }}</small>
+                    } @placeholder (minimum 400ms) {
+                    <div class="tw:animate-pulse">
+                        <div class="tw:mx-auto tw:mb-2 tw:h-10 tw:w-3/4 tw:rounded-lg tw:bg-gray-200 tw:lg:mx-0"></div>
+                        <div class="tw:mx-auto tw:h-4 tw:w-1/2 tw:rounded-lg tw:bg-gray-100 tw:lg:mx-0"></div>
+                    </div>
                     }
                 </div>
                 <notify-banner-component></notify-banner-component>
@@ -28,25 +28,21 @@
 
                     <mat-form-field appearance="outline" class="tw:w-full tw:[&_.mdc-text-field]:bg-field-highlight!">
                         <mat-label>{{ fo_un_pe_pm.label | transloco }}</mat-label>
-                        <input
-                            matInput
-                            type="text"
-                            autocomplete="username"
+                        <input matInput type="text" autocomplete="username"
                             [placeholder]="ph_un_pe_pm === fo_un_pe_pm.placeholder ? '' : ph_un_pe_pm"
                             [formField]="service.state.mutationForm.un_pe_pm"
-                            (input)="service.state.clearMutationFormError()"
-                            autofocus
-                        />
+                            (input)="service.state.clearMutationFormError()" autofocus />
                         <mat-icon matSuffix class="material-symbols-rounded">person_shield</mat-icon>
                         @if ((fs_un_pe_pm.touched() || fs_un_pe_pm.dirty()) && fs_un_pe_pm.invalid()) {
-                            <mat-error class="tw:flex! tw:items-start tw:gap-1">
-                                <mat-icon class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
-                                <span>
-                                    {{ service.fieldErrorMessage(fs_un_pe_pm) | transloco: {
-                                        min_length: fo_un_pe_pm.validation?.min_length?.value
-                                    } }}
-                                </span>
-                            </mat-error>
+                        <mat-error class="tw:flex! tw:items-start tw:gap-1">
+                            <mat-icon
+                                class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
+                            <span>
+                                {{ service.fieldErrorMessage(fs_un_pe_pm) | transloco: {
+                                min_length: fo_un_pe_pm.validation?.min_length?.value
+                                } }}
+                            </span>
+                        </mat-error>
                         }
                     </mat-form-field>
 
@@ -82,11 +78,13 @@
                     -->
 
                     <!-- NEWCODE: token stays in the form model from the URL; only its error is shown -->
-                    @if ((fs_pass_recover_token.touched() || fs_pass_recover_token.dirty()) && fs_pass_recover_token.invalid()) {
-                        <mat-error class="tw:flex! tw:items-start tw:gap-1 tw:text-xs">
-                            <mat-icon class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
-                            <span>{{ service.fieldErrorMessage(fs_pass_recover_token) | transloco }}</span>
-                        </mat-error>
+                    @if ((fs_pass_recover_token.touched() || fs_pass_recover_token.dirty()) &&
+                    fs_pass_recover_token.invalid()) {
+                    <mat-error class="tw:flex! tw:items-start tw:gap-1 tw:text-xs">
+                        <mat-icon
+                            class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
+                        <span>{{ service.fieldErrorMessage(fs_pass_recover_token) | transloco }}</span>
+                    </mat-error>
                     }
 
                     @let fo_identify = service.state.mutationFieldObj().identify;
@@ -95,34 +93,27 @@
 
                     <mat-form-field appearance="outline" class="tw:w-full tw:[&_.mdc-text-field]:bg-field-highlight!">
                         <mat-label>{{ fo_identify.label | transloco }}</mat-label>
-                        <input
-                            matInput
-                            [type]="service.state.hidePassword() ? 'password' : 'text'"
+                        <input matInput [type]="service.state.hidePassword() ? 'password' : 'text'"
                             autocomplete="new-password"
                             [placeholder]="ph_identify === fo_identify.placeholder ? '' : ph_identify"
                             [formField]="service.state.mutationForm.identify"
-                            (input)="service.state.clearMutationFormError()"
-                        />
-                        <button
-                            matIconButton
-                            matSuffix
-                            type="button"
-                            [disabled]="service.state.mutationFormProcessing()"
-                            (click)="service.toggleHidePassword()"
-                        >
+                            (input)="service.state.clearMutationFormError()" />
+                        <button matIconButton matSuffix type="button"
+                            [disabled]="service.state.mutationFormProcessing()" (click)="service.toggleHidePassword()">
                             <mat-icon class="material-symbols-rounded">
                                 {{ service.state.hidePassword() ? 'visibility_off' : 'visibility' }}
                             </mat-icon>
                         </button>
                         @if ((fs_identify.touched() || fs_identify.dirty()) && fs_identify.invalid()) {
-                            <mat-error class="tw:flex! tw:items-start tw:gap-1">
-                                <mat-icon class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
-                                <span>
-                                    {{ service.fieldErrorMessage(fs_identify) | transloco: {
-                                        min_length: fo_identify.validation?.min_length?.value
-                                    } }}
-                                </span>
-                            </mat-error>
+                        <mat-error class="tw:flex! tw:items-start tw:gap-1">
+                            <mat-icon
+                                class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
+                            <span>
+                                {{ service.fieldErrorMessage(fs_identify) | transloco: {
+                                min_length: fo_identify.validation?.min_length?.value
+                                } }}
+                            </span>
+                        </mat-error>
                         }
                     </mat-form-field>
 
@@ -132,9 +123,7 @@
 
                     <mat-form-field appearance="outline" class="tw:w-full tw:[&_.mdc-text-field]:bg-field-highlight!">
                         <mat-label>{{ fo_identify_confirm.label | transloco }}</mat-label>
-                        <input
-                            matInput
-                            [type]="service.state.hidePasswordConfirm() ? 'password' : 'text'"
+                        <input matInput [type]="service.state.hidePasswordConfirm() ? 'password' : 'text'"
                             autocomplete="new-password"
                             [placeholder]="ph_identify_confirm === fo_identify_confirm.placeholder ? '' : ph_identify_confirm"
                             [formField]="service.state.mutationForm.identify_confirm"
@@ -143,45 +132,38 @@
                             (cut)="service.preventClipboardAction($event)"
                             (paste)="service.preventClipboardAction($event)"
                             (drop)="service.preventClipboardAction($event)"
-                            (keydown.enter)="$event.preventDefault(); service.onSubmit()"
-                        />
-                        <button
-                            matIconButton
-                            matSuffix
-                            type="button"
+                            (keydown.enter)="$event.preventDefault(); service.onSubmit()" />
+                        <button matIconButton matSuffix type="button"
                             [disabled]="service.state.mutationFormProcessing()"
-                            (click)="service.toggleHidePasswordConfirm()"
-                        >
+                            (click)="service.toggleHidePasswordConfirm()">
                             <mat-icon class="material-symbols-rounded">
                                 {{ service.state.hidePasswordConfirm() ? 'visibility_off' : 'visibility' }}
                             </mat-icon>
                         </button>
-                        @if ((fs_identify_confirm.touched() || fs_identify_confirm.dirty()) && fs_identify_confirm.invalid()) {
-                            <mat-error class="tw:flex! tw:items-start tw:gap-1">
-                                <mat-icon class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
-                                <span>
-                                    {{ service.fieldErrorMessage(fs_identify_confirm) | transloco: {
-                                        min_length: fo_identify_confirm.validation?.min_length?.value
-                                    } }}
-                                </span>
-                            </mat-error>
+                        @if ((fs_identify_confirm.touched() || fs_identify_confirm.dirty()) &&
+                        fs_identify_confirm.invalid()) {
+                        <mat-error class="tw:flex! tw:items-start tw:gap-1">
+                            <mat-icon
+                                class="material-symbols-rounded tw:h-4! tw:w-4! tw:shrink-0! tw:text-xs!">error</mat-icon>
+                            <span>
+                                {{ service.fieldErrorMessage(fs_identify_confirm) | transloco: {
+                                min_length: fo_identify_confirm.validation?.min_length?.value
+                                } }}
+                            </span>
+                        </mat-error>
                         }
                     </mat-form-field>
 
                     <div class="tw:flex tw:items-center tw:justify-end tw:gap-3">
                         @defer (on idle) {
-                            <a matButton="text" [routerLink]="service.SigninRoute.absolutePath()">
-                                {{ 'GL.MODULE.PREBOARDING.SIGNIN' | transloco }}
-                            </a>
-                        } @placeholder (minimum 200ms) {
-                            <div class="tw:h-10 tw:w-32 tw:animate-pulse tw:rounded-full tw:bg-gray-100"></div>
+                        <a matButton="text" [routerLink]="service.SigninRoute.absolutePath()">
+                            {{ 'GL.MODULE.PREBOARDING.SIGNIN' | transloco }}
+                        </a>
+                        } @placeholder (minimum 400ms) {
+                        <div class="tw:h-10 tw:w-32 tw:animate-pulse tw:rounded-full tw:bg-gray-100"></div>
                         }
-                        <button
-                            matButton="filled"
-                            type="submit"
-                            class="tw:relative tw:overflow-hidden"
-                            [disabled]="service.state.mutationForm().invalid() || service.state.mutationFormProcessing() || service.gpbs.processing"
-                        >
+                        <button matButton="filled" type="submit" class="tw:relative tw:overflow-hidden"
+                            [disabled]="service.state.mutationForm().invalid() || service.state.mutationFormProcessing() || service.gpbs.processing">
                             {{ 'GL.COMMON.PROCEED_FURTHER' | transloco }}
                         </button>
                     </div>
@@ -193,9 +175,6 @@
 
 <!-- inject into auth area layout -->
 <ng-template cdkPortal [authAreaLayout]="service.AuthAreaLayoutStateRuntimeEnum.SLOT_START_SIDE">
-    <img
-        src="assets/recover-pass-side-banner-optimised.png"
-        [alt]="'GL.AREA.AUTH.BANNER_ALT' | transloco"
-        class="tw:h-full tw:w-full tw:object-cover"
-    />
+    <img src="assets/recover-pass-side-banner-optimised.png" [alt]="'GL.AREA.AUTH.BANNER_ALT' | transloco"
+        class="tw:h-full tw:w-full tw:object-cover" />
 </ng-template>
