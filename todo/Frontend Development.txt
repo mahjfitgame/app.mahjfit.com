@@ -107,7 +107,7 @@ DONE - #]
 Add one more option in setting submenu "Tour" and connect it with Tutorial of game play. Remove that link from the Help menu.
 Help menu open the FAQs popup. 
 
-#]
+DONE - #]
 Aftere server make the dead hand and it shows the popup for confirm dead hand.
 And when user confirm the dead hand it show the error message discarded tile.
 
@@ -125,7 +125,7 @@ On game start some time showing error "Could not start the game. Please try agai
 #]
 Test android device logo not loaded in the game center.
 
-#]
+DONE - #]
 Exposure when user have no photo that time we show the 2 latter of name in circular in the same exposure color of the circle need to change that circular color same like we have in the header. 
 
 DONE - #]
@@ -219,6 +219,19 @@ Fixed an issue in the Safari browser where displaying an alert changed the top s
 
 13]
 Card view need pinch to zoom in mobile and on desktop should support zoom with scroll wheel and keyboard shortcuts. 
+
+
+#]
+Played with 3 real human and checked dead hand and game play.
+I found one issue when dead seat and 1 computere seat the other connected real player show the wrong animation when bot seat discard.
+Fixed this and make it currect.
+
+#]
+Changed in remove away player:
+If any player is away then it asked to dead seat to remove the player. So I change the logic if seat hand is dead then do not ask to that seat to remove the away player. 
+Also if seat is dead then do not ask other players to remove that player.
+
+
 
 ============= REPLY ============
 FOR CLIENT]
