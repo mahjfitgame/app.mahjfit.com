@@ -141,7 +141,7 @@ export interface TableSceneCallbacks {
   readonly isMultiHumanGame?: () => boolean;
   // NEWCODE: returns true when the given seat is controlled by a bot (u_id == null or user_disconnected != null)
   readonly isBotSeat?: (seat: TableSeat) => boolean;
-  
+
   readonly onSelectionChanged: (ids: readonly number[]) => void;
   readonly onPassCompleted: (payload: { readonly tileIds: readonly number[]; readonly direction: PassDirection }) => void;
   readonly onPassWaitingStateChanged?: (payload: { readonly tileIds: readonly number[]; }) => void;
@@ -161,24 +161,25 @@ export interface TableSceneCallbacks {
   readonly onTemporaryDiscardCompleted: () => void;
   /** Starts a new local table after the user selects Restart Game. */
   readonly onRestartGame: () => void;
-  
+
   /** Reloads the current game page after the user selects Reload Game. */
   readonly onReloadGame?: () => void;
-  
+
   /** Leaves the game page after the user selects Quit Game. */
   readonly onQuitGame: () => void;
-  
+
   /** Opens the interactive Game Board Tour overlay. */
   readonly onOpenTour?: () => void;
-  
+
   /** Opens the in-game Help & FAQ popup. */
   readonly onOpenHelpFaq?: () => void;
   /** Alerts the player when Call Dead Hand is tapped outside PLAYING/CLAIM phases. */
   readonly onDeadHandUnavailable?: () => void;
-  
+  readonly onHintUnavailable?: () => void;
+
   /** Publishes live board & HUD target rects for the tour spotlight. */
   readonly onTourTargetsChanged?: (targets: TourTargetMap) => void;
-  
+
   /** Discard a tile from the local player's rack. */
   readonly onLocalPlayerDiscard: (tileId: number) => void;
   readonly onLocalPlayerExposureCreate?: (tileIds: number[]) => Promise<void>;
@@ -187,23 +188,23 @@ export interface TableSceneCallbacks {
   /** Exchanges a joker with a tile from the player's rack */
   readonly onLocalPlayerJokerExchange?: (targetJokerTileId: number, rackReplacementTileId: number, targetSeat: TableSeat) => Promise<void>;
   readonly onLocalPlayerPick: () => void;
-  
+
   readonly onToggleAutoPick?: (enabled: boolean) => void;
-  
+
   readonly onToggleGameAudio?: (enabled: boolean) => void;
   readonly onToggleBackgroundMusic?: (enabled: boolean) => void;
-  
+
   readonly isWsConnected?: () => boolean;
   readonly onWsBlockedAction?: (actionLabel: string) => void;
-  
+
   /** Updates the crisp HTML wall-count label when its value or layout changes. */
   readonly onWallCountOverlay: (state: WallCountOverlayState) => void;
   /** Updates native mobile player-name labels while Phaser retains their layout. */
   readonly onPlayerLabelOverlay: (states: readonly PlayerLabelOverlayState[]) => void;
-  
+
   readonly getPlayerAvatar?: (seat: TableSeat) => { readonly photoUrl?: string; readonly initial: string };
   readonly onSeatAvatarOverlay?: (states: readonly SeatAvatarOverlayState[]) => void;
-  
+
   /** Updates the crisp native points value beside the Phaser points icon. */
   readonly onPointsOverlay: (state: PointsOverlayState) => void;
   /** Lets native overlays yield while a mobile Phaser drawer is open. */
@@ -211,18 +212,18 @@ export interface TableSceneCallbacks {
   readonly onMobileDrawerOverlay: (state: MobileDrawerOverlayState) => void;
   /** Positions the native mobile header toggle arrow. */
   readonly onMobileHeaderToggleOverlay?: (state: MobileHeaderToggleOverlayState) => void;
-  
+
   /** Positions the native Material Rounded hamburger menu icon. */
   readonly onHamburgerOverlay?: (state: HamburgerOverlayState) => void;
   /** Positions the native Material Outlined mobile action icon. */
   readonly onMobileActionOverlay?: (state: MobileActionOverlayState) => void;
-  
+
   /** Positions crisp Material Rounded close buttons on pass/exposure tiles. */
   readonly onTileCloseButtonsOverlay?: (buttons: readonly TileCloseButtonOverlayState[]) => void;
-  
-  
+
+
   readonly onInstructionPanelOverlay: (state: InstructionPanelOverlayState) => void;
-  
+
   /* OLDCODE
   readonly onDiscardAreaOverlay?: (rect: {
     readonly x: number;
@@ -231,7 +232,7 @@ export interface TableSceneCallbacks {
     readonly height: number;
   }) => void;
   OLDCODE */
-  
+
   readonly onDiscardAreaOverlay?: (rect: {
     readonly x: number;
     readonly y: number;
@@ -240,9 +241,9 @@ export interface TableSceneCallbacks {
     readonly tileWidth?: number;
     readonly tileHeight?: number;
   }) => void;
-  
+
   readonly isHintTooltipVisible?: () => boolean;
-  
+
   readonly onClaimPanelOverlay: (state: ClaimPanelOverlayState) => void;
   /** Lets native overlays yield so a Phaser popup can sit above them. */
   readonly onTableOverlayBlocked: (level: TableOverlayBlockLevel) => void;
@@ -340,9 +341,9 @@ export type HudActionKey =
   | "dead-hand"
   | "settings"
   | "help"
-  
+
   | "tour"
-  
+
   | "card";
 
 
@@ -369,16 +370,16 @@ export enum SettingsSubmenuActionEnum {
   TOGGLE_AUTO_PICK = "settings:toggle-auto-pick",
   TOGGLE_MICROPHONE = "settings:toggle-microphone",
   TOGGLE_GAME_AUDIO = "settings:toggle-game-audio",
-  
+
   TOGGLE_BACKGROUND_MUSIC = "settings:toggle-background-music",
-  
+
   CHANGE_BACKGROUND = "settings:change-background",
   CHANGE_TILES = "settings:change-tiles",
   RESTART_GAME = "settings:restart-game",
   CALL_DEAD_HAND = "settings:call-dead-hand",
-  
+
   TOUR = "settings:tour",
-  
+
   HELP = "settings:help",
 }
 
@@ -406,12 +407,12 @@ export interface UiLayoutCallbacks {
   // NEWCODE: returns true when the given seat is controlled by a bot (u_id == null or user_disconnected != null)
   readonly isBotSeat?: (seat: TableSeat) => boolean;
   readonly onHudAction?: (action: HudActionKey) => void;
-  
+
   readonly onToggleAutoPick?: (enabled: boolean) => void;
-  
+
   readonly onToggleGameAudio?: (enabled: boolean) => void;
   readonly onToggleBackgroundMusic?: (enabled: boolean) => void;
-  
+
   /** Applies the explicit sort mode chosen from the Sort dropdown. */
   readonly onSortRequested?: (mode: "rank" | "suit") => void;
   readonly onPrimaryAction?: () => void;
@@ -423,10 +424,10 @@ export interface UiLayoutCallbacks {
   readonly onWallCountOverlay?: (state: WallCountOverlayState) => void;
   /** Positions native mobile player-name labels over the Phaser table. */
   readonly onPlayerLabelOverlay?: (states: readonly PlayerLabelOverlayState[]) => void;
-  
+
   readonly getPlayerAvatar?: (seat: TableSeat) => { readonly photoUrl?: string; readonly initial: string };
   readonly onSeatAvatarOverlay?: (states: readonly SeatAvatarOverlayState[]) => void;
-  
+
   /** Positions the native mobile points value beside its Phaser icon. */
   readonly onPointsOverlay?: (state: PointsOverlayState) => void;
   /** Reports whether a hamburger or action drawer currently covers the table. */
@@ -434,25 +435,25 @@ export interface UiLayoutCallbacks {
   readonly onMobileDrawerOverlay?: (state: MobileDrawerOverlayState) => void;
   /** Positions the native mobile header toggle arrow. */
   readonly onMobileHeaderToggleOverlay?: (state: MobileHeaderToggleOverlayState) => void;
-  
+
   /** Positions the native Material Rounded hamburger menu icon. */
   readonly onHamburgerOverlay?: (state: HamburgerOverlayState) => void;
   /** Positions the native Material Outlined mobile action icon. */
   readonly onMobileActionOverlay?: (state: MobileActionOverlayState) => void;
-  
+
   /** Positions crisp Material Rounded close buttons on pass/exposure tiles. */
   readonly onTileCloseButtonsOverlay?: (buttons: readonly TileCloseButtonOverlayState[]) => void;
-  
-  
+
+
   /** Positions and fills the native instruction card over the table centre. */
   readonly onInstructionPanelOverlay?: (state: InstructionPanelOverlayState) => void;
   readonly onClaimPanelOverlay?: (state: ClaimPanelOverlayState) => void;
   readonly isHintTooltipVisible?: () => boolean;
   readonly logoTextureKey?: string;
-  
+
   /** Publishes live board & HUD target rects for the tour spotlight. */
   readonly onTourTargetsChanged?: (targets: TourTargetMap) => void;
-  
+
 }
 
 export interface MahjongButtonOverlayState {
@@ -632,9 +633,9 @@ export interface InstructionPanelOverlayState {
   readonly pulse?: boolean;
   readonly backgroundColor?: string;
   readonly textColor?: string;
-  /* NEWCODE */
+  //
   readonly exposureBuildCount?: number;
-  /* NEWCODE */
+  //
 }
 
 
@@ -662,11 +663,11 @@ export interface ClaimPanelOverlayState {
   readonly skipButton: InstructionPanelButtonState;
   readonly mahjongButton: InstructionPanelButtonState;
   OLDCODE */
-  
+
   readonly callButton?: InstructionPanelButtonState;
   readonly skipButton?: InstructionPanelButtonState;
   readonly mahjongButton?: InstructionPanelButtonState;
-  
+
 }
 
 /** One selectable opponent hand in the Dead Hand seat step. */
@@ -721,9 +722,12 @@ export interface MobileDrawerOverlayState {
   readonly height: number;
   readonly title: string;
   readonly items: readonly string[];
-  
+
   readonly itemKeys?: readonly string[];
-  
+  /* NEWCODE: when set, anchor drawer bottom edge here (opens upward) instead of top=y */
+  readonly anchorBottom?: number;
+  /* NEWCODE */
+
 }
 
 /** Exact logo box supplied from the same Phaser HUD coordinates as the hamburger. */

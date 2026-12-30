@@ -56,6 +56,7 @@ src/app/module/business/how-to-play/template.html
 So, understabnd whole and create the new page.
 
 ============== END PROMP ==============
+#]
 I would like to add one more (?) rounded material icon after instruction text, and when click/tap on it it will open the small instruction panel with some text, for that text hind create proper array too manage this, same we made for the how to play page,
 See the attached screenshot for more details.
 
@@ -133,9 +134,19 @@ Mobile action sub setting menu doesn’t take proper tap event. It work when tap
 QUEUE - #]
 Level and game play statastic. And show on the progress page of the logged in user.
 
+DONE - #]
+We also need to enable the hint menu when allow_join is Teacher mode.
+DONE - #]
+Need to change the color of user circle background when it shows player name 2 charcter, for the reference you can check how we manage that user profile photo and the name in the header we need same things, and for the user name 2 charcter first we priority to take the 2 latter from 1 latter from first name and then 1 latter from last name and if first name and last name are null then use the first 2 latter from username, I think in header we manage this something like that, not sure su cross check it so we get the idea. And if we use direct from the header then it will be good and we avoid the redudent (duplicate) code for same thing, if possible. 
+DONE - #]
+In desktop setting dropdown menu right now showing the scroll even top side have space, the scrosll is enable dynamically if there is no space at top side then only scroll will be enable same thing in mobile but in mobile that menu have top side so we also have to think about this.
+
+DONE - #]
+Instead of showing player 1, player 2, player 3, player 4, need to change the lable as Computer 1, Computer 2, Computer 3, Computer 4. And replace the player 1, player 2, player 3, player 4, with the Computer 1, Computer 2, Computer 3, Computer 4 wherever it used. Also for the bot image we should use default bot image but right now we don't have any image so create one bot computere image in public/assets/game ans use it
 
 
-
+#]
+If play rack is dead and some player away do not show the removed popup for away player. Currently it showing the remove player popup to dead hand rack seat.
 
 #]
 Point system 

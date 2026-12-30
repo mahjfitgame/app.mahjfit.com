@@ -230,8 +230,11 @@ OLDCODE -->
 <!-- NEWCODE: Full-row interactive <button> items with Tailwind CSS + event isolation from Phaser -->
 @if (mobileDrawerState(); as state) {
 @if (state.visible) {
+<!-- OLDCODE [style.top.px]="state.y" [style.width.px]="state.width" [style.height.px]="getMobileDrawerHeight(state)" OLDCODE -->
 <div class="mobile-drawer-overlay" aria-hidden="false" role="menu" [style.display]="'block'" [style.left.px]="state.x"
-  [style.top.px]="state.y" [style.width.px]="state.width" [style.height.px]="getMobileDrawerHeight(state)"
+  [style.top.px]="state.anchorBottom != null ? null : state.y"
+  [style.bottom.px]="getMobileDrawerBottomOffset(state)"
+  [style.width.px]="state.width"
   [style.maxHeight.px]="getMobileDrawerMaxHeight(state)" [style.paddingTop]="state.title ? '16px' : '58px'"
   [style.paddingLeft.px]="0" [style.paddingRight.px]="0" (pointerdown)="$event.stopPropagation()"
   (pointerup)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()" (touchend)="$event.stopPropagation()"
@@ -474,8 +477,9 @@ OLDCODE -->
 @for (avatar of seatAvatarOverlays(); track avatar.key) {
 @if (avatar.visible) {
 <!-- OLDCODE [style.fontSize.px]="avatar.size * 0.48" OLDCODE -->
+<!-- OLDCODE <div class="... tw:bg-[#264089] tw:text-white ..."> OLDCODE -->
 <div
-  class="tw:pointer-events-none tw:absolute tw:z-[25] tw:flex tw:items-center tw:justify-center tw:rounded-full tw:overflow-hidden tw:border tw:border-white/75 tw:bg-[#264089] tw:text-white tw:font-bold tw:shadow-sm tw:select-none"
+  class="tw:pointer-events-none tw:absolute tw:z-[25] tw:flex tw:items-center tw:justify-center tw:rounded-full tw:overflow-hidden tw:border tw:border-white/75 tw:bg-primary tw:text-on-primary tw:font-bold tw:shadow-sm tw:select-none"
   [style.left.px]="avatar.x" [style.top.px]="avatar.y" [style.width.px]="avatar.size" [style.height.px]="avatar.size"
   [style.fontSize.px]="avatar.size * 0.4" [style.transform]="'translate(-50%, -50%)'" aria-hidden="true">
   @if (avatar.photoUrl && !failedAvatarKeys()[avatar.key]) {

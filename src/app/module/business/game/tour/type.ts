@@ -18,8 +18,14 @@ export type TourTargetId =
   | "action-autopick"
   | "action-audio"
   | "action-music"
+  /* NEWCODE */
+  | "action-restart"
+  /* NEWCODE */
   | "action-dead-hand"
   | "action-help"
+  /* NEWCODE */
+  | "action-faq-help"
+  /* NEWCODE */
   | "mobile-action-btn"
   /* NEWCODE */
   | "mobile-action-sort"

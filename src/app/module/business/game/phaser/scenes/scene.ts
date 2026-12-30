@@ -313,7 +313,12 @@ export class PhaserScene extends Phaser.Scene {
 
     this.uiLayoutManager = new PhaserLayoutUi({
       getUsername: () => this.callbacks.getUsername(),
+      /* OLDCODE
       getPlayerName: (seat) => this.callbacks.getPlayerName ? this.callbacks.getPlayerName(seat) : (seat === "bottom" ? this.callbacks.getUsername() : (seat === "top" ? "Player 2" : seat === "right" ? "Player 1" : "Player 3")),
+      OLDCODE */
+      /* NEWCODE */
+      getPlayerName: (seat) => this.callbacks.getPlayerName ? this.callbacks.getPlayerName(seat) : (seat === "bottom" ? this.callbacks.getUsername() : (seat === "top" ? "Computer 2" : seat === "right" ? "Computer 1" : "Computer 3")),
+      /* NEWCODE */
       logoTextureKey: this.logoTextureKey,
       onHudAction: (action) => this.handleHudAction(action),
       onToggleAutoPick: (enabled) => this.callbacks.onToggleAutoPick?.(enabled),
@@ -1116,6 +1121,12 @@ export class PhaserScene extends Phaser.Scene {
     }
 
     if (action === "hint") {
+      /* NEWCODE: hints work only in Practice (ONLY_BOT) and Teacher (TEACHER) modes */
+      if (!this.gameService.state.is_hint_allowed()) {
+        this.callbacks.onHintUnavailable?.();
+        return;
+      }
+      /* NEWCODE */
       // 1. Play hint sound
       this.playSfx("hint");
 
@@ -7712,10 +7723,18 @@ export class PhaserScene extends Phaser.Scene {
   private snapTileToDiscard(runtime: TileRuntime, duration?: number, ease: string = "Cubic.Out"): void {
     const flightDuration = duration ?? this.animationDuration;
 
+    /* OLDCODE
     if (this.tablePhase !== GamePhaseEnum.PLAYING) {
       this.returnTileToSlot(runtime);
       return;
     }
+    OLDCODE */
+    /* NEWCODE: never allow discarding when local hand is dead */
+    if (this.tablePhase !== GamePhaseEnum.PLAYING || this.deadSeats.bottom) {
+      this.returnTileToSlot(runtime);
+      return;
+    }
+    /* NEWCODE */
     if (this.callbacks.isWsConnected && !this.callbacks.isWsConnected()) {
       this.returnTileToSlot(runtime);
       this.callbacks.onWsBlockedAction?.("discard tile");

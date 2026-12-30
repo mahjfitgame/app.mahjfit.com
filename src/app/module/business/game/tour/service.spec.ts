@@ -126,8 +126,10 @@ describe("GameTourService", () => {
     expect(ids).toContain("action-autopick");
     expect(ids).toContain("action-audio");
     expect(ids).toContain("action-music");
+    expect(ids).toContain("action-restart");
     expect(ids).toContain("action-dead-hand");
     expect(ids).toContain("action-help");
+    expect(ids).toContain("action-faq-help");
 
     service.setDrawerTargets({
       "action-music": { x: 80, y: 310, width: 220, height: 34, visible: true },
@@ -135,7 +137,7 @@ describe("GameTourService", () => {
     const musicIdx = service.activeSteps().findIndex((s) => s.id === "action-music");
     service.start();
     for (let i = 0; i < musicIdx; i++) service.next();
-    expect(service.currentStep()?.openDrawer).toBe("action");
+    expect(service.currentStep()?.openDrawer).toBe("action-settings");
     expect(service.currentRect()?.y).toBe(310 - 4);
   });
 });

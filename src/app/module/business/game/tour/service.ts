@@ -41,6 +41,16 @@ const DEFAULT_TOUR_STEPS: readonly TourStep[] = [
     padding: 8,
     skipIfMissing: true,
   },
+
+  {
+    id: "bottom-exposure",
+    targetId: "bottom-exposure",
+    title: "Exposures & Joker Exchange",
+    body: "Exposed melds (Pung, Kong, Quint, Sextet) appear above your rack. You can also swap a matching tile for any exposed Joker.",
+    preferredPlacement: "top",
+    padding: 6,
+    skipIfMissing: true,
+  },
   /* NEWCODE */
   {
     id: "discard-area",
@@ -57,15 +67,6 @@ const DEFAULT_TOUR_STEPS: readonly TourStep[] = [
     body: "Shows how many tiles remain in the wall. If the wall runs out before anyone declares Mahjongg, the round ends in a Wall Game.",
     preferredPlacement: "bottom",
     padding: 8,
-    skipIfMissing: true,
-  },
-  {
-    id: "bottom-exposure",
-    targetId: "bottom-exposure",
-    title: "Exposures & Joker Exchange",
-    body: "Exposed melds (Pung, Kong, Quint, Sextet) appear above your rack. You can also swap a matching tile for any exposed Joker.",
-    preferredPlacement: "top",
-    padding: 6,
     skipIfMissing: true,
   },
   {
@@ -188,6 +189,18 @@ const DEFAULT_TOUR_STEPS: readonly TourStep[] = [
     preferredPlacement: "right",
     padding: 4,
   },
+  /* NEWCODE */
+  {
+    id: "action-restart",
+    targetId: "action-restart",
+    fallbackTargetId: "action-drawer",
+    openDrawer: "action-settings",
+    title: "Restart Game",
+    body: "Prompts for confirmation and lets you start a fresh game from the setup screen.",
+    preferredPlacement: "right",
+    padding: 4,
+  },
+  /* NEWCODE */
   {
     id: "action-dead-hand",
     targetId: "action-dead-hand",
@@ -218,6 +231,18 @@ const DEFAULT_TOUR_STEPS: readonly TourStep[] = [
     preferredPlacement: "right",
     padding: 4,
   },
+  /* NEWCODE */
+  {
+    id: "action-faq-help",
+    targetId: "action-faq-help",
+    fallbackTargetId: "action-drawer",
+    openDrawer: "action-settings",
+    title: "Help & FAQs",
+    body: "Open gameplay FAQs and quick rules without leaving your current table.",
+    preferredPlacement: "right",
+    padding: 4,
+  },
+  /* NEWCODE */
   {
     id: "hamburger-menu",
     targetId: "hamburger-menu",
@@ -319,7 +344,7 @@ export class GameTourService {
       OLDCODE */
       /* NEWCODE */
       if (step.openDrawer === "action" || step.openDrawer === "action-settings") {
-      /* NEWCODE */
+        /* NEWCODE */
         const desktopAnchor = targets["hud-settings"];
         const mobileAnchor = targets["mobile-action-btn"];
         return Boolean(
@@ -366,12 +391,19 @@ export class GameTourService {
     const targets: TourTargetMap = { ...this._targets(), ...this._drawerTargets() };
     const primary = targets[step.targetId];
     const fallback = step.fallbackTargetId ? targets[step.fallbackTargetId] : undefined;
+    /* NEWCODE: if mobile-action-* item hasn't been measured yet, fall back to mobile-action-btn */
+    const mobileBtnFallback = step.fallbackTargetId?.startsWith("mobile-action-")
+      ? targets["mobile-action-btn"]
+      : undefined;
     const raw =
       primary && primary.visible && primary.width > 0 && primary.height > 0
         ? primary
         : fallback && fallback.visible && fallback.width > 0 && fallback.height > 0
           ? fallback
-          : null;
+          : mobileBtnFallback && mobileBtnFallback.visible && mobileBtnFallback.width > 0 && mobileBtnFallback.height > 0
+            ? mobileBtnFallback
+            : null;
+    /* NEWCODE */
 
     if (!raw) return null;
 

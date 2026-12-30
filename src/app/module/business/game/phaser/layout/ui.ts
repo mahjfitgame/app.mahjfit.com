@@ -331,11 +331,20 @@ export class PhaserLayoutUi {
     this.createMobileActionDrawer(scene);
 
 
+    /* OLDCODE
     this.playerLabels = [
       scene.add.text(0, 0, "PLAYER 1", this.labelStyle()).setOrigin(0.5),
       scene.add.text(0, 0, "PLAYER 2", this.labelStyle()).setOrigin(0.5),
       scene.add.text(0, 0, "PLAYER 3", this.labelStyle()).setOrigin(0.5),
     ];
+    OLDCODE */
+    /* NEWCODE */
+    this.playerLabels = [
+      scene.add.text(0, 0, "COMPUTER 1", this.labelStyle()).setOrigin(0.5),
+      scene.add.text(0, 0, "COMPUTER 2", this.labelStyle()).setOrigin(0.5),
+      scene.add.text(0, 0, "COMPUTER 3", this.labelStyle()).setOrigin(0.5),
+    ];
+    /* NEWCODE */
 
     this.usernameText = scene.add
       .text(0, 0, "USERNAME", this.labelStyle())
@@ -1311,10 +1320,12 @@ export class PhaserLayoutUi {
 
     const hud = layout.hud;
 
+    /* OLDCODE
     const width = Math.min(
       Math.round(Phaser.Math.Clamp(layout.canvas.width * 0.46, 250, 360)),
       Math.max(200, layout.canvas.width - 16),
     );
+    OLDCODE */
     const headerY = 36;
     const rowStartY = 88;
     const rowGap = 26;
@@ -1325,6 +1336,14 @@ export class PhaserLayoutUi {
     this.hamburgerMenuItems.forEach((item) => {
       item.setFontSize(itemFont).setFontStyle("500").setColor("#cb63b2");
     });
+
+    /* NEWCODE: size hamburger drawer width from its actual item labels instead of 250-360px */
+    const widestItem = this.hamburgerMenuItems.reduce((max, item) => Math.max(max, item.width || 0), 0);
+    const width = Math.min(
+      Math.round(Phaser.Math.Clamp(widestItem + 56, 170, 240)),
+      Math.max(170, layout.canvas.width - 16),
+    );
+    /* NEWCODE */
 
     const height =
       rowStartY +
@@ -2330,11 +2349,20 @@ export class PhaserLayoutUi {
     if (seat === "bottom") {
       return this.callbacks.getUsername ? this.callbacks.getUsername() : "You";
     }
+    /* OLDCODE
     const defaultLabels: Record<Exclude<TableSeat, "bottom">, string> = {
       top: "Player 1",
       right: "Player 2",
       left: "Player 3",
     };
+    OLDCODE */
+    /* NEWCODE */
+    const defaultLabels: Record<Exclude<TableSeat, "bottom">, string> = {
+      top: "Computer 1",
+      right: "Computer 2",
+      left: "Computer 3",
+    };
+    /* NEWCODE */
     return defaultLabels[seat];
   }
 
@@ -4062,6 +4090,7 @@ export class PhaserLayoutUi {
       items: dropdownItems ?? [],
       /* NEWCODE */
       itemKeys: dropdownKeys,
+      anchorBottom: maxBottomY,
       /* NEWCODE */
     });
 
