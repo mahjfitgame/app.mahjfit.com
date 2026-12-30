@@ -108,6 +108,15 @@
   }
 
   <!-- ██ [4] ██ CONTACT CTA: light brand tint so it stands out from the question cards -->
+  <!-- OLDCODE
+  <aside class="tw:relative tw:overflow-hidden tw:flex tw:flex-col tw:items-center tw:gap-2 tw:rounded-3xl tw:bg-primary/10 tw:border tw:border-primary/30 tw:shadow-md tw:px-6 tw:py-8 tw:text-center">
+    ...
+  </aside>
+</section>
+<open-header-slot-component title="GL.MODULE.FAQ" [backUrl]="backUrl" />
+  OLDCODE -->
+  <!-- NEWCODE: Hide Contact Us CTA and page header slot when loaded inside the game Help dialog -->
+  @if (!inDialog()) {
   <aside class="tw:relative tw:overflow-hidden tw:flex tw:flex-col tw:items-center tw:gap-2 tw:rounded-3xl tw:bg-primary/10 tw:border tw:border-primary/30 tw:shadow-md tw:px-6 tw:py-8 tw:text-center">
     <!-- soft glow, same trick as the join dialog -->
     <div class="tw:pointer-events-none tw:absolute tw:-top-20 tw:-right-20 tw:size-52 tw:rounded-full tw:bg-primary/15 tw:blur-3xl" aria-hidden="true"></div>
@@ -122,5 +131,9 @@
       {{ 'BM_FAQ.CTA_BUTTON' | transloco }}
     </a>
   </aside>
+  }
 </section>
+@if (!inDialog()) {
 <open-header-slot-component title="GL.MODULE.FAQ" [backUrl]="backUrl" />
+}
+<!-- NEWCODE -->

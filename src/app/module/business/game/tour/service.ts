@@ -28,6 +28,30 @@ const DEFAULT_TOUR_STEPS: readonly TourStep[] = [
     padding: 6,
     skipIfMissing: true,
   },
+  /* NEWCODE */
+  {
+    id: "instruction-hint",
+    targetId: "instruction-hint",
+    /* OLDCODE
+    fallbackTargetId: "instruction-panel",
+    OLDCODE */
+    title: "Instruction Help (?)",
+    body: "Tap the ? icon next to an instruction for quick rules and tips about the current step, such as Charleston passing, why a tile cannot be called, or completing an exposure.",
+    preferredPlacement: "top",
+    padding: 8,
+    skipIfMissing: true,
+  },
+
+  {
+    id: "bottom-exposure",
+    targetId: "bottom-exposure",
+    title: "Exposures & Joker Exchange",
+    body: "Exposed melds (Pung, Kong, Quint, Sextet) appear above your rack. You can also swap a matching tile for any exposed Joker.",
+    preferredPlacement: "top",
+    padding: 6,
+    skipIfMissing: true,
+  },
+  /* NEWCODE */
   {
     id: "discard-area",
     targetId: "discard-area",
@@ -46,18 +70,14 @@ const DEFAULT_TOUR_STEPS: readonly TourStep[] = [
     skipIfMissing: true,
   },
   {
-    id: "bottom-exposure",
-    targetId: "bottom-exposure",
-    title: "Exposures & Joker Exchange",
-    body: "Exposed melds (Pung, Kong, Quint, Sextet) appear above your rack. You can also swap a matching tile for any exposed Joker.",
-    preferredPlacement: "top",
-    padding: 6,
-    skipIfMissing: true,
-  },
-  {
     id: "hud-sort",
     targetId: "hud-sort",
+    /* OLDCODE
     fallbackTargetId: "mobile-action-btn",
+    OLDCODE */
+    /* NEWCODE */
+    fallbackTargetId: "mobile-action-sort",
+    /* NEWCODE */
     title: "Sort Tiles",
     body: "Organize your rack by Suit or by Rank at any time without affecting your turn.",
     preferredPlacement: "top",
@@ -67,7 +87,12 @@ const DEFAULT_TOUR_STEPS: readonly TourStep[] = [
   {
     id: "hud-hint",
     targetId: "hud-hint",
+    /* OLDCODE
     fallbackTargetId: "mobile-action-btn",
+    OLDCODE */
+    /* NEWCODE */
+    fallbackTargetId: "mobile-action-hint",
+    /* NEWCODE */
     title: "Smart Hints",
     body: "Cycle through suggested hands to highlight matching rack tiles and see how many tiles away you are.",
     preferredPlacement: "top",
@@ -77,7 +102,12 @@ const DEFAULT_TOUR_STEPS: readonly TourStep[] = [
   {
     id: "hud-card",
     targetId: "hud-card",
+    /* OLDCODE
     fallbackTargetId: "mobile-action-btn",
+    OLDCODE */
+    /* NEWCODE */
+    fallbackTargetId: "mobile-action-card",
+    /* NEWCODE */
     title: "NMJL Rule Card Viewer",
     body: "Open your uploaded rule card photos side-by-side with your live rack and exposed melds.",
     preferredPlacement: "top",
@@ -87,7 +117,12 @@ const DEFAULT_TOUR_STEPS: readonly TourStep[] = [
   {
     id: "hud-settings",
     targetId: "hud-settings",
+    /* OLDCODE
     fallbackTargetId: "mobile-action-btn",
+    OLDCODE */
+    /* NEWCODE */
+    fallbackTargetId: "mobile-action-settings",
+    /* NEWCODE */
     title: "Settings, Audio & Dead Hand",
     body: "Open Actions & Settings to toggle Auto Pick, Audio, Background Music, Call Dead Hand, or replay Help.",
     preferredPlacement: "top",
@@ -98,7 +133,12 @@ const DEFAULT_TOUR_STEPS: readonly TourStep[] = [
     id: "action-drawer",
     targetId: "action-drawer",
     fallbackTargetId: "hud-settings",
+    /* OLDCODE
     openDrawer: "action",
+    OLDCODE */
+    /* NEWCODE */
+    openDrawer: "action-settings",
+    /* NEWCODE */
     title: "Actions & Settings Menu",
     body: "Use this menu for quick gameplay toggles, audio controls, Dead Hand challenges, and Help.",
     preferredPlacement: "right",
@@ -108,7 +148,12 @@ const DEFAULT_TOUR_STEPS: readonly TourStep[] = [
     id: "action-autopick",
     targetId: "action-autopick",
     fallbackTargetId: "action-drawer",
+    /* OLDCODE
     openDrawer: "action",
+    OLDCODE */
+    /* NEWCODE */
+    openDrawer: "action-settings",
+    /* NEWCODE */
     title: "Auto Pick",
     body: "Automatically draws a tile from the wall at the start of your turn when enabled.",
     preferredPlacement: "right",
@@ -118,7 +163,12 @@ const DEFAULT_TOUR_STEPS: readonly TourStep[] = [
     id: "action-audio",
     targetId: "action-audio",
     fallbackTargetId: "action-drawer",
+    /* OLDCODE
     openDrawer: "action",
+    OLDCODE */
+    /* NEWCODE */
+    openDrawer: "action-settings",
+    /* NEWCODE */
     title: "Game Audio",
     body: "Mute or unmute tile discard voices and table sound effects anytime.",
     preferredPlacement: "right",
@@ -128,17 +178,39 @@ const DEFAULT_TOUR_STEPS: readonly TourStep[] = [
     id: "action-music",
     targetId: "action-music",
     fallbackTargetId: "action-drawer",
+    /* OLDCODE
     openDrawer: "action",
+    OLDCODE */
+    /* NEWCODE */
+    openDrawer: "action-settings",
+    /* NEWCODE */
     title: "Background Music",
     body: "Toggle ambient background music on or off for your current game session.",
     preferredPlacement: "right",
     padding: 4,
   },
+  /* NEWCODE */
+  {
+    id: "action-restart",
+    targetId: "action-restart",
+    fallbackTargetId: "action-drawer",
+    openDrawer: "action-settings",
+    title: "Restart Game",
+    body: "Prompts for confirmation and lets you start a fresh game from the setup screen.",
+    preferredPlacement: "right",
+    padding: 4,
+  },
+  /* NEWCODE */
   {
     id: "action-dead-hand",
     targetId: "action-dead-hand",
     fallbackTargetId: "action-drawer",
+    /* OLDCODE
     openDrawer: "action",
+    OLDCODE */
+    /* NEWCODE */
+    openDrawer: "action-settings",
+    /* NEWCODE */
     title: "Call Dead Hand",
     body: "Challenge another player's hand if you spot an invalid tile count, false Mahjongg, or impossible meld.",
     preferredPlacement: "right",
@@ -148,12 +220,29 @@ const DEFAULT_TOUR_STEPS: readonly TourStep[] = [
     id: "action-help",
     targetId: "action-help",
     fallbackTargetId: "action-drawer",
+    /* OLDCODE
     openDrawer: "action",
-    title: "Help (Replay Tour)",
-    body: "Tap Help anytime to reopen this interactive board tour.",
+    OLDCODE */
+    /* NEWCODE */
+    openDrawer: "action-settings",
+    /* NEWCODE */
+    title: "Tour (Replay Tutorial)",
+    body: "Tap Tour anytime to reopen this interactive board tour.",
     preferredPlacement: "right",
     padding: 4,
   },
+  /* NEWCODE */
+  {
+    id: "action-faq-help",
+    targetId: "action-faq-help",
+    fallbackTargetId: "action-drawer",
+    openDrawer: "action-settings",
+    title: "Help & FAQs",
+    body: "Open gameplay FAQs and quick rules without leaving your current table.",
+    preferredPlacement: "right",
+    padding: 4,
+  },
+  /* NEWCODE */
   {
     id: "hamburger-menu",
     targetId: "hamburger-menu",
@@ -250,7 +339,12 @@ export class GameTourService {
         const anchor = targets["hamburger-menu"];
         return Boolean(anchor && anchor.visible && anchor.width > 0);
       }
+      /* OLDCODE
       if (step.openDrawer === "action") {
+      OLDCODE */
+      /* NEWCODE */
+      if (step.openDrawer === "action" || step.openDrawer === "action-settings") {
+        /* NEWCODE */
         const desktopAnchor = targets["hud-settings"];
         const mobileAnchor = targets["mobile-action-btn"];
         return Boolean(
@@ -258,6 +352,16 @@ export class GameTourService {
           (mobileAnchor && mobileAnchor.visible && mobileAnchor.width > 0),
         );
       }
+      /* NEWCODE: keep mobile-action-sort/hint/card/settings steps active when mobile-action-btn is present */
+      if (step.fallbackTargetId?.startsWith("mobile-action-")) {
+        const primary = targets[step.targetId];
+        if (primary && primary.visible && primary.width > 0 && primary.height > 0) {
+          return true;
+        }
+        const mobileAnchor = targets["mobile-action-btn"];
+        return Boolean(mobileAnchor && mobileAnchor.visible && mobileAnchor.width > 0);
+      }
+      /* NEWCODE */
       const primary = targets[step.targetId];
       if (primary && primary.visible && primary.width > 0 && primary.height > 0) {
         return true;
@@ -287,12 +391,19 @@ export class GameTourService {
     const targets: TourTargetMap = { ...this._targets(), ...this._drawerTargets() };
     const primary = targets[step.targetId];
     const fallback = step.fallbackTargetId ? targets[step.fallbackTargetId] : undefined;
+    /* NEWCODE: if mobile-action-* item hasn't been measured yet, fall back to mobile-action-btn */
+    const mobileBtnFallback = step.fallbackTargetId?.startsWith("mobile-action-")
+      ? targets["mobile-action-btn"]
+      : undefined;
     const raw =
       primary && primary.visible && primary.width > 0 && primary.height > 0
         ? primary
         : fallback && fallback.visible && fallback.width > 0 && fallback.height > 0
           ? fallback
-          : null;
+          : mobileBtnFallback && mobileBtnFallback.visible && mobileBtnFallback.width > 0 && mobileBtnFallback.height > 0
+            ? mobileBtnFallback
+            : null;
+    /* NEWCODE */
 
     if (!raw) return null;
 
