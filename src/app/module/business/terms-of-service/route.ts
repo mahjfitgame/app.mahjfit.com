@@ -6,6 +6,9 @@ import { FoundationModuleRoute } from '@libs/foundation/module/route';
 import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 import { SLUG_BM_TERMS_OF_SERVICE } from '@module/business/terms-of-service/slug';
 import { OpenAreaRoute } from '@area/open/route';
+/* NEWCODE */
+import { environment } from '../../../../../env/env';
+/* NEWCODE */
 
 /** /terms-of-service, public */
 export class BMTermsOfServiceRoute extends FoundationModuleRoute {
@@ -29,6 +32,14 @@ export class BMTermsOfServiceRoute extends FoundationModuleRoute {
             isPublic: true,
             seo: {
                 description: 'Review the Mahjfit Terms of Service governing platform access, subscriptions, and fair play.',
+                /* NEWCODE: social preview title */
+                openGraph: {
+                    title: 'Terms of Service | Mahjfit',
+                    description: 'Review the Mahjfit Terms of Service governing platform access, subscriptions, and fair play.',
+                    type: 'website',
+                    image: `${environment.APP_HOST_WEBSITE_DOMAIN}/assets/seo/og-default.png`,
+                },
+                /* NEWCODE */
             },
             /* NEWCODE */
         };

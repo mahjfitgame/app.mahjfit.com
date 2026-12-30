@@ -6,6 +6,9 @@ import { FoundationModuleRoute } from '@libs/foundation/module/route';
 import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 import { SLUG_BM_PRIVACY_POLICY } from '@module/business/privacy-policy/slug';
 import { OpenAreaRoute } from '@area/open/route';
+/* NEWCODE */
+import { environment } from '../../../../../env/env';
+/* NEWCODE */
 
 /** /privacy-policy, public */
 export class BMPrivacyPolicyRoute extends FoundationModuleRoute {
@@ -29,6 +32,14 @@ export class BMPrivacyPolicyRoute extends FoundationModuleRoute {
             isPublic: true,
             seo: {
                 description: 'Read the Mahjfit Privacy Policy to understand how we protect your account and gameplay data.',
+                /* NEWCODE: social preview title */
+                openGraph: {
+                    title: 'Privacy Policy | Mahjfit',
+                    description: 'Read the Mahjfit Privacy Policy to understand how we protect your account and gameplay data.',
+                    type: 'website',
+                    image: `${environment.APP_HOST_WEBSITE_DOMAIN}/assets/seo/og-default.png`,
+                },
+                /* NEWCODE */
             },
             /* NEWCODE */
         };

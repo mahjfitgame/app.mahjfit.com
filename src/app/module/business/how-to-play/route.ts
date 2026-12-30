@@ -30,6 +30,9 @@ export class BMHowToPlayRoute extends FoundationModuleRoute {
             actions: this.actionPrivilege(),
             /* NEWCODE: Public SEO + HowTo JSON-LD for Google & AI */
             isPublic: true,
+            /* NEWCODE: English on purpose, same as the SEO title. " | Mahjfit" is added by the title service */
+            pageTitle: 'How to Play American Mahjong',
+            /* NEWCODE */
             seo: {
                 description: 'Learn how to play American Mahjong on Mahjfit: 152 tiles, Charleston passing rounds, calling tiles, Joker exchanges, and declaring Mah Jongg.',
                 keywords: 'how to play american mahjong, charleston mahjong rules, mahjong tile guide, mahjfit',

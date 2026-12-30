@@ -6,6 +6,11 @@
 </ng-template>
 @if (title(); as title) {
   <ng-template cdkPortal [openAreaLayout]="OpenAreaLayoutStateRuntimeEnum.SLOT_HEADER_CENTER">
+    <!-- OLDCODE
     <h1 class="tw:min-w-0 tw:truncate tw:text-xl tw:font-bold tw:tracking-tight tw:text-secondary">{{ title | transloco }}</h1>
+    OLDCODE -->
+    <!-- NEWCODE: not a heading, so the page banner stays the only h1 -->
+    <div class="tw:min-w-0 tw:truncate tw:text-xl tw:font-bold tw:tracking-tight tw:text-secondary">{{ title | transloco }}</div>
+    <!-- NEWCODE -->
   </ng-template>
 }
