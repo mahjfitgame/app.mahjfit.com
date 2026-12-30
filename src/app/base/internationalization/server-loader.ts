@@ -44,7 +44,12 @@ export class ServerI18nLoader implements TranslocoLoader {
 
   private resolveI18nBaseDir(): string | null {
     const candidates = [
+      /* OLDCODE
       join(process.cwd(), 'dist/bfw-angular-pwa/browser'),
+      OLDCODE */
+      /* NEWCODE */
+      join(process.cwd(), 'dist/mahjfit/browser'),
+      /* NEWCODE */
       join(process.cwd(), 'public'),
     ];
     for (const dir of candidates) {

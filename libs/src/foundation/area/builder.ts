@@ -368,7 +368,7 @@ export class FoundationAreaBuilder {
             registryKey: _registryKey, component, breadcrumbAlias, actions: _actions,
             canMatch, canActivate, canActivateChild, canDeactivate, resolve, loadChildren,
             /* NEWCODE */
-            isPublic, seo,
+            isPublic, seo, pageTitle,
             /* NEWCODE */
             ...passThrough
         } = definition;
@@ -395,7 +395,12 @@ export class FoundationAreaBuilder {
         }
 
         const data = {
+            /* OLDCODE
             title: row.label,
+            OLDCODE */
+            /* NEWCODE: a module's pageTitle wins, the breadcrumb below keeps row.label */
+            title: pageTitle ?? row.label,
+            /* NEWCODE */
             /* NEWCODE */
             ...(isPublic !== undefined ? { isPublic } : {}),
             ...(seo ? { seo } : {}),

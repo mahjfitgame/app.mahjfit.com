@@ -3,7 +3,12 @@ import type { CapacitorConfig } from '@capacitor/cli';
 const config: CapacitorConfig = {
   appId: 'com.thatsend.mahjfit',
   appName: 'Mahjfit',
+  /* OLDCODE
   webDir: 'dist/bfw-angular-pwa/browser',
+  OLDCODE */
+  /* NEWCODE */
+  webDir: 'dist/mahjfit/browser',
+  /* NEWCODE */
   zoomEnabled: false,
   //overrideUserAgent: "Bfw Angular PWA/1.0.0 (iOS; Android)",
   appendUserAgent: "BFW-NATIVE-PROGRESSIVE-WEB-APP",
