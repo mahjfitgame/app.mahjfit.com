@@ -1,8 +1,8 @@
 {
-  "name": "Bfw PWA",
-  "short_name": "Bfw PWA",
+  "name": "Mahjfit",
+  "short_name": "Mahjfit",
   "display": "standalone",
-  "description": "Providing solutions for any business framework",
+  "description": "Play American Mahjong online with friends or AI bots.",
   "lang": "en",
   "dir": "ltr",
   "id": "/",
@@ -12,8 +12,8 @@
   "background_color": "#ffffff",
   "theme_color": "#1976d2",
   "categories": [
-    "business",
-    "productivity"
+    "games",
+    "entertainment"
   ],
   "icons": [
     {

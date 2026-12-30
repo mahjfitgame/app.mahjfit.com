@@ -1,5 +1,6 @@
 // file: src/app/module/shared/preboarding/signup/service.ts
 import { inject, Service } from "@angular/core";
+import { Router } from "@angular/router";
 import { ConfService } from "@libs/conf/service";
 import { LogService } from "@libs/log/service";
 import { SigninRoute } from "@module/shared/preboarding/signin/route";
@@ -40,10 +41,11 @@ export class SignupService implements FoundationModuleServiceType {
     public readonly utility = inject(UtilityService);
 
     public readonly api = inject(BfwApiService);
-    
-    public readonly state = inject(SignupState);
 
-    constructor(){
+    public readonly state = inject(SignupState);
+    private readonly router = inject(Router);
+
+    constructor() {
         // █████ FoundationModuleServiceType
         // load this module's translations first, before any label can render.
         // constructor, not component ngOnInit - see I18nService.useModule() for why
@@ -64,10 +66,10 @@ export class SignupService implements FoundationModuleServiceType {
         this.i18n.useModule(PREBOARDING_SIGNUP_I18N_KEY);
     }
     public setModuleInfo(): void {
-        
+
     }
     public alterBreadcrumb(): void {
-        
+
     }
     public fieldErrorMessage(fieldState: { errors?: () => Array<{ message?: string }> }): string | null {
         return fieldState.errors?.()?.[0]?.message ?? null;
@@ -105,6 +107,7 @@ export class SignupService implements FoundationModuleServiceType {
         this.gpbs.start();
         this.state.setMutationFormProcessing(this.gpbs.processing);
         let precheck = true;
+        let success = false;
 
         const mutationForm = this.state.mutationForm;
         mutationForm().markAsTouched();
@@ -116,8 +119,8 @@ export class SignupService implements FoundationModuleServiceType {
 
         this.notifyBanner.state.clearAlert();
         this.gpbs.stream = 20;
-        
-        if(precheck) {
+
+        if (precheck) {
             try {
                 const username = mutationForm.username().value();
                 const identify = mutationForm.identify().value();
@@ -179,6 +182,7 @@ export class SignupService implements FoundationModuleServiceType {
                 // for now ther eis nothing to do
 
                 this.gpbs.stream = 90;
+                success = true;
 
             } catch (error: unknown) {
                 const message = error instanceof BfwApiSdkError
@@ -196,5 +200,9 @@ export class SignupService implements FoundationModuleServiceType {
         this.gpbs.stream = 100;
         this.gpbs.stop();
         this.state.setMutationFormProcessing(this.gpbs.processing);
+
+        if (success) {
+            this.router.navigate(SigninRoute.absolutePathArr());
+        }
     }
 }

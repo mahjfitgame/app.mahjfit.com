@@ -15,6 +15,7 @@ import { PREBOARDING_RECOVERPASSWORD_I18N_KEY } from './const';
 import { RecoverPasswordState } from './state';
 import { RecoverPasswordRoute } from './route';
 import { AuthAreaLayoutStateRuntimeEnum } from '@area/auth/enum';
+import { Router } from "@angular/router";
 
 @Service({ autoProvided: false })
 export class RecoverPasswordService implements FoundationModuleServiceType {
@@ -29,6 +30,7 @@ export class RecoverPasswordService implements FoundationModuleServiceType {
     private readonly i18n = inject(I18nService);
     private readonly log = inject(LogService);
     private readonly notifyBanner = inject(NotifyBannerService);
+    private readonly router = inject(Router);
 
     constructor() {
         // █████ FoundationModuleServiceType
@@ -66,9 +68,9 @@ export class RecoverPasswordService implements FoundationModuleServiceType {
         }
     }
 
-    public setModuleInfo(): void {}
+    public setModuleInfo(): void { }
 
-    public alterBreadcrumb(): void {}
+    public alterBreadcrumb(): void { }
 
     public fieldErrorMessage(fieldState: { errors?: () => Array<{ message?: string }> }): string | null {
         return fieldState.errors?.()?.[0]?.message ?? null;
@@ -98,7 +100,8 @@ export class RecoverPasswordService implements FoundationModuleServiceType {
             return;
         }
 
-        
+        let success = false;
+
         this.gpbs.start();
         this.state.setMutationFormProcessing(this.gpbs.processing);
         this.notifyBanner.state.clearAlert();
@@ -140,11 +143,12 @@ export class RecoverPasswordService implements FoundationModuleServiceType {
                 ?? response.snapshot?.message?.[0]
                 ?? this.i18n.translate('PREBOARDING_RECOVERPASSWORD.MESSAGE.SUCCESS');
             this.notifyBanner.success(message);
-            
+
             // as success need to reset the form
             this.state.resetMutationForm();
-            
+
             this.gpbs.stream = 90;
+            success = true;
         } catch (error: unknown) {
             const message = error instanceof BfwApiSdkError
                 ? error.errors()[0] ?? error.message
@@ -158,6 +162,9 @@ export class RecoverPasswordService implements FoundationModuleServiceType {
             this.gpbs.stream = 100;
             this.gpbs.stop();
             this.state.setMutationFormProcessing(this.gpbs.processing);
+            if (success) {
+                this.router.navigate(SigninRoute.absolutePathArr());
+            }
         }
     }
 }

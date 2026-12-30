@@ -295,6 +295,10 @@ export interface FoundationModuleRouteDefinitionType {
     /** breadcrumb alias, kept out of the row because xng-breadcrumb is a code concern */
     breadcrumbAlias?: string;
 
+    /* NEWCODE: i18n key for the browser tab / search result title, when it should differ from the menu label */
+    pageTitle?: string;
+    /* NEWCODE */
+
     /* NEWCODE: Optional SEO metadata for public pages */
     isPublic?: boolean;
     seo?: OnPageSeoType;

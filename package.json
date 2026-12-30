@@ -1,5 +1,5 @@
 {
-  "name": "bfw-angular-pwa",
+  "name": "mahjfit",
   "version": "1.0.0",
   "private": true,
   "packageManager": "npm@10.9.3",
@@ -18,8 +18,8 @@
     "build.ssr": "npm run sync.i18n && ng build --configuration ssr && node workbox.build.js",
     "build.ssr.debug": "npm run sync.i18n && ng build --configuration ssr.debug",
     "build.ssr.dev": "npm run sync.i18n && ng build --configuration ssr.development",
-    "serve.ssr": "node dist/bfw-angular-pwa/server/server.mjs",
-    "serve.ssr.debug": "PORT=20180 SSR_HTTPS=true node dist/bfw-angular-pwa/server/server.mjs",
+    "serve.ssr": "node dist/mahjfit/server/server.mjs",
+    "serve.ssr.debug": "PORT=20180 SSR_HTTPS=true node dist/mahjfit/server/server.mjs",
     "start": "npm run sync.i18n && node server.js",
     "start.web": "npm run sync.i18n && ng serve",
     "debug": "npm run sync.i18n && node server.js",

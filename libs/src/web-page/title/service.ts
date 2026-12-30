@@ -77,8 +77,14 @@ export class WebPageTitleService {
          * in the tab. Every route key is a GL.* key, so a value still carrying
          * that prefix can only be an echo. Degrade to the app name.
          */
+        /* OLDCODE
         const resolved =
             label && !label.startsWith(WEB_PAGE_TITLE_I18N_KEY_PREFIX) ? label : null;
+        OLDCODE */
+        /* NEWCODE: a module key (BM_*) is also echoed back until its translations load */
+        const resolved =
+            label && !label.startsWith(WEB_PAGE_TITLE_I18N_KEY_PREFIX) && !label.startsWith('BM_') ? label : null;
+        /* NEWCODE */
 
         this.title.setTitle(
             resolved ? `${resolved}${WEB_PAGE_TITLE_SEPARATOR}${appName}` : appName,

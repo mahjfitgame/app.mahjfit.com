@@ -161,7 +161,10 @@ jobs:
           # mkdir -p www
           # rsync -a --delete-after --delay-updates "$out/" www/
           # NEWCODE: SSR build, made of the server and the browser files
-          out=dist/bfw-angular-pwa
+          # OLDCODE
+          # out=dist/bfw-angular-pwa
+          # NEWCODE
+          out=dist/mahjfit
           for file in server/server.mjs browser/index.csr.html browser/service.worker.js; do
             # workbox.build.js exits successfully even when it fails, so check its file.
             test -s "$out/$file" || { echo "Build output $out/$file is missing"; exit 1; }
