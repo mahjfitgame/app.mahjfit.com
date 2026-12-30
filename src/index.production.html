@@ -29,6 +29,9 @@
   <!-- NEWCODE -->
   <meta name="viewport"
     content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <!-- NEWCODE: single unconditional theme-color tag so iOS Safari never falls back to manifest blue or samples toast colors -->
+  <meta id="bfw-theme-color" name="theme-color" content="#FFFFFF" />
+  <!-- NEWCODE -->
 
   <!-- added ning meta for verification-->
   <meta name="msvalidate.01" content="1029EC5E478CD80E7F0F95184A12513F" />
@@ -166,6 +169,17 @@
         // no stored mode leaves the attribute off, so html color-scheme follows the system
         if (mode === THEME_MODE_DARK || mode === THEME_MODE_LIGHT) {
           document.body.setAttribute(THEME_MODE_ATTRIBUTE, mode);
+          /* NEWCODE: sync root <html> color-scheme and theme-color meta tags before first paint */
+          document.documentElement.style.colorScheme = mode;
+          var tcColor = mode === THEME_MODE_DARK ? '#14172B' : '#FFFFFF';
+          var tcTags = document.querySelectorAll('meta[name="theme-color"]');
+          for (var i = 0; i < tcTags.length; i++) {
+            tcTags[i].setAttribute('content', tcColor);
+          }
+          /* NEWCODE */
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          var tcTag = document.getElementById('bfw-theme-color');
+          if (tcTag) tcTag.setAttribute('content', '#14172B');
         }
       } catch (e) { }
     })();

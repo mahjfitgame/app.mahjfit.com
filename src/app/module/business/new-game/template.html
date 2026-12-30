@@ -12,10 +12,20 @@
   <!-- ██ [1] ██ TOP AD: 320x50 mobile, 728x90 tablet and up -->
   
   <aside class="tw:md:hidden" [attr.aria-label]="'BM_NEW_GAME.AD.LABEL' | transloco">
+    <!-- OLDCODE
     <ng-container *ngTemplateOutlet="AdSlot; context: { label: '320 × 50', src: '/assets/beach.webp', box: 'tw:max-w-80 tw:aspect-32/5' }" />
+    OLDCODE -->
+    <!-- NEWCODE: Branded Mahjfit 320x50 mobile banner for new-game page only -->
+    <ng-container *ngTemplateOutlet="AdSlot; context: { label: '320 × 50', src: '/assets/new-game/ad-top-320x50.webp', alt: 'Mahjfit — Train Your Brain. Daily Mahjong Workout', box: 'tw:max-w-80 tw:aspect-32/5' }" />
+    <!-- NEWCODE -->
   </aside>
   <aside class="tw:hidden tw:md:block" [attr.aria-label]="'BM_NEW_GAME.AD.LABEL' | transloco">
+    <!-- OLDCODE
     <ng-container *ngTemplateOutlet="AdSlot; context: { label: '728 × 90', src: '/assets/beach.webp', box: 'tw:max-w-182 tw:aspect-728/90' }" />
+    OLDCODE -->
+    <!-- NEWCODE: Branded Mahjfit 728x90 top leaderboard banner for new-game page only -->
+    <ng-container *ngTemplateOutlet="AdSlot; context: { label: '728 × 90', src: '/assets/new-game/ad-top-728x90.webp', alt: 'Mahjfit — Train Your Brain. Elevate Your Game. Daily American Mahjong Workouts', box: 'tw:max-w-182 tw:aspect-728/90' }" />
+    <!-- NEWCODE -->
   </aside>
   
   <div class="tw:max-w-lg tw:md:max-w-2xl tw:mx-auto tw:mt-3 tw:md:mt-4">
@@ -27,10 +37,25 @@
       (submit)="$event.preventDefault(); service.onSubmit()"
       novalidate
     >
+      <!-- OLDCODE
       <h1 class="tw:text-3xl tw:md:text-4xl tw:font-bold tw:tracking-tight tw:text-center tw:text-secondary {{ service.openUi.lgAndUp }}">
         {{ 'BM_NEW_GAME.MODULE.TITLE' | transloco }}
       </h1>
       <p class="tw:mt-1 tw:text-sm tw:md:text-base tw:text-center tw:text-on-surface {{ service.openUi.lgAndUp }}">{{ 'BM_NEW_GAME.MODULE.HINT' | transloco }}</p>
+      OLDCODE -->
+      <!-- NEWCODE: defer heading only so form controls stay immediate for tests & interactivity -->
+      @defer (on idle) {
+      <h1 class="tw:text-3xl tw:md:text-4xl tw:font-bold tw:tracking-tight tw:text-center tw:text-secondary {{ service.openUi.lgAndUp }}">
+        {{ 'BM_NEW_GAME.MODULE.TITLE' | transloco }}
+      </h1>
+      <p class="tw:mt-1 tw:text-sm tw:md:text-base tw:text-center tw:text-on-surface {{ service.openUi.lgAndUp }}">{{ 'BM_NEW_GAME.MODULE.HINT' | transloco }}</p>
+      } @placeholder (minimum 400ms) {
+      <div class="tw:animate-pulse {{ service.openUi.lgAndUp }}" aria-hidden="true">
+        <div class="tw:mx-auto tw:h-9 tw:md:h-10 tw:w-2/3 tw:rounded-lg tw:bg-primary/10 tw:mb-2"></div>
+        <div class="tw:mx-auto tw:h-4 tw:w-1/2 tw:rounded tw:bg-primary/10"></div>
+      </div>
+      }
+      <!-- NEWCODE -->
 
       <div class="tw:mt-4 tw:flex tw:flex-col tw:gap-5">
 
@@ -221,10 +246,20 @@
 
   <!-- ██ [3] ██ BOTTOM AD: 300x250 mobile, 728x90 tablet and up -->
   <aside class="tw:mt-5 tw:md:hidden" [attr.aria-label]="'BM_NEW_GAME.AD.LABEL' | transloco">
+    <!-- OLDCODE
     <ng-container *ngTemplateOutlet="AdSlot; context: { label: '300 × 250', src: '/assets/home/beta-features-lifestyle-800.webp', box: 'tw:max-w-75 tw:aspect-6/5' }" />
+    OLDCODE -->
+    <!-- NEWCODE: Branded Mahjfit 300x250 mobile rectangle banner for new-game page only -->
+    <ng-container *ngTemplateOutlet="AdSlot; context: { label: '300 × 250', src: '/assets/new-game/ad-bottom-300x250.webp', alt: 'Mahjfit — Challenge Your Mind Daily. American Mahjong with Friends and FitBots', box: 'tw:max-w-75 tw:aspect-6/5' }" />
+    <!-- NEWCODE -->
   </aside>
   <aside class="tw:hidden tw:md:block tw:mt-6" [attr.aria-label]="'BM_NEW_GAME.AD.LABEL' | transloco">
+    <!-- OLDCODE
     <ng-container *ngTemplateOutlet="AdSlot; context: { label: '728 × 90', src: '/assets/beach.webp', box: 'tw:max-w-182 tw:aspect-728/90' }" />
+    OLDCODE -->
+    <!-- NEWCODE: Branded Mahjfit 728x90 bottom leaderboard banner for new-game page only -->
+    <ng-container *ngTemplateOutlet="AdSlot; context: { label: '728 × 90', src: '/assets/new-game/ad-bottom-728x90.webp', alt: 'Mahjfit — Practice With FitBots Anytime. Smart AI, Charleston Practice, Guided Hand Tips', box: 'tw:max-w-182 tw:aspect-728/90' }" />
+    <!-- NEWCODE -->
   </aside>
 </section>
 
@@ -240,7 +275,8 @@
   }
 </ng-template>
 
-<!-- ad placeholder: image stands in for the real ad unit -->
+<!-- OLDCODE
+ad placeholder: image stands in for the real ad unit
 <ng-template #AdSlot let-label="label" let-src="src" let-box="box">
   <p class="tw:mb-1.5 tw:text-center tw:text-[10px] tw:font-medium tw:uppercase tw:tracking-widest tw:text-on-surface/60">{{ 'BM_NEW_GAME.AD.LABEL' | transloco }}</p>
   <div [class]="'tw:relative tw:w-full tw:mx-auto tw:overflow-hidden tw:rounded-xl tw:border tw:border-dashed tw:border-black/20 tw:dark:border-white/20 tw:bg-surface/60 ' + box">
@@ -248,5 +284,14 @@
     <span class="tw:absolute tw:left-2 tw:top-2 tw:rounded tw:bg-black/60 tw:px-1.5 tw:py-0.5 tw:text-[10px] tw:font-medium tw:text-white">AD {{ label }}</span>
   </div>
 </ng-template>
+OLDCODE -->
+<!-- NEWCODE: Branded Mahjfit ad unit without placeholder badge/dashed border -->
+<ng-template #AdSlot let-label="label" let-src="src" let-box="box" let-alt="alt">
+  <p class="tw:mb-1.5 tw:text-center tw:text-[10px] tw:font-medium tw:uppercase tw:tracking-widest tw:text-on-surface/60">{{ 'BM_NEW_GAME.AD.LABEL' | transloco }}</p>
+  <div [class]="'tw:relative tw:w-full tw:mx-auto tw:overflow-hidden tw:rounded-xl tw:border tw:border-primary/20 tw:shadow-sm tw:bg-surface/60 ' + box">
+    <img [src]="src" [alt]="alt || ''" loading="lazy" decoding="async" class="tw:size-full tw:object-cover" />
+  </div>
+</ng-template>
+<!-- NEWCODE -->
 
 <open-header-slot-component title="GL.MODULE.START_NEW_GAME" [backUrl]="service.backUrl" />
