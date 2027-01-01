@@ -1563,8 +1563,10 @@ export class PhaserLayoutUi {
         icon?.setVisible(false).setActive(false)?.disableInteractive();
         return;
       }
+      /* OLDCODE
       if (!icon.input?.enabled) icon.setInteractive({ useHandCursor: true });
       if (!label.input?.enabled) label.setInteractive({ useHandCursor: true });
+      OLDCODE */
 
       const rowY = rowStartY + index * (drawerRowFont + rowGap);
 
@@ -4114,7 +4116,7 @@ export class PhaserLayoutUi {
         )
         .setOrigin(0, 0.5)
         .setDepth(221)
-        // so the established Phaser tap handlers continue to work.
+        /* OLDCODE: HTML <button> overlay owns all dropdown clicks; keep Phaser text non-interactive so misaligned hitboxes never misfire
         .setAlpha(0.001)
         .setInteractive({ useHandCursor: true });
 
@@ -4127,23 +4129,22 @@ export class PhaserLayoutUi {
           this.callbacks.onToggleAutoPick?.(!this.autoPickEnabled);
         } else if (submenuKey === SettingsSubmenuActionEnum.TOGGLE_GAME_AUDIO) {
           this.callbacks.onToggleGameAudio?.(!this.gameAudioEnabled);
-          /* NEWCODE */
         } else if (submenuKey === SettingsSubmenuActionEnum.TOGGLE_BACKGROUND_MUSIC) {
           this.callbacks.onToggleBackgroundMusic?.(!this.backgroundMusicEnabled);
-          /* NEWCODE */
         } else if (submenuKey === SettingsSubmenuActionEnum.CALL_DEAD_HAND || label === "Call Dead Hand") {
           this.callbacks.onHudAction?.("dead-hand");
-          /* NEWCODE */
         } else if (submenuKey === SettingsSubmenuActionEnum.TOUR || label === "Tour") {
           this.callbacks.onHudAction?.("tour");
-          /* NEWCODE */
         } else if (submenuKey === SettingsSubmenuActionEnum.HELP || label === "Help") {
           this.callbacks.onHudAction?.("help");
         } else if (settingsMenuAction) {
           this.callbacks.onHamburgerMenuAction?.(settingsMenuAction);
         }
-        /* NEWCODE */
       });
+      OLDCODE */
+        /* NEWCODE */
+        .setAlpha(0.001);
+        /* NEWCODE */
 
       this.hudDropdownItems.push(text);
     }

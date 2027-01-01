@@ -5,6 +5,7 @@
             <mat-card-header class="tw:flex-col! tw:items-stretch!">
                 <div class="tw:p-2 tw:w-full tw:text-center tw:lg:text-start">
                     <!-- ██████████ HEADING AREA ██████████████████████████████████████ -->
+                    <!-- OLDCODE: @defer (on idle) hid SSR heading behind a skeleton placeholder
                     @defer (on idle) {
                     <h1 class="tw:mb-1 tw:text-4xl tw:font-normal! tw:tracking-tight tw:text-primary">
                         {{ 'PREBOARDING_FORGOTPASSWORD.MODULE.TITLE' | transloco }}
@@ -16,6 +17,11 @@
                         <div class="tw:h-4 tw:w-1/2 tw:bg-gray-100 tw:rounded-lg tw:mx-auto tw:lg:mx-0"></div>
                     </div>
                     }
+                    OLDCODE -->
+                    <h1 class="tw:mb-1 tw:text-4xl tw:font-normal! tw:tracking-tight tw:text-primary">
+                        {{ 'PREBOARDING_FORGOTPASSWORD.MODULE.TITLE' | transloco }}
+                    </h1>
+                    <small>{{ 'PREBOARDING_FORGOTPASSWORD.MODULE.HINT' | transloco }}</small>
                 </div>
                 <div>
                     <notify-banner-component></notify-banner-component>
@@ -109,6 +115,7 @@
                     
                     <!-- ██████████ BUTTONS AREA ██████████████████████████████████████ -->
                     <div class="tw:flex tw:items-center tw:justify-end tw:gap-3">
+                        <!-- OLDCODE: @defer (on idle) hid SSR link behind a skeleton placeholder
                         @defer (on idle) {
                         <a matButton="text" [routerLink]="service.SigninRoute.absolutePath()">
                             {{ 'GL.MODULE.PREBOARDING.SIGNIN' | transloco }}
@@ -116,10 +123,10 @@
                         } @placeholder (minimum 400ms) {
                         <div class="tw:h-10 tw:w-32 tw:animate-pulse tw:rounded-full tw:bg-gray-100"></div>
                         }
-                        <!-- OLDCODE
-                            [disabled]="service.state.mutationForm().invalid() || service.state.mutationFormProcessing() || service.gpbs.processing"
                         OLDCODE -->
-                        <!-- NEWCODE: also wait for the captcha token -->
+                        <a matButton="text" [routerLink]="service.SigninRoute.absolutePath()">
+                            {{ 'GL.MODULE.PREBOARDING.SIGNIN' | transloco }}
+                        </a>
                         <button matButton="filled" type="submit" class="tw:relative tw:overflow-hidden"
                             [disabled]="service.state.mutationForm().invalid() || service.state.mutationFormProcessing() || service.gpbs.processing || !service.captcha.isReady()">{{
                             'GL.COMMON.PROCEED_FURTHER' | transloco }}

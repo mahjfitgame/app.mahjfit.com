@@ -13,37 +13,8 @@
       <span class="tw:-mt-8 tw:sm:-mt-9 tw:grid tw:size-16 tw:sm:size-[72px] tw:place-items-center tw:rounded-full tw:bg-primary tw:text-on-primary tw:shadow-md tw:ring-4 tw:ring-surface" aria-hidden="true">
         <mat-icon class="material-symbols-rounded tw:size-8! tw:text-[32px]! tw:leading-none!">military_tech</mat-icon>
       </span>
-      <!-- OLDCODE
-      <span class="tw:inline-flex tw:items-center tw:gap-1.5 tw:rounded-full tw:bg-primary/10 tw:px-3 tw:py-1 tw:text-xs tw:sm:text-sm tw:font-bold tw:uppercase tw:tracking-wide tw:text-primary">
-        <mat-icon class="material-symbols-rounded tw:size-4! tw:text-[16px]! tw:leading-none!" aria-hidden="true">schedule</mat-icon>
-        {{ 'BM_PROGRESS_CARD.BADGE' | transloco }}
-      </span>
-
-      <h1 class="tw:text-3xl tw:sm:text-4xl tw:font-semibold tw:tracking-tight tw:text-secondary">{{ 'BM_PROGRESS_CARD.TITLE' | transloco }}</h1>
-      <div class="tw:h-1 tw:w-14 tw:rounded-full tw:bg-primary/70" aria-hidden="true"></div>
-      <h2 class="tw:text-lg tw:sm:text-xl tw:font-semibold tw:text-on-surface">{{ 'BM_PROGRESS_CARD.HEADLINE' | transloco }}</h2>
-      <p class="tw:max-w-md tw:text-sm tw:sm:text-base tw:text-on-surface">{{ 'BM_PROGRESS_CARD.TEXT' | transloco }}</p>
-
-      teaser of what is coming
-      <ul class="tw:mt-3 tw:flex tw:flex-wrap tw:justify-center tw:gap-2">
-        <li class="tw:inline-flex tw:items-center tw:gap-1.5 tw:rounded-full tw:border tw:border-primary/20 tw:bg-surface-container tw:px-3 tw:py-1.5 tw:text-sm tw:font-semibold tw:text-on-surface">
-          <mat-icon class="material-symbols-rounded tw:text-primary tw:size-5! tw:text-[20px]! tw:leading-none!" aria-hidden="true">local_fire_department</mat-icon>{{ 'BM_PROGRESS_CARD.FEATURE_TRACKER' | transloco }}
-        </li>
-        <li class="tw:inline-flex tw:items-center tw:gap-1.5 tw:rounded-full tw:border tw:border-primary/20 tw:bg-surface-container tw:px-3 tw:py-1.5 tw:text-sm tw:font-semibold tw:text-on-surface">
-          <mat-icon class="material-symbols-rounded tw:text-primary tw:size-5! tw:text-[20px]! tw:leading-none!" aria-hidden="true">speed</mat-icon>{{ 'BM_PROGRESS_CARD.FEATURE_METER' | transloco }}
-        </li>
-        <li class="tw:inline-flex tw:items-center tw:gap-1.5 tw:rounded-full tw:border tw:border-primary/20 tw:bg-surface-container tw:px-3 tw:py-1.5 tw:text-sm tw:font-semibold tw:text-on-surface">
-          <mat-icon class="material-symbols-rounded tw:text-primary tw:size-5! tw:text-[20px]! tw:leading-none!" aria-hidden="true">emoji_events</mat-icon>{{ 'BM_PROGRESS_CARD.FEATURE_CHALLENGES' | transloco }}
-        </li>
-      </ul>
-
-      <a mat-flat-button color="primary" class="tw:mt-4" [routerLink]="backUrl">
-        <mat-icon class="material-symbols-rounded" aria-hidden="true">arrow_back</mat-icon>
-        {{ 'BM_PROGRESS_CARD.BACK' | transloco }}
-      </a>
-      OLDCODE -->
-      <!-- NEWCODE: defer keeps raw i18n keys off screen on initial load -->
-      @defer (on idle) {
+      <!-- OLDCODE: @defer workaround removed — translations now load globally before first render -->
+      <!-- NEWCODE -->
       <span class="tw:inline-flex tw:items-center tw:gap-1.5 tw:rounded-full tw:bg-primary/10 tw:px-3 tw:py-1 tw:text-xs tw:sm:text-sm tw:font-bold tw:uppercase tw:tracking-wide tw:text-primary">
         <mat-icon class="material-symbols-rounded tw:size-4! tw:text-[16px]! tw:leading-none!" aria-hidden="true">schedule</mat-icon>
         {{ 'BM_PROGRESS_CARD.BADGE' | transloco }}
@@ -71,17 +42,6 @@
         <mat-icon class="material-symbols-rounded" aria-hidden="true">arrow_back</mat-icon>
         {{ 'BM_PROGRESS_CARD.BACK' | transloco }}
       </a>
-      } @placeholder (minimum 400ms) {
-      <div class="tw:flex tw:w-full tw:flex-col tw:items-center tw:gap-3 tw:animate-pulse" aria-hidden="true">
-        <div class="tw:h-7 tw:w-28 tw:rounded-full tw:bg-primary/10"></div>
-        <div class="tw:h-10 tw:w-2/3 tw:max-w-xs tw:rounded-lg tw:bg-primary/10"></div>
-        <div class="tw:h-1 tw:w-14 tw:rounded-full tw:bg-primary/20"></div>
-        <div class="tw:h-6 tw:w-1/2 tw:rounded tw:bg-primary/10"></div>
-        <div class="tw:h-4 tw:w-full tw:max-w-md tw:rounded tw:bg-primary/10"></div>
-        <div class="tw:h-4 tw:w-3/4 tw:max-w-sm tw:rounded tw:bg-primary/10"></div>
-        <div class="tw:mt-4 tw:h-10 tw:w-40 tw:rounded-full tw:bg-primary/10"></div>
-      </div>
-      }
       <!-- NEWCODE -->
     </div>
   </div>

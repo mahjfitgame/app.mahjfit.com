@@ -3,13 +3,17 @@
 import { inject, Service } from '@angular/core';
 import { Router } from '@angular/router';
 import { FoundationAreaEnum } from '@libs/foundation/enum';
-import { FoundationModuleRouteDefinitionType, FoundationModuleRouteNavType } from '@libs/foundation/module/type';
+import { FoundationModuleRouteDefinitionType, FoundationModuleRouteNavType, FoundationModuleRouteResolveType } from '@libs/foundation/module/type';
+import { i18nResolve } from '@base/internationalization/resolver'; // NEWCODE
 import { FoundationModuleRoute } from '@libs/foundation/module/route';
 import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 import { UrlService } from '@libs/url/service';
 import { AreaGuard } from '@area/guard';
 import { AuthAreaRoute } from '@area/auth/route';
 import { SLUG_SIGNUP, SLUG_SIGNUP_QUERYPARAM_SRC } from '@module/shared/preboarding/signup/slug';
+/* NEWCODE */
+import { environment } from '../../../../../../env/env';
+/* NEWCODE */
 
 @Service({ autoProvided: false })
 export class SignupRoute extends FoundationModuleRoute {
@@ -34,8 +38,35 @@ export class SignupRoute extends FoundationModuleRoute {
             resolve: this.resolve(),
             breadcrumbAlias: 'signup',
             actions: this.actionPrivilege(),
+            /* NEWCODE: Public SSR & SEO metadata for Sign Up */
+            isPublic: true,
+            pageTitle: 'GL.MODULE.PREBOARDING.SIGNUP',
+            seo: {
+                description: 'Create your free Mahjfit account to practice American Mahjong, sharpen your strategy, play against FitBots or friends, and upload your own card.',
+                keywords: 'mahjfit sign up, create mahjfit account, free american mahjong online',
+                openGraph: {
+                    title: 'Sign Up | Mahjfit',
+                    description: 'Create your free Mahjfit account and start playing American Mahjong online.',
+                    type: 'website',
+                    image: `${environment.APP_HOST_WEBSITE_DOMAIN}/assets/seo/og-default.png`,
+                },
+                twitter: {
+                    card: 'summary_large_image',
+                    title: 'Sign Up | Mahjfit',
+                    description: 'Create your free Mahjfit account and start playing American Mahjong online.',
+                    image: `${environment.APP_HOST_WEBSITE_DOMAIN}/assets/seo/og-default.png`,
+                },
+            },
+            /* NEWCODE */
         };
     }
+
+    // RESOLVE ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    /* NEWCODE: Load module translations before component renders (pure string key, avoids const.ts SDK imports) */
+    public static override resolve(): FoundationModuleRouteResolveType {
+        return i18nResolve('app.module.shared.preboarding.signup');
+    }
+    /* NEWCODE */
 
     // NAV ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
     public static override nav(): FoundationModuleRouteNavType {

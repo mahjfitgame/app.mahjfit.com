@@ -11,7 +11,16 @@ import { HttpClient } from '@angular/common/http';
 
 import { TranslocoService } from '@jsverse/transloco';
 
+/* OLDCODE
 import { catchError, filter, forkJoin, interval, map, Observable, of, switchMap, take } from 'rxjs';
+OLDCODE */
+/* NEWCODE */
+import { catchError, finalize, forkJoin, from, map, Observable, of, shareReplay, switchMap, timeout } from 'rxjs';
+import { I18nRuntimeCache } from '@base/internationalization/runtime-cache';
+/* NEWCODE */
+import { I18N_MODULE_OPTIONS, I18N_REMOTE_SOURCE } from '@base/internationalization/tokens';
+/* NEWCODE */
+/* NEWCODE */
 
 import { ConfService } from '@libs/conf/service';
 import { LogService } from '@libs/log/service';
@@ -21,6 +30,7 @@ import {
     I18N_DEFAULT_LANG,
     I18N_GLOBAL_KEY,
     I18N_KEY,
+    I18N_REMOTE_TIMEOUT_MS,
     I18N_RTL_LANG,
     I18N_RUNTIME_DIR,
     I18N_SERVER_MODULE_ENDPOINT,
@@ -39,6 +49,15 @@ export class I18nService {
     private readonly transloco = inject(TranslocoService);
     /* NEWCODE */
     private readonly platformId = inject(PLATFORM_ID);
+    /* NEWCODE */
+    private readonly runtimeCache = inject(I18nRuntimeCache);
+    /* NEWCODE */
+    private readonly options = inject(I18N_MODULE_OPTIONS);
+    private readonly remoteSource = inject(I18N_REMOTE_SOURCE);
+    /* NEWCODE */
+    private registry$: Observable<I18nRegistry> | null = null;
+    private readonly inFlightModules = new Map<string, Observable<boolean>>();
+    /* NEWCODE */
     /* NEWCODE */
 
     public readonly state = inject(I18nState);
@@ -104,6 +123,7 @@ export class I18nService {
         this.transloco.setAvailableLangs(I18N_ALLOWED_LANG);
         this.transloco.setDefaultLang(I18N_DEFAULT_LANG);
 
+        /* OLDCODE
         return this.waitForPersistedState$().pipe(
             switchMap(() => {
                 const lang = this.currentLang();
@@ -113,6 +133,12 @@ export class I18nService {
                 );
             })
         );
+        OLDCODE */
+        /* NEWCODE: Wait properly via whenReady() (no interval polling) and load language bundle once (no duplicate global fetch) */
+        return this.waitForPersistedState$().pipe(
+            switchMap(() => this.use$(this.currentLang()))
+        );
+        /* NEWCODE */
     }
 
     public use(lang: I18nLanguageEnum): void {
@@ -123,6 +149,7 @@ export class I18nService {
         const safeLang = this.safeLang(lang);
         const bidi = this.getBidiByLang(safeLang);
 
+        /* OLDCODE
         this.state.setLang(safeLang);
         this.state.setBidi(bidi);
 
@@ -140,6 +167,36 @@ export class I18nService {
                 return of(false);
             })
         );
+        OLDCODE */
+        /* NEWCODE: Load target language bundle FIRST, plus any unbundled requested modules, then switch lang + dir atomically */
+        return this.transloco.load(safeLang).pipe(
+            switchMap(() => {
+                const missingKeys = Array.from(this.requestedModules).filter(
+                    (key) => !this.runtimeCache.hasModule(safeLang, key),
+                );
+
+                if (missingKeys.length === 0) {
+                    this.state.setLang(safeLang);
+                    this.state.setBidi(bidi);
+                    this.transloco.setActiveLang(safeLang);
+                    return of(true);
+                }
+
+                return forkJoin(missingKeys.map((key) => this.loadModuleForLang$(key, safeLang))).pipe(
+                    map(() => {
+                        this.state.setLang(safeLang);
+                        this.state.setBidi(bidi);
+                        this.transloco.setActiveLang(safeLang);
+                        return true;
+                    }),
+                );
+            }),
+            catchError((error) => {
+                this.log.error?.('Language switch failed', error);
+                return of(false);
+            })
+        );
+        /* NEWCODE */
     }
 
     public currentLang(): I18nLanguageEnum {
@@ -178,13 +235,30 @@ export class I18nService {
         this.requestedModules.add(moduleKey);
 
         const lang = this.currentLang();
+
+        /* NEWCODE: Instant zero-request hit when module key is already loaded (public bundle, SSR TransferState, or prior route) */
+        if (this.runtimeCache.hasModule(lang, moduleKey)) {
+            return of(true);
+        }
+        /* NEWCODE */
+
+        return this.loadModuleForLang$(moduleKey, lang);
+    }
+
+    /* NEWCODE: Deduplicated per-module loader parameterized by target lang (used by loadModule and atomic use$) */
+    private loadModuleForLang$(moduleKey: string, lang: I18nLanguageEnum): Observable<boolean> {
         const loadedKey = `${moduleKey}:${lang}`;
 
         if (this.loadedModules.has(loadedKey)) {
             return of(true);
         }
 
-        return this.loadRegistry().pipe(
+        const existing = this.inFlightModules.get(loadedKey);
+        if (existing) {
+            return existing;
+        }
+
+        const request$ = this.loadRegistry().pipe(
             map((registry) => {
                 return registry.items.find((item) => item.key === moduleKey);
             }),
@@ -199,9 +273,17 @@ export class I18nService {
             catchError((error) => {
                 this.log.error?.('i18n registry load failed', error);
                 return of(false);
-            })
+            }),
+            finalize(() => {
+                this.inFlightModules.delete(loadedKey);
+            }),
+            shareReplay(1),
         );
+
+        this.inFlightModules.set(loadedKey, request$);
+        return request$;
     }
+    /* NEWCODE */
     /**
      * The entry point every module uses to pull its own translation bundle in,
      * always through that module's initI18n().
@@ -250,6 +332,9 @@ export class I18nService {
         const lang = this.currentLang();
 
         this.loadedModules.clear();
+        /* NEWCODE */
+        this.runtimeCache.clear();
+        /* NEWCODE */
 
         this.transloco.load(lang).pipe(
             switchMap(() => this.use$(lang))
@@ -285,6 +370,7 @@ export class I18nService {
     }
 
     private waitForPersistedState$(): Observable<boolean> {
+        /* OLDCODE
         if (this.state.ready()) {
             return of(true);
         }
@@ -294,6 +380,13 @@ export class I18nService {
             take(1),
             map(() => true)
         );
+        OLDCODE */
+        /* NEWCODE: Reuse SignalStateService.whenReady() instead of interval(10) polling */
+        if (this.state.ready()) {
+            return of(true);
+        }
+        return from(this.state.whenReady().then(() => true));
+        /* NEWCODE */
     }
 
     private loadModuleByItem$(
@@ -304,6 +397,7 @@ export class I18nService {
         const fallbackUrl = `${item.path}/${I18N_DEFAULT_LANG}.json`;
         const langUrl = `${item.path}/${lang}.json`;
 
+        /* OLDCODE
         const requests: Observable<I18nTranslationObject>[] = [
             this.http.get<I18nTranslationObject>(fallbackUrl).pipe(
                 catchError(() => of({}))
@@ -312,8 +406,35 @@ export class I18nService {
                 catchError(() => of({}))
             )
         ];
+        OLDCODE */
+        /* NEWCODE: Skip duplicate fetch when active language is already the default language ('en') */
+        const requests: Observable<I18nTranslationObject>[] = [
+            this.http.get<I18nTranslationObject>(fallbackUrl).pipe(
+                catchError(() => of({}))
+            ),
+        ];
 
-        if (this.useApi) {
+        if (lang !== I18N_DEFAULT_LANG) {
+            requests.push(
+                this.http.get<I18nTranslationObject>(langUrl).pipe(
+                    catchError(() => of({}))
+                )
+            );
+        }
+        /* NEWCODE */
+
+        /* NEWCODE: Layer 4 — optional future API/server per-module override with timeout & non-fatal fallback */
+        if (this.options.useRemoteApi && this.remoteSource?.fetchModule) {
+            requests.push(
+                from(this.remoteSource.fetchModule(lang, item.key)).pipe(
+                    timeout(I18N_REMOTE_TIMEOUT_MS),
+                    catchError((error) => {
+                        this.log.warn?.(`[i18n] Remote module override failed for "${item.key}:${lang}", using static`, error);
+                        return of({});
+                    }),
+                ),
+            );
+        } else if (this.useApi) {
             const backendModuleUrl = `${this.conf.bfwApiSdkRestUrl}/${I18N_SERVER_MODULE_ENDPOINT}/${lang}/${item.key}`;
 
             requests.push(
@@ -322,6 +443,7 @@ export class I18nService {
                 )
             );
         }
+        /* NEWCODE */
 
         return forkJoin(requests).pipe(
             map((translations) => {
@@ -336,6 +458,7 @@ export class I18nService {
                 });
 
                 this.loadedModules.add(loadedKey);
+                this.runtimeCache.markModulesLoaded(lang, [item.key]); // NEWCODE
 
                 return true;
             }),
@@ -347,6 +470,7 @@ export class I18nService {
     }
 
     private loadRegistry(): Observable<I18nRegistry> {
+        /* OLDCODE
         return this.http.get<I18nRegistry>(`/${I18N_RUNTIME_DIR}/registry.json`).pipe(
             catchError(() => {
                 return of({
@@ -355,6 +479,21 @@ export class I18nService {
                 });
             })
         );
+        OLDCODE */
+        /* NEWCODE: Cache registry.json once in memory and reset cache on error so transient failures retry */
+        this.registry$ ??= this.http.get<I18nRegistry>(`/${I18N_RUNTIME_DIR}/registry.json`).pipe(
+            catchError((error) => {
+                this.registry$ = null;
+                this.log.warn?.('I18nService registry load failed; will retry on next request', error);
+                return of({
+                    generated_at: '',
+                    items: []
+                });
+            }),
+            shareReplay(1),
+        );
+        return this.registry$;
+        /* NEWCODE */
     }
 
     private reloadRequestedModules(): void {

@@ -3,7 +3,8 @@
 import { inject, Service } from '@angular/core';
 import { Router } from '@angular/router';
 import { FoundationAreaEnum } from '@libs/foundation/enum';
-import { FoundationModuleRouteDefinitionType, FoundationModuleRouteNavType } from '@libs/foundation/module/type';
+import { FoundationModuleRouteDefinitionType, FoundationModuleRouteNavType, FoundationModuleRouteResolveType } from '@libs/foundation/module/type';
+import { i18nResolve } from '@base/internationalization/resolver'; // NEWCODE
 import { FoundationModulePath } from '@libs/foundation/module/path';
 import { FoundationModuleRoute } from '@libs/foundation/module/route';
 import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
@@ -15,6 +16,10 @@ import {
     SLUG_RECOVER_PASSWORD_PUBLICID,
     SLUG_RECOVER_PASSWORD_QUERYPARAM_PASS_RECOVER_TOKEN,
 } from '@module/shared/preboarding/recover-password/slug';
+/* NEWCODE */
+import { RI_PRIVATE_PAGE } from '@libs/web-page/on-page-seo/const';
+import { environment } from '../../../../../../env/env';
+/* NEWCODE */
 
 @Service({ autoProvided: false })
 export class RecoverPasswordRoute extends FoundationModuleRoute {
@@ -41,8 +46,35 @@ export class RecoverPasswordRoute extends FoundationModuleRoute {
             resolve: this.resolve(),
             breadcrumbAlias: 'recoverPassword',
             actions: this.actionPrivilege(),
+            /* NEWCODE: Public SSR with noindex/nofollow (tokenized reset link must not be indexed or listed in sitemap) */
+            isPublic: true,
+            pageTitle: 'GL.MODULE.PREBOARDING.RECOVER_PASSWORD',
+            seo: {
+                robots: RI_PRIVATE_PAGE,
+                description: 'Set a new password for your Mahjfit account using your secure recovery link.',
+                openGraph: {
+                    title: 'Recover Password | Mahjfit',
+                    description: 'Set a new password for your Mahjfit account.',
+                    type: 'website',
+                    image: `${environment.APP_HOST_WEBSITE_DOMAIN}/assets/seo/og-default.png`,
+                },
+                twitter: {
+                    card: 'summary_large_image',
+                    title: 'Recover Password | Mahjfit',
+                    description: 'Set a new password for your Mahjfit account.',
+                    image: `${environment.APP_HOST_WEBSITE_DOMAIN}/assets/seo/og-default.png`,
+                },
+            },
+            /* NEWCODE */
         };
     }
+
+    // RESOLVE ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    /* NEWCODE: Load module translations before component renders (pure string key, avoids const.ts SDK imports) */
+    public static override resolve(): FoundationModuleRouteResolveType {
+        return i18nResolve('app.module.shared.preboarding.recover-password');
+    }
+    /* NEWCODE */
 
     // NAV ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
     /**

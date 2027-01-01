@@ -11,7 +11,8 @@
   @let so = service.speedOption[g.botlvl_id] ?? service.speedOption['INTERMEDIATE'];
 
   <mat-toolbar class="tw:bg-transparent! tw:h-auto! tw:whitespace-normal! tw:gap-3 tw:px-5! tw:pt-4!">
-    <!-- OLDCODE
+    <!-- OLDCODE: @defer workaround removed — translations now load globally before first render -->
+    <!-- NEWCODE -->
     <div class="tw:min-w-0 tw:flex-1">
       <h2 mat-dialog-title class="tw:m-0! tw:p-0! tw:before:hidden! tw:text-xl! tw:sm:text-2xl! tw:font-semibold tw:leading-tight tw:text-secondary">{{ 'BM_DASHBOARD.ACTIVE.LIVE_GAME' | transloco }}</h2>
       <div class="tw:mt-1.5 tw:flex tw:items-center tw:gap-2">
@@ -21,24 +22,6 @@
         <span class="tw:text-xs tw:font-medium tw:text-on-surface/70">{{ g.card }} {{ 'BM_DASHBOARD.ACTIVE.CARD' | transloco }}</span>
       </div>
     </div>
-    OLDCODE -->
-    <!-- NEWCODE: defer keeps raw i18n keys off screen when dialog opens before bundle loads -->
-    @defer (on idle) {
-    <div class="tw:min-w-0 tw:flex-1">
-      <h2 mat-dialog-title class="tw:m-0! tw:p-0! tw:before:hidden! tw:text-xl! tw:sm:text-2xl! tw:font-semibold tw:leading-tight tw:text-secondary">{{ 'BM_DASHBOARD.ACTIVE.LIVE_GAME' | transloco }}</h2>
-      <div class="tw:mt-1.5 tw:flex tw:items-center tw:gap-2">
-        <span [class]="'tw:inline-flex tw:items-center tw:gap-1 tw:rounded-full tw:px-2 tw:py-0.5 tw:text-xs tw:font-semibold tw:uppercase tw:tracking-wide ' + so.chip">
-          <mat-icon class="material-symbols-rounded tw:size-3.5! tw:text-sm! tw:leading-none!" aria-hidden="true">{{ so.icon }}</mat-icon>{{ g.botlvl_title || (so.label | transloco) }}
-        </span>
-        <span class="tw:text-xs tw:font-medium tw:text-on-surface/70">{{ g.card }} {{ 'BM_DASHBOARD.ACTIVE.CARD' | transloco }}</span>
-      </div>
-    </div>
-    } @placeholder (minimum 400ms) {
-    <div class="tw:min-w-0 tw:flex-1 tw:animate-pulse" aria-hidden="true">
-      <div class="tw:h-7 tw:w-40 tw:rounded tw:bg-primary/10 tw:mb-2"></div>
-      <div class="tw:h-4 tw:w-52 tw:rounded tw:bg-primary/10"></div>
-    </div>
-    }
     <!-- NEWCODE -->
     <button mat-icon-button mat-dialog-close type="button" class="tw:shrink-0" [attr.aria-label]="'BM_DASHBOARD.CTA.CLOSE' | transloco">
       <mat-icon class="material-symbols-rounded" aria-hidden="true">close</mat-icon>

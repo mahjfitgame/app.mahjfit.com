@@ -5,6 +5,7 @@
             <mat-card-header class="tw:flex-col! tw:items-stretch!">
                 <div class="tw:p-2 tw:w-full tw:text-center tw:lg:text-start">
                     <!-- ██████████ HEADING AREA ██████████████████████████████████████ -->
+                    <!-- OLDCODE: @defer (on idle) hid SSR heading behind a skeleton placeholder
                     @defer (on idle) {
                     <h1 class="tw:mb-1 tw:text-4xl tw:font-normal! tw:tracking-tight tw:text-primary">
                         {{ service.state.heading() | transloco }}
@@ -16,6 +17,13 @@
                         <div class="tw:h-4 tw:w-1/2 tw:bg-gray-100 tw:rounded-lg tw:mx-auto tw:lg:mx-0"></div>
                     </div>
                     }
+                    OLDCODE -->
+                    <!-- NEWCODE: Render heading directly for SSR/SEO (i18n preloaded via public bundle + TransferState) -->
+                    <h1 class="tw:mb-1 tw:text-4xl tw:font-normal! tw:tracking-tight tw:text-primary">
+                        {{ service.state.heading() | transloco }}
+                    </h1>
+                    <small>{{ service.state.subHeading() | transloco }}</small>
+                    <!-- NEWCODE -->
                 </div>
                 <div>
                     <notify-banner-component></notify-banner-component>
@@ -203,6 +211,7 @@
                     <!-- ██████████ BUTTONS AREA ██████████████████████████████████████ -->
                     <div class="tw:flex tw:items-center tw:justify-end tw:gap-3">
                         @if(service.state.step() === service.SigninStepEnum.USERNAME) {
+                        <!-- OLDCODE: @defer (on idle) hid SSR link behind a skeleton placeholder
                         @defer (on idle){
                         <a matButton="text" [routerLink]="service.SignupRoute.absolutePath()">
                             {{ 'GL.MODULE.PREBOARDING.CREATE_ACCOUNT' | transloco }}
@@ -210,6 +219,12 @@
                         } @placeholder (minimum 400ms) {
                         <div class="tw:h-10 tw:w-32 tw:animate-pulse tw:rounded-full tw:bg-gray-100"></div>
                         }
+                        OLDCODE -->
+                        <!-- NEWCODE: Render navigation link directly for SSR/SEO -->
+                        <a matButton="text" [routerLink]="service.SignupRoute.absolutePath()">
+                            {{ 'GL.MODULE.PREBOARDING.CREATE_ACCOUNT' | transloco }}
+                        </a>
+                        <!-- NEWCODE -->
                         }
                         @if(service.state.step() === service.SigninStepEnum.PASSWORD) {
                         <a matButton="text" [routerLink]="service.ForgotPasswordRoute.absolutePath()">

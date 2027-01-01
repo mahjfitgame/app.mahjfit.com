@@ -47,24 +47,12 @@
       (submit)="$event.preventDefault(); service.onSubmit()"
       novalidate
     >
-      <!-- OLDCODE
+      <!-- OLDCODE: @defer workaround removed — translations now load globally before first render -->
+      <!-- NEWCODE -->
       <h1 class="tw:text-3xl tw:md:text-4xl tw:font-bold tw:tracking-tight tw:text-center tw:text-secondary {{ service.openUi.lgAndUp }}">
         {{ 'BM_NEW_GAME.MODULE.TITLE' | transloco }}
       </h1>
       <p class="tw:mt-1 tw:text-sm tw:md:text-base tw:text-center tw:text-on-surface {{ service.openUi.lgAndUp }}">{{ 'BM_NEW_GAME.MODULE.HINT' | transloco }}</p>
-      OLDCODE -->
-      <!-- NEWCODE: defer heading only so form controls stay immediate for tests & interactivity -->
-      @defer (on idle) {
-      <h1 class="tw:text-3xl tw:md:text-4xl tw:font-bold tw:tracking-tight tw:text-center tw:text-secondary {{ service.openUi.lgAndUp }}">
-        {{ 'BM_NEW_GAME.MODULE.TITLE' | transloco }}
-      </h1>
-      <p class="tw:mt-1 tw:text-sm tw:md:text-base tw:text-center tw:text-on-surface {{ service.openUi.lgAndUp }}">{{ 'BM_NEW_GAME.MODULE.HINT' | transloco }}</p>
-      } @placeholder (minimum 400ms) {
-      <div class="tw:animate-pulse {{ service.openUi.lgAndUp }}" aria-hidden="true">
-        <div class="tw:mx-auto tw:h-9 tw:md:h-10 tw:w-2/3 tw:rounded-lg tw:bg-primary/10 tw:mb-2"></div>
-        <div class="tw:mx-auto tw:h-4 tw:w-1/2 tw:rounded tw:bg-primary/10"></div>
-      </div>
-      }
       <!-- NEWCODE -->
 
       <div class="tw:mt-4 tw:flex tw:flex-col tw:gap-5">

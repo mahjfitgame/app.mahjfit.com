@@ -8,15 +8,9 @@
       <div class="{{ service.ui.card }}">
         <div class="{{ service.ui.head }}">
           <mat-icon class="{{ service.ui.headIcon }}">badge</mat-icon>
-          <!-- OLDCODE
-          <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.ACCOUNT.CARD.BASIC_DETAILS' | transloco }}</h3>
-          OLDCODE -->
+          <!-- OLDCODE: @defer workaround removed -->
           <!-- NEWCODE -->
-          @defer (on idle) {
           <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.ACCOUNT.CARD.BASIC_DETAILS' | transloco }}</h3>
-          } @placeholder (minimum 400ms) {
-          <div class="tw:h-5 tw:w-32 tw:rounded tw:bg-primary/10 tw:animate-pulse" aria-hidden="true"></div>
-          }
           <!-- NEWCODE -->
         </div>
         <div class="{{ service.ui.body }}">
@@ -27,15 +21,9 @@
       <div class="{{ service.ui.card }}">
         <div class="{{ service.ui.head }}">
           <mat-icon class="{{ service.ui.headIcon }}">mail</mat-icon>
-          <!-- OLDCODE
-          <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.ACCOUNT.CARD.EMAIL' | transloco }}</h3>
-          OLDCODE -->
+          <!-- OLDCODE: @defer workaround removed -->
           <!-- NEWCODE -->
-          @defer (on idle) {
           <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.ACCOUNT.CARD.EMAIL' | transloco }}</h3>
-          } @placeholder (minimum 400ms) {
-          <div class="tw:h-5 tw:w-24 tw:rounded tw:bg-primary/10 tw:animate-pulse" aria-hidden="true"></div>
-          }
           <!-- NEWCODE -->
         </div>
         <div class="{{ service.ui.body }}">
@@ -46,15 +34,9 @@
       <div class="{{ service.ui.card }}">
         <div class="{{ service.ui.head }}">
           <mat-icon class="{{ service.ui.headIcon }}">call</mat-icon>
-          <!-- OLDCODE
-          <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.ACCOUNT.CARD.PHONE' | transloco }}</h3>
-          OLDCODE -->
+          <!-- OLDCODE: @defer workaround removed -->
           <!-- NEWCODE -->
-          @defer (on idle) {
           <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.ACCOUNT.CARD.PHONE' | transloco }}</h3>
-          } @placeholder (minimum 400ms) {
-          <div class="tw:h-5 tw:w-24 tw:rounded tw:bg-primary/10 tw:animate-pulse" aria-hidden="true"></div>
-          }
           <!-- NEWCODE -->
         </div>
         <div class="{{ service.ui.body }}">
@@ -83,15 +65,9 @@
       <div class="{{ service.ui.card }}">
         <div class="{{ service.ui.head }}">
           <mat-icon class="{{ service.ui.headIcon }}">account_circle</mat-icon>
-          <!-- OLDCODE
-          <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.ACCOUNT.CARD.PHOTO' | transloco }}</h3>
-          OLDCODE -->
+          <!-- OLDCODE: @defer workaround removed -->
           <!-- NEWCODE -->
-          @defer (on idle) {
           <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.ACCOUNT.CARD.PHOTO' | transloco }}</h3>
-          } @placeholder (minimum 400ms) {
-          <div class="tw:h-5 tw:w-28 tw:rounded tw:bg-primary/10 tw:animate-pulse" aria-hidden="true"></div>
-          }
           <!-- NEWCODE -->
         </div>
         <div class="{{ service.ui.body }}">
