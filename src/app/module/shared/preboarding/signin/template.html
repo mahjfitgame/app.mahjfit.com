@@ -194,6 +194,12 @@
                     </div>
                     }
 
+                    <!-- NEWCODE: only the first step needs a captcha -->
+                    @if(service.state.step() === service.SigninStepEnum.USERNAME) {
+                    <captcha-component />
+                    }
+                    <!-- NEWCODE -->
+                    
                     <!-- ██████████ BUTTONS AREA ██████████████████████████████████████ -->
                     <div class="tw:flex tw:items-center tw:justify-end tw:gap-3">
                         @if(service.state.step() === service.SigninStepEnum.USERNAME) {
@@ -223,8 +229,12 @@
                         <button matButton="text" type="button" class="tw:ml-auto" (click)="service.goBack()"
                             [disabled]="service.gpbs.processing">{{ 'GL.COMMON.BACK' | transloco }}</button>
                         }
+                        <!-- OLDCODE
+                            [disabled]="!service.isCurrentStepValid() || service.state.mutationFormProcessing() || service.gpbs.processing"
+                        OLDCODE -->
+                        <!-- NEWCODE: on the first step also wait for the captcha token -->
                         <button matButton="filled" type="submit" class="tw:relative tw:overflow-hidden"
-                            [disabled]="!service.isCurrentStepValid() || service.state.mutationFormProcessing() || service.gpbs.processing">{{
+                            [disabled]="!service.isCurrentStepValid() || service.state.mutationFormProcessing() || service.gpbs.processing || (service.state.step() === service.SigninStepEnum.USERNAME && !service.captcha.isReady())">{{
                             'GL.COMMON.NEXT' | transloco }}
                         </button>
                         }

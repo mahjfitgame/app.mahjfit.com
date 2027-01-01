@@ -35,8 +35,13 @@ tw:hover:border-primary/50';
       *ngTemplateOutlet="AdSlot; context: { label: '320 × 50', src: '/assets/beach.webp', box: 'tw:max-w-80 tw:aspect-32/5' }" />
     OLDCODE -->
     <!-- NEWCODE: Branded Mahjfit 320x50 mobile banner for contact-us page only -->
+    <!-- OLDCODE
     <ng-container
       *ngTemplateOutlet="AdSlot; context: { label: '320 × 50', src: '/assets/contact-us/ad-top-320x50.webp', alt: 'Mahjfit — Play Free Online. American Mahjong Beta', box: 'tw:max-w-80 tw:aspect-32/5' }" />
+    OLDCODE -->
+    <!-- NEWCODE: New Year 2027 banner -->
+    <ng-container
+      *ngTemplateOutlet="AdSlot; context: { label: '320 × 50', src: '/assets/contact-us/ad-top-320x50-newyear-2027.webp', link: signupUrl, alt: 'Mahjfit — Hello, 2027! Play Free Mahjong Beta', box: 'tw:max-w-80 tw:aspect-32/5' }" />
     <!-- NEWCODE -->
   </aside>
   <aside class="tw:hidden tw:md:block" [attr.aria-label]="'BM_CONTACT_US.AD.LABEL' | transloco">
@@ -45,8 +50,13 @@ tw:hover:border-primary/50';
       *ngTemplateOutlet="AdSlot; context: { label: '728 × 90', src: '/assets/beach.webp', box: 'tw:max-w-182 tw:aspect-728/90' }" />
     OLDCODE -->
     <!-- NEWCODE: Branded Mahjfit 728x90 top leaderboard banner for contact-us page only -->
+    <!-- OLDCODE
     <ng-container
       *ngTemplateOutlet="AdSlot; context: { label: '728 × 90', src: '/assets/contact-us/ad-top-728x90.webp', alt: 'Mahjfit — Join the Mahjfit Community. Play Free Beta, Learn Hands, Challenge Friends', box: 'tw:max-w-182 tw:aspect-728/90' }" />
+    OLDCODE -->
+    <!-- NEWCODE: New Year 2027 banner -->
+    <ng-container
+      *ngTemplateOutlet="AdSlot; context: { label: '728 × 90', src: '/assets/contact-us/ad-top-728x90-newyear-2027.webp', link: newGameUrl, alt: 'Ring In 2027 With Mahjfit. Play Free Beta, Practice With FitBots, Hand Suggestions', box: 'tw:max-w-182 tw:aspect-728/90' }" />
     <!-- NEWCODE -->
   </aside>
 
@@ -63,10 +73,18 @@ tw:hover:border-primary/50';
       <ui-input-form-component [withForm]="false" [uiInputObj]="service.state.FORM_FIELD_OBJ"
         [formState]="service.state.form" />
 
+      <!-- NEWCODE -->
+      <captcha-component />
+      <!-- NEWCODE -->
+      
       <notify-banner-component></notify-banner-component>
 
+      <!-- OLDCODE
+        [disabled]="service.state.form().invalid() || service.state.formIsSaving()"
+      OLDCODE -->
+      <!-- NEWCODE: also wait for the captcha token -->
       <button mat-flat-button color="primary" type="submit" class="tw:self-stretch tw:sm:self-end"
-        [disabled]="service.state.form().invalid() || service.state.formIsSaving()">
+        [disabled]="service.state.form().invalid() || service.state.formIsSaving() || !service.captcha.isReady()">
         <mat-icon class="material-symbols-rounded" aria-hidden="true">{{ service.state.formIsSaving() ? 'hourglass_top'
           : 'send' }}</mat-icon>
         {{ (service.state.formIsSaving() ? 'BM_CONTACT_US.FORM.SENDING' : 'BM_CONTACT_US.FORM.SUBMIT') | transloco }}
@@ -120,8 +138,13 @@ tw:hover:border-primary/50';
           *ngTemplateOutlet="AdSlot; context: { label: '300 × 250', src: '/assets/home/beta-features-lifestyle-800.webp', box: 'tw:max-w-75 tw:aspect-6/5' }" />
         OLDCODE -->
         <!-- NEWCODE: Branded Mahjfit 300x250 side banner for contact-us page only -->
+        <!-- OLDCODE
         <ng-container
           *ngTemplateOutlet="AdSlot; context: { label: '300 × 250', src: '/assets/contact-us/ad-side-300x250.webp', alt: 'Mahjfit — New to Mahjfit? Learn, Practice & Play at Your Pace', box: 'tw:max-w-75 tw:aspect-6/5' }" />
+        OLDCODE -->
+        <!-- NEWCODE: New Year 2027 banner -->
+        <ng-container
+          *ngTemplateOutlet="AdSlot; context: { label: '300 × 250', src: '/assets/contact-us/ad-side-300x250-newyear-2027.webp', link: newGameUrl, alt: 'Mahjfit — New Year, New to Mahjfit? Learn, Practice & Play at Your Pace', box: 'tw:max-w-75 tw:aspect-6/5' }" />
         <!-- NEWCODE -->
       </aside>
     </div>
@@ -144,6 +167,7 @@ ad placeholder: image stands in for the real ad unit (same as new-game)
 </ng-template>
 OLDCODE -->
 <!-- NEWCODE: Branded Mahjfit ad unit without placeholder badge/dashed border -->
+<!-- OLDCODE
 <ng-template #AdSlot let-label="label" let-src="src" let-box="box" let-alt="alt">
   <p
     class="tw:mb-1.5 tw:text-center tw:text-[10px] tw:font-medium tw:uppercase tw:tracking-widest tw:text-on-surface/60">
@@ -151,6 +175,19 @@ OLDCODE -->
   <div
     [class]="'tw:relative tw:w-full tw:mx-auto tw:overflow-hidden tw:rounded-xl tw:border tw:border-primary/20 tw:shadow-sm tw:bg-surface/60 ' + box">
     <img [src]="src" [alt]="alt || ''" loading="lazy" decoding="async" class="tw:size-full tw:object-cover" />
+  </div>
+</ng-template>
+OLDCODE -->
+<!-- NEWCODE: the banner is clickable -->
+<ng-template #AdSlot let-label="label" let-src="src" let-box="box" let-alt="alt" let-link="link">
+  <p
+    class="tw:mb-1.5 tw:text-center tw:text-[10px] tw:font-medium tw:uppercase tw:tracking-widest tw:text-on-surface/60">
+    {{ 'BM_CONTACT_US.AD.LABEL' | transloco }}</p>
+  <div
+    [class]="'tw:relative tw:w-full tw:mx-auto tw:overflow-hidden tw:rounded-xl tw:border tw:border-primary/20 tw:shadow-sm tw:bg-surface/60 ' + box">
+    <a [routerLink]="link" class="tw:block tw:size-full">
+      <img [src]="src" [alt]="alt || ''" loading="lazy" decoding="async" class="tw:size-full tw:object-cover" />
+    </a>
   </div>
 </ng-template>
 <!-- NEWCODE -->

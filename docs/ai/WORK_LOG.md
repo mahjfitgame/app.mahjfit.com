@@ -2698,3 +2698,30 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 - **Agent**: Claude Code
 - **Implementation**: `build.ssr` now also runs `workbox.build.js`. The deploy workflow publishes `dist/bfw-angular-pwa/` to `release/`, and PM2 runs `release/server/server.mjs` on port 20180 instead of serving static files from `www/`. `server.ts` also listens when started by PM2 (`pm_id`) and caches only hashed files for a year.
 - **Verified**: `ssr` build and a local server run on Node 24.15.0: `/`, `/faq` and `/how-to-play` were server rendered. A request with host `localhost` returned 400, so any proxy in front must pass the public `Host` header. PM2 and the workflow itself were not run.
+
+---
+
+## [2026-12-31] Captcha (Cloudflare Turnstile) on public forms
+
+- **Agent**: Claude Code
+- **Implementation**: new `libs/src/captcha/`; signup, signin (username step), forgot password and contact us send the token; CSP allows `challenges.cloudflare.com`. API repo: new `libs/library-app/src/captcha/` and `@CaptchaProtected()` on five mutations.
+- **Verified**: app `npm run build` and API `npm run typecheck` succeed; API captcha service checked with Cloudflare test keys (temporary spec); the widget returns a token in headless Chrome with and without `require-corp`. The forms and the running API were not tested end to end.
+- **Verified later the same day**: local browser run against a local API with `CAPTCHA_ENABLED=true` and Cloudflare test keys. Signup, signin, forgot password and contact us pass with a token and are refused without one; `AppSignin` too. Not tested: real keys, a completed signup or contact submit, native apps.
+- **Open**: create the Cloudflare widget, set the real keys, deploy the API before the frontend, then set `CAPTCHA_ENABLED=true`.
+
+---
+
+## [2027-01-01] New Year 2027 house ads
+
+- **Agent**: Claude Code
+- **Implementation**: seven new `*-newyear-2027.webp` banners in `public/assets/contact-us/` and `public/assets/new-game/`; the Contact Us and New Game templates point to them (alt text updated, old lines kept as `OLDCODE`). The earlier banners are still in place, so reverting after the season only needs the templates.
+- **Verified**: images rendered and checked visually at their slot sizes. App not built or run.
+
+---
+
+## [2027-01-01] House ads made clickable
+
+- **Agent**: Claude Code
+- **Implementation**: Contact Us banners link to `/signup` (320x50) and `/new-game` (728x90, 300x250). New Game banners call `onAdPlay()`: selects Practice Mode with hand suggestions, scrolls to the form and focuses Start; no game is created. Banner text no longer claims Charleston practice or friend challenges.
+- **Verified**: `npm run build` succeeds; a temporary spec confirmed the New Game banner click. Not tried in a real browser.
+- **Open**: `new-game/component.spec.ts` fails as committed (no `_OpenAreaLayoutState` provider; with the header stubbed, 5 tests still fail on the user id mock and card label order).

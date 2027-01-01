@@ -27,6 +27,8 @@ import { SigninRoute } from "./route";
 import { ContextProfileStatefulInfo, ContextProfileUauthorisation } from "@libs/context-profile/type";
 import { SignoutService } from "@module/shared/onboarding/signout/service";
 import { BMUserGamePreferencesService } from "@module/business/user-game-preferences/service";
+// NEWCODE
+import { CaptchaService } from '@libs/captcha/service';
 
 @Service({ autoProvided: false })
 export class SigninService implements FoundationModuleServiceType {
@@ -58,6 +60,7 @@ export class SigninService implements FoundationModuleServiceType {
     private readonly injector = inject(Injector);
 
     public readonly api = inject(BfwApiService);
+    public readonly captcha = inject(CaptchaService); // NEWCODE
 
     public readonly state = inject(SigninState);
 
@@ -385,6 +388,7 @@ export class SigninService implements FoundationModuleServiceType {
     }
     public async stepUsername(): Promise<BfwApiSdkResponse<AppStepSigninUserOutputDto>> {
         const un_pe_pm: string = this.state.mutationForm.un_pe_pm().value();
+        this.notifyBanner.state.clearAlert(); // NEWCODE
         try {
             const http = await this.api.sdk.graphql.userAuthentication.stepSigninUser({
                 selection: this.getStepSigninSelection(),
@@ -396,19 +400,26 @@ export class SigninService implements FoundationModuleServiceType {
                     // if we have strict mode or only one role allowed then we need to set arole_id
                     // or if system UI support multiple role access symultaneously, then do not set arole_id
                     //arole_id: AuthorisationRoleEnum.USER
-                }
+                },
+                headers: this.captcha.headers(), // NEWCODE
             });
             return http;
         } catch(e: any | BfwApiSdkError) {
             const em: string = e.errors()[0] ?? e.message;
             if(em.includes('not found')) {
                 this.state.pushInvalidUser(un_pe_pm);
+            /* NEWCODE: show as banner, a field error would block the next try */
+            } else if(em.includes('Security check')) {
+                this.notifyBanner.error(em);
+            /* NEWCODE */
             } else {
                 this.state.updateMutationFormError({
                     un_pe_pm: em
                 });
             }
             throw e;
+        } finally {
+            this.captcha.reset(); // NEWCODE
         }
     }
     public async stepPassword(): Promise<BfwApiSdkResponse<AppStepSigninUserOutputDto>> {

@@ -16,6 +16,8 @@ import { SignupService } from 'src/app/module/shared/preboarding/signup/service'
 import { CRUD_PROVIDER } from 'src/app/base/crud/provider';
 import { NotifyBannerComponent } from 'src/app/base/notify-banner/component';
 import { SIGNUP_PROVIDER } from './provider';
+// NEWCODE
+import { CaptchaComponent } from '@libs/captcha/component';
 
 @Component({
   selector: 'signup-component',
@@ -42,6 +44,7 @@ import { SIGNUP_PROVIDER } from './provider';
     TranslocoModule,
 
     NotifyBannerComponent,
+    CaptchaComponent, // NEWCODE
     
   ],
   providers: [

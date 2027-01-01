@@ -103,6 +103,10 @@
                     </mat-form-field>
                     -->
 
+                    <!-- NEWCODE -->
+                    <captcha-component />
+                    <!-- NEWCODE -->
+                    
                     <!-- ██████████ BUTTONS AREA ██████████████████████████████████████ -->
                     <div class="tw:flex tw:items-center tw:justify-end tw:gap-3">
                         @defer (on idle) {
@@ -112,8 +116,12 @@
                         } @placeholder (minimum 400ms) {
                         <div class="tw:h-10 tw:w-32 tw:animate-pulse tw:rounded-full tw:bg-gray-100"></div>
                         }
+                        <!-- OLDCODE
+                            [disabled]="service.state.mutationForm().invalid() || service.state.mutationFormProcessing() || service.gpbs.processing"
+                        OLDCODE -->
+                        <!-- NEWCODE: also wait for the captcha token -->
                         <button matButton="filled" type="submit" class="tw:relative tw:overflow-hidden"
-                            [disabled]="service.state.mutationForm().invalid() || service.state.mutationFormProcessing() || service.gpbs.processing">{{
+                            [disabled]="service.state.mutationForm().invalid() || service.state.mutationFormProcessing() || service.gpbs.processing || !service.captcha.isReady()">{{
                             'GL.COMMON.PROCEED_FURTHER' | transloco }}
                         </button>
                     </div>

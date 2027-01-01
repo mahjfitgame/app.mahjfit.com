@@ -1,6 +1,8 @@
 // ./env/development.env.ts
 import { defaultEnvironment } from "./default.env";
 const developmentEnvironment: any = {
+    // NEWCODE: Cloudflare test key, always passes
+    CAPTCHA_SITE_KEY: '1x00000000000000000000AA',
     NODE_ENV: 'development',
 
     APP_HOST_GRAPHQL_DOMAIN: 'http://0.0.0.0:20147',
