@@ -1,0 +1,19 @@
+{
+  "defaultLang": "en",
+  "scopes": {
+    "public": [
+      "@global",
+      "app.area.open",
+      "app.base.cookie-consent",
+      "app.base.internationalization",
+      "app.module.business.home",
+      "app.module.business.how-to-play",
+      "app.module.business.faq",
+      "app.module.business.contact-us",
+      "app.module.shared.preboarding.signin",
+      "app.module.shared.preboarding.signup",
+      "app.module.shared.preboarding.forgot-password",
+      "app.module.shared.preboarding.recover-password"
+    ]
+  }
+}

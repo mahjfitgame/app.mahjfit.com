@@ -5,19 +5,11 @@
 <section class="tw:w-full tw:max-w-7xl tw:mx-auto tw:px-3 tw:sm:px-4 tw:py-3 tw:sm:py-5">
   <!-- ████ TITLE: in the header on mdAndDown -->
   <div class="tw:mb-4 tw:flex tw:items-center tw:gap-2 {{ service.openUi.lgAndUp }}">
-    <!-- OLDCODE
+    <!-- OLDCODE: @defer workaround removed — translations now load globally before first render -->
+    <!-- NEWCODE -->
     <h1 class="tw:text-3xl tw:md:text-4xl tw:font-bold tw:tracking-tight tw:text-secondary">
       {{ title | transloco }}
     </h1>
-    OLDCODE -->
-    <!-- NEWCODE: defer keeps raw i18n key off screen on initial load -->
-    @defer (on idle) {
-    <h1 class="tw:text-3xl tw:md:text-4xl tw:font-bold tw:tracking-tight tw:text-secondary">
-      {{ title | transloco }}
-    </h1>
-    } @placeholder (minimum 400ms) {
-    <div class="tw:h-9 tw:md:h-10 tw:w-52 tw:rounded-lg tw:bg-primary/10 tw:animate-pulse" aria-hidden="true"></div>
-    }
     <!-- NEWCODE -->
   </div>
 

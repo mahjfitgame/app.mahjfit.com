@@ -2600,10 +2600,12 @@ export class PhaserComponent implements AfterViewInit {
       return;
     }
 
+    /* OLDCODE
     const isDesktopMouseOrKeyboard = this.drawerItemLastPointerType === "mouse" || this.drawerItemLastPointerType === "";
     if (Date.now() - this.drawerItemPointerHandledAt < 350) {
       return;
     }
+    OLDCODE */
     this.onMobileDrawerItemClick(item);
   }
 

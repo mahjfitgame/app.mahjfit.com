@@ -11,15 +11,9 @@
           <!-- OLDCODE
           <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.GAME_PREFERENCE.CARD.PREFERENCE' | transloco }}</h3>
           -->
-          <!-- OLDCODE
-          <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.GAME_PREFERENCE.CARD.GENERAL' | transloco }}</h3>
-          OLDCODE -->
+          <!-- OLDCODE: @defer workaround removed -->
           <!-- NEWCODE -->
-          @defer (on idle) {
           <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.GAME_PREFERENCE.CARD.GENERAL' | transloco }}</h3>
-          } @placeholder (minimum 400ms) {
-          <div class="tw:h-5 tw:w-28 tw:rounded tw:bg-primary/10 tw:animate-pulse" aria-hidden="true"></div>
-          }
           <!-- NEWCODE -->
         </div>
         <div class="{{ service.ui.body }}">
@@ -48,15 +42,9 @@
       <div class="{{ service.ui.card }}">
         <div class="{{ service.ui.head }}">
           <mat-icon class="{{ service.ui.headIcon }}">menu_book</mat-icon>
-          <!-- OLDCODE
-          <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.GAME_PREFERENCE.CARD.RULE_CARD' | transloco }}</h3>
-          OLDCODE -->
+          <!-- OLDCODE: @defer workaround removed -->
           <!-- NEWCODE -->
-          @defer (on idle) {
           <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.GAME_PREFERENCE.CARD.RULE_CARD' | transloco }}</h3>
-          } @placeholder (minimum 400ms) {
-          <div class="tw:h-5 tw:w-28 tw:rounded tw:bg-primary/10 tw:animate-pulse" aria-hidden="true"></div>
-          }
           <!-- NEWCODE -->
         </div>
         <div class="{{ service.ui.body }}">

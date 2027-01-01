@@ -5,7 +5,16 @@ export const serverRoutes: ServerRoute[] = [
   // Client-only routes (Phaser WebGL, login, admin, user dashboard)
   { path: 'game/**', renderMode: RenderMode.Client },
   { path: 'new-game', renderMode: RenderMode.Client },
+  /* OLDCODE
   { path: 'auth/**', renderMode: RenderMode.Client },
+  OLDCODE */
+  /* NEWCODE: Preboarding auth pages render full HTML on the server for SSR/SEO; signout and other auth routes stay client-only */
+  { path: 'auth/signin', renderMode: RenderMode.Server },
+  { path: 'auth/signup', renderMode: RenderMode.Server },
+  { path: 'auth/forgot-password', renderMode: RenderMode.Server },
+  { path: 'auth/recover-password/:publicid', renderMode: RenderMode.Server },
+  { path: 'auth/**', renderMode: RenderMode.Client },
+  /* NEWCODE */
   { path: 'private/**', renderMode: RenderMode.Client },
   { path: 'account/**', renderMode: RenderMode.Client },
 

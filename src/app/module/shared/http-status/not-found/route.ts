@@ -3,7 +3,8 @@
 import { inject, Service } from '@angular/core';
 import { Router } from '@angular/router';
 import { FoundationAreaEnum } from '@libs/foundation/enum';
-import { FoundationModuleRouteDefinitionType, FoundationModuleRouteNavType } from '@libs/foundation/module/type';
+import { FoundationModuleRouteDefinitionType, FoundationModuleRouteNavType, FoundationModuleRouteResolveType } from '@libs/foundation/module/type';
+import { i18nResolve } from '@base/internationalization/resolver'; // NEWCODE
 import { FoundationModuleRoute } from '@libs/foundation/module/route';
 import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 import { UrlService } from '@libs/url/service';
@@ -34,6 +35,13 @@ export class HttpStatusNotFoundRoute extends FoundationModuleRoute {
             actions: this.actionPrivilege(),
         };
     }
+
+    // RESOLVE ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    /* NEWCODE: Load module translations before component renders (pure string key, avoids const.ts SDK imports) */
+    public static override resolve(): FoundationModuleRouteResolveType {
+        return i18nResolve('app.module.shared.http-status.not-found');
+    }
+    /* NEWCODE */
 
     // NAV ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
     /**

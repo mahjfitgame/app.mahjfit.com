@@ -55,6 +55,15 @@ src/app/module/business/how-to-play/template.html
 
 So, understabnd whole and create the new page.
 
+
+#]
+Make center of pull to refresh.
+
+#]
+Change the layout of the http status pages. and remove the defer 
+504, 403, 404 etc...
+All are in the SSR, 
+
 ============== END PROMP ==============
 #]
 I would like to add one more (?) rounded material icon after instruction text, and when click/tap on it it will open the small instruction panel with some text, for that text hind create proper array too manage this, same we made for the how to play page,
@@ -234,6 +243,18 @@ Also if seat is dead then do not ask other players to remove that player.
 
 
 ============= REPLY ============
+Today, I started working on the test site on the live server and made the required modifications based on the test cases.
+
+After that, I worked on updating all pages to load initially without language keys. This task has been completed.
+
+I also added Cloudflare CAPTCHA to all form pages for bot protection. This work is still in progress.
+
+I will keep you updated on the progress.
+Thank you!
+
+3:22
+
+
 FOR CLIENT]
 Today, I started by testing the game with the latest updates and playing a few rounds to check the overall gameplay. After that, I started working on UI improvements.
 

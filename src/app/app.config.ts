@@ -93,7 +93,17 @@ export const appConfig: ApplicationConfig = {
     provideSqliteModule(),
     provideLogModule(),
     provideNotifyModule(),
+    /* OLDCODE
     provideI18nModule(),
+    OLDCODE */
+    /* NEWCODE: Public SEO/SSR area uses optional 'public' bundle; private/auth routes stay lazy via i18nResolve() */
+    provideI18nModule({
+      useBundle: true,
+      bundleScope: 'public',
+      useRemoteApi: false,
+      silentMissing: true,
+    }),
+    /* NEWCODE */
 
     /* NEWCODE: Reuse SSR DOM on public pages instead of tearing down and re-painting <app-root> */
     provideClientHydration(withEventReplay()),

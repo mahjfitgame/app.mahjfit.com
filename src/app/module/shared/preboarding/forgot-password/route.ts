@@ -3,13 +3,17 @@
 import { inject, Service } from '@angular/core';
 import { Router } from '@angular/router';
 import { FoundationAreaEnum } from '@libs/foundation/enum';
-import { FoundationModuleRouteDefinitionType, FoundationModuleRouteNavType } from '@libs/foundation/module/type';
+import { FoundationModuleRouteDefinitionType, FoundationModuleRouteNavType, FoundationModuleRouteResolveType } from '@libs/foundation/module/type';
+import { i18nResolve } from '@base/internationalization/resolver'; // NEWCODE
 import { FoundationModuleRoute } from '@libs/foundation/module/route';
 import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 import { UrlService } from '@libs/url/service';
 import { AreaGuard } from '@area/guard';
 import { AuthAreaRoute } from '@area/auth/route';
 import { SLUG_FORGOT_PASSWORD } from '@module/shared/preboarding/forgot-password/slug';
+/* NEWCODE */
+import { environment } from '../../../../../../env/env';
+/* NEWCODE */
 
 @Service({ autoProvided: false })
 export class ForgotPasswordRoute extends FoundationModuleRoute {
@@ -34,8 +38,35 @@ export class ForgotPasswordRoute extends FoundationModuleRoute {
             resolve: this.resolve(),
             breadcrumbAlias: 'forgotPassword',
             actions: this.actionPrivilege(),
+            /* NEWCODE: Public SSR & SEO metadata for Forgot Password */
+            isPublic: true,
+            pageTitle: 'GL.MODULE.PREBOARDING.FORGOT_PASSWORD',
+            seo: {
+                description: 'Forgot your Mahjfit password? Request a password recovery link to regain access to your American Mahjong account.',
+                keywords: 'mahjfit forgot password, reset mahjfit password, account recovery',
+                openGraph: {
+                    title: 'Forgot Password | Mahjfit',
+                    description: 'Request a password recovery link to regain access to your Mahjfit account.',
+                    type: 'website',
+                    image: `${environment.APP_HOST_WEBSITE_DOMAIN}/assets/seo/og-default.png`,
+                },
+                twitter: {
+                    card: 'summary_large_image',
+                    title: 'Forgot Password | Mahjfit',
+                    description: 'Request a password recovery link to regain access to your Mahjfit account.',
+                    image: `${environment.APP_HOST_WEBSITE_DOMAIN}/assets/seo/og-default.png`,
+                },
+            },
+            /* NEWCODE */
         };
     }
+
+    // RESOLVE ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    /* NEWCODE: Load module translations before component renders (pure string key, avoids const.ts SDK imports) */
+    public static override resolve(): FoundationModuleRouteResolveType {
+        return i18nResolve('app.module.shared.preboarding.forgot-password');
+    }
+    /* NEWCODE */
 
     // NAV ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
     public static override nav(): FoundationModuleRouteNavType {
