@@ -17,6 +17,9 @@ export class ConfPublic {
   public GRAPHQL_ROOT_SLUG: string = 'graphql';
   public LANGUAGE_CODE: string =  'en-US';
 
+  // NEWCODE: captcha site key (public), empty = captcha off
+  public CAPTCHA_SITE_KEY: string = '';
+
   // All app host domain list
   public APP_HOST_DOMAIN_TLD_LABEL_COUNT: number = 1; // 1 = .com, 2 = .com.br kind of, for main app domain
   public APP_HOST_GRAPHQL_DOMAIN: string =  'http://localhost:20147'; // GRAPHQL APP gateway supergraph microservice port

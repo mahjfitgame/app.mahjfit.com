@@ -4,8 +4,8 @@
 
 # "$" means "exactly this URL", so each section is covered with and without a slash.
 User-agent: *
-#Allow: /
-Disallow: /
+Allow: /
+#Disallow: /
 
 # Game: lobby and live tables
 Disallow: /new-game

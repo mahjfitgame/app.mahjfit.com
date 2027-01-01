@@ -20,6 +20,8 @@ import { RecoverPasswordRoute } from "../recover-password/route";
 import { ForgotPasswordRoute } from "./route";
 import { FoundationModuleServiceType } from "@libs/foundation/module/type";
 import { AuthAreaLayoutStateRuntimeEnum } from "@area/auth/enum";
+// NEWCODE
+import { CaptchaService } from '@libs/captcha/service';
 
 @Service({ autoProvided: false })
 export class ForgotPasswordService implements FoundationModuleServiceType {
@@ -41,6 +43,7 @@ export class ForgotPasswordService implements FoundationModuleServiceType {
     public readonly utility = inject(UtilityService);
 
     public readonly api = inject(BfwApiService);
+    public readonly captcha = inject(CaptchaService); // NEWCODE
     
     public readonly state = inject(ForgotPasswordState);
 
@@ -110,7 +113,8 @@ export class ForgotPasswordService implements FoundationModuleServiceType {
                             snapshot: {
                                 success: true
                             }
-                        }
+                        },
+                        headers: this.captcha.headers(), // NEWCODE
                     });
                     this.gpbs.stream = 70;
 
@@ -140,6 +144,8 @@ export class ForgotPasswordService implements FoundationModuleServiceType {
                 this.log.error('[ForgotPasswordService] password recovery process failed', error);
                 this.notifyBanner.error(message);
                 this.gpbs.stream = 90;
+            } finally {
+                this.captcha.reset(); // NEWCODE
             }
         }
 

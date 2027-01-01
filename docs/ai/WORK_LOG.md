@@ -2698,3 +2698,70 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 - **Agent**: Claude Code
 - **Implementation**: `build.ssr` now also runs `workbox.build.js`. The deploy workflow publishes `dist/bfw-angular-pwa/` to `release/`, and PM2 runs `release/server/server.mjs` on port 20180 instead of serving static files from `www/`. `server.ts` also listens when started by PM2 (`pm_id`) and caches only hashed files for a year.
 - **Verified**: `ssr` build and a local server run on Node 24.15.0: `/`, `/faq` and `/how-to-play` were server rendered. A request with host `localhost` returned 400, so any proxy in front must pass the public `Host` header. PM2 and the workflow itself were not run.
+
+---
+
+## [2026-12-31] Captcha (Cloudflare Turnstile) on public forms
+
+- **Agent**: Claude Code
+- **Implementation**: new `libs/src/captcha/`; signup, signin (username step), forgot password and contact us send the token; CSP allows `challenges.cloudflare.com`. API repo: new `libs/library-app/src/captcha/` and `@CaptchaProtected()` on five mutations.
+- **Verified**: app `npm run build` and API `npm run typecheck` succeed; API captcha service checked with Cloudflare test keys (temporary spec); the widget returns a token in headless Chrome with and without `require-corp`. The forms and the running API were not tested end to end.
+- **Verified later the same day**: local browser run against a local API with `CAPTCHA_ENABLED=true` and Cloudflare test keys. Signup, signin, forgot password and contact us pass with a token and are refused without one; `AppSignin` too. Not tested: real keys, a completed signup or contact submit, native apps.
+- **Open**: create the Cloudflare widget, set the real keys, deploy the API before the frontend, then set `CAPTCHA_ENABLED=true`.
+
+---
+
+## [2027-01-01] New Year 2027 house ads
+
+- **Agent**: Claude Code
+- **Implementation**: seven new `*-newyear-2027.webp` banners in `public/assets/contact-us/` and `public/assets/new-game/`; the Contact Us and New Game templates point to them (alt text updated, old lines kept as `OLDCODE`). The earlier banners are still in place, so reverting after the season only needs the templates.
+- **Verified**: images rendered and checked visually at their slot sizes. App not built or run.
+
+---
+
+## [2027-01-01] House ads made clickable
+
+- **Agent**: Claude Code
+- **Implementation**: Contact Us banners link to `/signup` (320x50) and `/new-game` (728x90, 300x250). New Game banners call `onAdPlay()`: selects Practice Mode with hand suggestions, scrolls to the form and focuses Start; no game is created. Banner text no longer claims Charleston practice or friend challenges.
+- **Verified**: `npm run build` succeeds; a temporary spec confirmed the New Game banner click. Not tried in a real browser.
+- **Open**: `new-game/component.spec.ts` fails as committed (no `_OpenAreaLayoutState` provider; with the header stubbed, 5 tests still fail on the user id mock and card label order).
+
+---
+
+## [2027-01-01] SEO titles and descriptions
+
+- **Agent**: Claude Code
+- **Implementation**: home title now leads with the tagline ("Train Your Brain. Elevate Your Game. | American Mahjong"); titles/descriptions updated for How to Play, FAQ, Premium Plans (no longer promises features before launch) and Contact Us; fallback tags in both index HTML files match home; `RouteSeoService` derives Twitter tags from Open Graph on every route.
+- **Open**: `public/robots.txt` has `Disallow: /`, so crawlers are blocked from the whole site. Left unchanged.
+
+---
+
+## [2027-01-01] Viewport allows pinch zoom
+
+- **Agent**: Claude Code
+- **Implementation**: removed `maximum-scale=1.0` and `user-scalable=no` from the viewport tag in `src/index.html` and `src/index.production.html` (PageSpeed accessibility audit). Native apps still block zoom via `zoomEnabled: false` in `capacitor.config.ts`.
+- **Verified**: source edit only. Not built or tried on a device.
+
+---
+
+## [2027-01-01] Footer copyright contrast
+
+- **Agent**: Claude Code
+- **Implementation**: copyright line in `src/app/area/open/template.html` changed from `on-surface/70` to `on-surface/90` (PageSpeed contrast audit).
+- **Verified**: contrast calculated from theme colours, light mode: about 3.3:1 before, 5:1 after. Not built or viewed in a browser.
+
+---
+
+## [2027-01-01] Right-sized hero and footer images
+
+- **Agent**: Claude Code
+- **Implementation**: added `bg-hero-section-1024.webp` (44 KB; original 92 KB) with `srcset`/`sizes` on the home hero, and `app-icon-flower-174.webp` (6 KB; original PNG 46 KB) in the open-area footer, now lazy-loaded. Originals kept (PageSpeed image audit).
+- **Verified**: both new files viewed. Not built or checked in a browser.
+
+---
+
+## [2027-01-01] Auth pages out of search and sitemap
+
+- **Agent**: Claude Code
+- **Implementation**: `robots: RI_PRIVATE_PAGE` on the signin, signup and forgot-password routes, matching the `Disallow: /auth/` in `public/robots.txt`.
+- **Verified**: type check clean; a temporary spec showed `getPublicStaticPaths()` no longer lists auth pages and `/auth/signin` is still a public SSR path. Not deployed.

@@ -16,6 +16,8 @@ import { CRUD_PROVIDER } from 'src/app/base/crud/provider';
 import { NotifyBannerComponent } from 'src/app/base/notify-banner/component';
 import { ForgotPasswordService } from './service';
 import { FORGOT_PASSWORD_PROVIDER } from './provider';
+// NEWCODE
+import { CaptchaComponent } from '@libs/captcha/component';
 
 @Component({
   selector: 'forgot-password-component',
@@ -42,6 +44,7 @@ import { FORGOT_PASSWORD_PROVIDER } from './provider';
     TranslocoModule,
 
     NotifyBannerComponent,
+    CaptchaComponent, // NEWCODE
     
   ],
   providers: [

@@ -180,3 +180,11 @@ This document records the architectural and design decisions established from ex
 - **Evidence**: `libs/src/context-profile/state.ts` (`_serverTime`, `_serverTimeOffset`, `localContextAuthenticated`), `src/app/app.service.ts` (`registerAfterApiResponseInterceptor`); backend `libs/library-app/src/req-res-cls/service.ts`; SDK `src/core/utility/response.ts`.
 - **Rationale**: a wrong device clock must not sign a user out (or revoke a valid session through `AreaGuard.CanMatchUnauthenticated`). The value only steers the UI; the server still checks every token with its own clock.
 - **Status**: **ACTIVE**
+
+---
+
+### DEC: Captcha on public forms through a `libs` library
+- **Decision**: `AppSignup`, `AppSignin`, `AppStepSigninUser`, `AppForgotPassword` and `LeadCreate` require a captcha token, sent in the `captcha-token` request header. The API uses `@CaptchaProtected()` from `libs/library-app/src/captcha/`; the frontend uses `<captcha-component />` and `CaptchaService` from `libs/src/captcha/`.
+- **Vendor**: Cloudflare Turnstile, kept in one file per repo (`cloudflare.turnstile.ts`, `cloudflare-turnstile.ts`). A vendor change also needs new CSP domains in `src/index.html` and `src/index.production.html`.
+- **Switches**: API `CAPTCHA_ENABLED`, `CAPTCHA_SECRET_KEY`; frontend `CAPTCHA_SITE_KEY` (empty = off). The API blocks the request if the vendor cannot be reached.
+- **Status**: **ACTIVE** in code, switched off on the API until keys are set.

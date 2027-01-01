@@ -20,6 +20,8 @@ import { BfwApiSdkError } from "@bfw/api-sdk/core";
 import { SignupRoute } from "./route";
 import { FoundationModuleServiceType } from "@libs/foundation/module/type";
 import { AuthAreaLayoutStateRuntimeEnum } from "@area/auth/enum";
+// NEWCODE
+import { CaptchaService } from '@libs/captcha/service';
 
 @Service({ autoProvided: false })
 export class SignupService implements FoundationModuleServiceType {
@@ -41,6 +43,7 @@ export class SignupService implements FoundationModuleServiceType {
     public readonly utility = inject(UtilityService);
 
     public readonly api = inject(BfwApiService);
+    public readonly captcha = inject(CaptchaService); // NEWCODE
 
     public readonly state = inject(SignupState);
     private readonly router = inject(Router);
@@ -157,6 +160,7 @@ export class SignupService implements FoundationModuleServiceType {
                         mname: true,
                         lname: true,
                     },
+                    headers: this.captcha.headers(), // NEWCODE
                 });
                 const response = http.data;
                 this.gpbs.stream = 70;
@@ -194,6 +198,8 @@ export class SignupService implements FoundationModuleServiceType {
                 this.log.error('[SignupService] signup failed', error);
                 this.notifyBanner.error(message);
                 this.gpbs.stream = 90;
+            } finally {
+                this.captcha.reset(); // NEWCODE
             }
         }
 

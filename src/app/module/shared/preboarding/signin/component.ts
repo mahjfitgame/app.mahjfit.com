@@ -19,6 +19,8 @@ import { TranslocoModule } from "@jsverse/transloco";
 import { CRUD_PROVIDER } from "@base/crud/provider";
 import { NotifyBannerComponent } from "@base/notify-banner/component";
 import { SIGNIN_PROVIDER } from "./provider";
+// NEWCODE
+import { CaptchaComponent } from '@libs/captcha/component';
 
 @Component({
   selector: 'signin-component',
@@ -48,6 +50,7 @@ import { SIGNIN_PROVIDER } from "./provider";
     TranslocoModule,
 
     NotifyBannerComponent,
+    CaptchaComponent, // NEWCODE
 
   ],
   providers: [

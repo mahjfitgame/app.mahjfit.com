@@ -109,6 +109,10 @@
                     </mat-form-field>
                     -->
 
+                    <!-- NEWCODE -->
+                    <captcha-component />
+                    <!-- NEWCODE -->
+                    
                     <!-- ██████████ BUTTONS AREA ██████████████████████████████████████ -->
                     <div class="tw:flex tw:items-center tw:justify-end tw:gap-3">
                         <!-- OLDCODE: @defer (on idle) hid SSR link behind a skeleton placeholder
@@ -124,7 +128,7 @@
                             {{ 'GL.MODULE.PREBOARDING.SIGNIN' | transloco }}
                         </a>
                         <button matButton="filled" type="submit" class="tw:relative tw:overflow-hidden"
-                            [disabled]="service.state.mutationForm().invalid() || service.state.mutationFormProcessing() || service.gpbs.processing">{{
+                            [disabled]="service.state.mutationForm().invalid() || service.state.mutationFormProcessing() || service.gpbs.processing || !service.captcha.isReady()">{{
                             'GL.COMMON.PROCEED_FURTHER' | transloco }}
                         </button>
                     </div>

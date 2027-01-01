@@ -1,6 +1,7 @@
 // ./env/production.env.ts
 import { defaultEnvironment } from "./default.env";
 const productionEnvironment: any = {
+    
     NODE_ENV: 'production',
 
     TZ: 'US/Eastern',
@@ -18,5 +19,8 @@ const productionEnvironment: any = {
    /* BFW_API_SDK_GRAPHQL_URL: 'https://192.168.0.231:20180/graphql',
     BFW_API_SDK_REST_URL: 'https://192.168.0.231:20180/rest',
     BFW_API_SDK_WS_URL: 'https://192.168.0.231:20180', */
+
+     // NEWCODE: put the real Turnstile site key here, empty = captcha off
+    CAPTCHA_SITE_KEY: '0x4AAAAAAHK49eNRicPRppeo',
 };
 export const environment: any = { ...defaultEnvironment, ...productionEnvironment };

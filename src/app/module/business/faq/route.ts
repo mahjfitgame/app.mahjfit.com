@@ -30,16 +30,31 @@ export class BMFaqRoute extends FoundationModuleRoute {
             actions: this.actionPrivilege(),
             /* NEWCODE: Public SEO + FAQPage JSON-LD for Google & AI */
             isPublic: true,
+            /* OLDCODE
             pageTitle: 'BM_FAQ.TITLE',
+            OLDCODE */
+            /* NEWCODE */
+            pageTitle: 'American Mahjong FAQ: Rules & Gameplay',
+            /* NEWCODE */
             seo: {
+                /* OLDCODE
                 description: 'Frequently asked questions about playing American Mahjong online on Mahjfit.',
+                OLDCODE */
+                /* NEWCODE */
+                description: 'Answers about playing American Mahjong online on Mahjfit, including NMJL rules, practicing with FitBots and playing with friends.',
+                /* NEWCODE */
                 keywords: 'american mahjong faq, nmjl rules, mahjfit help',
                 openGraph: {
                     /* OLDCODE
                     title: 'FAQ | Mahjfit',
                     OLDCODE */
                     /* NEWCODE: same as the page title */
+                    /* OLDCODE
                     title: 'Frequently Asked Questions | Mahjfit',
+                    OLDCODE */
+                    /* NEWCODE */
+                    title: 'American Mahjong FAQ: Rules & Gameplay | Mahjfit',
+                    /* NEWCODE */
                     /* NEWCODE */
                     description: 'Answers to common questions about Mahjfit and American Mahjong.',
                     type: 'website',
