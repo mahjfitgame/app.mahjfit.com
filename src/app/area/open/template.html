@@ -47,7 +47,12 @@
         <!-- 1st column: brand -->
         <div class="tw:col-span-2 tw:md:col-span-4 tw:lg:col-span-3 tw:flex tw:flex-col tw:items-center tw:text-center tw:md:items-start tw:md:text-left tw:gap-2">
           <a [routerLink]="service.homeUrl" class="tw:inline-flex tw:items-center tw:gap-3.5 tw:w-fit tw:no-underline tw:hover:opacity-90 tw:transition-opacity">
+            <!-- OLDCODE
             <img src="/open/assets/brand/icons/app-icon-flower.png" alt="MAHJFIT ICON" class="tw:h-14 tw:w-auto tw:object-contain" />
+            OLDCODE -->
+            <!-- NEWCODE: 3x-size WebP of the 58x56 slot, loaded only when the footer is near -->
+            <img src="/open/assets/brand/icons/app-icon-flower-174.webp" width="174" height="168" loading="lazy" alt="MAHJFIT ICON" class="tw:h-14 tw:w-auto tw:object-contain" />
+            <!-- NEWCODE -->
             <img src="/open/assets/brand/logo/logo-tagline.svg" alt="MAHJFIT LOGO" class="tw:h-14 tw:w-auto tw:object-contain" />
           </a>
           <p class="tw:text-sm tw:sm:text-base tw:leading-relaxed tw:font-medium tw:text-on-surface/80">
@@ -135,7 +140,12 @@
       <div class="bfw-safe-area-pb bfw-safe-area-px">
         <!-- NEWCODE: copyright centered, social links removed from here -->
         <div class="tw:max-w-7xl tw:mx-auto tw:px-3 tw:sm:px-4 tw:py-2 tw:flex tw:justify-center tw:items-center">
+          <!-- OLDCODE
           <div class="tw:text-sm tw:font-medium tw:tracking-wide tw:text-on-surface/70 tw:text-center">
+          OLDCODE -->
+          <!-- NEWCODE: /90 so the text passes 4.5:1 contrast on the page gradient -->
+          <div class="tw:text-sm tw:font-medium tw:tracking-wide tw:text-on-surface/90 tw:text-center">
+          <!-- NEWCODE -->
             &copy; {{ service.utility.currentYear() }} MAHJFIT. All rights reserved.
           </div>
         </div>

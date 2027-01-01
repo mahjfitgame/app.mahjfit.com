@@ -31,13 +31,23 @@ export class BMHowToPlayRoute extends FoundationModuleRoute {
             /* NEWCODE: Public SEO + HowTo JSON-LD for Google & AI */
             isPublic: true,
             /* NEWCODE: English on purpose, same as the SEO title. " | Mahjfit" is added by the title service */
+            /* OLDCODE
             pageTitle: 'How to Play American Mahjong',
+            OLDCODE */
+            /* NEWCODE */
+            pageTitle: 'How to Play American Mahjong: Rules & Charleston',
+            /* NEWCODE */
             /* NEWCODE */
             seo: {
                 description: 'Learn how to play American Mahjong on Mahjfit: 152 tiles, Charleston passing rounds, calling tiles, Joker exchanges, and declaring Mah Jongg.',
                 keywords: 'how to play american mahjong, charleston mahjong rules, mahjong tile guide, mahjfit',
                 openGraph: {
+                    /* OLDCODE
                     title: 'How to Play American Mahjong | Mahjfit',
+                    OLDCODE */
+                    /* NEWCODE */
+                    title: 'How to Play American Mahjong: Rules & Charleston | Mahjfit',
+                    /* NEWCODE */
                     description: 'Step-by-step guide to American Mahjong rules, Charleston passing, and winning hands.',
                     type: 'article',
                     /* OLDCODE

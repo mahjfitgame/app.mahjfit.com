@@ -14,6 +14,7 @@ import { SLUG_FORGOT_PASSWORD } from '@module/shared/preboarding/forgot-password
 /* NEWCODE */
 import { environment } from '../../../../../../env/env';
 /* NEWCODE */
+import { RI_PRIVATE_PAGE } from '@libs/web-page/on-page-seo/const'; // NEWCODE
 
 @Service({ autoProvided: false })
 export class ForgotPasswordRoute extends FoundationModuleRoute {
@@ -42,6 +43,7 @@ export class ForgotPasswordRoute extends FoundationModuleRoute {
             isPublic: true,
             pageTitle: 'GL.MODULE.PREBOARDING.FORGOT_PASSWORD',
             seo: {
+                robots: RI_PRIVATE_PAGE, // NEWCODE: keeps the page out of search results and sitemap.xml
                 description: 'Forgot your Mahjfit password? Request a password recovery link to regain access to your American Mahjong account.',
                 keywords: 'mahjfit forgot password, reset mahjfit password, account recovery',
                 openGraph: {
