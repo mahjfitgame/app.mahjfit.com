@@ -29,7 +29,8 @@ const config: CapacitorConfig = {
     androidScheme: 'https', // Required for Android release build
     iosScheme: 'https', // Required for ios release build Archieve
     //url: 'https://mahjfit-com.thatsend.dev', // FOR TESTING PURPOSE: Network URL for "Live Reload" or "External Server"
-    url: 'https://192.168.0.231:20180/',
+    //url: 'https://192.168.0.231:20180/',
+    url: 'https://mahjfit.com', // FOR TESTING PURPOSE: Network URL for "Live Reload" or "External Server"
     cleartext: true
   },
   ios: {
