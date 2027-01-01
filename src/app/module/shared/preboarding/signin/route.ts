@@ -14,6 +14,7 @@ import { SLUG_SIGNIN } from '@module/shared/preboarding/signin/slug';
 /* NEWCODE */
 import { environment } from '../../../../../../env/env';
 /* NEWCODE */
+import { RI_PRIVATE_PAGE } from '@libs/web-page/on-page-seo/const'; // NEWCODE
 
 @Service({ autoProvided: false })
 export class SigninRoute extends FoundationModuleRoute {
@@ -42,6 +43,7 @@ export class SigninRoute extends FoundationModuleRoute {
             isPublic: true,
             pageTitle: 'GL.MODULE.PREBOARDING.SIGNIN',
             seo: {
+                robots: RI_PRIVATE_PAGE, // NEWCODE: keeps the page out of search results and sitemap.xml
                 description: 'Sign in to your Mahjfit account to play American Mahjong online, track your progress, and join live tables.',
                 keywords: 'mahjfit sign in, mahjfit login, american mahjong account',
                 openGraph: {

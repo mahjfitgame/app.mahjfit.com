@@ -2757,3 +2757,11 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 - **Agent**: Claude Code
 - **Implementation**: added `bg-hero-section-1024.webp` (44 KB; original 92 KB) with `srcset`/`sizes` on the home hero, and `app-icon-flower-174.webp` (6 KB; original PNG 46 KB) in the open-area footer, now lazy-loaded. Originals kept (PageSpeed image audit).
 - **Verified**: both new files viewed. Not built or checked in a browser.
+
+---
+
+## [2027-01-01] Auth pages out of search and sitemap
+
+- **Agent**: Claude Code
+- **Implementation**: `robots: RI_PRIVATE_PAGE` on the signin, signup and forgot-password routes, matching the `Disallow: /auth/` in `public/robots.txt`.
+- **Verified**: type check clean; a temporary spec showed `getPublicStaticPaths()` no longer lists auth pages and `/auth/signin` is still a public SSR path. Not deployed.
