@@ -49,6 +49,11 @@ export class ConfService {
     public get graphqlRootSlug(): string {
         return this._conf.GRAPHQL_ROOT_SLUG;
     }
+    // NEWCODE
+    public get captchaSiteKey(): string {
+        return this._conf.CAPTCHA_SITE_KEY;
+    }
+    // NEWCODE
     public get languageCode(): string {
         return this._conf.LANGUAGE_CODE;
     }
