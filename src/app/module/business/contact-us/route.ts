@@ -27,11 +27,19 @@ export class BMContactUsRoute extends FoundationModuleRoute {
             actions: this.actionPrivilege(),
             /* NEWCODE: Public SEO */
             isPublic: true,
+            /* NEWCODE: English search title, " | Mahjfit" is added by the title service */
+            pageTitle: 'Contact Mahjfit Support',
+            /* NEWCODE */
             seo: {
                 description: 'Contact the Mahjfit team for support, feedback, or partnership inquiries.',
                 keywords: 'contact mahjfit, mahjfit support',
                 openGraph: {
+                    /* OLDCODE
                     title: 'Contact Us | Mahjfit',
+                    OLDCODE */
+                    /* NEWCODE */
+                    title: 'Contact Mahjfit Support | Mahjfit',
+                    /* NEWCODE */
                     description: 'Get in touch with the Mahjfit support team.',
                     type: 'website',
                 },

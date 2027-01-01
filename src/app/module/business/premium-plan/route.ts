@@ -31,12 +31,35 @@ export class BMPremiumPlanRoute extends FoundationModuleRoute {
             actions: this.actionPrivilege(),
             /* NEWCODE: Public SEO */
             isPublic: true,
+            /* NEWCODE: English search title, " | Mahjfit" is added by the title service */
+            pageTitle: 'Free Beta & Premium Plans',
+            /* NEWCODE */
             seo: {
+                /* OLDCODE
                 description: 'Compare Mahjfit plans and unlock unlimited American Mahjong games, advanced AI bots, and progress tracking.',
+                OLDCODE */
+                /* NEWCODE */
+                description: 'Mahjfit beta access is free. Free and Premium plans for American Mahjong practice will be introduced at public launch.',
+                /* NEWCODE */
+                /* OLDCODE
                 keywords: 'mahjfit pricing, mahjfit premium, american mahjong subscription',
+                OLDCODE */
+                /* NEWCODE */
+                keywords: 'mahjfit beta, mahjfit premium, free american mahjong',
+                /* NEWCODE */
                 openGraph: {
+                    /* OLDCODE
                     title: 'Premium Plans | Mahjfit',
+                    OLDCODE */
+                    /* NEWCODE */
+                    title: 'Free Beta & Premium Plans | Mahjfit',
+                    /* NEWCODE */
+                    /* OLDCODE
                     description: 'Explore Mahjfit membership plans for unlimited American Mahjong.',
+                    OLDCODE */
+                    /* NEWCODE */
+                    description: 'Mahjfit beta access is free. Free and Premium plans for American Mahjong practice will be introduced at public launch.',
+                    /* NEWCODE */
                     type: 'website',
                     /* OLDCODE
                     image: 'https://app.mahjfit.com/assets/seo/og-default.png',

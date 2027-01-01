@@ -14,6 +14,7 @@ import { SLUG_SIGNUP, SLUG_SIGNUP_QUERYPARAM_SRC } from '@module/shared/preboard
 /* NEWCODE */
 import { environment } from '../../../../../../env/env';
 /* NEWCODE */
+import { RI_PRIVATE_PAGE } from '@libs/web-page/on-page-seo/const'; // NEWCODE
 
 @Service({ autoProvided: false })
 export class SignupRoute extends FoundationModuleRoute {
@@ -42,6 +43,7 @@ export class SignupRoute extends FoundationModuleRoute {
             isPublic: true,
             pageTitle: 'GL.MODULE.PREBOARDING.SIGNUP',
             seo: {
+                robots: RI_PRIVATE_PAGE, // NEWCODE: keeps the page out of search results and sitemap.xml
                 description: 'Create your free Mahjfit account to practice American Mahjong, sharpen your strategy, play against FitBots or friends, and upload your own card.',
                 keywords: 'mahjfit sign up, create mahjfit account, free american mahjong online',
                 openGraph: {

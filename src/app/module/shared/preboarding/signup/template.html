@@ -265,6 +265,10 @@
                     </mat-form-field>
                     -->
 
+                    <!-- NEWCODE -->
+                    <captcha-component />
+                    <!-- NEWCODE -->
+                    
                     <!-- ██████████ BUTTONS AREA ██████████████████████████████████████ -->
                     <div class="tw:flex tw:items-center tw:justify-end tw:gap-3">
 
@@ -283,7 +287,7 @@
                         </a>
                         <!-- NEWCODE -->
                         <button matButton="filled" type="submit" class="tw:relative tw:overflow-hidden"
-                            [disabled]="service.state.mutationForm().invalid() || service.state.mutationFormProcessing() || service.gpbs.processing">{{
+                            [disabled]="service.state.mutationForm().invalid() || service.state.mutationFormProcessing() || service.gpbs.processing || !service.captcha.isReady()">{{
                             'GL.MODULE.PREBOARDING.CREATE_ACCOUNT' | transloco }}
                         </button>
                     </div>

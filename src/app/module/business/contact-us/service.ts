@@ -14,6 +14,8 @@ import { NotifyBannerService } from '@base/notify-banner/service';
 import { BM_CONTACT_US_I18N_KEY, BM_CONTACT_US_LEAD_SUBJECT } from '@module/business/contact-us/const';
 import { BMContactUsState } from '@module/business/contact-us/state';
 import type { BMContactUsFormModelType } from '@module/business/contact-us/type';
+// NEWCODE
+import { CaptchaService } from '@libs/captcha/service';
 
 @Service({ autoProvided: false })
 export class BMContactUsService implements FoundationModuleServiceType {
@@ -28,6 +30,7 @@ export class BMContactUsService implements FoundationModuleServiceType {
     // NEWCODE
     private readonly api = inject(BfwApiService);
     private readonly log = inject(LogService);
+    public readonly captcha = inject(CaptchaService); // NEWCODE
 
     constructor() {
         // NEWCODE: banner state is global, drop alerts left by another page
@@ -83,6 +86,7 @@ export class BMContactUsService implements FoundationModuleServiceType {
             /* NEWCODE */
         } finally {
             this.state.setFormIsSaving(false);
+            this.captcha.reset(); // NEWCODE
         }
     }
 
@@ -100,6 +104,7 @@ export class BMContactUsService implements FoundationModuleServiceType {
         const created = await this.api.sdk.graphql.lead.create({
             input: [input],
             selection: { id: true },
+            headers: this.captcha.headers(), // NEWCODE
         });
 
         if (!created.data[0]?.id) {

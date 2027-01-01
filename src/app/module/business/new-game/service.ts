@@ -4,7 +4,10 @@
 // NEWCODE
 import { effect, inject, Service } from "@angular/core";
 import { BotLevelModeEnum, GameAllowJoinEnum } from "@bfw/api-sdk/graphql/endpoints/business";
-import { KeyValue } from "@angular/common";
+// OLDCODE
+// import { KeyValue } from "@angular/common";
+// NEWCODE
+import { DOCUMENT, KeyValue } from "@angular/common";
 import { Router } from "@angular/router";
 import { BMGameInstanceRoute } from "@module/business/game/route";
 import { ConfService } from "@libs/conf/service";
@@ -29,6 +32,7 @@ export class BMNewGameService implements FoundationModuleServiceType {
     public readonly i18n = inject(I18nService);
     public readonly ctxp = inject(ContextProfileService);
     public readonly router = inject(Router);
+    private readonly document = inject(DOCUMENT); // NEWCODE
     public readonly openUi = OPEN_AREA_UI;
     public readonly backUrl = BMDashboardRoute.absolutePath();
 
@@ -88,6 +92,20 @@ export class BMNewGameService implements FoundationModuleServiceType {
         return false;
     }
     /* NEWCODE */
+
+    // NEWCODE: a banner click picks Practice Mode (FitBots) with hand suggestions, then shows Start.
+    // It does not create a game: the player still picks the card and presses Start.
+    public onAdPlay(): void {
+        if (this.state.mutationFormProcessing()) return;
+
+        this.state.updateMutationFormModel({
+            allow_join: GameAllowJoinEnum.ONLY_BOT,
+            hint: new Date().toISOString(),
+        });
+        this.document.getElementById('ng-game-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        this.document.getElementById('ng-start')?.focus({ preventScroll: true });
+    }
+    // NEWCODE
 
     // ████ SUBMIT ██████████████████████████████████████████████████████
 
