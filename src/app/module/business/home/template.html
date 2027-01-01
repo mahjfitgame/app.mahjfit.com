@@ -19,7 +19,18 @@
     OLDCODE -->
     <!-- NEWCODE: WebP hero artwork -->
     <picture>
+      <!-- OLDCODE
       <source media="(min-width: 60rem)" srcset="/assets/home/bg-hero-section.webp" width="1446" height="676" />
+      OLDCODE -->
+      <!-- NEWCODE: 1024px copy for the max-w-5xl slot, full size for high-density screens -->
+      <source
+        media="(min-width: 60rem)"
+        srcset="/assets/home/bg-hero-section-1024.webp 1024w, /assets/home/bg-hero-section.webp 1446w"
+        sizes="(min-width: 66rem) 1024px, 100vw"
+        width="1446"
+        height="676"
+      />
+      <!-- NEWCODE -->
       <img
         src="/assets/home/bg-hero-section-vertical.webp"
         width="900"

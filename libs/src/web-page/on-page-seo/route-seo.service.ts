@@ -53,10 +53,20 @@ export class RouteSeoService {
     this.seo.update(finalSeo);
     OLDCODE */
     /* NEWCODE: og:url = canonical, so shared links point to the clean address. Set on every route, with or without route openGraph */
+    /* OLDCODE
     this.seo.update({
       ...finalSeo,
       openGraph: { ...finalSeo.openGraph, url: finalSeo.canonicalUrl },
     });
+    OLDCODE */
+    /* NEWCODE: twitter tags follow openGraph, so no route keeps the previous page's card */
+    const { title, description, image } = finalSeo.openGraph ?? {};
+    this.seo.update({
+      ...finalSeo,
+      openGraph: { ...finalSeo.openGraph, url: finalSeo.canonicalUrl },
+      twitter: { card: 'summary_large_image', title, description, image, ...finalSeo.twitter },
+    });
+    /* NEWCODE */
     /* NEWCODE */
   }
 

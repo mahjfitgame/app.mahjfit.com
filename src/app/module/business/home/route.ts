@@ -40,19 +40,44 @@ export class BMHomeRoute extends FoundationModuleRoute {
             /* NEWCODE: Public SEO + SoftwareApplication JSON-LD for Google & AI */
             isPublic: true,
             /* NEWCODE: English on purpose, same as the SEO title. " | Mahjfit" is added by the title service */
+            /* OLDCODE
             pageTitle: 'Play American Mahjong Online',
+            OLDCODE */
+            /* NEWCODE */
+            pageTitle: 'Train Your Brain. Elevate Your Game. | American Mahjong',
+            /* NEWCODE */
             /* NEWCODE */
             seo: {
+                /* OLDCODE
                 description: 'Play American Mahjong online with friends or AI bots following NMJL rules. Practice Charleston, get hand suggestions, and track your Mahjfit progress.',
+                OLDCODE */
+                /* NEWCODE */
+                description: 'Train your brain and elevate your game. Practice American Mahjong online with FitBots or friends, sharpen your strategy and track your progress.',
+                /* NEWCODE */
+                /* OLDCODE
                 keywords: 'american mahjong online, nmjl mahjong, play mahjong with friends, mahjong bot, mahjfit',
+                OLDCODE */
+                /* NEWCODE */
+                keywords: 'american mahjong online, mahjong brain training, mahjong practice, nmjl mahjong, play mahjong with friends, mahjfit',
+                /* NEWCODE */
                 openGraph: {
                     /* OLDCODE
                     title: 'Mahjfit — Play American Mahjong Online',
                     OLDCODE */
                     /* NEWCODE: same as the page title */
+                    /* OLDCODE
                     title: 'Play American Mahjong Online | Mahjfit',
+                    OLDCODE */
                     /* NEWCODE */
+                    title: 'Train Your Brain. Elevate Your Game. | American Mahjong | Mahjfit',
+                    /* NEWCODE */
+                    /* NEWCODE */
+                    /* OLDCODE
                     description: 'Play American Mahjong online with friends or AI bots following NMJL rules.',
+                    OLDCODE */
+                    /* NEWCODE */
+                    description: 'The daily workout for American mahjong players. Practice with FitBots or friends and sharpen your strategy.',
+                    /* NEWCODE */
                     type: 'website',
                     /* OLDCODE
                     image: 'https://app.mahjfit.com/assets/seo/og-default.png',
@@ -76,9 +101,17 @@ export class BMHomeRoute extends FoundationModuleRoute {
                     genre: 'Mahjong',
                     /* NEWCODE */
                     name: 'Mahjfit',
+                    /* NEWCODE */
+                    slogan: 'Train Your Brain. Elevate Your Game.',
+                    /* NEWCODE */
                     applicationCategory: 'GameApplication',
                     operatingSystem: 'Web, iOS, Android',
+                    /* OLDCODE
                     description: 'Online American Mahjong platform following NMJL rules with multiplayer tables and AI bots.',
+                    OLDCODE */
+                    /* NEWCODE */
+                    description: 'The daily workout for American mahjong players. Practice with FitBots or friends and sharpen your strategy.',
+                    /* NEWCODE */
                     /* OLDCODE
                     url: 'https://app.mahjfit.com/',
                     OLDCODE */

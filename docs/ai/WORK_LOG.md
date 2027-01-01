@@ -2725,3 +2725,35 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 - **Implementation**: Contact Us banners link to `/signup` (320x50) and `/new-game` (728x90, 300x250). New Game banners call `onAdPlay()`: selects Practice Mode with hand suggestions, scrolls to the form and focuses Start; no game is created. Banner text no longer claims Charleston practice or friend challenges.
 - **Verified**: `npm run build` succeeds; a temporary spec confirmed the New Game banner click. Not tried in a real browser.
 - **Open**: `new-game/component.spec.ts` fails as committed (no `_OpenAreaLayoutState` provider; with the header stubbed, 5 tests still fail on the user id mock and card label order).
+
+---
+
+## [2027-01-01] SEO titles and descriptions
+
+- **Agent**: Claude Code
+- **Implementation**: home title now leads with the tagline ("Train Your Brain. Elevate Your Game. | American Mahjong"); titles/descriptions updated for How to Play, FAQ, Premium Plans (no longer promises features before launch) and Contact Us; fallback tags in both index HTML files match home; `RouteSeoService` derives Twitter tags from Open Graph on every route.
+- **Open**: `public/robots.txt` has `Disallow: /`, so crawlers are blocked from the whole site. Left unchanged.
+
+---
+
+## [2027-01-01] Viewport allows pinch zoom
+
+- **Agent**: Claude Code
+- **Implementation**: removed `maximum-scale=1.0` and `user-scalable=no` from the viewport tag in `src/index.html` and `src/index.production.html` (PageSpeed accessibility audit). Native apps still block zoom via `zoomEnabled: false` in `capacitor.config.ts`.
+- **Verified**: source edit only. Not built or tried on a device.
+
+---
+
+## [2027-01-01] Footer copyright contrast
+
+- **Agent**: Claude Code
+- **Implementation**: copyright line in `src/app/area/open/template.html` changed from `on-surface/70` to `on-surface/90` (PageSpeed contrast audit).
+- **Verified**: contrast calculated from theme colours, light mode: about 3.3:1 before, 5:1 after. Not built or viewed in a browser.
+
+---
+
+## [2027-01-01] Right-sized hero and footer images
+
+- **Agent**: Claude Code
+- **Implementation**: added `bg-hero-section-1024.webp` (44 KB; original 92 KB) with `srcset`/`sizes` on the home hero, and `app-icon-flower-174.webp` (6 KB; original PNG 46 KB) in the open-area footer, now lazy-loaded. Originals kept (PageSpeed image audit).
+- **Verified**: both new files viewed. Not built or checked in a browser.
