@@ -1,7 +1,8 @@
 // file: src/app/module/business/profile/game-preference/state.ts
 import { computed, inject, resource, Service, signal } from '@angular/core';
 import { form } from '@angular/forms/signals';
-import { TileStyle, UserGamePreferences } from '@bfw/api-sdk/graphql/endpoints/business';
+import { BotLevelModeEnumAddon, GameAllowJoinEnumAddon, GameModeEnumAddon, GameRule, GameRuleTypeEnumAddon, TileStyle, UserGamePreferences } from '@bfw/api-sdk/graphql/endpoints/business';
+import { RecordSortDirectionEnum, RecordSortNullPositionEnum } from '@bfw/api-sdk/graphql/libs/crud.enum';
 import { BfwApiService } from '@libs/third-party-apis/bfw-api/service';
 import { ConfService } from '@libs/conf/service';
 import { ContextProfileService } from '@libs/context-profile/service';
@@ -42,12 +43,13 @@ export class BMProfileGamePreferenceState extends SignalStateService {
         this.initializeSignalState();
         this.api.sdk.graphql.initialize(UserGamePreferences);
         this.api.sdk.graphql.initialize(TileStyle);
+        this.api.sdk.graphql.initialize(GameRule);
     }
 
     // ████ LISTENERS ███████████████████████████████████████████████████
-    public override onActivate(): void {}
+    public override onActivate(): void { }
 
-    public override onDeactivate(): void {}
+    public override onDeactivate(): void { }
 
     // ██████████████████████████████████████████████████████████████████
     // ████ _record █████████████████████████████████████████████████████
@@ -80,9 +82,14 @@ export class BMProfileGamePreferenceState extends SignalStateService {
                     keyid: true,
                     tilest_id: true,
                     auto_pick: true,
-                    sound_off: true,
+                    action_audio_off: true,
+                    background_audio_off: true,
+                    grule_id: true,
+                    botlvl_id: true,
+                    mode: true,
+                    allow_join: true,
+                    hint: true,
                     fr_tile_style: { title: true },
-                    // NEWCODE
                     file_rule_card_a: true,
                     file_rule_card_a_url: { direct: true, secure: true, thumb: true },
                     file_rule_card_b: true,
@@ -113,11 +120,58 @@ export class BMProfileGamePreferenceState extends SignalStateService {
         auto_pick: {
             label: 'BM_PROFILE.GAME_PREFERENCE.FIELD.AUTO_PICK',
             type: UiInputTypeEnum.FLAG,
-            colspan: 6,
+            colspan: 4,
             flag: { label_only: true },
         },
-        sound_off: {
-            label: 'BM_PROFILE.GAME_PREFERENCE.FIELD.SOUND_OFF',
+        action_audio_off: {
+            label: 'BM_PROFILE.GAME_PREFERENCE.FIELD.ACTION_AUDIO_OFF',
+            type: UiInputTypeEnum.FLAG,
+            colspan: 4,
+            flag: { label_only: true },
+        },
+        background_audio_off: {
+            label: 'BM_PROFILE.GAME_PREFERENCE.FIELD.BACKGROUND_AUDIO_OFF',
+            type: UiInputTypeEnum.FLAG,
+            colspan: 4,
+            flag: { label_only: true },
+        },
+        grule_id: {
+            label: 'BM_PROFILE.GAME_PREFERENCE.FIELD.GRULE_ID',
+            placeholder: 'BM_PROFILE.GAME_PREFERENCE.FIELD.GRULE_ID_PH',
+            type: UiInputTypeEnum.SELECT,
+            colspan: 6,
+            option_loader: ({ abortSignal }) => this.loadGameRuleOption(abortSignal),
+        },
+        botlvl_id: {
+            label: 'BM_PROFILE.GAME_PREFERENCE.FIELD.BOTLVL_ID',
+            type: UiInputTypeEnum.SELECT,
+            colspan: 6,
+            option: {
+                [BotLevelModeEnumAddon.BEGINNER]: 'BM_PROFILE.GAME_PREFERENCE.OPTION.BOTLVL_ID.BEGINNER',
+                [BotLevelModeEnumAddon.INTERMEDIATE]: 'BM_PROFILE.GAME_PREFERENCE.OPTION.BOTLVL_ID.INTERMEDIATE',
+                [BotLevelModeEnumAddon.ADVANCED]: 'BM_PROFILE.GAME_PREFERENCE.OPTION.BOTLVL_ID.ADVANCED',
+            },
+        },
+        mode: {
+            label: 'BM_PROFILE.GAME_PREFERENCE.FIELD.MODE',
+            type: UiInputTypeEnum.SELECT,
+            colspan: 6,
+            option: {
+                [GameModeEnumAddon.FOUR_PLAYERS]: 'BM_PROFILE.GAME_PREFERENCE.OPTION.MODE.FOUR_PLAYERS',
+            },
+        },
+        allow_join: {
+            label: 'BM_PROFILE.GAME_PREFERENCE.FIELD.ALLOW_JOIN',
+            type: UiInputTypeEnum.SELECT,
+            colspan: 6,
+            option: {
+                [GameAllowJoinEnumAddon.ONLY_BOT]: 'BM_PROFILE.GAME_PREFERENCE.OPTION.ALLOW_JOIN.ONLY_BOT',
+                [GameAllowJoinEnumAddon.PUBLIC]: 'BM_PROFILE.GAME_PREFERENCE.OPTION.ALLOW_JOIN.PUBLIC',
+                [GameAllowJoinEnumAddon.TEACHER]: 'BM_PROFILE.GAME_PREFERENCE.OPTION.ALLOW_JOIN.TEACHER',
+            },
+        },
+        hint: {
+            label: 'BM_PROFILE.GAME_PREFERENCE.FIELD.HINT',
             type: UiInputTypeEnum.FLAG,
             colspan: 6,
             flag: { label_only: true },
@@ -195,6 +249,66 @@ export class BMProfileGamePreferenceState extends SignalStateService {
         }
         return option;
     }
+
+    /* NEWCODE: active game rules for default grule_id preference */
+    public async loadGameRuleOption(abortSignal?: AbortSignal): Promise<Map<number, string>> {
+        const resp = await this.api.sdk.graphql.gameRule.find({
+            filter: {
+                take: 100,
+                withDeleted: false,
+                order: {
+                    default: { direction: RecordSortDirectionEnum.DESC, nulls: RecordSortNullPositionEnum.LAST },
+                    year: { direction: RecordSortDirectionEnum.DESC, nulls: RecordSortNullPositionEnum.LAST },
+                },
+                where: [{
+                    active: { nulls: true },
+                    deleted: { nulls: true },
+                    type: { equal: String(GameRuleTypeEnumAddon.OFFICIAL) },
+                }],
+            },
+            selection: { rows: { id: true, title: true, year: true } },
+            signal: abortSignal,
+        });
+
+        const option = new Map<number, string>();
+        for (const row of resp.data.rows ?? []) {
+            if (row.id !== undefined) {
+                const label = [row.title, row.year].filter((v) => v !== null && v !== undefined && v !== '').join(' ');
+                option.set(row.id, label || String(row.id));
+            }
+        }
+        return option;
+    }
+
+    private readonly _gameRuleOptions = resource({
+        loader: ({ abortSignal }) => this.loadGameRuleOption(abortSignal),
+    });
+
+    public readonly viewGameRuleTitle = computed<string>(() => {
+        const id = this.record()?.grule_id;
+        if (id == null) return '—';
+        const map = this._gameRuleOptions.hasValue() ? this._gameRuleOptions.value() : null;
+        return map?.get(id) ?? String(id);
+    });
+
+    public readonly viewBotLevelKey = computed<string | null>(() => {
+        const id = this.record()?.botlvl_id;
+        if (id == null) return null;
+        return (this.FIELD_OBJ['botlvl_id']?.option as Record<number, string> | undefined)?.[id] ?? null;
+    });
+
+    public readonly viewModeKey = computed<string | null>(() => {
+        const id = this.record()?.mode;
+        if (id == null) return null;
+        return (this.FIELD_OBJ['mode']?.option as Record<number, string> | undefined)?.[id] ?? null;
+    });
+
+    public readonly viewAllowJoinKey = computed<string | null>(() => {
+        const id = this.record()?.allow_join;
+        if (id == null) return null;
+        return (this.FIELD_OBJ['allow_join']?.option as Record<number, string> | undefined)?.[id] ?? null;
+    });
+    /* NEWCODE */
 
     // ██████████████████████████████████████████████████████████████████
     // ████ url █████████████████████████████████████████████████████████

@@ -1410,7 +1410,12 @@ export class PhaserComponent implements AfterViewInit {
       const prefs = this.gameState.personal_user_preferences();
       if (!this.backgroundMusicInitializedFromPrefs && prefs !== undefined) {
         this.backgroundMusicInitializedFromPrefs = true;
+        /* OLDCODE
         this.localBackgroundMusicEnabled.set(!Boolean(prefs.sound_off));
+        OLDCODE */
+        /* NEWCODE */
+        this.localBackgroundMusicEnabled.set(!Boolean(prefs.background_audio_off));
+        /* NEWCODE */
       }
     });
 
@@ -4534,6 +4539,7 @@ export class PhaserComponent implements AfterViewInit {
     }
 
     this.helpFaqOpen.set(true);
+    /* OLDCODE
     this.helpFaqDialogRef = this.dialog.open(HelpFaqPopupComponent, {
       width: "100%",
       maxWidth: "672px",
@@ -4542,6 +4548,19 @@ export class PhaserComponent implements AfterViewInit {
       panelClass: [],
       autoFocus: "first-tabbable",
     });
+    OLDCODE */
+    /* NEWCODE: 98% height with top/bottom gap on desktop (>= 1024px), full-screen on mobile/tablet */
+    const isDesktop = typeof window !== "undefined" && window.innerWidth >= 1024;
+    const dialogHeight = isDesktop ? "98dvh" : "100dvh";
+    this.helpFaqDialogRef = this.dialog.open(HelpFaqPopupComponent, {
+      width: "100%",
+      maxWidth: "672px",
+      height: dialogHeight,
+      maxHeight: dialogHeight,
+      panelClass: [],
+      autoFocus: "first-tabbable",
+    });
+    /* NEWCODE */
     this.helpFaqDialogRef.afterClosed().subscribe(() => {
       this.helpFaqDialogRef = undefined;
       this.helpFaqOpen.set(false);
@@ -4632,13 +4651,23 @@ export class PhaserComponent implements AfterViewInit {
     const drawerRect = toRect(drawerEl, 14);
     const next = {
       "hamburger-drawer": drawerRect,
+      /* OLDCODE
       "hamburger-reload": toRect(findItem("Reload Game"), 8),
       "hamburger-restart": toRect(findItem("Restart Game"), 8),
       "hamburger-quit": toRect(findItem("Quit/exit", "Quit Game"), 8),
+      OLDCODE */
+      /* NEWCODE */
+      "hamburger-reload": toRect(findItem("Reload", "Reload Game"), 8),
+      "hamburger-restart": toRect(findItem("Restart", "Restart Game"), 8),
+      "hamburger-quit": toRect(findItem("Exit", "Quit/exit", "Quit Game"), 8),
+      /* NEWCODE */
       "mobile-action-sort": toRect(findItem("Sort by rank", "Sort by suit"), 8),
       "mobile-action-hint": toRect(findItem("Hint"), 8),
       "mobile-action-card": toRect(findItem("Card"), 8),
       "mobile-action-settings": toRect(findItem("Settings"), 8),
+      /* NEWCODE: Quit Game item inside mobile action menu */
+      "mobile-action-quit": toRect(findItem("Quit Game", "Quit/exit"), 8),
+      /* NEWCODE */
       "action-drawer": drawerRect,
       "action-autopick": toRect(findItem("settings:toggle-auto-pick"), 8),
       "action-audio": toRect(findItem("settings:toggle-game-audio"), 8),

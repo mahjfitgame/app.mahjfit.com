@@ -10,7 +10,10 @@
             <h2 mat-dialog-title
                 class="tw:text-lg! tw:font-semibold tw:m-0! tw:p-0! tw:leading-tight tw:before:hidden! tw:wrap-break-word"
             >
-                {{ data.titleKey | transloco: data.params }}
+                <!-- OLDCODE {{ data.titleKey | transloco: data.params }} OLDCODE -->
+                <!-- NEWCODE -->
+                {{ translateText(data.titleKey) }}
+                <!-- NEWCODE -->
             </h2>
             @if (data.label) {
                 <p class="tw:text-sm tw:font-normal tw:m-0 tw:mt-0.5 tw:leading-tight tw:opacity-70 tw:truncate">{{ data.label }}</p>
@@ -21,7 +24,10 @@
 
 <mat-dialog-content class="tw:overflow-x-hidden!">
     <p class="tw:text-sm! tw:wrap-break-word">
-        {{ data.messageKey | transloco: data.params }}
+        <!-- OLDCODE {{ data.messageKey | transloco: data.params }} OLDCODE -->
+        <!-- NEWCODE -->
+        {{ translateText(data.messageKey) }}
+        <!-- NEWCODE -->
     </p>
 </mat-dialog-content>
 
@@ -31,10 +37,15 @@
         type="button"
         (click)="close(false)"
     >
+        <!-- OLDCODE
         {{
             (data.cancelLabelKey ?? 'GL.COMMON.CANCEL')
                 | transloco: data.params
         }}
+        OLDCODE -->
+        <!-- NEWCODE -->
+        {{ translateText(data.cancelLabelKey ?? 'GL.COMMON.CANCEL') }}
+        <!-- NEWCODE -->
     </button>
 
     <button
@@ -43,6 +54,9 @@
         [class]="data.danger ? 'tw:bg-error! tw:text-on-error!' : ''"
         (click)="close(true)"
     >
-        {{ data.confirmLabelKey | transloco: data.params }}
+        <!-- OLDCODE {{ data.confirmLabelKey | transloco: data.params }} OLDCODE -->
+        <!-- NEWCODE -->
+        {{ translateText(data.confirmLabelKey) }}
+        <!-- NEWCODE -->
     </button>
 </mat-dialog-actions>

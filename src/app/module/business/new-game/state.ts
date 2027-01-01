@@ -1,7 +1,15 @@
 // file: src/app/module/business/new-game/state.ts
-import { inject, resource, Service, signal } from "@angular/core";
+import { effect, inject, resource, Service, signal } from "@angular/core";
 import { disabled, form, required, validate } from "@angular/forms/signals";
+/* OLDCODE
 import { BotLevelModeEnum, Game, GameAllowJoinEnum, GameCreateInputDto, GameCreateOutputDto, GameModeEnum, GameRule, GameRuleFindInputDto, GameRuleFindOutputSelectionSchema, GameRuleTypeEnumAddon } from "@bfw/api-sdk/graphql/endpoints/business";
+OLDCODE */
+/* OLDCODE
+import { BotLevelModeEnum, Game, GameAllowJoinEnum, GameCreateInputDto, GameCreateOutputDto, GameModeEnum, GameRule, GameRuleFindInputDto, GameRuleFindOutputSelectionSchema, GameRuleTypeEnumAddon, UserGamePreferencesEntity } from "@bfw/api-sdk/graphql/endpoints/business";
+OLDCODE */
+/* NEWCODE */
+import { BotLevelModeEnum, BotLevelModeEnumAddon, Game, GameAllowJoinEnum, GameAllowJoinEnumAddon, GameCreateInputDto, GameCreateOutputDto, GameModeEnum, GameModeEnumAddon, GameRule, GameRuleFindInputDto, GameRuleFindOutputSelectionSchema, GameRuleTypeEnumAddon, UserGamePreferencesEntity } from "@bfw/api-sdk/graphql/endpoints/business";
+/* NEWCODE */
 import { RecordSortDirectionEnum, RecordSortNullPositionEnum } from "@bfw/api-sdk/graphql/libs/crud.enum";
 import { ConfService } from "@libs/conf/service";
 import { LogService } from "@libs/log/service";
@@ -211,6 +219,75 @@ export class BMNewGameState extends SignalStateService implements FoundationModu
         },
     });
 
+    /* NEWCODE: load user game preferences and apply saved New Game defaults */
+    private hasAppliedUserPreferences = false;
+
+    public readonly userPreferencesResource = resource({
+        params: () => this.ctxp.state.user_id ?? undefined,
+        loader: async ({ params }) => {
+            const pref = await this.userGamePreferences.find(params).catch((error: unknown) => {
+                this.log.error('[BMNewGameState] game preferences load failed', error);
+                return null;
+            });
+            if (pref && !this.hasAppliedUserPreferences) {
+                this.hasAppliedUserPreferences = true;
+                this.applyUserPreferencesToForm(pref);
+            }
+            return pref;
+        },
+    });
+
+    private applyUserPreferencesToForm(pref: UserGamePreferencesEntity): void {
+        const fo = this.mutationFieldObj();
+        const patch: Partial<BMNewGameMutationFormModelType> = {};
+
+        if (pref.grule_id != null) {
+            patch.grule_id = pref.grule_id;
+        }
+        /* OLDCODE
+        if (pref.botlvl_id != null && fo.botlvl_id.option && pref.botlvl_id in fo.botlvl_id.option) {
+            patch.botlvl_id = pref.botlvl_id as unknown as BotLevelModeEnum;
+        }
+        if (pref.mode != null && fo.mode.option && pref.mode in fo.mode.option) {
+            patch.mode = pref.mode as unknown as GameModeEnum;
+        }
+        if (pref.allow_join != null && fo.allow_join.option && pref.allow_join in fo.allow_join.option) {
+            patch.allow_join = pref.allow_join as unknown as GameAllowJoinEnum;
+        }
+        OLDCODE */
+        /* NEWCODE: UserGamePreferences stores numeric *EnumAddon IDs (1, 2, 3...) while New Game uses string enum keys */
+        if (pref.botlvl_id != null) {
+            const botlvlKey = BotLevelModeEnumAddon[pref.botlvl_id] as BotLevelModeEnum | undefined;
+            if (botlvlKey && fo.botlvl_id.option && botlvlKey in fo.botlvl_id.option) {
+                patch.botlvl_id = botlvlKey;
+            }
+        }
+        if (pref.mode != null) {
+            const modeKey = GameModeEnumAddon[pref.mode] as GameModeEnum | undefined;
+            if (modeKey && fo.mode.option && modeKey in fo.mode.option) {
+                patch.mode = modeKey;
+            }
+        }
+        if (pref.allow_join != null) {
+            const allowJoinKey = GameAllowJoinEnumAddon[pref.allow_join] as GameAllowJoinEnum | undefined;
+            if (allowJoinKey && fo.allow_join.option && allowJoinKey in fo.allow_join.option) {
+                patch.allow_join = allowJoinKey;
+            }
+        }
+        /* NEWCODE */
+        if (pref.hint !== undefined) {
+            patch.hint = pref.hint;
+        }
+        if (pref.tilest_id != null) {
+            patch.tilest_id = pref.tilest_id;
+        }
+
+        if (Object.keys(patch).length > 0) {
+            this.updateMutationFormModel(patch);
+        }
+    }
+    /* NEWCODE */
+
     // ████ SIGNAL PROPERTIES ███████████████████████████████████████████
 
     private readonly _error = signal<string | null>(null);
@@ -219,6 +296,11 @@ export class BMNewGameState extends SignalStateService implements FoundationModu
     constructor() {
         super();
         this.initializeSignalState();
+        /* NEWCODE: trigger userPreferencesResource so New Game pre-fills from saved preferences */
+        effect(() => {
+            this.userPreferencesResource.value();
+        });
+        /* NEWCODE */
     }
 
     // ████ LISTENERS ███████████████████████████████████████████████████
@@ -348,6 +430,7 @@ export class BMNewGameState extends SignalStateService implements FoundationModu
         this.api.sdk.graphql.initialize(Game);
 
         // sdk type has no null hint
+        /* OLDCODE
         const gameCreateInput = {
             ...input,
             tilest_id: preference?.tilest_id ?? input.tilest_id,
@@ -355,6 +438,16 @@ export class BMNewGameState extends SignalStateService implements FoundationModu
             dealer_u_id: currentUserId,
             current_turn_u_id: currentUserId,
         } as GameCreateInputDto;
+        OLDCODE */
+        /* NEWCODE */
+        const gameCreateInput = {
+            ...input,
+            tilest_id: input.tilest_id ?? preference?.tilest_id,
+            owner_u_id: currentUserId,
+            dealer_u_id: currentUserId,
+            current_turn_u_id: currentUserId,
+        } as GameCreateInputDto;
+        /* NEWCODE */
 
         try {
             const http = await this.api.sdk.graphql.game.create({

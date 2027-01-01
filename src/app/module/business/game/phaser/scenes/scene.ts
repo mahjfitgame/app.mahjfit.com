@@ -1641,6 +1641,16 @@ export class PhaserScene extends Phaser.Scene {
   private setRack(tiles: readonly GameTileEntity[], animate: boolean = false): void {
     //this.validateTiles(tiles);
     this.rackTiles = [...tiles];
+    /* NEWCODE (2027-01-01): only clear optimisticPassTileIds once the server's new rack confirms those tiles left the hand */
+    if (this.stateManager.optimisticPassTileIds.length > 0) {
+      const serverIds = new Set(tiles.map((t) => Number(t.tile_id)));
+      for (let i = this.stateManager.optimisticPassTileIds.length - 1; i >= 0; i -= 1) {
+        if (!serverIds.has(Number(this.stateManager.optimisticPassTileIds[i]))) {
+          this.stateManager.optimisticPassTileIds.splice(i, 1);
+        }
+      }
+    }
+    /* NEWCODE (2027-01-01) */
     const needs1xAtlas = !this.textures.exists(TILE_ATLAS_1X_KEY);
     const needs2xAtlas = !this.textures.exists(TILE_ATLAS_2X_KEY);
 
@@ -1778,6 +1788,7 @@ export class PhaserScene extends Phaser.Scene {
       }
     }
 
+    /* OLDCODE (2027-01-01): caused passed tiles to snap back to rack when resize/reconcile ran before new setRack arrived
     // Clean up any stale optimisticPassTileIds for tiles the server confirms in the hand
     for (const tile of this.rackTiles) {
       const optIdx = this.stateManager.optimisticPassTileIds.indexOf(tile.tile_id!);
@@ -1785,6 +1796,7 @@ export class PhaserScene extends Phaser.Scene {
         this.stateManager.optimisticPassTileIds.splice(optIdx, 1);
       }
     }
+    OLDCODE (2027-01-01) */
 
 
     const activeServerTileIds = new Set(this.rackTiles.map((t) => t.tile_id!));
@@ -1833,8 +1845,17 @@ export class PhaserScene extends Phaser.Scene {
         }
 
 
+        /* OLDCODE (2027-01-01)
         // If the tile was in exposure or pass waiting, return it to the rack
         if (existingRuntime.zone === "exposure" || existingRuntime.zone === "pass") {
+        OLDCODE (2027-01-01) */
+        /* NEWCODE (2027-01-01): never pull a pass tile back to the rack while pass animation is running */
+        if (existingRuntime.zone === "pass" && this.isPassAnimating) {
+          continue;
+        }
+        // If the tile was in exposure or pass waiting, return it to the rack
+        if (existingRuntime.zone === "exposure" || existingRuntime.zone === "pass") {
+        /* NEWCODE (2027-01-01) */
           existingRuntime.zone = "rack";
           existingRuntime.selected = false;
           existingRuntime.isDragging = false;
@@ -8356,6 +8377,9 @@ export class PhaserScene extends Phaser.Scene {
 
   // Positions all tiles currently sitting in the PASS waiting area.
   private layoutPassWaitingTiles(animate: boolean): void {
+    /* NEWCODE (2027-01-01): do not re-layout or re-show pass waiting tiles while pass animation is in flight */
+    if (this.isPassAnimating) return;
+    /* NEWCODE (2027-01-01) */
     const ids = [...this.passWaitingTileIds];
     const targets = this.passAreaTargets(this.currentPassDestination, ids.length);
     const angle = this.passTileAngle(this.currentPassDestination);

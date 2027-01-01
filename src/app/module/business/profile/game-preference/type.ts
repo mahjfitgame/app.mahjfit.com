@@ -25,7 +25,21 @@ export type BMProfileGamePreferenceRuleCardType = {
 };
 
 /** the columns the form edits; each must exist on UserGamePreferencesUpdateInputSetsDto */
+/* OLDCODE
 export type BMProfileGamePreferenceFormKeyType = 'tilest_id' | 'auto_pick' | 'sound_off';
+OLDCODE */
+/* NEWCODE */
+export type BMProfileGamePreferenceFormKeyType =
+    | 'tilest_id'
+    | 'auto_pick'
+    | 'action_audio_off'
+    | 'background_audio_off'
+    | 'grule_id'
+    | 'botlvl_id'
+    | 'mode'
+    | 'allow_join'
+    | 'hint';
+/* NEWCODE */
 
 export type BMProfileGamePreferenceFormModelType = {
     [K in BMProfileGamePreferenceFormKeyType]: NonNullable<UserGamePreferencesUpdateInputSetsDto[K]> | null;

@@ -1144,8 +1144,19 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
     public readonly game_audio_enabled = computed<boolean>(() => {
         const override = this._soundOffOverride();
         if (override !== null) return !override;
+        /* OLDCODE
         return !Boolean(this.personal_user_preferences()?.sound_off);
+        OLDCODE */
+        /* NEWCODE */
+        return !Boolean(this.personal_user_preferences()?.action_audio_off);
+        /* NEWCODE */
     });
+
+    /* NEWCODE */
+    public readonly background_audio_enabled = computed<boolean>(() => {
+        return !Boolean(this.personal_user_preferences()?.background_audio_off);
+    });
+    /* NEWCODE */
 
 
 
@@ -1534,7 +1545,13 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
                     file_rule_card_a_url: true,
                     file_rule_card_b_url: true,
                     file_rule_card_c_url: true,
+                    /* OLDCODE
                     sound_off: true,
+                    OLDCODE */
+                    /* NEWCODE */
+                    action_audio_off: true,
+                    background_audio_off: true,
+                    /* NEWCODE */
                 },
 
                 // Hand suggestions and tile highlights from server
@@ -3211,7 +3228,12 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
                 selection: { affected: true },
                 input: {
                     where,
+                    /* OLDCODE
                     sets: { sound_off: soundOffValue } as unknown as UserGamePreferencesUpdateInputSetsDto,
+                    OLDCODE */
+                    /* NEWCODE */
+                    sets: { action_audio_off: soundOffValue } as unknown as UserGamePreferencesUpdateInputSetsDto,
+                    /* NEWCODE */
                 },
             });
 
@@ -3228,13 +3250,18 @@ export class BMGameState extends SignalStateService implements FoundationModuleS
                     ...currentPersonal,
                     user_preferences: {
                         ...(currentPersonal.user_preferences ?? {}),
+                        /* OLDCODE
                         sound_off: soundOffValue,
+                        OLDCODE */
+                        /* NEWCODE */
+                        action_audio_off: soundOffValue,
+                        /* NEWCODE */
                     },
                 });
             }
             return true;
         } catch (error) {
-            this.log.error('[BMGameState] Failed to update sound_off preference', error);
+            this.log.error('[BMGameState] Failed to update action_audio_off preference', error);
             return false;
         }
     }

@@ -9,10 +9,14 @@ Eliminate the root cause of Charleston passed tiles snapping/returning back to t
 
 ## File 1: `src/app/module/business/game/phaser/animation.ts`
 
-### `animatePassWaitingTilesIntoSeatRack()` — animate detached face clone instead of live `item.image`
+### `animatePassWaitingTilesIntoSeatRack()` (`L226-281`) — animate detached face clone instead of live `item.image`
 
 #### Before
 ```ts
+  animatePassWaitingTilesIntoSeatRack(items: readonly PassWaitingTileAnimation[], targets: readonly AnimationPoint[], size: AnimationSize, endAngle: number, onCloneCreated: (clone: Phaser.GameObjects.Container) => void, onFinished: () => void): void {
+    if (!items.length) { onFinished(); return; }
+    let completed = 0;
+    const completeOne = (): void => { completed++; if (completed === items.length) onFinished(); };
     items.forEach((item, index) => {
       const target = targets[index];
       if (!target || !item.image) { completeOne(); return; }
@@ -34,6 +38,10 @@ Eliminate the root cause of Charleston passed tiles snapping/returning back to t
 
 #### After
 ```ts
+  animatePassWaitingTilesIntoSeatRack(items: readonly PassWaitingTileAnimation[], targets: readonly AnimationPoint[], size: AnimationSize, endAngle: number, onCloneCreated: (clone: Phaser.GameObjects.GameObject) => void, onFinished: () => void): void {
+    if (!items.length) { onFinished(); return; }
+    let completed = 0;
+    const completeOne = (): void => { completed++; if (completed === items.length) onFinished(); };
     items.forEach((item, index) => {
       const target = targets[index];
       if (!target || !item.image) { completeOne(); return; }
@@ -45,7 +53,7 @@ Eliminate the root cause of Charleston passed tiles snapping/returning back to t
         .setDisplaySize(src.displayWidth, src.displayHeight)
         .setAngle(src.angle)
         .setDepth(181);
-      const startScaleX = faceClone.scaleX;
+      onCloneCreated(faceClone);
 
       src.disableInteractive();
       src.setVisible(false);
@@ -59,20 +67,17 @@ Eliminate the root cause of Charleston passed tiles snapping/returning back to t
         duration: 110,
         ease: "Sine.easeIn",
         onComplete: () => {
-          faceClone.setScale(startScaleX, faceClone.scaleY);
           faceClone.destroy();
           this.scene.tweens.add({
             targets: tileBack,
             ...
 ```
 
-*(Also pass `onCloneCreated(faceClone)` if you want `clearPassAnimationClones()` to clean it up on scene destroy/reset.)*
-
 ---
 
 ## File 2: `src/app/module/business/game/phaser/scenes/scene.ts`
 
-### 2A. `setCharlestonState()` — detach `deferredIds` from `tileMap` immediately after spawning detached clones
+### 2A. `setCharlestonState()` (`L7111-7150`) — detach `deferredIds` from `tileMap` immediately after spawning detached clones
 
 #### Before
 ```ts
@@ -122,7 +127,7 @@ Eliminate the root cause of Charleston passed tiles snapping/returning back to t
       this.reconcileRackTiles(false);
 ```
 
-### 2B. `submitPassWaitingTiles()` (1-human mode) — hide/detach live sprites immediately before tween
+### 2B. `submitPassWaitingTiles()` (`L8709-8720`, 1-human mode) — hide/detach live sprites immediately before tween
 
 #### Before
 ```ts

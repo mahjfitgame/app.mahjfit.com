@@ -105,14 +105,66 @@
             <ng-container *ngTemplateOutlet="flagChip; context: { $implicit: !!record?.auto_pick }" />
           </dd>
         </div>
+        <!-- OLDCODE
         <div>
           <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.GAME_PREFERENCE.FIELD.SOUND_OFF' | transloco }}</dt>
           <dd class="{{ service.ui.dd }}">
             <ng-container *ngTemplateOutlet="flagChip; context: { $implicit: !!record?.sound_off }" />
           </dd>
         </div>
+        OLDCODE -->
+        <!-- NEWCODE -->
+        <div>
+          <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.GAME_PREFERENCE.FIELD.ACTION_AUDIO_OFF' | transloco }}</dt>
+          <dd class="{{ service.ui.dd }}">
+            <ng-container *ngTemplateOutlet="flagChip; context: { $implicit: !!record?.action_audio_off }" />
+          </dd>
+        </div>
+        <div>
+          <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.GAME_PREFERENCE.FIELD.BACKGROUND_AUDIO_OFF' | transloco }}</dt>
+          <dd class="{{ service.ui.dd }}">
+            <ng-container *ngTemplateOutlet="flagChip; context: { $implicit: !!record?.background_audio_off }" />
+          </dd>
+        </div>
+        <!-- NEWCODE -->
       </dl>
     </div>
+
+    <!-- NEWCODE: default New Game configuration summary -->
+    <div class="{{ service.ui.card }}">
+      <div class="{{ service.ui.head }}">
+        <mat-icon class="{{ service.ui.headIcon }}">sports_esports</mat-icon>
+        <h3 class="{{ service.ui.headTitle }}">{{ 'BM_PROFILE.GAME_PREFERENCE.CARD.NEW_GAME_DEFAULTS' | transloco }}</h3>
+        @if (updatePath) {
+          <a mat-button [routerLink]="updatePath">{{ 'GL.ACTION.UPDATE' | transloco }}</a>
+        }
+      </div>
+      <dl class="{{ service.ui.body }} tw:m-0 tw:grid tw:grid-cols-1 tw:gap-x-6 tw:gap-y-3 tw:sm:grid-cols-3">
+        <div>
+          <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.GAME_PREFERENCE.FIELD.GRULE_ID' | transloco }}</dt>
+          <dd class="{{ service.ui.dd }}">{{ service.state.viewGameRuleTitle() }}</dd>
+        </div>
+        <div>
+          <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.GAME_PREFERENCE.FIELD.BOTLVL_ID' | transloco }}</dt>
+          <dd class="{{ service.ui.dd }}">{{ service.state.viewBotLevelKey() ? (service.state.viewBotLevelKey()! | transloco) : '—' }}</dd>
+        </div>
+        <div>
+          <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.GAME_PREFERENCE.FIELD.MODE' | transloco }}</dt>
+          <dd class="{{ service.ui.dd }}">{{ service.state.viewModeKey() ? (service.state.viewModeKey()! | transloco) : '—' }}</dd>
+        </div>
+        <div>
+          <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.GAME_PREFERENCE.FIELD.ALLOW_JOIN' | transloco }}</dt>
+          <dd class="{{ service.ui.dd }}">{{ service.state.viewAllowJoinKey() ? (service.state.viewAllowJoinKey()! | transloco) : '—' }}</dd>
+        </div>
+        <div>
+          <dt class="{{ service.ui.dt }}">{{ 'BM_PROFILE.GAME_PREFERENCE.FIELD.HINT' | transloco }}</dt>
+          <dd class="{{ service.ui.dd }}">
+            <ng-container *ngTemplateOutlet="flagChip; context: { $implicit: !!record?.hint }" />
+          </dd>
+        </div>
+      </dl>
+    </div>
+    <!-- NEWCODE -->
 
     <div class="{{ service.ui.card }}">
       <div class="{{ service.ui.head }}">
