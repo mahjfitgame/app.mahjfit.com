@@ -16,6 +16,7 @@ import { PullToRefreshService } from './service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (!ptrService.isDisabled() && (pullDistance() > 0 || refreshing())) {
+      <!-- OLDCODE: tw:-translate-x-1/2 (Tailwind v4 translate property) doubled the -50% offset from [style.transform] translate3d(-50%, ...)
       <div
         class="tw:pointer-events-none tw:fixed tw:left-1/2 tw:top-[calc(env(safe-area-inset-top,0px)+3.75rem)] tw:z-[1000] tw:-translate-x-1/2 tw:transition-transform tw:duration-150 tw:ease-out"
         [style.transform]="
@@ -23,6 +24,16 @@ import { PullToRefreshService } from './service';
         "
         aria-live="polite"
       >
+      OLDCODE -->
+      <!-- NEWCODE: horizontal centering handled solely by translate3d(-50%, ..., 0) -->
+      <div
+        class="tw:pointer-events-none tw:fixed tw:left-1/2 tw:top-[calc(env(safe-area-inset-top,0px)+3.75rem)] tw:z-[1000] tw:transition-transform tw:duration-150 tw:ease-out"
+        [style.transform]="
+          'translate3d(-50%, ' + (refreshing() ? 16 : Math.min(pullDistance() * 0.55, 56)) + 'px, 0)'
+        "
+        aria-live="polite"
+      >
+      <!-- NEWCODE -->
         <div
           class="tw:flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full tw:bg-surface tw:text-primary tw:shadow-lg tw:border tw:border-primary/20"
         >
