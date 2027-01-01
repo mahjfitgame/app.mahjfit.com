@@ -1,7 +1,8 @@
 // file: src/app/module/business/progress-card/route.ts
 
 import { FoundationAreaEnum } from '@libs/foundation/enum';
-import { FoundationModuleRouteDefinitionType, FoundationModuleRouteNavType } from '@libs/foundation/module/type';
+import { FoundationModuleRouteDefinitionType, FoundationModuleRouteNavType, FoundationModuleRouteResolveType } from '@libs/foundation/module/type';
+import { i18nResolve } from '@base/internationalization/resolver'; // NEWCODE
 import { FoundationModuleRoute } from '@libs/foundation/module/route';
 import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 import { SLUG_BM_PROGRESS_CARD } from '@module/business/progress-card/slug';
@@ -27,6 +28,13 @@ export class BMProgressCardRoute extends FoundationModuleRoute {
             actions: this.actionPrivilege(),
         };
     }
+
+    // RESOLVE ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    /* NEWCODE: Load module translations before component renders (pure string key, avoids const.ts SDK imports) */
+    public static override resolve(): FoundationModuleRouteResolveType {
+        return i18nResolve('app.module.business.progress-card');
+    }
+    /* NEWCODE */
 
     // NAV ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
     public static override nav(): FoundationModuleRouteNavType {

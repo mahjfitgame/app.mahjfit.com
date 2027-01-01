@@ -1,7 +1,8 @@
 // file: src/app/module/business/new-game/route.ts
 
 import { FoundationAreaEnum } from '@libs/foundation/enum';
-import { FoundationModuleRouteDefinitionType, FoundationModuleRouteNavType } from '@libs/foundation/module/type';
+import { FoundationModuleRouteDefinitionType, FoundationModuleRouteNavType, FoundationModuleRouteResolveType } from '@libs/foundation/module/type';
+import { i18nResolve } from '@base/internationalization/resolver'; // NEWCODE
 import { FoundationModuleRoute } from '@libs/foundation/module/route';
 import { FoundationNavPositionEnum } from '@libs/foundation/nav/enum';
 import { SLUG_BM_NEW_GAME } from '@module/business/new-game/slug';
@@ -29,6 +30,13 @@ export class BMNewGameRoute extends FoundationModuleRoute {
             actions: this.actionPrivilege(),
         };
     }
+
+    // RESOLVE ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    /* NEWCODE: Load module translations before component renders (pure string key, avoids const.ts SDK imports) */
+    public static override resolve(): FoundationModuleRouteResolveType {
+        return i18nResolve('app.module.business.new-game');
+    }
+    /* NEWCODE */
 
     // NAV ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
     public static override nav(): FoundationModuleRouteNavType {

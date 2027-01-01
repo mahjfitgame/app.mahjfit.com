@@ -5,6 +5,7 @@
         <mat-card class="tw:mb-6 tw:overflow-hidden tw:rounded-4xl! tw:bg-white tw:shadow-none! tw:md:shadow-sm!">
             <mat-card-header class="tw:flex-col! tw:items-stretch!">
                 <div class="tw:p-2 tw:w-full tw:text-center tw:lg:text-start">
+                    <!-- OLDCODE: @defer (on idle) hid SSR heading behind a skeleton placeholder
                     @defer (on idle) {
                     <h1 class="tw:mb-1 tw:text-4xl tw:font-normal! tw:tracking-tight tw:text-primary">
                         {{ 'PREBOARDING_RECOVERPASSWORD.MODULE.TITLE' | transloco }}
@@ -16,6 +17,13 @@
                         <div class="tw:mx-auto tw:h-4 tw:w-1/2 tw:rounded-lg tw:bg-gray-100 tw:lg:mx-0"></div>
                     </div>
                     }
+                    OLDCODE -->
+                    <!-- NEWCODE: Render heading directly for SSR/SEO (i18n preloaded via public bundle + TransferState) -->
+                    <h1 class="tw:mb-1 tw:text-4xl tw:font-normal! tw:tracking-tight tw:text-primary">
+                        {{ 'PREBOARDING_RECOVERPASSWORD.MODULE.TITLE' | transloco }}
+                    </h1>
+                    <small>{{ 'PREBOARDING_RECOVERPASSWORD.MODULE.HINT' | transloco }}</small>
+                    <!-- NEWCODE -->
                 </div>
                 <notify-banner-component></notify-banner-component>
             </mat-card-header>
@@ -155,6 +163,7 @@
                     </mat-form-field>
 
                     <div class="tw:flex tw:items-center tw:justify-end tw:gap-3">
+                        <!-- OLDCODE: @defer (on idle) hid SSR link behind a skeleton placeholder
                         @defer (on idle) {
                         <a matButton="text" [routerLink]="service.SigninRoute.absolutePath()">
                             {{ 'GL.MODULE.PREBOARDING.SIGNIN' | transloco }}
@@ -162,6 +171,12 @@
                         } @placeholder (minimum 400ms) {
                         <div class="tw:h-10 tw:w-32 tw:animate-pulse tw:rounded-full tw:bg-gray-100"></div>
                         }
+                        OLDCODE -->
+                        <!-- NEWCODE: Render navigation link directly for SSR/SEO -->
+                        <a matButton="text" [routerLink]="service.SigninRoute.absolutePath()">
+                            {{ 'GL.MODULE.PREBOARDING.SIGNIN' | transloco }}
+                        </a>
+                        <!-- NEWCODE -->
                         <button matButton="filled" type="submit" class="tw:relative tw:overflow-hidden"
                             [disabled]="service.state.mutationForm().invalid() || service.state.mutationFormProcessing() || service.gpbs.processing">
                             {{ 'GL.COMMON.PROCEED_FURTHER' | transloco }}

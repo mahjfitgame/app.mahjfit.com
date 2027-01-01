@@ -7,6 +7,14 @@ export const I18N_DEFAULT_LANG = 'en';
 
 export const I18N_RUNTIME_DIR = 'i18n-runtime' as const;
 
+/* NEWCODE: Separate optional bundle manifest, SSR TransferState keys, and remote API timeout */
+export const I18N_BUNDLES_DIR = 'bundles' as const;
+export const I18N_BUNDLES_MANIFEST_URL = `/${I18N_RUNTIME_DIR}/${I18N_BUNDLES_DIR}/manifest.json` as const;
+export const I18N_STATE_KEY_PREFIX = 'bfw-i18n-' as const;
+export const I18N_STATE_KEYS_PREFIX = 'bfw-i18n-keys-' as const;
+export const I18N_REMOTE_TIMEOUT_MS = 1500 as const;
+/* NEWCODE */
+
 export const I18N_SERVER_GLOBAL_ENDPOINT = 'i18n-client' as const;
 
 export const I18N_SERVER_MODULE_ENDPOINT = 'i18n-client' as const;

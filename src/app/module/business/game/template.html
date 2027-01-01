@@ -61,9 +61,19 @@ OLDCODE -->
   <app-phaser class="game-board debug-game-board" [debugSidebarOpen]="isDebugVisible()" [isLoadingSoundPlaying]="isLoadingSoundPlaying()" />
   <!-- NEWCODE -->
   } @else if (isLoading()) {
+  <!-- OLDCODE
   <div class="tw:flex tw:h-full tw:w-full tw:items-center tw:justify-center tw:flex-col tw:gap-3 tw:text-white">
     <div class="tw:text-lg tw:font-semibold">{{ loadingMessage() }}</div>
   </div>
+  OLDCODE -->
+  <!-- NEWCODE: center loading message over absolute Mahjfit watermark -->
+  <div
+    class="tw:relative tw:flex tw:h-full tw:w-full tw:items-center tw:justify-center tw:bg-transparent">
+    <img src="assets/majhfit-logo-blue.png" alt="" aria-hidden="true"
+      class="tw:pointer-events-none tw:select-none tw:absolute tw:left-1/2 tw:top-1/2 tw:-translate-x-1/2 tw:-translate-y-1/2 tw:w-56 tw:sm:w-72 tw:md:w-80 tw:h-auto tw:opacity-[0.12]" />
+    <div class="tw:relative tw:z-10 tw:text-lg tw:font-semibold tw:text-[#264089] tw:bg-white/75 tw:px-5 tw:py-2.5 tw:rounded-xl">{{ loadingMessage() }}</div>
+  </div>
+  <!-- NEWCODE -->
   }
   <!-- NEWCODE -->
 
@@ -176,12 +186,22 @@ OLDCODE -->
 </div>
 OLDCODE -->
 <!-- NEWCODE -->
+<!-- OLDCODE
 <div
   class="tw:relative tw:flex tw:h-screen tw:w-full tw:items-center tw:justify-center tw:flex-col tw:gap-3 tw:bg-transparent">
   <img src="assets/majhfit-logo-blue.png" alt="" aria-hidden="true"
     class="tw:pointer-events-none tw:select-none tw:w-56 tw:sm:w-72 tw:md:w-80 tw:h-auto tw:opacity-[0.12]" />
   <div class="tw:relative tw:text-lg tw:font-semibold tw:text-[#264089] tw:bg-white/75 tw:px-5 tw:py-2.5 tw:rounded-xl">{{ loadingMessage() }}</div>
 </div>
+OLDCODE -->
+<!-- NEWCODE: center loading message over absolute Mahjfit watermark -->
+<div
+  class="tw:relative tw:flex tw:h-screen tw:w-full tw:items-center tw:justify-center tw:bg-transparent">
+  <img src="assets/majhfit-logo-blue.png" alt="" aria-hidden="true"
+    class="tw:pointer-events-none tw:select-none tw:absolute tw:left-1/2 tw:top-1/2 tw:-translate-x-1/2 tw:-translate-y-1/2 tw:w-56 tw:sm:w-72 tw:md:w-80 tw:h-auto tw:opacity-[0.12]" />
+  <div class="tw:relative tw:z-10 tw:text-lg tw:font-semibold tw:text-[#264089] tw:bg-white/75 tw:px-5 tw:py-2.5 tw:rounded-xl">{{ loadingMessage() }}</div>
+</div>
+<!-- NEWCODE -->
 <!-- NEWCODE -->
 }
 <!-- NEWCODE -->
