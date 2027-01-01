@@ -32,12 +32,20 @@ export type TourTargetId =
   | "mobile-action-hint"
   | "mobile-action-card"
   | "mobile-action-settings"
+  /* NEWCODE: Quit Game stays in mobile action menu tour while desktop/tablet X icon is hidden */
+  | "mobile-action-quit"
+  /* NEWCODE */
   /* NEWCODE */
   | "hud-sort"
   | "hud-hint"
   | "hud-card"
+  /* OLDCODE: desktop/tablet exit-game icon (icon_exitgame.svg) commented out for now
   | "hud-settings"
   | "hud-exit-game";
+  OLDCODE */
+  /* NEWCODE */
+  | "hud-settings";
+  /* NEWCODE */
 
 export interface TourTargetRect {
   readonly x: number;

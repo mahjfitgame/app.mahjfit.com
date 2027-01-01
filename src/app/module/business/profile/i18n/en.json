@@ -93,6 +93,7 @@
       "CARD": {
         "PREFERENCE": "Game Preferences",
         "GENERAL": "General",
+        "NEW_GAME_DEFAULTS": "New Game Defaults",
         "RULE_CARD": "Rule Card"
       },
       "FIELD": {
@@ -100,9 +101,32 @@
         "TILEST_ID_PH": "Select a tile style",
         "AUTO_PICK": "Auto pick",
         "SOUND_OFF": "Mute sound",
+        "ACTION_AUDIO_OFF": "Mute game audio",
+        "BACKGROUND_AUDIO_OFF": "Mute background music",
+        "GRULE_ID": "Select Card",
+        "GRULE_ID_PH": "Choose a card",
+        "BOTLVL_ID": "Game Difficulty",
+        "MODE": "Mode",
+        "ALLOW_JOIN": "Playing Options",
+        "HINT": "Hand Suggestion",
         "RULE_CARD_A": "Rule card A",
         "RULE_CARD_B": "Rule card B",
         "RULE_CARD_C": "Rule card C"
+      },
+      "OPTION": {
+        "BOTLVL_ID": {
+          "BEGINNER": "Beginner",
+          "INTERMEDIATE": "Intermediate",
+          "ADVANCED": "Advanced"
+        },
+        "MODE": {
+          "FOUR_PLAYERS": "4 Players"
+        },
+        "ALLOW_JOIN": {
+          "ONLY_BOT": "Practice Mode",
+          "PUBLIC": "Open table",
+          "TEACHER": "Teacher"
+        }
       },
       "SAVED_SUCCESS": "Game Preferences updated successfully",
       "UPLOAD_UNAVAILABLE": "Rule card upload is not available yet."

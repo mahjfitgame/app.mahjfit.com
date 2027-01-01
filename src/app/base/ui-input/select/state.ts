@@ -42,6 +42,16 @@ export class UiInputSelectState {
      */
     private readonly transloco = inject(TranslocoService);
 
+    /* NEWCODE: only pass uppercase dot-separated i18n keys through transloco; keep plain DB option titles as-is */
+    public translateOptionLabel(label: string): string {
+        if (!label) return '';
+        if (/^[A-Z0-9_]+(\.[A-Z0-9_]+)+$/.test(label)) {
+            return this.transloco.translate(label);
+        }
+        return label;
+    }
+    /* NEWCODE */
+
     // ████ CLASS PROPERTIES ████████████████████████████████████████████
 
     /** one identity for "nothing is disabled", so the common case allocates nothing */
@@ -526,7 +536,12 @@ export class UiInputSelectState {
          */
         if (this.selectedKeySet().has(String(row.key))) return true;
 
+        /* OLDCODE
         return this.transloco.translate(row.label).toLowerCase().includes(query);
+        OLDCODE */
+        /* NEWCODE */
+        return this.translateOptionLabel(row.label).toLowerCase().includes(query);
+        /* NEWCODE */
     }
 
     // ████ REGISTRATION AND CALLBACKS ██████████████████████████████████

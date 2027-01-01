@@ -34,7 +34,8 @@
 
         <mat-select-trigger>
             @if (!multiselect()) {
-                {{ service.state.triggerLabel() | transloco }}
+                <!-- OLDCODE {{ service.state.triggerLabel() | transloco }} OLDCODE -->
+                {{ service.state.translateOptionLabel(service.state.triggerLabel()) }}
             } @else if (service.state.isFull()) {
                 {{ 'GL.FIELD.COMMON.MAX_SELECTED' | transloco: { max: maxSelection() } }}
             } @else if (chips()) {
@@ -109,7 +110,8 @@
                                     <!-- projected INTO mat-option: [innerHTML] on the option destroys its own DOM -->
                                     <span [innerHTML]="drawOption(opt.item, opt.key)"></span>
                                 } @else {
-                                    {{ opt.label | transloco }}
+                                    <!-- OLDCODE {{ opt.label | transloco }} OLDCODE -->
+                                    {{ service.state.translateOptionLabel(opt.label) }}
                                 }
                             </mat-option>
                         }
@@ -123,7 +125,8 @@
                     @if (tpl?.option; as drawOption) {
                         <span [innerHTML]="drawOption(opt.item, opt.key)"></span>
                     } @else {
-                        {{ opt.label | transloco }}
+                        <!-- OLDCODE {{ opt.label | transloco }} OLDCODE -->
+                        {{ service.state.translateOptionLabel(opt.label) }}
                     }
                 </mat-option>
             }

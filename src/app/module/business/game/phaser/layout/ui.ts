@@ -194,12 +194,14 @@ export class PhaserLayoutUi {
         "Help",
       ],
     },
+    /* NEWCODE: Kept in hudActions so the mobile action menu still includes Quit Game */
     {
       key: "exit-game" as const,
       icon: "🚪",
       label: "Quit Game",
       tooltip: "Quit Game",
     },
+    /* NEWCODE */
     {
       key: "hint" as const,
       icon: "💡",
@@ -541,7 +543,7 @@ export class PhaserLayoutUi {
         { label: "Log out", action: "log-out" },
       ];
     OLDCODE */
-    /* NEWCODE */
+    /* OLDCODE
     const items: readonly {
       readonly label: string;
       readonly action: HamburgerMenuActionKey;
@@ -549,6 +551,16 @@ export class PhaserLayoutUi {
         { label: "Reload Game", action: "reload-game" },
         { label: "Restart Game", action: "restart-game" },
         { label: "Quit/exit", action: "quit-exit" },
+      ];
+    OLDCODE */
+    /* NEWCODE */
+    const items: readonly {
+      readonly label: string;
+      readonly action: HamburgerMenuActionKey;
+    }[] = [
+        { label: "Reload", action: "reload-game" },
+        { label: "Restart", action: "restart-game" },
+        { label: "Exit", action: "quit-exit" },
       ];
     /* NEWCODE */
 
@@ -760,10 +772,21 @@ export class PhaserLayoutUi {
       "Quit Game": "quit-exit", "Quit/exit": "quit-exit", "Log out": "log-out",
     };
     OLDCODE */
-    /* NEWCODE */
+    /* OLDCODE
     const actions: Record<string, HamburgerMenuActionKey> = {
       "Reload Game": "reload-game",
       "Restart Game": "restart-game",
+      "Quit Game": "quit-exit",
+      "Quit/exit": "quit-exit",
+    };
+    OLDCODE */
+    /* NEWCODE */
+    const actions: Record<string, HamburgerMenuActionKey> = {
+      "Reload": "reload-game",
+      "Reload Game": "reload-game",
+      "Restart": "restart-game",
+      "Restart Game": "restart-game",
+      "Exit": "quit-exit",
       "Quit Game": "quit-exit",
       "Quit/exit": "quit-exit",
     };
@@ -1258,7 +1281,9 @@ export class PhaserLayoutUi {
       "hint",
       "card",
       "settings",
+      /* NEWCODE: Keep Quit Game in the mobile action menu */
       "exit-game",
+      /* NEWCODE */
     ];
     return mobileOrder.map((key) => {
       const action = this.hudActions.find((item) => item.key === key)!;
@@ -1410,7 +1435,10 @@ export class PhaserLayoutUi {
       y: drawerY,
       width,
       height,
-      title: "",
+      /* OLDCODE title: "", OLDCODE */
+      /* NEWCODE */
+      title: "Game",
+      /* NEWCODE */
       items: this.hamburgerMenuItems.map((item) => item.text),
     });
   }
@@ -3435,7 +3463,14 @@ export class PhaserLayoutUi {
      */
     this.hudActionIconTexts = [];
 
+    /* OLDCODE: desktop & tablet HUD icon list included exit-game (icon_exitgame.svg)
     this.hudActionButtons = this.hudActions.map((action) => {
+    OLDCODE */
+    /* NEWCODE: Skip creating exit-game (icon_exitgame.svg) icon on desktop/tablet; mobile drawer still reads hudActions */
+    this.hudActionButtons = this.hudActions
+      .filter((action) => action.key !== "exit-game")
+      .map((action) => {
+    /* NEWCODE */
       const textures = this.hudActionTextures[action.key];
 
       const image = scene.add
@@ -3549,10 +3584,17 @@ export class PhaserLayoutUi {
           || action.key === "sort";
         OLDCODE */
         /* NEWCODE */
+        /* OLDCODE: Quit Game (exit-game / X icon) commented out for now
         const isImmediateAction = action.key === "exit-game"
           || action.key === "hint"
           || action.key === "card"
           || action.key === "sort";
+        OLDCODE */
+        /* NEWCODE */
+        const isImmediateAction = action.key === "hint"
+          || action.key === "card"
+          || action.key === "sort";
+        /* NEWCODE */
         /* NEWCODE */
         this.activeHudDropdown = isImmediateAction
           ? undefined
@@ -3566,8 +3608,10 @@ export class PhaserLayoutUi {
             this.layoutHudActionTooltip(this.lastLayout);
           }
           /* NEWCODE */
+        /* OLDCODE: Quit Game (exit-game / X icon) commented out for now
         } else if (action.key === "exit-game") {
           this.callbacks.onHamburgerMenuAction?.("quit-exit");
+        OLDCODE */
         } else if (action.key === "card") {
           /* OLDCODE
           // No action for Card icon yet
@@ -3931,7 +3975,9 @@ export class PhaserLayoutUi {
         hint: "hud-hint",
         card: "hud-card",
         settings: "hud-settings",
+        /* OLDCODE: Quit Game (exit-game / X icon) commented out for now
         "exit-game": "hud-exit-game",
+        OLDCODE */
       };
       for (const btn of this.hudActionButtons) {
         const targetId = hudKeyMap[btn.key as HudActionKey];

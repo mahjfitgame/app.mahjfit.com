@@ -64,6 +64,22 @@ Change the layout of the http status pages. and remove the defer
 504, 403, 404 etc...
 All are in the SSR, 
 
+
+#]
+In the game board hamburger menu 
+Add "Game" text after close icon same like we have in setting menu and also rename the drop down menu
+Reload Game to Reload
+Restart Game to Restart
+Quit/Exit to Exit
+
+#]
+remove x icon - comment it for now
+
+#]
+Game board 
+Help dialog 
+Desktop device only 
+keep hel faw height to 98% around just keep some gap on top and bottom while in mobile in will cover the whole screen
 ============== END PROMP ==============
 #]
 I would like to add one more (?) rounded material icon after instruction text, and when click/tap on it it will open the small instruction panel with some text, for that text hind create proper array too manage this, same we made for the how to play page,
@@ -243,6 +259,23 @@ Also if seat is dead then do not ask other players to remove that player.
 
 
 ============= REPLY ============
+
+FOR CLIENT]
+Today, I started work on the user game preferences, add preferences for new game start by default with user saved value in preferences. For that I worked in backend as well as in frontend. 
+
+After tha I worked on game play animation to make it smooth in charlestron pass tiles and discard animation in mobile device browser. 
+
+I also deply code to the server and currently test the updated features. 
+
+You can now share the website link to play the game.
+
+I will keep you updated on the progress.
+Thank you!
+
+
+FOR CLIENT]
+
+
 Today, I started working on the test site on the live server and made the required modifications based on the test cases.
 
 After that, I worked on updating all pages to load initially without language keys. This task has been completed.

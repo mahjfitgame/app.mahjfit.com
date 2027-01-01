@@ -129,6 +129,18 @@ const DEFAULT_TOUR_STEPS: readonly TourStep[] = [
     padding: 8,
     skipIfMissing: true,
   },
+  /* NEWCODE: Mobile-only tour step for Quit Game inside the action menu (skipped on desktop/tablet where mobile-action-btn is absent) */
+  {
+    id: "mobile-action-quit",
+    targetId: "mobile-action-quit",
+    fallbackTargetId: "mobile-action-btn",
+    title: "Quit Game",
+    body: "Leave the current game session and return to the lobby.",
+    preferredPlacement: "left",
+    padding: 8,
+    skipIfMissing: true,
+  },
+  /* NEWCODE */
   {
     id: "action-drawer",
     targetId: "action-drawer",
