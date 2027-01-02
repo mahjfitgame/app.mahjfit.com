@@ -12,6 +12,10 @@ Think surrounding before suggest any code so all dependent code and feature func
 And if you have any doubt about the changes, then first explain me and ask before making any changes.
 Do not change in the code first do proper analyses and give the next best upgratation.
 
+
+See the all are the connected feaures and you don't think for this all connected feature when you suggest the next upgratation code you only focusing the current issue and give the suggestion as per that but this is not work at all, you must have to thing the all connected features and functionality before suggesting any code upgratation.
+
+
 2. **Follow Code Structure & Standards**
    - Keep syntax simple and readable so a 6-month developer can understand and maintain it.
    - Reuse existing module patterns, services, `const.ts`, and i18n keys (never create duplicate files/helpers).

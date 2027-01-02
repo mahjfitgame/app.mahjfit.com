@@ -402,6 +402,9 @@ export class PhaserComponent implements AfterViewInit {
 
   private previousTurnSeatPos: TableSeat | undefined = undefined;
   private lastPickedSeatPos: TableSeat | undefined = undefined;
+  /* NEWCODE (2027-01-02): track the seat that just claimed a tile so its upcoming discard animates from that caller seat */
+  private lastClaimedSeatPos: TableSeat | undefined = undefined;
+  /* NEWCODE (2027-01-02) */
   public readonly GameDeadHandReasonEnum = GameDeadHandReasonEnum;
   readonly wallCountState = signal<WallCountOverlayState | null>(null);
   readonly pointsState = signal<PointsOverlayState | null>(null);
@@ -1218,6 +1221,9 @@ export class PhaserComponent implements AfterViewInit {
         const currentTurnPos = this.gameState.active_table_position();
         if (currentTurnPos && currentTurnPos !== "bottom") {
           this.lastPickedSeatPos = currentTurnPos;
+          /* NEWCODE (2027-01-02): a normal wall pick supersedes any prior claim seat */
+          this.lastClaimedSeatPos = undefined;
+          /* NEWCODE (2027-01-02) */
           this.phaser.events.emit("opponent:pick", { seat: currentTurnPos });
         }
       }
@@ -1269,6 +1275,9 @@ export class PhaserComponent implements AfterViewInit {
 
         const seatPos = this.resolveDiscardSourceSeat(tile);
         this.lastPickedSeatPos = undefined;
+        /* NEWCODE (2027-01-02) */
+        this.lastClaimedSeatPos = undefined;
+        /* NEWCODE (2027-01-02) */
 
         if (seatPos && seatPos !== "bottom") {
           const priorDiscards = discards.filter(
@@ -1466,7 +1475,12 @@ export class PhaserComponent implements AfterViewInit {
           return;
         }
         this.lastAutoPickTurnKey = turnKey;
+        /* OLDCODE (2027-01-02): fired immediately even while opponent discard was still in flight
         this.phaser.events.emit("instruction-panel:primary-action");
+        OLDCODE (2027-01-02) */
+        /* NEWCODE (2027-01-02): let Phaser run auto-pick immediately if idle, or right when opponent discard docks */
+        this.phaser.events.emit("auto-pick:requested");
+        /* NEWCODE (2027-01-02) */
       }, AUTO_PICK_DELAY_MS);
 
       onCleanup(() => clearTimeout(timer));
@@ -2688,11 +2702,19 @@ export class PhaserComponent implements AfterViewInit {
       if (fromTile) return fromTile;
     }
 
+    /* OLDCODE (2027-01-02): play_claim_from_seat() is the victim of the call (e.g. Computer 3), not the caller discarding (Computer 1)
     const claimFromSeatId = this.gameState.play_claim_from_seat();
     if (claimFromSeatId) {
       const fromClaim = this.gameState.seat_position_by_gseat_id()(claimFromSeatId);
       if (fromClaim) return fromClaim;
     }
+    OLDCODE (2027-01-02) */
+
+    /* NEWCODE (2027-01-02): if a seat just called a tile (without picking from wall), its discard comes from that caller seat */
+    if (this.lastClaimedSeatPos && !deadStates[this.lastClaimedSeatPos]) {
+      return this.lastClaimedSeatPos;
+    }
+    /* NEWCODE (2027-01-02) */
 
     if (this.lastPickedSeatPos && !deadStates[this.lastPickedSeatPos]) {
       return this.lastPickedSeatPos;
@@ -3283,6 +3305,11 @@ export class PhaserComponent implements AfterViewInit {
         break;
       }
     }
+    /* NEWCODE (2027-01-02): remember which seat claimed the tile so its next discard animates from calledBy */
+    if (calledBy) {
+      this.lastClaimedSeatPos = calledBy;
+    }
+    /* NEWCODE (2027-01-02) */
     const payload: ResolvedClaimPresentation = { key: claimKey, tile: tile!, discardedBy, calledBy };
     this.phaser.events.emit("claim:resolved", payload);
     return true;
@@ -3331,6 +3358,9 @@ export class PhaserComponent implements AfterViewInit {
     for (const candidate of candidates) {
       const discardedBy = this.gameState.seat_position_by_gseat_id()(candidate.fromSeatId);
       if (!discardedBy || !this.phaser || !this.sceneReady()) continue;
+      /* NEWCODE (2027-01-02) */
+      this.lastClaimedSeatPos = candidate.calledBy;
+      /* NEWCODE (2027-01-02) */
       this.phaser.events.emit("claim:resolved", {
         key: `exposure:${this.gameState.game_keyid()}:${candidate.key}`,
         tile: candidate.tile,

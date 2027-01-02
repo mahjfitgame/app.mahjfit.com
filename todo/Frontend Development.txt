@@ -333,6 +333,24 @@ Also if seat is dead then do not ask other players to remove that player.
 ============= REPLY ============
 
 FOR CLIENT]
+
+Today, I started working on setting up the Charleston round and discarded tile animations for mobile browsers.
+This task is taking some time because even small changes require testing on actual mobile devices, including both Android and iOS browsers, as well as desktop browsers, to ensure everything works correctly.
+I also need to test the game across all difficulty levels on all devices to make sure everything works smoothly and consistently.
+I am still testing the game on different devices to ensure everything works properly across all platforms.
+
+
+Also Added social button links in the footer.
+https://www.linkedin.com/company/mahjfit
+https://www.youtube.com/@MahjFit
+https://www.pinterest.com/mahjfit/
+https://www.tiktok.com/@mahjfit
+https://x.com/mahjfit
+
+
+
+
+FOR CLIENT]
 Today, I started work on the user game preferences, add preferences for new game start by default with user saved value in preferences. For that I worked in backend as well as in frontend. 
 
 After tha I worked on game play animation to make it smooth in charlestron pass tiles and discard animation in mobile device browser. 

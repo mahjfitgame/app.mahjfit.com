@@ -93,7 +93,7 @@
         "MATCH_CRAKS": "Matches Craks",
         "MATCH_DOTS": "Matches Dots",
         "ALL_EQUAL": "All equal",
-        "JOKER_WILD": "3+ tile groups only",
+        "JOKER_WILD": "3+ groups & swappable",
         "JOKER_SWAP": "Swappable when exposed"
       }
     },

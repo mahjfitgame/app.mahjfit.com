@@ -93,7 +93,7 @@
         "MATCH_CRAKS": "Con Craks",
         "MATCH_DOTS": "Con Dots",
         "ALL_EQUAL": "Todas iguales",
-        "JOKER_WILD": "Solo grupos de 3+",
+        "JOKER_WILD": "Grupos de 3+ y cambiables",
         "JOKER_SWAP": "Cambiables expuestos"
       }
     },

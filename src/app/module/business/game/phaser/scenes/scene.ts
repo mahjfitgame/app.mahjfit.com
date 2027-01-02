@@ -296,6 +296,15 @@ export class PhaserScene extends Phaser.Scene {
   /* NEWCODE (2027-01-02): idempotent round key + awaits-next-round lock */
   private lastBotStagedRoundKey?: string;
   private isPassAwaitingNextRound: boolean = false;
+  /* NEWCODE (2027-01-02): sequence Auto-Pick after any active opponent discard flight */
+  private pendingAutoPickAfterDiscard: boolean = false;
+  /* NEWCODE (2027-01-02): defer setRack reconcileRackTiles until local discard lands */
+  private pendingReconcileAfterDiscard: boolean = false;
+  /* NEWCODE (2027-01-02): queue opponent:pick if Bottom's discard is still in flight */
+  private pendingOpponentPickQueue: Array<{ seat: TableSeat }> = [];
+  /* NEWCODE (2027-01-02) */
+  /* NEWCODE (2027-01-02) */
+  /* NEWCODE (2027-01-02) */
   /* NEWCODE (2027-01-02) */
 
   private readonly botPassWaitingPauseMs = 320;
@@ -1124,6 +1133,12 @@ export class PhaserScene extends Phaser.Scene {
       this.lastBotStagedRoundKey = undefined;
       this.isPassAwaitingNextRound = false;
       /* NEWCODE (2027-01-02) */
+      this.pendingAutoPickAfterDiscard = false;
+      /* NEWCODE (2027-01-02) */
+      this.pendingOpponentPickQueue = [];
+      /* NEWCODE (2027-01-02) */
+      /* NEWCODE (2027-01-02) */
+      /* NEWCODE (2027-01-02) */
       this.stateManager.optimisticPassTileIds.length = 0;
 
       // Clean up pass tiles when Charleston ends: destroy tiles passed away to opponents
@@ -1671,7 +1686,16 @@ export class PhaserScene extends Phaser.Scene {
     const needs2xAtlas = !this.textures.exists(TILE_ATLAS_2X_KEY);
 
     if (!needs1xAtlas && !needs2xAtlas) {
+      /* OLDCODE (2027-01-02): running reconcileRackTiles() mid-flight on Android paused bottom discard
       this.reconcileRackTiles(animate);
+      OLDCODE (2027-01-02) */
+      /* NEWCODE (2027-01-02): defer rack reconciliation until active discard flight docks */
+      if (this.animatingDiscardTileIds.size > 0 && !this.pendingLocalPickRuntime) {
+        this.pendingReconcileAfterDiscard = true;
+      } else {
+        this.reconcileRackTiles(animate);
+      }
+      /* NEWCODE (2027-01-02) */
 
       if (this.pendingLocalPickRuntime) {
         const runtime = this.pendingLocalPickRuntime;
@@ -2053,7 +2077,23 @@ export class PhaserScene extends Phaser.Scene {
     }
     this.selectedIds.clear();
     this.callbacks.onSelectionChanged([]);
+    /* OLDCODE (2027-01-02): full-table resize() mid-flight caused Android Chrome frame pause on own discard
     this.resize(this.scale.width, this.scale.height, animate);
+    OLDCODE (2027-01-02) */
+    /* OLDCODE (2027-01-02): full-table resize() during PLAYING caused Android Chrome redraw pause on discard
+    if (this.animatingDiscardTileIds.size > 0) {
+      this.layoutRackTiles(animate);
+    } else {
+      this.resize(this.scale.width, this.scale.height, animate);
+    }
+    OLDCODE (2027-01-02) */
+    /* NEWCODE (2027-01-02): during PLAYING with an active layout, only re-layout rack tiles without full drawTable() */
+    if (this.animatingDiscardTileIds.size > 0 || (this.tablePhase === GamePhaseEnum.PLAYING && this.layout)) {
+      this.layoutRackTiles(animate);
+    } else {
+      this.resize(this.scale.width, this.scale.height, animate);
+    }
+    /* NEWCODE (2027-01-02) */
   }
   private refreshRackTileTextures(): void {
     if (!this.allTiles || Object.keys(this.allTiles).length === 0) return;
@@ -2389,7 +2429,12 @@ export class PhaserScene extends Phaser.Scene {
             this.isInsidePlayableDiscardArea(pointer.worldX, pointer.worldY)
           ) {
             if (tileId != null) this.tileInteractionManager.cleanupDrop(tileId);
+            /* OLDCODE (2027-01-02): hardcoded ANIMATION_SPEED + Cubic.Out overrode Linear discard flight
             this.snapTileToDiscard(runtime, ANIMATION_SPEED, "Cubic.Out");
+            OLDCODE (2027-01-02) */
+            /* NEWCODE (2027-01-02) */
+            this.snapTileToDiscard(runtime);
+            /* NEWCODE (2027-01-02) */
             return;
           }
 
@@ -2447,7 +2492,12 @@ export class PhaserScene extends Phaser.Scene {
           runtime.selected = false;
           this.selectedIds.delete(runtime.vm.tile_id!);
           runtime.image.clearTint();
+          /* OLDCODE (2027-01-02): hardcoded ANIMATION_SPEED + Cubic.Out overrode Linear discard flight
           this.snapTileToDiscard(runtime, ANIMATION_SPEED, "Cubic.Out");
+          OLDCODE (2027-01-02) */
+          /* NEWCODE (2027-01-02) */
+          this.snapTileToDiscard(runtime);
+          /* NEWCODE (2027-01-02) */
         } else {
           runtime.selected = false;
           this.selectedIds.delete(runtime.vm.tile_id!);
@@ -3243,6 +3293,12 @@ export class PhaserScene extends Phaser.Scene {
       "instruction-panel:primary-action",
       () => this.uiLayoutManager.handleHtmlPrimaryAction(),
     );
+    /* NEWCODE (2027-01-02): sequence Auto-Pick after any queued or in-flight opponent discard */
+    this.game.events.on(
+      "auto-pick:requested",
+      () => this.handleAutoPickRequested(),
+    );
+    /* NEWCODE (2027-01-02) */
     this.game.events.on(
       "instruction-panel:mahjong",
       () => this.handleHtmlMahjongAction(),
@@ -3407,7 +3463,14 @@ export class PhaserScene extends Phaser.Scene {
     this.claimWindowWaitTimer?.remove(false);
     this.claimWindowWaitTimer = undefined;
     this.uiLayoutManager.updateClaimWindow(false);
+    /* OLDCODE (2027-01-02): cleared latestDiscardTile mid-flight when ui:hide-claim-window arrived after discard
     this.uiLayoutManager.setLatestDiscardTile(undefined);
+    OLDCODE (2027-01-02) */
+    /* NEWCODE (2027-01-02): keep latestDiscardTile visible until any active discard flight lands */
+    if (this.animatingDiscardTileIds.size === 0) {
+      this.uiLayoutManager.setLatestDiscardTile(undefined);
+    }
+    /* NEWCODE (2027-01-02) */
     if (this.layout && this.graphics) {
       this.drawTable();
     }
@@ -3509,6 +3572,12 @@ export class PhaserScene extends Phaser.Scene {
     return this.gameService.resolve(tileObj as TileEntityGSDto, tileWidth);
   }
   private getFrameDataUrl(atlasKey: string, frameKey: string): string | undefined {
+    /* NEWCODE (2027-01-02): cache frame data URLs so iOS/Android never re-runs canvas.toDataURL() on every discard */
+    const cacheKey = `${atlasKey}:${frameKey}`;
+    const cached = this.tileDataUrlCache.get(cacheKey);
+    if (cached) return cached;
+    /* NEWCODE (2027-01-02) */
+
     const texture = this.textures.get(atlasKey);
     if (!texture || texture.key === '__MISSING') return undefined;
     const frame = texture.get(frameKey);
@@ -3524,7 +3593,14 @@ export class PhaserScene extends Phaser.Scene {
     if (!sourceImage) return undefined;
 
     ctx.drawImage(sourceImage, frame.cutX, frame.cutY, frame.cutWidth, frame.cutHeight, 0, 0, frame.width, frame.height);
+    /* OLDCODE (2027-01-02)
     return canvas.toDataURL();
+    OLDCODE (2027-01-02) */
+    /* NEWCODE (2027-01-02) */
+    const dataUrl = canvas.toDataURL();
+    this.tileDataUrlCache.set(cacheKey, dataUrl);
+    return dataUrl;
+    /* NEWCODE (2027-01-02) */
   }
 
 
@@ -6182,11 +6258,25 @@ export class PhaserScene extends Phaser.Scene {
   }
   private handleOpponentPick(payload: { seat: TableSeat }): void {
     if (this.deferClaimVisualUpdate({ type: "opponent-pick", payload })) return;
+    /* NEWCODE (2027-01-02): do not interrupt Bottom's active discard flight with next bot's pick/haptic/sfx */
+    const isTabHidden = typeof document !== "undefined" && document.hidden;
+    if (!isTabHidden && this.animatingDiscardTileIds.size > 0) {
+      this.pendingOpponentPickQueue.push(payload);
+      return;
+    }
+    /* NEWCODE (2027-01-02) */
     this.processOpponentPick(payload);
   }
   private processOpponentPick(payload: { seat: TableSeat }): void {
     if (this.tablePhase !== GamePhaseEnum.PLAYING || !this.layout) return;
+    /* OLDCODE (2027-01-02): cleared Bottom's latestDiscardTile preview while the discarded tile was still flying
     this.uiLayoutManager.setLatestDiscardTile(undefined);
+    OLDCODE (2027-01-02) */
+    /* NEWCODE (2027-01-02): only clear preview if no discard tile is currently in flight */
+    if (this.animatingDiscardTileIds.size === 0) {
+      this.uiLayoutManager.setLatestDiscardTile(undefined);
+    }
+    /* NEWCODE (2027-01-02) */
     this.lastOpponentPickTime = Date.now();
     this.playHaptic("pick");
     this.playSfx("pick-tile");
@@ -6263,6 +6353,9 @@ export class PhaserScene extends Phaser.Scene {
     this.pendingOpponentDiscardQueue = [];
     this.claimWindowWaitTimer?.remove(false);
     this.claimWindowWaitTimer = undefined;
+    /* NEWCODE (2027-01-02) */
+    this.flushPendingAutoPickIfReady();
+    /* NEWCODE (2027-01-02) */
     this.activeOpponentJokerCleanup?.();
     this.activeOpponentJokerCleanup = undefined;
     this.opponentJokerExchangeQueue = [];
@@ -6918,6 +7011,9 @@ export class PhaserScene extends Phaser.Scene {
       if (!this.uiLayoutManager.isCallOptionAvailable()) {
         this.uiLayoutManager.setLatestDiscardTile(undefined);
       }
+      /* NEWCODE (2027-01-02) */
+      this.flushPendingAutoPickIfReady();
+      /* NEWCODE (2027-01-02) */
     };
 
     const flightDuration = this.animationDuration;
@@ -6938,6 +7034,9 @@ export class PhaserScene extends Phaser.Scene {
       () => {
         safetyTimer.remove(false);
         this.animatingDiscardTileIds.delete(numericDiscardId);
+        /* NEWCODE (2027-01-02) */
+        this.flushPendingAutoPickIfReady();
+        /* NEWCODE (2027-01-02) */
       },
     );
     /* NEWCODE (2027-01-02) */
@@ -7425,10 +7524,51 @@ export class PhaserScene extends Phaser.Scene {
         },
       });
     } else {
+      /* NEWCODE (2027-01-02): skip redundant reposition pass when already at target scroll */
+      if (Math.abs(this.discardScrollY - maxScroll) <= 0.5) return;
+      /* NEWCODE (2027-01-02) */
       this.discardScrollY = maxScroll;
       this.updateDiscardTilePositions();
     }
   }
+
+  /* NEWCODE (2027-01-02): sequence Auto-Pick after any queued or in-flight opponent discard */
+  private hasPendingOpponentDiscardVisual(): boolean {
+    return (
+      this.pendingOpponentDiscardQueue.length > 0 ||
+      Boolean(this.opponentDiscardWaitTimer) ||
+      this.animatingDiscardTileIds.size > 0
+    );
+  }
+
+  private handleAutoPickRequested(): void {
+    if (this.hasPendingOpponentDiscardVisual()) {
+      this.pendingAutoPickAfterDiscard = true;
+      return;
+    }
+    this.pendingAutoPickAfterDiscard = false;
+    if (this.gameService.state.auto_pick_enabled() && this.canPickFromWall(true)) {
+      this.uiLayoutManager.handleHtmlPrimaryAction();
+    }
+  }
+
+  private flushPendingAutoPickIfReady(): void {
+    /* NEWCODE (2027-01-02): flush queued opponent picks once active discard flight lands */
+    if (this.animatingDiscardTileIds.size === 0 && this.pendingOpponentPickQueue.length > 0) {
+      const queuedPicks = this.pendingOpponentPickQueue.splice(0);
+      for (const pickPayload of queuedPicks) {
+        this.processOpponentPick(pickPayload);
+      }
+    }
+    /* NEWCODE (2027-01-02) */
+    if (!this.pendingAutoPickAfterDiscard) return;
+    if (this.hasPendingOpponentDiscardVisual()) return;
+    this.pendingAutoPickAfterDiscard = false;
+    if (this.gameService.state.auto_pick_enabled() && this.canPickFromWall(true)) {
+      this.uiLayoutManager.handleHtmlPrimaryAction();
+    }
+  }
+  /* NEWCODE (2027-01-02) */
 
 
   // NEWCODE
@@ -7726,6 +7866,15 @@ export class PhaserScene extends Phaser.Scene {
       this.layoutRackTiles(true);
       this.scrollToBottomDiscard(true);
       this.uiLayoutManager.setLatestDiscardTile(undefined);
+      /* NEWCODE (2027-01-02): flush deferred rack reconciliation after discard lands */
+      if (this.pendingReconcileAfterDiscard) {
+        this.pendingReconcileAfterDiscard = false;
+        this.reconcileRackTiles(false);
+      }
+      /* NEWCODE (2027-01-02) */
+      /* NEWCODE (2027-01-02) */
+      this.flushPendingAutoPickIfReady();
+      /* NEWCODE (2027-01-02) */
     };
 
     const safetyTimer = this.time.delayedCall(flightDuration + 150, () => {
@@ -7745,6 +7894,15 @@ export class PhaserScene extends Phaser.Scene {
       () => {
         safetyTimer.remove(false);
         this.animatingDiscardTileIds.delete(numTileId);
+        /* NEWCODE (2027-01-02) */
+        if (this.pendingReconcileAfterDiscard) {
+          this.pendingReconcileAfterDiscard = false;
+          this.reconcileRackTiles(false);
+        }
+        /* NEWCODE (2027-01-02) */
+        /* NEWCODE (2027-01-02) */
+        this.flushPendingAutoPickIfReady();
+        /* NEWCODE (2027-01-02) */
       }
     );
 
