@@ -187,15 +187,29 @@ OLDCODE */
 /* NEWCODE: cache only files with a content hash for a year. The service worker,
    manifest, translations and icons keep their names, so browsers must recheck them. */
 const hashedFile = /[\\/](chunk|main|styles|polyfills|scripts|worker|worker-chunk)-[\w-]{8}\.(js|css)$/;
+/* NEWCODE: landing and sign-in media have no hash, so cache them for 30 days.
+   To change one of these files, give it a new name. Game assets are not included. */
+const publicMedia =
+  /[\\/](assets[\\/](home|signin)|open[\\/]assets)[\\/].+\.(webp|png|jpe?g|svg|gif|ico|mp4)$/;
+/* NEWCODE */
 app.use(
   express.static(browserDistFolder, {
     maxAge: '1y',
     index: false,
     redirect: false,
     setHeaders: (res, filePath) => {
+      /* OLDCODE
       if (!hashedFile.test(filePath)) {
         res.setHeader('Cache-Control', 'no-cache');
       }
+      OLDCODE */
+      /* NEWCODE */
+      if (publicMedia.test(filePath)) {
+        res.setHeader('Cache-Control', 'public, max-age=2592000');
+      } else if (!hashedFile.test(filePath)) {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+      /* NEWCODE */
     },
   }),
 );
