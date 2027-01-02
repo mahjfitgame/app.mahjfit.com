@@ -2789,3 +2789,11 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 - **Agent**: Claude Code
 - **Implementation**: new `libs/src/web-page/lazy-style` (`LazyStyleService`, spec). Uppy and datetime picker CSS are declared in `third-party-style.ts` beside their fields, loaded by the advance file, datetime and flag components, and removed from the global imports of all themes (PageSpeed unused-CSS audit).
 - **Verified**: new spec, type check, and ssr, production and development builds; the upload and date pickers were not checked in a browser.
+
+---
+
+## [2027-01-02] Sharper sign-in video
+
+- **Agent**: Claude Code
+- **Implementation**: re-rendered the table animation at 1620x1906 with unlit tile faces from the game SVGs, a wider non-overlapping shuffle with bigger tiles, an inset border on tile backs, step captions removed (only "Mahjong!" kept) (`mahjong-table-v5.mp4`, `mahjong-table-poster-v5.webp`), music copied from `mahjong-table_original.mp4`. The signin template uses them. The render script is still not in the repo.
+- **Verified**: all 960 frames decode; sample frames viewed. Not built or checked in a browser.
