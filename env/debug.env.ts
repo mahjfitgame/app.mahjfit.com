@@ -1,7 +1,7 @@
 // ./env/debug.env.ts
 import { defaultEnvironment } from "./default.env";
 const debugEnvironment: any = {
-   
+
     NODE_ENV: 'debug',
 
     DEBUG: true,
@@ -39,13 +39,13 @@ const debugEnvironment: any = {
     //BFW_API_SDK_WS_URL: 'https://192.168.0.200:20179',
 
     // via ng serve proxy (proxy.conf.json forwards to 192.168.0.200), same-site so Safari keeps cookies
-    /*BFW_API_SDK_GRAPHQL_URL: 'https://192.168.0.231:20180/graphql',
+    BFW_API_SDK_GRAPHQL_URL: 'https://192.168.0.231:20180/graphql',
     BFW_API_SDK_REST_URL: 'https://192.168.0.231:20180/rest',
-    BFW_API_SDK_WS_URL: 'https://192.168.0.231:20180',*/
+    BFW_API_SDK_WS_URL: 'https://192.168.0.231:20180',
 
-    BFW_API_SDK_GRAPHQL_URL: 'https://localhost:20180/graphql',
+    /* BFW_API_SDK_GRAPHQL_URL: 'https://localhost:20180/graphql',
     BFW_API_SDK_REST_URL: 'https://localhost:20180/rest',
-    BFW_API_SDK_WS_URL: 'https://localhost:20180',
+    BFW_API_SDK_WS_URL: 'https://localhost:20180', */
     // via ng serve proxy (proxy.conf.json forwards to 192.168.0.230), same-site so Safari keeps cookies
     /* BFW_API_SDK_GRAPHQL_URL: 'https://192.168.0.230:20180/graphql',
     BFW_API_SDK_REST_URL: 'https://192.168.0.230:20180/rest',
@@ -55,7 +55,7 @@ const debugEnvironment: any = {
     BFW_API_SDK_REST_URL: 'https://api-mahjfit-com.thatsend.dev/rest',
     BFW_API_SDK_WS_URL: 'https://ws-mahjfit-com.thatsend.dev',*/
 
-     // NEWCODE: Cloudflare test key, always passes
+    // NEWCODE: Cloudflare test key, always passes
     CAPTCHA_SITE_KEY: '1x00000000000000000000AA',
 };
 export const environment: any = { ...defaultEnvironment, ...debugEnvironment };

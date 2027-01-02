@@ -164,13 +164,26 @@ export const BM_HOW_TO_PLAY_TILE_CATEGORIES: readonly BMHowToPlayTileCategoryTyp
             noteKey: n === 1 ? 'BM_HOW_TO_PLAY.TILES.NOTE.JOKER_WILD' : 'BM_HOW_TO_PLAY.TILES.NOTE.JOKER_SWAP',
         })),
         OLDCODE */
-        /* NEWCODE */
+        /* OLDCODE (2027-01-02): alternating notes implied odd/even jokers have different rules
         tiles: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({
             file: `joker_${n}.svg`,
             nameKey: 'BM_HOW_TO_PLAY.TILES.NAME.JOKER',
             noteKey: n % 2 === 1 ? 'BM_HOW_TO_PLAY.TILES.NOTE.JOKER_WILD' : 'BM_HOW_TO_PLAY.TILES.NOTE.JOKER_SWAP',
         })),
-        /* NEWCODE */
+        OLDCODE (2027-01-02) */
+        /* OLDCODE (2027-01-02): removed noteKey under each Joker tile
+        tiles: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({
+            file: `joker_${n}.svg`,
+            nameKey: 'BM_HOW_TO_PLAY.TILES.NAME.JOKER',
+            noteKey: 'BM_HOW_TO_PLAY.TILES.NOTE.JOKER_WILD',
+        })),
+        OLDCODE (2027-01-02) */
+        /* NEWCODE (2027-01-02) */
+        tiles: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({
+            file: `joker_${n}.svg`,
+            nameKey: 'BM_HOW_TO_PLAY.TILES.NAME.JOKER',
+        })),
+        /* NEWCODE (2027-01-02) */
     },
 ];
 

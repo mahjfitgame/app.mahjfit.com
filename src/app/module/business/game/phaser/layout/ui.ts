@@ -2981,7 +2981,7 @@ export class PhaserLayoutUi {
     this.publishInstructionPanel();
   }
   OLDCODE */
-  /* NEWCODE */
+  /* OLDCODE (2027-01-02): updateClaimWindow(false) wiped latestDiscardTileDataUrl mid-flight even when scene.ts guarded setLatestDiscardTile
   updateClaimWindow(show: boolean, dataUrl?: string): void {
     this.isClaimWindowVisible = show;
     this.claimTileDataUrl = dataUrl;
@@ -2993,7 +2993,18 @@ export class PhaserLayoutUi {
     this.publishClaimPanel();
     this.publishInstructionPanel();
   }
-  /* NEWCODE */
+  OLDCODE (2027-01-02) */
+  /* NEWCODE (2027-01-02): let scene.ts own clearing latestDiscardTileDataUrl via setLatestDiscardTile(undefined) */
+  updateClaimWindow(show: boolean, dataUrl?: string): void {
+    this.isClaimWindowVisible = show;
+    this.claimTileDataUrl = dataUrl;
+    if (dataUrl) {
+      this.latestDiscardTileDataUrl = dataUrl;
+    }
+    this.publishClaimPanel();
+    this.publishInstructionPanel();
+  }
+  /* NEWCODE (2027-01-02) */
 
   private publishClaimPanel(): void {
     const layout = this.lastLayout;

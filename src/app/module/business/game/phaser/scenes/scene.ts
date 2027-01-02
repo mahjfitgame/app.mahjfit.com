@@ -293,6 +293,19 @@ export class PhaserScene extends Phaser.Scene {
 
   private lastSubmittedPassDestination?: TableSeat;
   private botAutoStagedDestination?: TableSeat;
+  /* NEWCODE (2027-01-02): idempotent round key + awaits-next-round lock */
+  private lastBotStagedRoundKey?: string;
+  private isPassAwaitingNextRound: boolean = false;
+  /* NEWCODE (2027-01-02): sequence Auto-Pick after any active opponent discard flight */
+  private pendingAutoPickAfterDiscard: boolean = false;
+  /* NEWCODE (2027-01-02): defer setRack reconcileRackTiles until local discard lands */
+  private pendingReconcileAfterDiscard: boolean = false;
+  /* NEWCODE (2027-01-02): queue opponent:pick if Bottom's discard is still in flight */
+  private pendingOpponentPickQueue: Array<{ seat: TableSeat }> = [];
+  /* NEWCODE (2027-01-02) */
+  /* NEWCODE (2027-01-02) */
+  /* NEWCODE (2027-01-02) */
+  /* NEWCODE (2027-01-02) */
 
   private readonly botPassWaitingPauseMs = 320;
   private readonly botPassMoveDurationMs = 620;
@@ -1116,6 +1129,16 @@ export class PhaserScene extends Phaser.Scene {
       this.hasCompletedFirstCharlestonVisualPass = false;
       this.lastSubmittedPassDestination = undefined;
       this.botAutoStagedDestination = undefined;
+      /* NEWCODE (2027-01-02) */
+      this.lastBotStagedRoundKey = undefined;
+      this.isPassAwaitingNextRound = false;
+      /* NEWCODE (2027-01-02) */
+      this.pendingAutoPickAfterDiscard = false;
+      /* NEWCODE (2027-01-02) */
+      this.pendingOpponentPickQueue = [];
+      /* NEWCODE (2027-01-02) */
+      /* NEWCODE (2027-01-02) */
+      /* NEWCODE (2027-01-02) */
       this.stateManager.optimisticPassTileIds.length = 0;
 
       // Clean up pass tiles when Charleston ends: destroy tiles passed away to opponents
@@ -1366,6 +1389,10 @@ export class PhaserScene extends Phaser.Scene {
     this.isPassAnimating = false;
     this.lastSubmittedPassDestination = undefined;
     this.botAutoStagedDestination = undefined;
+    /* NEWCODE (2027-01-02) */
+    this.lastBotStagedRoundKey = undefined;
+    this.isPassAwaitingNextRound = false;
+    /* NEWCODE (2027-01-02) */
     this.clearBotPassVisualTiles();
     this.isBotPassVisualAnimating = false;
 
@@ -1603,12 +1630,14 @@ export class PhaserScene extends Phaser.Scene {
     this.lastHandledPassStage = this.charlestonState?.stage;
     this.lastHandledPassRound = (this.charlestonState as any)?.round;
 
+    /* OLDCODE (2027-01-02): setCharlestonState() is the single owner of bot pass visual staging; clearing/staging here caused a race
     // Explicitly reset auto-stage states when moving to a new pass direction
     this.botAutoStagedDestination = undefined;
     this.clearBotPassVisualTiles();
     this.isBotPassVisualAnimating = false;
     this.isPassAnimating = false;
     this.stateManager.optimisticPassTileIds.length = 0;
+    OLDCODE (2027-01-02) */
 
     this.passFlowManager.setPassDirection(direction);
 
@@ -1619,9 +1648,11 @@ export class PhaserScene extends Phaser.Scene {
     this.layoutPassWaitingArea();
     this.layoutPassWaitingTiles(false);
     this.updatePassButtonState();
+    /* OLDCODE (2027-01-02): staging is triggered once by setCharlestonState() when the round advances
     this.time.delayedCall(120, () => {
       this.tryAutoStageBotPassTilesForCurrentDirection();
     });
+    OLDCODE (2027-01-02) */
   }
 
   private setAllTiles(allTiles: Record<number, TileEntityGSDto>): void {
@@ -1655,7 +1686,16 @@ export class PhaserScene extends Phaser.Scene {
     const needs2xAtlas = !this.textures.exists(TILE_ATLAS_2X_KEY);
 
     if (!needs1xAtlas && !needs2xAtlas) {
+      /* OLDCODE (2027-01-02): running reconcileRackTiles() mid-flight on Android paused bottom discard
       this.reconcileRackTiles(animate);
+      OLDCODE (2027-01-02) */
+      /* NEWCODE (2027-01-02): defer rack reconciliation until active discard flight docks */
+      if (this.animatingDiscardTileIds.size > 0 && !this.pendingLocalPickRuntime) {
+        this.pendingReconcileAfterDiscard = true;
+      } else {
+        this.reconcileRackTiles(animate);
+      }
+      /* NEWCODE (2027-01-02) */
 
       if (this.pendingLocalPickRuntime) {
         const runtime = this.pendingLocalPickRuntime;
@@ -1855,7 +1895,7 @@ export class PhaserScene extends Phaser.Scene {
         }
         // If the tile was in exposure or pass waiting, return it to the rack
         if (existingRuntime.zone === "exposure" || existingRuntime.zone === "pass") {
-        /* NEWCODE (2027-01-01) */
+          /* NEWCODE (2027-01-01) */
           existingRuntime.zone = "rack";
           existingRuntime.selected = false;
           existingRuntime.isDragging = false;
@@ -2037,7 +2077,23 @@ export class PhaserScene extends Phaser.Scene {
     }
     this.selectedIds.clear();
     this.callbacks.onSelectionChanged([]);
+    /* OLDCODE (2027-01-02): full-table resize() mid-flight caused Android Chrome frame pause on own discard
     this.resize(this.scale.width, this.scale.height, animate);
+    OLDCODE (2027-01-02) */
+    /* OLDCODE (2027-01-02): full-table resize() during PLAYING caused Android Chrome redraw pause on discard
+    if (this.animatingDiscardTileIds.size > 0) {
+      this.layoutRackTiles(animate);
+    } else {
+      this.resize(this.scale.width, this.scale.height, animate);
+    }
+    OLDCODE (2027-01-02) */
+    /* NEWCODE (2027-01-02): during PLAYING with an active layout, only re-layout rack tiles without full drawTable() */
+    if (this.animatingDiscardTileIds.size > 0 || (this.tablePhase === GamePhaseEnum.PLAYING && this.layout)) {
+      this.layoutRackTiles(animate);
+    } else {
+      this.resize(this.scale.width, this.scale.height, animate);
+    }
+    /* NEWCODE (2027-01-02) */
   }
   private refreshRackTileTextures(): void {
     if (!this.allTiles || Object.keys(this.allTiles).length === 0) return;
@@ -2373,7 +2429,12 @@ export class PhaserScene extends Phaser.Scene {
             this.isInsidePlayableDiscardArea(pointer.worldX, pointer.worldY)
           ) {
             if (tileId != null) this.tileInteractionManager.cleanupDrop(tileId);
+            /* OLDCODE (2027-01-02): hardcoded ANIMATION_SPEED + Cubic.Out overrode Linear discard flight
             this.snapTileToDiscard(runtime, ANIMATION_SPEED, "Cubic.Out");
+            OLDCODE (2027-01-02) */
+            /* NEWCODE (2027-01-02) */
+            this.snapTileToDiscard(runtime);
+            /* NEWCODE (2027-01-02) */
             return;
           }
 
@@ -2431,7 +2492,12 @@ export class PhaserScene extends Phaser.Scene {
           runtime.selected = false;
           this.selectedIds.delete(runtime.vm.tile_id!);
           runtime.image.clearTint();
+          /* OLDCODE (2027-01-02): hardcoded ANIMATION_SPEED + Cubic.Out overrode Linear discard flight
           this.snapTileToDiscard(runtime, ANIMATION_SPEED, "Cubic.Out");
+          OLDCODE (2027-01-02) */
+          /* NEWCODE (2027-01-02) */
+          this.snapTileToDiscard(runtime);
+          /* NEWCODE (2027-01-02) */
         } else {
           runtime.selected = false;
           this.selectedIds.delete(runtime.vm.tile_id!);
@@ -3227,6 +3293,12 @@ export class PhaserScene extends Phaser.Scene {
       "instruction-panel:primary-action",
       () => this.uiLayoutManager.handleHtmlPrimaryAction(),
     );
+    /* NEWCODE (2027-01-02): sequence Auto-Pick after any queued or in-flight opponent discard */
+    this.game.events.on(
+      "auto-pick:requested",
+      () => this.handleAutoPickRequested(),
+    );
+    /* NEWCODE (2027-01-02) */
     this.game.events.on(
       "instruction-panel:mahjong",
       () => this.handleHtmlMahjongAction(),
@@ -3391,7 +3463,14 @@ export class PhaserScene extends Phaser.Scene {
     this.claimWindowWaitTimer?.remove(false);
     this.claimWindowWaitTimer = undefined;
     this.uiLayoutManager.updateClaimWindow(false);
+    /* OLDCODE (2027-01-02): cleared latestDiscardTile mid-flight when ui:hide-claim-window arrived after discard
     this.uiLayoutManager.setLatestDiscardTile(undefined);
+    OLDCODE (2027-01-02) */
+    /* NEWCODE (2027-01-02): keep latestDiscardTile visible until any active discard flight lands */
+    if (this.animatingDiscardTileIds.size === 0) {
+      this.uiLayoutManager.setLatestDiscardTile(undefined);
+    }
+    /* NEWCODE (2027-01-02) */
     if (this.layout && this.graphics) {
       this.drawTable();
     }
@@ -3493,6 +3572,12 @@ export class PhaserScene extends Phaser.Scene {
     return this.gameService.resolve(tileObj as TileEntityGSDto, tileWidth);
   }
   private getFrameDataUrl(atlasKey: string, frameKey: string): string | undefined {
+    /* NEWCODE (2027-01-02): cache frame data URLs so iOS/Android never re-runs canvas.toDataURL() on every discard */
+    const cacheKey = `${atlasKey}:${frameKey}`;
+    const cached = this.tileDataUrlCache.get(cacheKey);
+    if (cached) return cached;
+    /* NEWCODE (2027-01-02) */
+
     const texture = this.textures.get(atlasKey);
     if (!texture || texture.key === '__MISSING') return undefined;
     const frame = texture.get(frameKey);
@@ -3508,7 +3593,14 @@ export class PhaserScene extends Phaser.Scene {
     if (!sourceImage) return undefined;
 
     ctx.drawImage(sourceImage, frame.cutX, frame.cutY, frame.cutWidth, frame.cutHeight, 0, 0, frame.width, frame.height);
+    /* OLDCODE (2027-01-02)
     return canvas.toDataURL();
+    OLDCODE (2027-01-02) */
+    /* NEWCODE (2027-01-02) */
+    const dataUrl = canvas.toDataURL();
+    this.tileDataUrlCache.set(cacheKey, dataUrl);
+    return dataUrl;
+    /* NEWCODE (2027-01-02) */
   }
 
 
@@ -4873,6 +4965,9 @@ export class PhaserScene extends Phaser.Scene {
 
       const rawId = image.getData("discard-id");
       const numericId = rawId != null ? Number(rawId) : undefined;
+      /* NEWCODE (2027-01-02): never snap an in-flight opponent discard tile */
+      if (numericId != null && this.animatingDiscardTileIds.has(numericId)) return;
+      /* NEWCODE (2027-01-02) */
       const slot = this.discardSlotFor(
         numericId != null ? this.discardSlotIndex(numericId, index) : index,
         grid,
@@ -6163,11 +6258,25 @@ export class PhaserScene extends Phaser.Scene {
   }
   private handleOpponentPick(payload: { seat: TableSeat }): void {
     if (this.deferClaimVisualUpdate({ type: "opponent-pick", payload })) return;
+    /* NEWCODE (2027-01-02): do not interrupt Bottom's active discard flight with next bot's pick/haptic/sfx */
+    const isTabHidden = typeof document !== "undefined" && document.hidden;
+    if (!isTabHidden && this.animatingDiscardTileIds.size > 0) {
+      this.pendingOpponentPickQueue.push(payload);
+      return;
+    }
+    /* NEWCODE (2027-01-02) */
     this.processOpponentPick(payload);
   }
   private processOpponentPick(payload: { seat: TableSeat }): void {
     if (this.tablePhase !== GamePhaseEnum.PLAYING || !this.layout) return;
+    /* OLDCODE (2027-01-02): cleared Bottom's latestDiscardTile preview while the discarded tile was still flying
     this.uiLayoutManager.setLatestDiscardTile(undefined);
+    OLDCODE (2027-01-02) */
+    /* NEWCODE (2027-01-02): only clear preview if no discard tile is currently in flight */
+    if (this.animatingDiscardTileIds.size === 0) {
+      this.uiLayoutManager.setLatestDiscardTile(undefined);
+    }
+    /* NEWCODE (2027-01-02) */
     this.lastOpponentPickTime = Date.now();
     this.playHaptic("pick");
     this.playSfx("pick-tile");
@@ -6244,6 +6353,9 @@ export class PhaserScene extends Phaser.Scene {
     this.pendingOpponentDiscardQueue = [];
     this.claimWindowWaitTimer?.remove(false);
     this.claimWindowWaitTimer = undefined;
+    /* NEWCODE (2027-01-02) */
+    this.flushPendingAutoPickIfReady();
+    /* NEWCODE (2027-01-02) */
     this.activeOpponentJokerCleanup?.();
     this.activeOpponentJokerCleanup = undefined;
     this.opponentJokerExchangeQueue = [];
@@ -6809,6 +6921,7 @@ export class PhaserScene extends Phaser.Scene {
     if (this.findDiscardImage(discardId)) return;
     // NEWCODE
 
+    /* OLDCODE (2027-01-02)
     this.addDiscardSlot(discardId);
     const discardSlot = this.discardSlotFor(
       this.discardSlotIndex(discardId, this.opponentDiscardTiles.length),
@@ -6848,6 +6961,85 @@ export class PhaserScene extends Phaser.Scene {
       }
 
     }, flightDuration);
+    OLDCODE (2027-01-02) */
+    /* NEWCODE (2027-01-02): protect opponent discard with animatingDiscardTileIds, fly unmasked at depth 190 with Linear, dock on onComplete */
+    const numericDiscardId = Number(discardId);
+    this.animatingDiscardTileIds.add(numericDiscardId);
+    this.addDiscardSlot(discardId);
+    const discardSlot = this.discardSlotFor(
+      this.discardSlotIndex(discardId, this.opponentDiscardTiles.length),
+      grid,
+    );
+    const targetX = discardSlot.x;
+    const targetY = discardSlot.y;
+    const image = this.add
+      .image(sourceX, sourceY, texture.atlasKey, texture.frameKey)
+      .setDisplaySize(grid.tileWidth, grid.tileHeight)
+      .setDepth(190);
+
+    this.applyTileTextureFilter(image);
+    image.disableInteractive();
+    image.setData("discard-id", discardId);
+    this.pendingTileCallImage = image;
+    this.opponentDiscardTiles.push(image);
+
+    if (reverseVisual) this.pendingReverseCallVisual = undefined;
+
+    const dockOpponentDiscard = () => {
+      if (!this.animatingDiscardTileIds.has(numericDiscardId)) return;
+      this.animatingDiscardTileIds.delete(numericDiscardId);
+
+      if (!image.active) return;
+
+      if (image.parentContainer !== this.discardContainer) {
+        this.discardContainer.add(image);
+      }
+
+      const latestGrid = this.discardGrid();
+      const latestSlotIdx = this.discardSlotIndex(numericDiscardId, this.opponentDiscardTiles.indexOf(image));
+      const latestSlot = this.discardSlotFor(Math.max(0, latestSlotIdx), latestGrid);
+
+      image.setDisplaySize(latestGrid.tileWidth, latestGrid.tileHeight);
+      image.setPosition(Math.round(latestSlot.x), Math.round(latestSlot.y));
+
+      const area = this.layout.discardArea;
+      const tileTop = latestSlot.y - latestGrid.tileHeight / 2;
+      const tileBottom = latestSlot.y + latestGrid.tileHeight / 2;
+      image.setVisible(tileTop >= area.y && tileBottom <= area.y + area.height);
+
+      this.scrollToBottomDiscard(true);
+      if (!this.uiLayoutManager.isCallOptionAvailable()) {
+        this.uiLayoutManager.setLatestDiscardTile(undefined);
+      }
+      /* NEWCODE (2027-01-02) */
+      this.flushPendingAutoPickIfReady();
+      /* NEWCODE (2027-01-02) */
+    };
+
+    const flightDuration = this.animationDuration;
+    const safetyTimer = this.time.delayedCall(flightDuration + 150, () => {
+      dockOpponentDiscard();
+    });
+
+    this.animationManager.animateDiscardDrop(
+      image,
+      Math.round(targetX),
+      Math.round(targetY),
+      flightDuration,
+      "Linear",
+      () => {
+        safetyTimer.remove(false);
+        dockOpponentDiscard();
+      },
+      () => {
+        safetyTimer.remove(false);
+        this.animatingDiscardTileIds.delete(numericDiscardId);
+        /* NEWCODE (2027-01-02) */
+        this.flushPendingAutoPickIfReady();
+        /* NEWCODE (2027-01-02) */
+      },
+    );
+    /* NEWCODE (2027-01-02) */
 
 
   }
@@ -7146,6 +7338,13 @@ export class PhaserScene extends Phaser.Scene {
         });
       } else {
         this.clearBotPassVisualTiles();
+        /* OLDCODE (2027-01-02): duplicate delayedCall(120); L7289 already handles 1-human staging cleanly
+        if (hadPreviousState && !this.callbacks.isMultiHumanGame?.()) {
+          this.time.delayedCall(120, () => {
+            this.tryAutoStageBotPassTilesForCurrentDirection();
+          });
+        }
+        OLDCODE (2027-01-02) */
       }
 
       this.passSubmissionGeneration += 1;
@@ -7155,6 +7354,10 @@ export class PhaserScene extends Phaser.Scene {
       this.passDirection = (state?.direction as PassDirection) ?? (undefined as any);
       this.lastSubmittedPassDestination = undefined;
       this.botAutoStagedDestination = undefined;
+      /* NEWCODE (2027-01-02): next Charleston round started, allow next-round bot staging */
+      this.lastBotStagedRoundKey = undefined;
+      this.isPassAwaitingNextRound = false;
+      /* NEWCODE (2027-01-02) */
 
       this.isBotPassVisualAnimating = false;
       this.isPassAnimating = false;
@@ -7321,10 +7524,51 @@ export class PhaserScene extends Phaser.Scene {
         },
       });
     } else {
+      /* NEWCODE (2027-01-02): skip redundant reposition pass when already at target scroll */
+      if (Math.abs(this.discardScrollY - maxScroll) <= 0.5) return;
+      /* NEWCODE (2027-01-02) */
       this.discardScrollY = maxScroll;
       this.updateDiscardTilePositions();
     }
   }
+
+  /* NEWCODE (2027-01-02): sequence Auto-Pick after any queued or in-flight opponent discard */
+  private hasPendingOpponentDiscardVisual(): boolean {
+    return (
+      this.pendingOpponentDiscardQueue.length > 0 ||
+      Boolean(this.opponentDiscardWaitTimer) ||
+      this.animatingDiscardTileIds.size > 0
+    );
+  }
+
+  private handleAutoPickRequested(): void {
+    if (this.hasPendingOpponentDiscardVisual()) {
+      this.pendingAutoPickAfterDiscard = true;
+      return;
+    }
+    this.pendingAutoPickAfterDiscard = false;
+    if (this.gameService.state.auto_pick_enabled() && this.canPickFromWall(true)) {
+      this.uiLayoutManager.handleHtmlPrimaryAction();
+    }
+  }
+
+  private flushPendingAutoPickIfReady(): void {
+    /* NEWCODE (2027-01-02): flush queued opponent picks once active discard flight lands */
+    if (this.animatingDiscardTileIds.size === 0 && this.pendingOpponentPickQueue.length > 0) {
+      const queuedPicks = this.pendingOpponentPickQueue.splice(0);
+      for (const pickPayload of queuedPicks) {
+        this.processOpponentPick(pickPayload);
+      }
+    }
+    /* NEWCODE (2027-01-02) */
+    if (!this.pendingAutoPickAfterDiscard) return;
+    if (this.hasPendingOpponentDiscardVisual()) return;
+    this.pendingAutoPickAfterDiscard = false;
+    if (this.gameService.state.auto_pick_enabled() && this.canPickFromWall(true)) {
+      this.uiLayoutManager.handleHtmlPrimaryAction();
+    }
+  }
+  /* NEWCODE (2027-01-02) */
 
 
   // NEWCODE
@@ -7336,6 +7580,9 @@ export class PhaserScene extends Phaser.Scene {
       if (!image.active) return;
       const rawId = image.getData("discard-id");
       const numericId = rawId != null ? Number(rawId) : undefined;
+      /* NEWCODE (2027-01-02): never reposition an in-flight opponent discard tile during scroll */
+      if (numericId != null && this.animatingDiscardTileIds.has(numericId)) return;
+      /* NEWCODE (2027-01-02) */
       const slotIndex = numericId != null ? this.discardSlotIndex(numericId, index) : index;
       const slot = this.discardSlotFor(slotIndex, grid);
       image.setPosition(slot.x, slot.y);
@@ -7502,7 +7749,12 @@ export class PhaserScene extends Phaser.Scene {
     return this.tileInteractionManager.isPointInsideRect(this.layout.bottomRack, x, y);
   }
 
+  /* OLDCODE (2027-01-02)
   private snapTileToDiscard(runtime: TileRuntime, duration?: number, ease: string = "Cubic.Out"): void {
+  OLDCODE (2027-01-02) */
+  /* NEWCODE (2027-01-02): constant-speed Linear flight for local discards */
+  private snapTileToDiscard(runtime: TileRuntime, duration?: number, ease: string = "Linear"): void {
+    /* NEWCODE (2027-01-02) */
     const flightDuration = duration ?? this.animationDuration;
     // never allow discarding when local hand is dead 
     if (this.tablePhase !== GamePhaseEnum.PLAYING || this.deadSeats.bottom) {
@@ -7614,6 +7866,15 @@ export class PhaserScene extends Phaser.Scene {
       this.layoutRackTiles(true);
       this.scrollToBottomDiscard(true);
       this.uiLayoutManager.setLatestDiscardTile(undefined);
+      /* NEWCODE (2027-01-02): flush deferred rack reconciliation after discard lands */
+      if (this.pendingReconcileAfterDiscard) {
+        this.pendingReconcileAfterDiscard = false;
+        this.reconcileRackTiles(false);
+      }
+      /* NEWCODE (2027-01-02) */
+      /* NEWCODE (2027-01-02) */
+      this.flushPendingAutoPickIfReady();
+      /* NEWCODE (2027-01-02) */
     };
 
     const safetyTimer = this.time.delayedCall(flightDuration + 150, () => {
@@ -7633,6 +7894,15 @@ export class PhaserScene extends Phaser.Scene {
       () => {
         safetyTimer.remove(false);
         this.animatingDiscardTileIds.delete(numTileId);
+        /* NEWCODE (2027-01-02) */
+        if (this.pendingReconcileAfterDiscard) {
+          this.pendingReconcileAfterDiscard = false;
+          this.reconcileRackTiles(false);
+        }
+        /* NEWCODE (2027-01-02) */
+        /* NEWCODE (2027-01-02) */
+        this.flushPendingAutoPickIfReady();
+        /* NEWCODE (2027-01-02) */
       }
     );
 
@@ -8711,12 +8981,17 @@ export class PhaserScene extends Phaser.Scene {
       passSubmitted = true;
       this.lastSubmittedPassDestination = this.currentPassDestination;
       this.botAutoStagedDestination = undefined;
+      /* NEWCODE (2027-01-02): lock waiting area until server starts the next Charleston round */
+      this.isPassAwaitingNextRound = true;
+      /* NEWCODE (2027-01-02) */
       this.applyPassWaitingResult(ids);
       this.hasCompletedFirstCharlestonVisualPass = true;
+      /* OLDCODE (2027-01-02): staging on a blind 260ms timer before setCharlestonState() arrives caused bot tiles to flash/reappear in the waiting area
       this.time.delayedCall(260, () => {
         if (submissionGen !== this.passSubmissionGeneration) return;
         this.tryAutoStageBotPassTilesForCurrentDirection();
       });
+      OLDCODE (2027-01-02) */
     };
 
     // in multi-human games, keep tiles locked in the waiting area and submit immediately;
@@ -8733,6 +9008,7 @@ export class PhaserScene extends Phaser.Scene {
       return;
     }
 
+    /* OLDCODE (2027-01-02): safetyTimer fired at 700ms on Advanced before 950ms flip+flight finished, and did not wait for bot rack animations
     // Safety fallback ensures the WebSocket pass never hangs if a tween is interrupted
     const safetyTimer = this.time.delayedCall(this.animationDuration + 300, () => {
       submitPassOnce();
@@ -8747,6 +9023,77 @@ export class PhaserScene extends Phaser.Scene {
     this.animateBotPassVisualsForSubmit(() => {
       if (submissionGen !== this.passSubmissionGeneration) return;
     });
+    OLDCODE (2027-01-02) */
+    /* OLDCODE (2027-01-02)
+    const maxPassFlightMs = Math.max(this.animationDuration, 950);
+    const safetyTimer = this.time.delayedCall(maxPassFlightMs + 400, () => {
+      submitPassOnce();
+    });
+
+    let pendingPassAnimations = 2;
+    const onOnePassAnimationDone = (): void => {
+      if (submissionGen !== this.passSubmissionGeneration) return;
+      pendingPassAnimations -= 1;
+      if (pendingPassAnimations <= 0) {
+        safetyTimer.remove(false);
+        submitPassOnce();
+      }
+    };
+
+    this.animatePassWaitingTilesIntoSeatRack(ids, onOnePassAnimationDone);
+    this.animateBotPassVisualsForSubmit(onOnePassAnimationDone);
+    OLDCODE (2027-01-02) */
+    /* OLDCODE (2027-01-02): else branch did not wait for First Right bots to finish flying to racks
+    const safetyTimer = this.time.delayedCall(Math.max(this.animationDuration * 3, 4000), () => {
+      submitPassOnce();
+    });
+
+    const hasPreStagedBots =
+      this.botPassVisualTiles.length > 0 &&
+      this.botAutoStagedDestination === this.currentPassDestination;
+
+    if (hasPreStagedBots) {
+      let pendingPassAnimations = 2;
+      const onOnePassAnimationDone = (): void => {
+        if (submissionGen !== this.passSubmissionGeneration) return;
+        pendingPassAnimations -= 1;
+        if (pendingPassAnimations <= 0) {
+          safetyTimer.remove(false);
+          submitPassOnce();
+        }
+      };
+
+      this.animatePassWaitingTilesIntoSeatRack(ids, onOnePassAnimationDone);
+      this.animateBotPassVisualsForSubmit(onOnePassAnimationDone);
+    } else {
+      this.animatePassWaitingTilesIntoSeatRack(ids, () => {
+        safetyTimer.remove(false);
+        submitPassOnce();
+      });
+
+      this.animateBotPassVisualsForSubmit(() => {
+        if (submissionGen !== this.passSubmissionGeneration) return;
+      });
+    }
+    OLDCODE (2027-01-02) */
+    /* NEWCODE (2027-01-02): all Charleston rounds wait for both player and bot rack flights before advancing */
+    const safetyTimer = this.time.delayedCall(Math.max(this.animationDuration * 3, 4000), () => {
+      submitPassOnce();
+    });
+
+    let pendingPassAnimations = 2;
+    const onOnePassAnimationDone = (): void => {
+      if (submissionGen !== this.passSubmissionGeneration) return;
+      pendingPassAnimations -= 1;
+      if (pendingPassAnimations <= 0) {
+        safetyTimer.remove(false);
+        submitPassOnce();
+      }
+    };
+
+    this.animatePassWaitingTilesIntoSeatRack(ids, onOnePassAnimationDone);
+    this.animateBotPassVisualsForSubmit(onOnePassAnimationDone);
+    /* NEWCODE (2027-01-02) */
 
   }
   private animatePassWaitingTilesIntoSeatRack(
@@ -8781,14 +9128,23 @@ export class PhaserScene extends Phaser.Scene {
     if (!this.hasCompletedFirstCharlestonVisualPass) return;
     if (this.isPassAnimating) return;
     if (this.isBotPassVisualAnimating) return;
+    /* NEWCODE (2027-01-02): never show back-tiles in waiting area after pass completes until next round starts */
+    if (this.isPassAwaitingNextRound) return;
+    /* NEWCODE (2027-01-02) */
     if (this.currentPassDestination === this.lastSubmittedPassDestination) return;
     if (this.passWaitingTileIds.length > 0) return;
+
+    /* NEWCODE (2027-01-02): prevent duplicate staging within the same Charleston stage/round/direction */
+    const roundKey = `${this.charlestonState?.stage ?? ""}:${(this.charlestonState as any)?.round ?? ""}:${this.passDirection ?? ""}`;
+    if (this.lastBotStagedRoundKey === roundKey) return;
     if (
       this.botPassVisualTiles.length > 0 &&
       this.botAutoStagedDestination === this.currentPassDestination
     ) {
       return;
     }
+    this.lastBotStagedRoundKey = roundKey;
+    /* NEWCODE (2027-01-02) */
     this.stageBotPassTilesToWaitingAreaForCurrentDirection();
   }
 
@@ -8869,7 +9225,12 @@ export class PhaserScene extends Phaser.Scene {
       onFinished();
       return;
     }
+    /* OLDCODE (2027-01-02)
     const sourceTargets = this.passAreaTargets(from, count);
+    OLDCODE (2027-01-02) */
+    /* NEWCODE (2027-01-02): bot tiles originate from their own seat rack, then fly into the target pass waiting area */
+    const sourceTargets = this.seatRackTargets(from, count);
+    /* NEWCODE (2027-01-02) */
     const targetPoints = this.passAreaTargets(to, count);
     const size = this.passTileDisplaySize(to);
     const startAngle = this.passTileAngle(from);

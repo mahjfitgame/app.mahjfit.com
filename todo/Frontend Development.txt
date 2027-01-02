@@ -80,6 +80,78 @@ Game board
 Help dialog 
 Desktop device only 
 keep hel faw height to 98% around just keep some gap on top and bottom while in mobile in will cover the whole screen
+
+#]
+Add social button links and if there is no icon for then create it with link 
+https://www.linkedin.com/company/mahjfit
+https://www.youtube.com/@MahjFit
+https://www.pinterest.com/mahjfit/
+https://www.tiktok.com/@mahjfit
+https://x.com/mahjfit
+
+
+#]
+I am not sure and don't have confident that this solution work properly and this is the only robust solution.
+
+Because here we have multiple actions as well as local data as well as some actions and data also depend on the api call and response. 
+
+So how exactly it should work is very basic
+All animation speed should work as per the bot level speed we defined, currenly I think we manage the animation speed with the static value and continue with that in future we will change this to dynamic as per the bot profile.
+
+
+For the charlestone round:
+When select tile it should move to the specific seat pass waiting area 
+Once select pass it should move tile to the specific rack with easy animation and some flip or what is current animation when move to the rack. Every animation should smooth.
+The same animation work with the auto pass turn (for bot user)
+
+(Currently it works as 
+when pass click pass waiting area tiles move to specific rack, 
+again show the back tile to the pass waiting area for few second and removed (this don't need),  
+then in auto pass (bot selecred tiles) waiting tiles show animation to move specific pass waiting area, 
+this is how it currenlty behave and want to change this as mentioned above 
+when click pass, pass waiting area should move to the rack and 
+Then only move to the auto pass selected tiles to the specific seat pass waiting area
+)
+
+For the pass waiting area
+When select tile it move to the pass waiting area
+For bot it automatically pass the tile to the pass waiting area
+when click pass, 
+pass waiting area tiles should move to the rack with some animation 
+and for next round bot selected tiles are moved to the pass waiting area automatically
+
+For the discard tile
+It should work with same speed transition animation as per the bot level speed
+(Not stop at any place the animation speed should be same to the whole animation flight)
+
+Now for these all above also work same if same user play same game from the different browser or different device (multiple browser or multiple devices)
+
+
+
+Right now the issue we faced in the mobile device only but whatever we implement or upgrade next should work across all device.
+The code must follow the standard.
+Keep the code syntax simple that 6 month experience developer can understand and maintain it.
+
+Now, do proper planing as per these, and if you have any doubt then ask me.
+I need robust and non brekabale solution which work accross all devices and in any situation.
+Also some actions are depend on the api response so also think about this how we handle this easly with success or error response. 
+Also think about the slow network or slow api request response everything should manage properly.
+Also think about the user experience. It should work properly with proper visual.
+
+Forgot about the current setup and flow just take reference from the current code to know which area, which actions and which things are effected and as per that provide the robost and non brekable solution, I don't want any unknown behaviour.
+
+
+FROM YOUR REPONSE QUETION ANSWER AS BELOW
+For the discard tile flight, do you prefer Linear (100% constant speed from rack/seat to discard slot) or Sine.easeInOut (gentle start & landing, like Charleston pass)?
+ANS]
+Linear for now and after checking if its not proper then we switch to the Sine.easeInOut .
+Because after change and test I get the behaviour and will do required next things.
+
+For Pass 1 of Charleston (when the game starts and before the player clicks Pass for the first time), should bots' back-tiles already be sitting in their pass waiting areas ready to fly on Pass, or fly to the waiting area first and then to the racks?
+ANS]
+fly to the waiting area first and then to the racks.
+
+
 ============== END PROMP ==============
 #]
 I would like to add one more (?) rounded material icon after instruction text, and when click/tap on it it will open the small instruction panel with some text, for that text hind create proper array too manage this, same we made for the how to play page,
@@ -259,6 +331,24 @@ Also if seat is dead then do not ask other players to remove that player.
 
 
 ============= REPLY ============
+
+FOR CLIENT]
+
+Today, I started working on setting up the Charleston round and discarded tile animations for mobile browsers.
+This task is taking some time because even small changes require testing on actual mobile devices, including both Android and iOS browsers, as well as desktop browsers, to ensure everything works correctly.
+I also need to test the game across all difficulty levels on all devices to make sure everything works smoothly and consistently.
+I am still testing the game on different devices to ensure everything works properly across all platforms.
+
+
+Also Added social button links in the footer.
+https://www.linkedin.com/company/mahjfit
+https://www.youtube.com/@MahjFit
+https://www.pinterest.com/mahjfit/
+https://www.tiktok.com/@mahjfit
+https://x.com/mahjfit
+
+
+
 
 FOR CLIENT]
 Today, I started work on the user game preferences, add preferences for new game start by default with user saved value in preferences. For that I worked in backend as well as in frontend. 
