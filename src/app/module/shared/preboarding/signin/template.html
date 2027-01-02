@@ -38,7 +38,12 @@
                     @let fs = service.state.mutationForm.un_pe_pm();
                     @let placeholder = fo.placeholder | transloco;
 
+                    <!-- OLDCODE: the placeholder stayed invisible until JavaScript focused the field, which delayed LCP
                     <mat-form-field appearance="outline" class="tw:w-full tw:[&_.mdc-text-field]:bg-field-highlight!">
+                    OLDCODE -->
+                    <!-- NEWCODE: floatLabel="always" paints the placeholder with the server HTML -->
+                    <mat-form-field appearance="outline" floatLabel="always" class="tw:w-full tw:[&_.mdc-text-field]:bg-field-highlight!">
+                        <!-- NEWCODE -->
                         <mat-label>{{ fo.label | transloco }}</mat-label>
                         <input matInput type="text" [placeholder]="placeholder === fo.placeholder ? '' : placeholder"
                             [formField]="service.state.mutationForm.un_pe_pm"
