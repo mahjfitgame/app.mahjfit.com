@@ -317,13 +317,15 @@
      media matches the lg breakpoint where the panel shows, so hidden panels do not download it.
      object-contain keeps the whole board visible; the background is the video's edge colour -->
 <ng-template cdkPortal [authAreaLayout]="service.AuthAreaLayoutStateRuntimeEnum.SLOT_START_SIDE">
-    <video class="tw:h-full tw:w-full tw:object-contain tw:bg-[#304d9a]" poster="assets/signin/mahjong-table-poster-v5.webp" autoplay loop
+    <!-- OLDCODE: class "tw:bg-[#304d9a]", poster "mahjong-table-poster-v5.webp" -->
+    <!-- NEWCODE: light area around the board, matching the sign-in side -->
+    <video class="tw:h-full tw:w-full tw:object-contain tw:bg-[#dfd2df]" poster="assets/signin/mahjong-table-poster-v6.webp" autoplay loop
         playsinline [muted]="false" disablepictureinpicture aria-hidden="true">
         <!-- OLDCODE
         <source src="assets/signin/mahjong-table.mp4" type="video/mp4" media="(min-width: 64rem)" />
         -->
         <!-- NEWCODE: 1620x1906 render with clean tile faces; new names because sign-in media is cached for 30 days -->
-        <source src="assets/signin/mahjong-table-v5.mp4" type="video/mp4" media="(min-width: 64rem)" />
+        <source src="assets/signin/mahjong-table-v6.mp4" type="video/mp4" media="(min-width: 64rem)" />
     </video>
 </ng-template>
 <!--
