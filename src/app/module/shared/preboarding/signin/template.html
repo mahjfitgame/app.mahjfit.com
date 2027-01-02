@@ -38,7 +38,12 @@
                     @let fs = service.state.mutationForm.un_pe_pm();
                     @let placeholder = fo.placeholder | transloco;
 
+                    <!-- OLDCODE: the placeholder stayed invisible until JavaScript focused the field, which delayed LCP
                     <mat-form-field appearance="outline" class="tw:w-full tw:[&_.mdc-text-field]:bg-field-highlight!">
+                    OLDCODE -->
+                    <!-- NEWCODE: floatLabel="always" paints the placeholder with the server HTML -->
+                    <mat-form-field appearance="outline" floatLabel="always" class="tw:w-full tw:[&_.mdc-text-field]:bg-field-highlight!">
+                        <!-- NEWCODE -->
                         <mat-label>{{ fo.label | transloco }}</mat-label>
                         <input matInput type="text" [placeholder]="placeholder === fo.placeholder ? '' : placeholder"
                             [formField]="service.state.mutationForm.un_pe_pm"
@@ -300,11 +305,25 @@
     />
 </ng-template>
 -->
-<!-- NEWCODE: looping video. Must stay muted or browsers block autoplay; media stops the download where the panel is hidden -->
+<!-- OLDCODE
 <ng-template cdkPortal [authAreaLayout]="service.AuthAreaLayoutStateRuntimeEnum.SLOT_START_SIDE">
     <video class="tw:h-full tw:w-full tw:object-cover" poster="assets/signin/mahjong-video-poster.webp" autoplay loop
         playsinline [muted]="false" disablepictureinpicture aria-hidden="true">
         <source src="assets/signin/mahjong-video.mp4" type="video/mp4" media="(min-width: 80rem)" />
+    </video>
+</ng-template>
+-->
+<!-- NEWCODE: table animation made from the game's board and tile art. Must stay muted or browsers block autoplay;
+     media matches the lg breakpoint where the panel shows, so hidden panels do not download it.
+     object-contain keeps the whole board visible; the background is the video's edge colour -->
+<ng-template cdkPortal [authAreaLayout]="service.AuthAreaLayoutStateRuntimeEnum.SLOT_START_SIDE">
+    <video class="tw:h-full tw:w-full tw:object-contain tw:bg-[#304d9a]" poster="assets/signin/mahjong-table-poster-v5.webp" autoplay loop
+        playsinline [muted]="false" disablepictureinpicture aria-hidden="true">
+        <!-- OLDCODE
+        <source src="assets/signin/mahjong-table.mp4" type="video/mp4" media="(min-width: 64rem)" />
+        -->
+        <!-- NEWCODE: 1620x1906 render with clean tile faces; new names because sign-in media is cached for 30 days -->
+        <source src="assets/signin/mahjong-table-v5.mp4" type="video/mp4" media="(min-width: 64rem)" />
     </video>
 </ng-template>
 <!--

@@ -188,3 +188,8 @@ This document records the architectural and design decisions established from ex
 - **Vendor**: Cloudflare Turnstile, kept in one file per repo (`cloudflare.turnstile.ts`, `cloudflare-turnstile.ts`). A vendor change also needs new CSP domains in `src/index.html` and `src/index.production.html`.
 - **Switches**: API `CAPTCHA_ENABLED`, `CAPTCHA_SECRET_KEY`; frontend `CAPTCHA_SITE_KEY` (empty = off). The API blocks the request if the vendor cannot be reached.
 - **Status**: **ACTIVE** in code, switched off on the API until keys are set.
+
+## Third-party CSS loads with its feature (2027-01-02)
+
+- **Decision**: a package stylesheet used by only some screens is not `@use`d in a theme. Declare it in `third-party-style.ts` beside the feature (`import css from '…' with { loader: 'text' }`) and load it with `LazyStyleService`. Theme overrides stay in the theme; the service inserts package CSS before the app stylesheets so they still win.
+- **Why not component `styleUrl`**: Uppy's CSS exceeds the `anyComponentStyle` budget (32 kB).

@@ -15,5 +15,8 @@ Third-party PACKAGE stylesheets (ngx-toastr, the datetime picker) are not loaded
 either — they live in _component.scss, next to the overrides that shape them, which is the
 same place the private theme keeps them.
 
+NEWCODE: the datetime picker and uppy stylesheets now load with their fields through
+libs/src/web-page/lazy-style. Only ngx-toastr is still loaded by _component.scss.
+
 Keep the file: main.scss @use's it, and the import order is documented as fixed.
 */

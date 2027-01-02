@@ -30,9 +30,11 @@
         width="1446"
         height="676"
       />
-      <!-- NEWCODE -->
+      <!-- 700px copy for phones, full size for high-density screens -->
       <img
         src="/assets/home/bg-hero-section-vertical.webp"
+        srcset="/assets/home/bg-hero-section-vertical-700.webp 700w, /assets/home/bg-hero-section-vertical.webp 900w"
+        sizes="(min-width: 33rem) 512px, calc(100vw - 1rem)"
         width="900"
         height="1350"
         alt="MahjFit on laptop, tablet and phone"
@@ -91,10 +93,11 @@
 
       <!-- photo: 3:2 when stacked, fills the row height beside the list -->
       <div class="tw:relative tw:aspect-3/2 tw:md:aspect-auto">
+        <!-- 660px copy for phones, sizes matches the card width -->
         <img
           src="/assets/home/couple-on-laptop-800.webp"
-          srcset="/assets/home/couple-on-laptop-800.webp 800w, /assets/home/couple-on-laptop-1152.webp 1152w"
-          sizes="(min-width: 37.5rem) 512px, 100vw"
+          srcset="/assets/home/couple-on-laptop-660.webp 660w, /assets/home/couple-on-laptop-800.webp 800w, /assets/home/couple-on-laptop-1152.webp 1152w"
+          sizes="(min-width: 33rem) 512px, calc(100vw - 2.5rem)"
           width="1152"
           height="864"
           alt="Couple celebrating while playing on a laptop"

@@ -110,10 +110,36 @@
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
 
+      /* OLDCODE
       var script = document.createElement('script');
       script.async = true;
       script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-MPWTH32L';
       document.head.appendChild(script);
+      OLDCODE */
+      /* NEWCODE: download Tag Manager after the page has loaded and the browser is idle, so it
+         does not compete with the app bundle. events pushed to dataLayer before then are queued */
+      function loadTagManager() {
+        var script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-MPWTH32L';
+        document.head.appendChild(script);
+      }
+
+      function scheduleTagManager() {
+        // Safari has no requestIdleCallback
+        if (window.requestIdleCallback) {
+          window.requestIdleCallback(loadTagManager, { timeout: 3000 });
+        } else {
+          window.setTimeout(loadTagManager, 1500);
+        }
+      }
+
+      if (document.readyState === 'complete') {
+        scheduleTagManager();
+      } else {
+        window.addEventListener('load', scheduleTagManager, { once: true });
+      }
+      /* NEWCODE */
     })();
   </script>
   <!-- NEWCODE -->
@@ -121,7 +147,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
 
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded" />
+  <!-- OLDCODE -->
+  <!-- <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded" /> -->
+  <!-- OLDCODE -->
+  <!-- NEWCODE -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded&display=block" />
+  <!-- NEWCODE -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" />
 
   <!-- ████ OPEN AREA LAYOUT ████████████ -->

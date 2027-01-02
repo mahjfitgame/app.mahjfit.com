@@ -38,17 +38,22 @@
 </div>
 
 <!-- ng-template DEFAULT FALLBACKS -->
+<!-- NEWCODE: the fallback is intentionally empty. Each auth page projects its own banner, so an image here only showed
+     while the page was loading, and was downloaded for nothing (also on mobile, where this panel is hidden) -->
 <ng-template cdkPortal #DEF_SLOT_START_SIDE="cdkPortal">
+    <!-- OLDCODE
     <img
     src="assets/desert.webp"
     [alt]="'GL.AREA.AUTH.BANNER_ALT' | transloco"
     class="tw:h-full tw:w-full tw:object-cover"
-    /><!-- jen-and-spencer-5-optimised.png jen-and-spencer-4-optimised.png jen-and-spencer-3-optimised.png jen-spencer-2-optimised.png mahjfit-signin-hero-2551x4536.webp jen-and-spencer-optimised.png mahjfit-auth-panel-no-logo-2551x4536.webp mahjfit-auth-panel-2551x4536.webp -->
+    />
+    -->
+    <!-- jen-and-spencer-5-optimised.png jen-and-spencer-4-optimised.png jen-and-spencer-3-optimised.png jen-spencer-2-optimised.png mahjfit-signin-hero-2551x4536.webp jen-and-spencer-optimised.png mahjfit-auth-panel-no-logo-2551x4536.webp mahjfit-auth-panel-2551x4536.webp -->
 </ng-template>
 <ng-template cdkPortal #DEF_SLOT_END_SIDE_HEADER="cdkPortal">
     <div class="tw:flex tw:w-full tw:justify-center tw:items-center">
         <a [routerLink]="service.homeUrl" class="tw:inline-block tw:w-fit tw:no-underline tw:hover:opacity-90 tw:transition-opacity">
-            <img src="/open/assets/brand/logo/logo-primary.svg" alt="MAHJFIT" class="tw:h-8 tw:sm:h-12" />
+            <img src="/open/assets/brand/logo/logo-primary.svg" alt="MAHJFIT" width="123" height="48" class="tw:h-8 tw:sm:h-12 tw:w-auto" />
         </a>
     </div>
 </ng-template>

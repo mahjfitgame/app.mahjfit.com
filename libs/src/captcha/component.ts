@@ -10,7 +10,7 @@ import { CaptchaService } from '@libs/captcha/service';
     template: '<div #box style="display: flex; justify-content: left"></div>',
     OLDCODE */
     /* NEWCODE */
-    template: '<div #box class="tw:flex tw:justify-start"></div>',
+    template: '<div #box class="tw:flex tw:justify-start tw:min-h-[65px]"></div>',
     /* NEWCODE */
 })
 export class CaptchaComponent implements OnDestroy {

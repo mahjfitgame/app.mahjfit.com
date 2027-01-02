@@ -50,10 +50,13 @@
             <!-- OLDCODE
             <img src="/open/assets/brand/icons/app-icon-flower.png" alt="MAHJFIT ICON" class="tw:h-14 tw:w-auto tw:object-contain" />
             OLDCODE -->
-            <!-- NEWCODE: 3x-size WebP of the 58x56 slot, loaded only when the footer is near -->
+            <!-- OLDCODE
             <img src="/open/assets/brand/icons/app-icon-flower-174.webp" width="174" height="168" loading="lazy" alt="MAHJFIT ICON" class="tw:h-14 tw:w-auto tw:object-contain" />
+            OLDCODE -->
+            <!-- NEWCODE: WebP sized to the 58x56 slot for 1x, 2x and 3x screens, loaded only when the footer is near -->
+            <img src="/open/assets/brand/icons/app-icon-flower-116.webp" srcset="/open/assets/brand/icons/app-icon-flower-58.webp 1x, /open/assets/brand/icons/app-icon-flower-116.webp 2x, /open/assets/brand/icons/app-icon-flower-174.webp 3x" width="58" height="56" loading="lazy" alt="MAHJFIT ICON" class="tw:h-14 tw:w-auto tw:object-contain" />
             <!-- NEWCODE -->
-            <img src="/open/assets/brand/logo/logo-tagline.svg" alt="MAHJFIT LOGO" class="tw:h-14 tw:w-auto tw:object-contain" />
+            <img src="/open/assets/brand/logo/logo-tagline.svg" alt="MAHJFIT LOGO" width="106" height="56" class="tw:h-14 tw:w-auto tw:object-contain" />
           </a>
           <p class="tw:text-sm tw:sm:text-base tw:leading-relaxed tw:font-medium tw:text-on-surface/80">
             Elevate your Mahjong experience with MAHJFIT. Play, compete, and track your progress all in one unified platform.
@@ -227,7 +230,7 @@
 </ng-template>
 <ng-template cdkPortal #DEF_SLOT_HEADER_CENTER="cdkPortal">
   <a [routerLink]="service.homeUrl" class="tw:inline-block tw:w-fit tw:no-underline tw:hover:opacity-90 tw:transition-opacity">
-    <img src="/open/assets/brand/logo/logo-primary.svg" alt="MAHJFIT" class="tw:h-8 tw:sm:h-12" />
+    <img src="/open/assets/brand/logo/logo-primary.svg" alt="MAHJFIT" width="123" height="48" class="tw:h-8 tw:sm:h-12 tw:w-auto" />
   </a>
 </ng-template>
 <ng-template cdkPortal #DEF_SLOT_HEADER_END="cdkPortal">

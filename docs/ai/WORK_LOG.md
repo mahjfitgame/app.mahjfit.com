@@ -2765,3 +2765,35 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 - **Agent**: Claude Code
 - **Implementation**: `robots: RI_PRIVATE_PAGE` on the signin, signup and forgot-password routes, matching the `Disallow: /auth/` in `public/robots.txt`.
 - **Verified**: type check clean; a temporary spec showed `getPublicStaticPaths()` no longer lists auth pages and `/auth/signin` is still a public SSR path. Not deployed.
+
+---
+
+## [2027-01-02] Smaller home images for phones
+
+- **Agent**: Claude Code
+- **Implementation**: added `bg-hero-section-vertical-700.webp` (44 KB; 900px file 100 KB, from the PNG) and `couple-on-laptop-660.webp` (30 KB; 800px file 48 KB, re-encoded from the 1152 WebP) with `srcset`/`sizes` in `home/template.html` (PageSpeed image audit). Originals kept.
+- **Verified**: file sizes only. Not built or checked in a browser.
+
+---
+
+## [2027-01-02] New signin side-panel video
+
+- **Agent**: Claude Code
+- **Implementation**: added `public/assets/signin/mahjong-table.mp4` (32 s loop, 1080x1270, with the game's background music in the file; shuffle, walls, deal, Charleston, call, joker exchange, Mahjong, English labels burned in) and `mahjong-table-poster.webp`, rendered with three.js from the game's felt and tile SVGs. The signin template uses them, shows the whole frame (`object-contain`), is muted, and loads the video from 64rem (was 80rem). Older videos kept. The render script is not in the repo.
+- **Verified**: rendered frames viewed. Not built or checked in a browser.
+
+---
+
+## [2027-01-02] Third-party CSS loads with the feature that needs it
+
+- **Agent**: Claude Code
+- **Implementation**: new `libs/src/web-page/lazy-style` (`LazyStyleService`, spec). Uppy and datetime picker CSS are declared in `third-party-style.ts` beside their fields, loaded by the advance file, datetime and flag components, and removed from the global imports of all themes (PageSpeed unused-CSS audit).
+- **Verified**: new spec, type check, and ssr, production and development builds; the upload and date pickers were not checked in a browser.
+
+---
+
+## [2027-01-02] Sharper sign-in video
+
+- **Agent**: Claude Code
+- **Implementation**: re-rendered the table animation at 1620x1906 with unlit tile faces from the game SVGs, a wider non-overlapping shuffle with bigger tiles, an inset border on tile backs, step captions removed (only "Mahjong!" kept) (`mahjong-table-v5.mp4`, `mahjong-table-poster-v5.webp`), music copied from `mahjong-table_original.mp4`. The signin template uses them. The render script is still not in the repo.
+- **Verified**: all 960 frames decode; sample frames viewed. Not built or checked in a browser.
