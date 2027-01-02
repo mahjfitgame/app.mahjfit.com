@@ -112,10 +112,19 @@ export class ServerI18nLoader implements TranslocoLoader {
   }
 
   private resolveI18nBaseDir(): string | null {
+    /* OLDCODE: depended only on the folder the server was started from
     const candidates = [
       join(process.cwd(), 'dist/mahjfit/browser'),
       join(process.cwd(), 'public'),
     ];
+    OLDCODE */
+    /* NEWCODE: look next to the server bundle first, so SSR text works from any folder (release/, dist/) */
+    const candidates = [
+      join(import.meta.dirname, '../browser'),
+      join(process.cwd(), 'dist/mahjfit/browser'),
+      join(process.cwd(), 'public'),
+    ];
+    /* NEWCODE */
     for (const dir of candidates) {
       if (existsSync(join(dir, I18N_RUNTIME_DIR, 'registry.json'))) {
         return dir;
