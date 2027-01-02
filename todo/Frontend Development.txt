@@ -329,6 +329,11 @@ If any player is away then it asked to dead seat to remove the player. So I chan
 Also if seat is dead then do not ask other players to remove that player.
 
 
+#]
+When player offline while charlestone round it didnt discard the tile to start game as bot takes only one round I think need to change logic at backend side.
+Bot must play till 1st discard to start the game
+
+
 
 ============= REPLY ============
 
@@ -339,7 +344,6 @@ This task is taking some time because even small changes require testing on actu
 I also need to test the game across all difficulty levels on all devices to make sure everything works smoothly and consistently.
 I am still testing the game on different devices to ensure everything works properly across all platforms.
 
-
 Also Added social button links in the footer.
 https://www.linkedin.com/company/mahjfit
 https://www.youtube.com/@MahjFit
@@ -347,7 +351,13 @@ https://www.pinterest.com/mahjfit/
 https://www.tiktok.com/@mahjfit
 https://x.com/mahjfit
 
+As per the page insights upgraded the code base to improve the SEO for mobile and desktop both devices. 
+I attached the screenshots for you reference.
 
+In sign in page, I have different idea for video so please review it and give your feedback.
+
+I will keep you updated on the progress.
+Thank you!
 
 
 FOR CLIENT]

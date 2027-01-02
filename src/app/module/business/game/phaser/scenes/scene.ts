@@ -1653,6 +1653,11 @@ export class PhaserScene extends Phaser.Scene {
       this.tryAutoStageBotPassTilesForCurrentDirection();
     });
     OLDCODE (2027-01-02) */
+    /* NEWCODE (2027-01-02): trigger bot staging if pass:direction arrives after charleston:state (guarded by isPassAwaitingNextRound & lastBotStagedRoundKey) */
+    this.time.delayedCall(120, () => {
+      this.tryAutoStageBotPassTilesForCurrentDirection();
+    });
+    /* NEWCODE (2027-01-02) */
   }
 
   private setAllTiles(allTiles: Record<number, TileEntityGSDto>): void {
@@ -7334,7 +7339,9 @@ export class PhaserScene extends Phaser.Scene {
         didAnimateBotResolve = true;
         this.animateBotPassVisualsForSubmit(() => {
           this.clearBotPassVisualTiles();
+          /* NEWCODE (2027-01-02): stage bots for the newly started round (currentPassDestination is already synced) */
           this.tryAutoStageBotPassTilesForCurrentDirection();
+          /* NEWCODE (2027-01-02) */
         });
       } else {
         this.clearBotPassVisualTiles();
@@ -7351,7 +7358,18 @@ export class PhaserScene extends Phaser.Scene {
       this.passWaitingTileIds.length = 0;
       this.selectedIds.clear();
 
+      /* OLDCODE (2027-01-02): wiped passDirection to undefined when charleston:state lacked direction
       this.passDirection = (state?.direction as PassDirection) ?? (undefined as any);
+      if (this.passDirection) {
+        this.passFlowManager.setPassDirection(this.passDirection);
+      }
+      OLDCODE (2027-01-02) */
+      /* NEWCODE (2027-01-02): only update passDirection when provided; keep passFlowManager in sync */
+      if (state?.direction) {
+        this.passDirection = state.direction as PassDirection;
+        this.passFlowManager.setPassDirection(this.passDirection);
+      }
+      /* NEWCODE (2027-01-02) */
       this.lastSubmittedPassDestination = undefined;
       this.botAutoStagedDestination = undefined;
       /* NEWCODE (2027-01-02): next Charleston round started, allow next-round bot staging */
@@ -7359,7 +7377,14 @@ export class PhaserScene extends Phaser.Scene {
       this.isPassAwaitingNextRound = false;
       /* NEWCODE (2027-01-02) */
 
+      /* OLDCODE (2027-01-02): reset isBotPassVisualAnimating synchronously even while animateBotPassVisualsForSubmit was running
       this.isBotPassVisualAnimating = false;
+      OLDCODE (2027-01-02) */
+      /* NEWCODE (2027-01-02) */
+      if (!didAnimateBotResolve) {
+        this.isBotPassVisualAnimating = false;
+      }
+      /* NEWCODE (2027-01-02) */
       this.isPassAnimating = false;
       this.stateManager.optimisticPassTileIds.length = 0;
       for (const close of this.passCloseButtons.values()) {
@@ -7375,6 +7400,9 @@ export class PhaserScene extends Phaser.Scene {
 
     } else if (state?.direction && !this.passDirection) {
       this.passDirection = state.direction as PassDirection;
+      /* NEWCODE (2027-01-02) */
+      this.passFlowManager.setPassDirection(this.passDirection);
+      /* NEWCODE (2027-01-02) */
     }
 
     if (this.tablePhase === GamePhaseEnum.LOBBY) {
@@ -7386,9 +7414,13 @@ export class PhaserScene extends Phaser.Scene {
     this.updatePassButtonState();
     this.playCharlestonSoundIfNeeded();
 
-    /* auto-stage bots on Round 1+ transitions (and reload past Round 0),
-       while keeping Round 0 start clean until a human submits */
+    /* auto-stage bots on Round 1+ transitions (currentPassDestination is already synced) */
+    /* OLDCODE (2027-01-02)
+    if (!this.callbacks.isMultiHumanGame?.() && (hadPreviousState || !isInitialFirstRight) && (stageChanged || roundChanged) && !didAnimateBotResolve) {
+    OLDCODE (2027-01-02) */
+    /* NEWCODE (2027-01-02) */
     if ((hadPreviousState || !isInitialFirstRight) && (stageChanged || roundChanged) && !didAnimateBotResolve) {
+      /* NEWCODE (2027-01-02) */
       this.time.delayedCall(260, () => {
         this.tryAutoStageBotPassTilesForCurrentDirection();
       });
@@ -7402,7 +7434,14 @@ export class PhaserScene extends Phaser.Scene {
       : [];
     const anyHumanSubmitted = submittedSeats.some((s) => s === "bottom" || !this.callbacks.isBotSeat?.(s));
     if (this.callbacks.isMultiHumanGame?.() && anyHumanSubmitted) {
+      /* OLDCODE (2027-01-02)
       this.stageBotPassTilesToWaitingAreaForCurrentDirection();
+      OLDCODE (2027-01-02) */
+      /* NEWCODE (2027-01-02): wait for any active round-resolve bot flight to finish before staging */
+      if (!this.isBotPassVisualAnimating) {
+        this.stageBotPassTilesToWaitingAreaForCurrentDirection();
+      }
+      /* NEWCODE (2027-01-02) */
       this.stageSubmittedHumanOpponentsForCurrentDirection(submittedSeats);
     }
 
@@ -9124,6 +9163,7 @@ export class PhaserScene extends Phaser.Scene {
   }
 
   private tryAutoStageBotPassTilesForCurrentDirection(): void {
+    const roundKey = `${this.charlestonState?.stage ?? ""}:${(this.charlestonState as any)?.round ?? ""}:${this.passDirection ?? ""}`;
     if (this.tablePhase !== GamePhaseEnum.PASSING) return;
     if (!this.hasCompletedFirstCharlestonVisualPass) return;
     if (this.isPassAnimating) return;
@@ -9132,10 +9172,11 @@ export class PhaserScene extends Phaser.Scene {
     if (this.isPassAwaitingNextRound) return;
     /* NEWCODE (2027-01-02) */
     if (this.currentPassDestination === this.lastSubmittedPassDestination) return;
+    /* OLDCODE (2027-01-02): human selecting a tile for the new round should not block bots from staging
     if (this.passWaitingTileIds.length > 0) return;
+    OLDCODE (2027-01-02) */
 
     /* NEWCODE (2027-01-02): prevent duplicate staging within the same Charleston stage/round/direction */
-    const roundKey = `${this.charlestonState?.stage ?? ""}:${(this.charlestonState as any)?.round ?? ""}:${this.passDirection ?? ""}`;
     if (this.lastBotStagedRoundKey === roundKey) return;
     if (
       this.botPassVisualTiles.length > 0 &&
@@ -9317,13 +9358,27 @@ export class PhaserScene extends Phaser.Scene {
     });
 
     let groupsFinished = 0;
+    let commitCompleted = false;
+
+    const completeCommit = (): void => {
+      if (commitCompleted) return;
+      commitCompleted = true;
+      this.clearBotPassVisualTiles();
+      this.isBotPassVisualAnimating = false;
+      onFinished();
+    };
+
+    // Failsafe in case any Phaser tween is interrupted externally
+    this.time.delayedCall(1200, () => {
+      if (!commitCompleted) {
+        completeCommit();
+      }
+    });
 
     const finishOneGroup = (): void => {
       groupsFinished += 1;
       if (groupsFinished < byDestination.size) return;
-      this.clearBotPassVisualTiles();
-      this.isBotPassVisualAnimating = false;
-      onFinished();
+      completeCommit();
     };
 
     byDestination.forEach((group, seat) => {
@@ -9343,13 +9398,30 @@ export class PhaserScene extends Phaser.Scene {
       group.forEach((tile, index) => {
         const target = targets[index];
 
+        /* OLDCODE (2027-01-02)
         if (!target) {
           tile.image.destroy();
           finishOneTile();
           return;
         }
+        OLDCODE (2027-01-02) */
+        /* NEWCODE (2027-01-02): if target missing or sprite already destroyed, complete immediately so onFinished() always fires */
+        if (!target || !tile.image.scene) {
+          if (tile.image.scene) tile.image.destroy();
+          finishOneTile();
+          return;
+        }
+        /* NEWCODE (2027-01-02) */
 
         this.tweens.killTweensOf(tile.image);
+
+        /* NEWCODE (2027-01-02): guarantee finishOneTile runs even if a tween is stopped so isBotPassVisualAnimating never locks */
+        let tileFinished = false;
+        const finishOneTileOnce = (): void => {
+          if (tileFinished) return;
+          tileFinished = true;
+          finishOneTile();
+        };
 
         this.tweens.add({
           targets: tile.image,
@@ -9362,7 +9434,14 @@ export class PhaserScene extends Phaser.Scene {
           duration: Math.max(380, this.botPassCommitDurationMs - 60),
           delay: index * 45,
           ease: "Sine.easeInOut",
+          onStop: () => {
+            finishOneTileOnce();
+          },
           onComplete: () => {
+            if (!tile.image.scene) {
+              finishOneTileOnce();
+              return;
+            }
             // Disappear tile with fade & sink animation at the rack
             this.tweens.add({
               targets: tile.image,
@@ -9371,13 +9450,17 @@ export class PhaserScene extends Phaser.Scene {
               alpha: 0,
               duration: 250,
               ease: "Sine.easeIn",
+              onStop: () => {
+                finishOneTileOnce();
+              },
               onComplete: () => {
                 tile.image.destroy();
-                finishOneTile();
+                finishOneTileOnce();
               },
             });
           },
         });
+        /* NEWCODE (2027-01-02) */
 
       });
     });
