@@ -3,13 +3,15 @@
 @use './variable' as *;
 @use '../safe-area' as *;
 
-/*
+/* OLDCODE
 ⚠ these two stylesheets are NOT area specific. NotifyService (ngx-toastr) and the datetime
 form field are global services, and until now only private/_component.scss loaded their
 css. src/styles.scss compiles exactly ONE theme, so with the open theme active they have
 to be loaded here or every toast and date picker in the app renders unstyled.
-*/
+OLDCODE */
+// NEWCODE: toasts are a global service, so their css is global and every theme must load it
 @use 'ngx-toastr/toastr';
+/* OLDCODE
 @use '@danielmoncada/angular-datetime-picker/assets/style/picker.min.css';
 // NEWCODE: uppy (advance file field), copied from the reference private theme
 @use '@uppy/core/css/style.min.css' as uppy-core;
@@ -19,6 +21,10 @@ to be loaded here or every toast and date picker in the app renders unstyled.
 @use '@uppy/audio/css/style.min.css' as uppy-audio;
 @use '@uppy/screen-capture/css/style.min.css' as uppy-screen-capture;
 @use '@uppy/drop-target/css/style.min.css' as uppy-drop-target;
+OLDCODE */
+// NEWCODE: datetime picker and uppy css now load with their fields, not with every page.
+// see third-party-style.ts in src/app/base/ui-input/file/advance and datetime.
+// their overrides below stay global.
 
 // ███ mat-button [brand guide p5-p6] ███████████████████████████████████████
 .mat-mdc-button-base {

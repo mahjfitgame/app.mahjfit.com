@@ -24,6 +24,10 @@ import {
     UiInputDatetimeValueType,
 } from '@base/ui-input/datetime/type';
 import { provideDateTimeFormat } from '@libs/date-time/provider';
+/* NEWCODE */
+import { LazyStyleService } from '@libs/web-page/lazy-style/service';
+import { DATETIME_PICKER_STYLE } from '@base/ui-input/datetime/third-party-style';
+/* NEWCODE */
 
 @Component({
     selector: 'ui-input-datetime-component',
@@ -112,6 +116,9 @@ export class UiInputDatetimeComponent {
     public readonly errorMatcher: ErrorStateMatcher = { isErrorState: () => !!this.error() };
 
     constructor() {
+        // NEWCODE: third-party css arrives with the field
+        inject(LazyStyleService).load(DATETIME_PICKER_STYLE);
+
         this.service.state.bind({
             value: this.value,
             rangeEndValue: this.rangeEndValue,
