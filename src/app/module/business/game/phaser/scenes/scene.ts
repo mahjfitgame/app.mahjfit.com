@@ -293,8 +293,9 @@ export class PhaserScene extends Phaser.Scene {
 
   private lastSubmittedPassDestination?: TableSeat;
   private botAutoStagedDestination?: TableSeat;
-  /* NEWCODE (2027-01-02): idempotent round key so bot auto-staging runs once per Charleston round */
+  /* NEWCODE (2027-01-02): idempotent round key + awaits-next-round lock */
   private lastBotStagedRoundKey?: string;
+  private isPassAwaitingNextRound: boolean = false;
   /* NEWCODE (2027-01-02) */
 
   private readonly botPassWaitingPauseMs = 320;
@@ -1121,6 +1122,7 @@ export class PhaserScene extends Phaser.Scene {
       this.botAutoStagedDestination = undefined;
       /* NEWCODE (2027-01-02) */
       this.lastBotStagedRoundKey = undefined;
+      this.isPassAwaitingNextRound = false;
       /* NEWCODE (2027-01-02) */
       this.stateManager.optimisticPassTileIds.length = 0;
 
@@ -1374,6 +1376,7 @@ export class PhaserScene extends Phaser.Scene {
     this.botAutoStagedDestination = undefined;
     /* NEWCODE (2027-01-02) */
     this.lastBotStagedRoundKey = undefined;
+    this.isPassAwaitingNextRound = false;
     /* NEWCODE (2027-01-02) */
     this.clearBotPassVisualTiles();
     this.isBotPassVisualAnimating = false;
@@ -7252,8 +7255,9 @@ export class PhaserScene extends Phaser.Scene {
       this.passDirection = (state?.direction as PassDirection) ?? (undefined as any);
       this.lastSubmittedPassDestination = undefined;
       this.botAutoStagedDestination = undefined;
-      /* NEWCODE (2027-01-02) */
+      /* NEWCODE (2027-01-02): next Charleston round started, allow next-round bot staging */
       this.lastBotStagedRoundKey = undefined;
+      this.isPassAwaitingNextRound = false;
       /* NEWCODE (2027-01-02) */
 
       this.isBotPassVisualAnimating = false;
@@ -8819,6 +8823,9 @@ export class PhaserScene extends Phaser.Scene {
       passSubmitted = true;
       this.lastSubmittedPassDestination = this.currentPassDestination;
       this.botAutoStagedDestination = undefined;
+      /* NEWCODE (2027-01-02): lock waiting area until server starts the next Charleston round */
+      this.isPassAwaitingNextRound = true;
+      /* NEWCODE (2027-01-02) */
       this.applyPassWaitingResult(ids);
       this.hasCompletedFirstCharlestonVisualPass = true;
       /* OLDCODE (2027-01-02): staging on a blind 260ms timer before setCharlestonState() arrives caused bot tiles to flash/reappear in the waiting area
@@ -8859,9 +8866,60 @@ export class PhaserScene extends Phaser.Scene {
       if (submissionGen !== this.passSubmissionGeneration) return;
     });
     OLDCODE (2027-01-02) */
-    /* NEWCODE (2027-01-02): wait for ALL seats (player + bots) to finish moving to racks before submitting/advancing to next round */
+    /* OLDCODE (2027-01-02)
     const maxPassFlightMs = Math.max(this.animationDuration, 950);
     const safetyTimer = this.time.delayedCall(maxPassFlightMs + 400, () => {
+      submitPassOnce();
+    });
+
+    let pendingPassAnimations = 2;
+    const onOnePassAnimationDone = (): void => {
+      if (submissionGen !== this.passSubmissionGeneration) return;
+      pendingPassAnimations -= 1;
+      if (pendingPassAnimations <= 0) {
+        safetyTimer.remove(false);
+        submitPassOnce();
+      }
+    };
+
+    this.animatePassWaitingTilesIntoSeatRack(ids, onOnePassAnimationDone);
+    this.animateBotPassVisualsForSubmit(onOnePassAnimationDone);
+    OLDCODE (2027-01-02) */
+    /* OLDCODE (2027-01-02): else branch did not wait for First Right bots to finish flying to racks
+    const safetyTimer = this.time.delayedCall(Math.max(this.animationDuration * 3, 4000), () => {
+      submitPassOnce();
+    });
+
+    const hasPreStagedBots =
+      this.botPassVisualTiles.length > 0 &&
+      this.botAutoStagedDestination === this.currentPassDestination;
+
+    if (hasPreStagedBots) {
+      let pendingPassAnimations = 2;
+      const onOnePassAnimationDone = (): void => {
+        if (submissionGen !== this.passSubmissionGeneration) return;
+        pendingPassAnimations -= 1;
+        if (pendingPassAnimations <= 0) {
+          safetyTimer.remove(false);
+          submitPassOnce();
+        }
+      };
+
+      this.animatePassWaitingTilesIntoSeatRack(ids, onOnePassAnimationDone);
+      this.animateBotPassVisualsForSubmit(onOnePassAnimationDone);
+    } else {
+      this.animatePassWaitingTilesIntoSeatRack(ids, () => {
+        safetyTimer.remove(false);
+        submitPassOnce();
+      });
+
+      this.animateBotPassVisualsForSubmit(() => {
+        if (submissionGen !== this.passSubmissionGeneration) return;
+      });
+    }
+    OLDCODE (2027-01-02) */
+    /* NEWCODE (2027-01-02): all Charleston rounds wait for both player and bot rack flights before advancing */
+    const safetyTimer = this.time.delayedCall(Math.max(this.animationDuration * 3, 4000), () => {
       submitPassOnce();
     });
 
@@ -8912,6 +8970,9 @@ export class PhaserScene extends Phaser.Scene {
     if (!this.hasCompletedFirstCharlestonVisualPass) return;
     if (this.isPassAnimating) return;
     if (this.isBotPassVisualAnimating) return;
+    /* NEWCODE (2027-01-02): never show back-tiles in waiting area after pass completes until next round starts */
+    if (this.isPassAwaitingNextRound) return;
+    /* NEWCODE (2027-01-02) */
     if (this.currentPassDestination === this.lastSubmittedPassDestination) return;
     if (this.passWaitingTileIds.length > 0) return;
 
