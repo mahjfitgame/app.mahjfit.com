@@ -2797,3 +2797,11 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 - **Agent**: Claude Code
 - **Implementation**: re-rendered the table animation at 1620x1906 with unlit tile faces from the game SVGs, a wider non-overlapping shuffle with bigger tiles, an inset border on tile backs, step captions removed (only "Mahjong!" kept) (`mahjong-table-v5.mp4`, `mahjong-table-poster-v5.webp`), music copied from `mahjong-table_original.mp4`. The signin template uses them. The render script is still not in the repo.
 - **Verified**: all 960 frames decode; sample frames viewed. Not built or checked in a browser.
+
+---
+
+## [2027-01-02] Sign-in video: light background around the board
+
+- **Agent**: Claude Code
+- **Implementation**: `mahjong-table-v6.mp4` and `mahjong-table-poster-v6.webp` replace v5 in the signin template; only the area outside the board changed, from dark blue to `#dfd2df`, with the panel background matched.
+- **Verified**: all 960 frames decode; a sample frame viewed. Not built or checked in a browser.
