@@ -293,6 +293,9 @@ export class PhaserScene extends Phaser.Scene {
 
   private lastSubmittedPassDestination?: TableSeat;
   private botAutoStagedDestination?: TableSeat;
+  /* NEWCODE (2027-01-02): idempotent round key so bot auto-staging runs once per Charleston round */
+  private lastBotStagedRoundKey?: string;
+  /* NEWCODE (2027-01-02) */
 
   private readonly botPassWaitingPauseMs = 320;
   private readonly botPassMoveDurationMs = 620;
@@ -1116,6 +1119,9 @@ export class PhaserScene extends Phaser.Scene {
       this.hasCompletedFirstCharlestonVisualPass = false;
       this.lastSubmittedPassDestination = undefined;
       this.botAutoStagedDestination = undefined;
+      /* NEWCODE (2027-01-02) */
+      this.lastBotStagedRoundKey = undefined;
+      /* NEWCODE (2027-01-02) */
       this.stateManager.optimisticPassTileIds.length = 0;
 
       // Clean up pass tiles when Charleston ends: destroy tiles passed away to opponents
@@ -1366,6 +1372,9 @@ export class PhaserScene extends Phaser.Scene {
     this.isPassAnimating = false;
     this.lastSubmittedPassDestination = undefined;
     this.botAutoStagedDestination = undefined;
+    /* NEWCODE (2027-01-02) */
+    this.lastBotStagedRoundKey = undefined;
+    /* NEWCODE (2027-01-02) */
     this.clearBotPassVisualTiles();
     this.isBotPassVisualAnimating = false;
 
@@ -1603,12 +1612,14 @@ export class PhaserScene extends Phaser.Scene {
     this.lastHandledPassStage = this.charlestonState?.stage;
     this.lastHandledPassRound = (this.charlestonState as any)?.round;
 
+    /* OLDCODE (2027-01-02): setCharlestonState() is the single owner of bot pass visual staging; clearing/staging here caused a race
     // Explicitly reset auto-stage states when moving to a new pass direction
     this.botAutoStagedDestination = undefined;
     this.clearBotPassVisualTiles();
     this.isBotPassVisualAnimating = false;
     this.isPassAnimating = false;
     this.stateManager.optimisticPassTileIds.length = 0;
+    OLDCODE (2027-01-02) */
 
     this.passFlowManager.setPassDirection(direction);
 
@@ -1619,9 +1630,11 @@ export class PhaserScene extends Phaser.Scene {
     this.layoutPassWaitingArea();
     this.layoutPassWaitingTiles(false);
     this.updatePassButtonState();
+    /* OLDCODE (2027-01-02): staging is triggered once by setCharlestonState() when the round advances
     this.time.delayedCall(120, () => {
       this.tryAutoStageBotPassTilesForCurrentDirection();
     });
+    OLDCODE (2027-01-02) */
   }
 
   private setAllTiles(allTiles: Record<number, TileEntityGSDto>): void {
@@ -1855,7 +1868,7 @@ export class PhaserScene extends Phaser.Scene {
         }
         // If the tile was in exposure or pass waiting, return it to the rack
         if (existingRuntime.zone === "exposure" || existingRuntime.zone === "pass") {
-        /* NEWCODE (2027-01-01) */
+          /* NEWCODE (2027-01-01) */
           existingRuntime.zone = "rack";
           existingRuntime.selected = false;
           existingRuntime.isDragging = false;
@@ -4873,6 +4886,9 @@ export class PhaserScene extends Phaser.Scene {
 
       const rawId = image.getData("discard-id");
       const numericId = rawId != null ? Number(rawId) : undefined;
+      /* NEWCODE (2027-01-02): never snap an in-flight opponent discard tile */
+      if (numericId != null && this.animatingDiscardTileIds.has(numericId)) return;
+      /* NEWCODE (2027-01-02) */
       const slot = this.discardSlotFor(
         numericId != null ? this.discardSlotIndex(numericId, index) : index,
         grid,
@@ -6809,6 +6825,7 @@ export class PhaserScene extends Phaser.Scene {
     if (this.findDiscardImage(discardId)) return;
     // NEWCODE
 
+    /* OLDCODE (2027-01-02)
     this.addDiscardSlot(discardId);
     const discardSlot = this.discardSlotFor(
       this.discardSlotIndex(discardId, this.opponentDiscardTiles.length),
@@ -6848,6 +6865,79 @@ export class PhaserScene extends Phaser.Scene {
       }
 
     }, flightDuration);
+    OLDCODE (2027-01-02) */
+    /* NEWCODE (2027-01-02): protect opponent discard with animatingDiscardTileIds, fly unmasked at depth 190 with Linear, dock on onComplete */
+    const numericDiscardId = Number(discardId);
+    this.animatingDiscardTileIds.add(numericDiscardId);
+    this.addDiscardSlot(discardId);
+    const discardSlot = this.discardSlotFor(
+      this.discardSlotIndex(discardId, this.opponentDiscardTiles.length),
+      grid,
+    );
+    const targetX = discardSlot.x;
+    const targetY = discardSlot.y;
+    const image = this.add
+      .image(sourceX, sourceY, texture.atlasKey, texture.frameKey)
+      .setDisplaySize(grid.tileWidth, grid.tileHeight)
+      .setDepth(190);
+
+    this.applyTileTextureFilter(image);
+    image.disableInteractive();
+    image.setData("discard-id", discardId);
+    this.pendingTileCallImage = image;
+    this.opponentDiscardTiles.push(image);
+
+    if (reverseVisual) this.pendingReverseCallVisual = undefined;
+
+    const dockOpponentDiscard = () => {
+      if (!this.animatingDiscardTileIds.has(numericDiscardId)) return;
+      this.animatingDiscardTileIds.delete(numericDiscardId);
+
+      if (!image.active) return;
+
+      if (image.parentContainer !== this.discardContainer) {
+        this.discardContainer.add(image);
+      }
+
+      const latestGrid = this.discardGrid();
+      const latestSlotIdx = this.discardSlotIndex(numericDiscardId, this.opponentDiscardTiles.indexOf(image));
+      const latestSlot = this.discardSlotFor(Math.max(0, latestSlotIdx), latestGrid);
+
+      image.setDisplaySize(latestGrid.tileWidth, latestGrid.tileHeight);
+      image.setPosition(Math.round(latestSlot.x), Math.round(latestSlot.y));
+
+      const area = this.layout.discardArea;
+      const tileTop = latestSlot.y - latestGrid.tileHeight / 2;
+      const tileBottom = latestSlot.y + latestGrid.tileHeight / 2;
+      image.setVisible(tileTop >= area.y && tileBottom <= area.y + area.height);
+
+      this.scrollToBottomDiscard(true);
+      if (!this.uiLayoutManager.isCallOptionAvailable()) {
+        this.uiLayoutManager.setLatestDiscardTile(undefined);
+      }
+    };
+
+    const flightDuration = this.animationDuration;
+    const safetyTimer = this.time.delayedCall(flightDuration + 150, () => {
+      dockOpponentDiscard();
+    });
+
+    this.animationManager.animateDiscardDrop(
+      image,
+      Math.round(targetX),
+      Math.round(targetY),
+      flightDuration,
+      "Linear",
+      () => {
+        safetyTimer.remove(false);
+        dockOpponentDiscard();
+      },
+      () => {
+        safetyTimer.remove(false);
+        this.animatingDiscardTileIds.delete(numericDiscardId);
+      },
+    );
+    /* NEWCODE (2027-01-02) */
 
 
   }
@@ -7146,6 +7236,13 @@ export class PhaserScene extends Phaser.Scene {
         });
       } else {
         this.clearBotPassVisualTiles();
+        /* OLDCODE (2027-01-02): duplicate delayedCall(120); L7289 already handles 1-human staging cleanly
+        if (hadPreviousState && !this.callbacks.isMultiHumanGame?.()) {
+          this.time.delayedCall(120, () => {
+            this.tryAutoStageBotPassTilesForCurrentDirection();
+          });
+        }
+        OLDCODE (2027-01-02) */
       }
 
       this.passSubmissionGeneration += 1;
@@ -7155,6 +7252,9 @@ export class PhaserScene extends Phaser.Scene {
       this.passDirection = (state?.direction as PassDirection) ?? (undefined as any);
       this.lastSubmittedPassDestination = undefined;
       this.botAutoStagedDestination = undefined;
+      /* NEWCODE (2027-01-02) */
+      this.lastBotStagedRoundKey = undefined;
+      /* NEWCODE (2027-01-02) */
 
       this.isBotPassVisualAnimating = false;
       this.isPassAnimating = false;
@@ -7336,6 +7436,9 @@ export class PhaserScene extends Phaser.Scene {
       if (!image.active) return;
       const rawId = image.getData("discard-id");
       const numericId = rawId != null ? Number(rawId) : undefined;
+      /* NEWCODE (2027-01-02): never reposition an in-flight opponent discard tile during scroll */
+      if (numericId != null && this.animatingDiscardTileIds.has(numericId)) return;
+      /* NEWCODE (2027-01-02) */
       const slotIndex = numericId != null ? this.discardSlotIndex(numericId, index) : index;
       const slot = this.discardSlotFor(slotIndex, grid);
       image.setPosition(slot.x, slot.y);
@@ -7502,7 +7605,12 @@ export class PhaserScene extends Phaser.Scene {
     return this.tileInteractionManager.isPointInsideRect(this.layout.bottomRack, x, y);
   }
 
+  /* OLDCODE (2027-01-02)
   private snapTileToDiscard(runtime: TileRuntime, duration?: number, ease: string = "Cubic.Out"): void {
+  OLDCODE (2027-01-02) */
+  /* NEWCODE (2027-01-02): constant-speed Linear flight for local discards */
+  private snapTileToDiscard(runtime: TileRuntime, duration?: number, ease: string = "Linear"): void {
+    /* NEWCODE (2027-01-02) */
     const flightDuration = duration ?? this.animationDuration;
     // never allow discarding when local hand is dead 
     if (this.tablePhase !== GamePhaseEnum.PLAYING || this.deadSeats.bottom) {
@@ -8713,10 +8821,12 @@ export class PhaserScene extends Phaser.Scene {
       this.botAutoStagedDestination = undefined;
       this.applyPassWaitingResult(ids);
       this.hasCompletedFirstCharlestonVisualPass = true;
+      /* OLDCODE (2027-01-02): staging on a blind 260ms timer before setCharlestonState() arrives caused bot tiles to flash/reappear in the waiting area
       this.time.delayedCall(260, () => {
         if (submissionGen !== this.passSubmissionGeneration) return;
         this.tryAutoStageBotPassTilesForCurrentDirection();
       });
+      OLDCODE (2027-01-02) */
     };
 
     // in multi-human games, keep tiles locked in the waiting area and submit immediately;
@@ -8733,6 +8843,7 @@ export class PhaserScene extends Phaser.Scene {
       return;
     }
 
+    /* OLDCODE (2027-01-02): safetyTimer fired at 700ms on Advanced before 950ms flip+flight finished, and did not wait for bot rack animations
     // Safety fallback ensures the WebSocket pass never hangs if a tween is interrupted
     const safetyTimer = this.time.delayedCall(this.animationDuration + 300, () => {
       submitPassOnce();
@@ -8747,6 +8858,26 @@ export class PhaserScene extends Phaser.Scene {
     this.animateBotPassVisualsForSubmit(() => {
       if (submissionGen !== this.passSubmissionGeneration) return;
     });
+    OLDCODE (2027-01-02) */
+    /* NEWCODE (2027-01-02): wait for ALL seats (player + bots) to finish moving to racks before submitting/advancing to next round */
+    const maxPassFlightMs = Math.max(this.animationDuration, 950);
+    const safetyTimer = this.time.delayedCall(maxPassFlightMs + 400, () => {
+      submitPassOnce();
+    });
+
+    let pendingPassAnimations = 2;
+    const onOnePassAnimationDone = (): void => {
+      if (submissionGen !== this.passSubmissionGeneration) return;
+      pendingPassAnimations -= 1;
+      if (pendingPassAnimations <= 0) {
+        safetyTimer.remove(false);
+        submitPassOnce();
+      }
+    };
+
+    this.animatePassWaitingTilesIntoSeatRack(ids, onOnePassAnimationDone);
+    this.animateBotPassVisualsForSubmit(onOnePassAnimationDone);
+    /* NEWCODE (2027-01-02) */
 
   }
   private animatePassWaitingTilesIntoSeatRack(
@@ -8783,12 +8914,18 @@ export class PhaserScene extends Phaser.Scene {
     if (this.isBotPassVisualAnimating) return;
     if (this.currentPassDestination === this.lastSubmittedPassDestination) return;
     if (this.passWaitingTileIds.length > 0) return;
+
+    /* NEWCODE (2027-01-02): prevent duplicate staging within the same Charleston stage/round/direction */
+    const roundKey = `${this.charlestonState?.stage ?? ""}:${(this.charlestonState as any)?.round ?? ""}:${this.passDirection ?? ""}`;
+    if (this.lastBotStagedRoundKey === roundKey) return;
     if (
       this.botPassVisualTiles.length > 0 &&
       this.botAutoStagedDestination === this.currentPassDestination
     ) {
       return;
     }
+    this.lastBotStagedRoundKey = roundKey;
+    /* NEWCODE (2027-01-02) */
     this.stageBotPassTilesToWaitingAreaForCurrentDirection();
   }
 
@@ -8869,7 +9006,12 @@ export class PhaserScene extends Phaser.Scene {
       onFinished();
       return;
     }
+    /* OLDCODE (2027-01-02)
     const sourceTargets = this.passAreaTargets(from, count);
+    OLDCODE (2027-01-02) */
+    /* NEWCODE (2027-01-02): bot tiles originate from their own seat rack, then fly into the target pass waiting area */
+    const sourceTargets = this.seatRackTargets(from, count);
+    /* NEWCODE (2027-01-02) */
     const targetPoints = this.passAreaTargets(to, count);
     const size = this.passTileDisplaySize(to);
     const startAngle = this.passTileAngle(from);

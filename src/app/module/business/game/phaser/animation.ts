@@ -79,6 +79,7 @@ export class PhaserAnimation {
     image.setPosition(x, y);
     image.setAngle(0);
   }
+  /* OLDCODE (2027-01-02)
   animateDiscardDrop(
     image: Phaser.GameObjects.Image,
     x: number,
@@ -88,6 +89,18 @@ export class PhaserAnimation {
     onComplete?: () => void,
     onStop?: () => void
   ): void {
+  OLDCODE (2027-01-02) */
+  /* NEWCODE (2027-01-02): constant-speed Linear flight by default so discard tiles never stall near center */
+  animateDiscardDrop(
+    image: Phaser.GameObjects.Image,
+    x: number,
+    y: number,
+    duration: number = 160,
+    ease: string = "Linear",
+    onComplete?: () => void,
+    onStop?: () => void
+  ): void {
+  /* NEWCODE (2027-01-02) */
     this.scene.tweens.killTweensOf(image);
     this.scene.tweens.add({
       targets: image,
