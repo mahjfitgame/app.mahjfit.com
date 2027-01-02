@@ -8,6 +8,10 @@ import { DashboardComponent } from '@uppy/angular';
 import { FileAccessUrlType, FileAdvanceType, FileSlideshowType } from '@base/ui-input/file/type';
 import { UiInputFileAdvanceService } from '@base/ui-input/file/advance/service';
 import { UiInputFileAdvanceState } from '@base/ui-input/file/advance/state';
+/* NEWCODE */
+import { LazyStyleService } from '@libs/web-page/lazy-style/service';
+import { UPPY_STYLE } from '@base/ui-input/file/advance/third-party-style';
+/* NEWCODE */
 
 @Component({
     selector: 'ui-input-file-advance-component',
@@ -64,6 +68,9 @@ export class UiInputFileAdvanceComponent {
     public readonly disabled = input<boolean>(false);
 
     constructor() {
+        // NEWCODE: third-party css arrives with the field
+        inject(LazyStyleService).load(UPPY_STYLE);
+
         // signals, not values - inputs are not readable in the constructor
         this.service.state.bind({
             value: this.value,

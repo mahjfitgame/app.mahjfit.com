@@ -2781,3 +2781,11 @@ This log records verified development tasks, bug fixes, refactorings, and archit
 - **Agent**: Claude Code
 - **Implementation**: added `public/assets/signin/mahjong-table.mp4` (32 s loop, 1080x1270, with the game's background music in the file; shuffle, walls, deal, Charleston, call, joker exchange, Mahjong, English labels burned in) and `mahjong-table-poster.webp`, rendered with three.js from the game's felt and tile SVGs. The signin template uses them, shows the whole frame (`object-contain`), is muted, and loads the video from 64rem (was 80rem). Older videos kept. The render script is not in the repo.
 - **Verified**: rendered frames viewed. Not built or checked in a browser.
+
+---
+
+## [2027-01-02] Third-party CSS loads with the feature that needs it
+
+- **Agent**: Claude Code
+- **Implementation**: new `libs/src/web-page/lazy-style` (`LazyStyleService`, spec). Uppy and datetime picker CSS are declared in `third-party-style.ts` beside their fields, loaded by the advance file, datetime and flag components, and removed from the global imports of all themes (PageSpeed unused-CSS audit).
+- **Verified**: new spec, type check, and ssr, production and development builds; the upload and date pickers were not checked in a browser.
